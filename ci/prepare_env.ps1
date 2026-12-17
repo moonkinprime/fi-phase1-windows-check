@@ -31,13 +31,19 @@ foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKL
     }
   }
 }
-foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-  foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
-    $dn = $e.GetValue('DisplayName', $null)
-    if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
-      Log "uninstall msi: $dn $($e.PSChildName)"; $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn" -Wait -PassThru; Log "  exit $($pr.ExitCode)"
+for ($pass = 1; $pass -le 4; $pass++) {
+  $left = 0
+  foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+    foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
+      $dn = $e.GetValue('DisplayName', $null)
+      if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
+        $left++
+        $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn /l*v C:\wt_results\msi_uninstall_$pass_$($e.PSChildName).log" -Wait -PassThru
+        Log "pass $pass uninstall msi: $dn $($e.PSChildName) exit $($pr.ExitCode)"
+      }
     }
   }
+  if ($left -eq 0) { break }
 }
 foreach ($k in 'HKLM:\SOFTWARE\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.14', 'HKCU:\Software\Python\PythonCore\3.14') {
   if (Test-Path $k) { Log "remove leftover key $k"; Remove-Item -Recurse -Force $k }
