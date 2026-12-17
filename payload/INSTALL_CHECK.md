@@ -33,7 +33,7 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `05719e2d315792bb438fec4c6eddff59c5d19302637bf64dd0d61f13c6f50253` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `b28de5aeec9562a9f10725d1f73ccce2620221214b2bc458d42b86adec63dfa4` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
@@ -146,7 +146,7 @@
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = '05719e2d315792bb438fec4c6eddff59c5d19302637bf64dd0d61f13c6f50253'
+    'verify_locks.py'         = 'b28de5aeec9562a9f10725d1f73ccce2620221214b2bc458d42b86adec63dfa4'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
@@ -326,6 +326,10 @@
   Remove-Item Env:NODE_ENV, Env:npm_config_omit, Env:npm_config_registry -ErrorAction SilentlyContinue
   Need ((RunOne npm.cmd config get ignore-scripts) -eq 'true') "ignore-scripts не включён"
   Need ((RunOne npm.cmd config get registry) -eq 'https://registry.npmjs.org/') "registry не npmjs"
+  # Состав node_modules зависит от версии npm: npm 10 ставит 59 пакетов, npm 11.16.0 (в Node 24.18.1) ставит 56
+  # (проверено на настоящей Windows). Проверка ниже повторяет правила npm 11, поэтому нужен ровно 11.16.0.
+  $npmv = RunOne npm.cmd --version
+  Need ($npmv -eq '11.16.0') "npm $npmv, проверка рассчитана на npm 11.16.0"
 
   # 6.1 Установка строго по package-lock.json; npm сверяет sha512 каждого архива; при расхождении
   #     package.json и lock npm ci останавливается и lock не меняет
@@ -335,7 +339,7 @@
   $logs = @(Get-ChildItem -LiteralPath .\npm-logs -Filter *.log)
   Need ($logs.Count -ge 1) "нет лога npm"
   foreach ($l in $logs) { Run $CHKPY -I -B verify_locks.py log-hosts $l.FullName registry.npmjs.org }
-  Run $CHKPY -I -B verify_locks.py npm-tree . --os=win32 --cpu=x64 `
+  Run $CHKPY -I -B verify_locks.py npm-tree . --os=win32 --cpu=x64 "--node=$($nv.TrimStart('v'))" `
       --require=@next/swc-win32-x64-msvc --require=@next/safe-image-optimization-win32-x64-msvc `
       --require=@tailwindcss/oxide-win32-x64-msvc --require=lightningcss-win32-x64-msvc --require=@img/sharp-win32-x64
   Run $CHKPY -I -B verify_locks.py npm-scripts .

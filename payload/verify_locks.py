@@ -17,6 +17,7 @@
   --py=<X.Y.Z>     ожидаемая версия Python (pip-report, venv-match, registry: теги колёс)
   --base=<путь>    ожидаемая папка базового интерпретатора (venv-match)
   --os= --cpu=     платформа npm (npm-tree), например --os=win32 --cpu=x64
+  --node=X.Y.Z     версия Node для проверки engines (npm-tree), как это делает npm 11
   --require=<pkg>  пакет npm, который обязан быть установлен (npm-tree, можно несколько)
   --exclude=<путь> исключить ровно этот каталог из снимка (snapshot, можно несколько)
   --optional=<путь> необязательный путь снимка: может не существовать (запишется MISSING,
@@ -27,7 +28,7 @@
   registry <dir> --py=             онлайн, только чтение: каждый хеш против PyPI и npm registry
   pip-report <dir> <report> --py=  отчёт pip --dry-run --report: ровно пакеты lock, те же хеши, только PyPI
   venv-match <dir> --py= --base=   (запускать python из .venv) venv = lock, файлы пакетов = RECORD
-  npm-tree <dir> --os= --cpu=      node_modules на диске = package-lock для этой платформы
+  npm-tree <dir> --os= --cpu= --node=   node_modules на диске = package-lock для этой платформы (правила npm 11)
   npm-scripts <dir>                у установленных пакетов нет install-скриптов и binding.gyp
   log-hosts <log> <host>...        все URL в логе только с разрешённых хостов
   snapshot <out.json> <path>...    SHA-256 всех файлов под путями; отсутствие обязательного пути = FAIL
@@ -51,7 +52,7 @@ import urllib.request
 TOOL = "verify_locks rev5"
 FAILS = []
 COMMENT_FILES = {}      # имя пакета -> имена колёс из комментариев lock-файла (справочно)
-OPT = {"req": "requirements.lock", "py": None, "base": None, "os": None, "cpu": None,
+OPT = {"req": "requirements.lock", "py": None, "base": None, "os": None, "cpu": None, "node": None,
        "require": [], "exclude": [], "optional": []}
 NPM_REG = "https://registry.npmjs.org/"
 PY_FILE_HOST = "files.pythonhosted.org"
@@ -637,29 +638,210 @@ def disk_packages(nm_dir, prefix=""):
     return found, links
 
 
+def owner_key(key):
+    """Ближайший пакет-владелец для вложенного ключа node_modules/a/node_modules/b -> node_modules/a."""
+    parts = key.split("/node_modules/")
+    return "/node_modules/".join(parts[:-1]) if len(parts) > 1 else None
+
+
+def resolve_dep(frm, name, pk):
+    """Поиск зависимости как в Node: frm/node_modules/name, затем вверх до корня."""
+    cur = frm
+    while True:
+        cand = (cur + "/node_modules/" + name) if cur else ("node_modules/" + name)
+        if cand in pk:
+            return cand
+        if not cur:
+            return None
+        cur = owner_key(cur) or ""
+
+
+def parse_ver(v):
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", v.strip())
+    if not m:
+        raise ValueError(f"версия {v!r} не в формате X.Y.Z")
+    return tuple(int(x) for x in m.groups())
+
+
+def _comparators(tok):
+    """Один элемент диапазона semver -> список (оператор, версия). Только то, что встречается
+    в lock; всё непонятное (pre-release, теги) -> ValueError, и проверка останавливается."""
+    m = re.fullmatch(r"(\^|~|>=|<=|>|<|=)?v?(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?", tok)
+    if not m:
+        raise ValueError(f"не понимаю условие версии {tok!r}")
+    op = m.group(1) or ""
+    raw = [m.group(2), m.group(3), m.group(4)]
+    parts = []
+    for x in raw:
+        if x is None or x in "xX*":
+            break
+        parts.append(int(x))
+    n = len(parts)
+    full = tuple(parts + [0] * (3 - n))
+    if n == 0:
+        return [] if op in ("", "=", ">=", "^", "~", "<=") else [("<", (0, 0, 0))]
+    def bump(i):
+        b = parts[:i + 1]
+        b[i] += 1
+        return tuple(b + [0] * (3 - len(b)))
+    if op in ("", "="):
+        return [("=", full)] if n == 3 else [(">=", full), ("<", bump(n - 1))]
+    if op == ">=":
+        return [(">=", full)]
+    if op == ">":
+        return [(">", full)] if n == 3 else [(">=", bump(n - 1))]
+    if op == "<":
+        return [("<", full)]
+    if op == "<=":
+        return [("<=", full)] if n == 3 else [("<", bump(n - 1))]
+    if op == "~":
+        return [(">=", full), ("<", bump(1 if n >= 2 else 0))]
+    if op == "^":
+        if parts[0] > 0 or n == 1:
+            return [(">=", full), ("<", bump(0))]
+        if n >= 2 and parts[1] > 0 or n == 2:
+            return [(">=", full), ("<", bump(1))]
+        return [(">=", full), ("<", bump(2))]
+    raise ValueError(tok)
+
+
+def range_ok(rng, v):
+    for alt in rng.split("||"):
+        alt = re.sub(r"(>=|<=|>|<|=|\^|~)\s+", r"\1", alt.strip())
+        if " - " in alt:
+            raise ValueError(f"диапазоны через дефис не поддержаны: {rng!r}")
+        comps = []
+        for tok in alt.split():
+            comps += _comparators(tok)
+        ok = True
+        for op, w in comps:
+            if not {"=": v == w, ">=": v >= w, ">": v > w, "<": v < w, "<=": v <= w}[op]:
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+def engine_ok(e, node_v):
+    eng = e.get("engines") or {}
+    if isinstance(eng, list):
+        return True                        # старый формат массива npm игнорирует
+    for k, rng in eng.items():
+        if k != "node":
+            raise ValueError(f"engines.{k} не поддержан проверкой")
+        if not range_ok(rng, node_v):
+            return False
+    return True
+
+
 def cmd_npm_tree(d):
     os_, cpu = need_opt("os"), need_opt("cpu")
     lock = load_json(os.path.join(d, "package-lock.json"))
     pk = {k: e for k, e in lock["packages"].items() if k}
 
-    # 1. Что ДОЛЖНО стоять на этой платформе
-    def owner(key):        # ближайший родитель-пакет для вложенного ключа
-        parts = key.split("/node_modules/")
-        return "/node_modules/".join(parts[:-1]) if len(parts) > 1 else None
+    # 1. Что ДОЛЖНО стоять на этой платформе: повторяет npm 11 (@npmcli/arborist,
+    #    build-ideal-tree #checkEngineAndPlatform + optional-set + gather-dep-set).
+    #    Необязательный пакет, не прошедший проверку ОС/CPU/engines, становится «inert»
+    #    вместе со своим «необязательным множеством»: пакетами, которые нужны только ему.
+    #    Проверено на настоящей Windows: npm 11.16.0 не ставит @img/sharp-wasm32 (у него
+    #    нет os/cpu, но он нужен только пакетам для freebsd/webcontainers).
+    node_v = parse_ver(need_opt("node"))
+    order = list(pk)                       # порядок как в lock = порядок обхода в npm
+    edges_out = {k: [] for k in [""] + order}
+    edges_in = {k: [] for k in [""] + order}
+    for frm in [""] + order:
+        e = lock["packages"][frm]
+        kinds = [("dependencies", False), ("optionalDependencies", True), ("peerDependencies", None)]
+        if frm == "":
+            kinds.append(("devDependencies", False))
+        for fld, opt in kinds:
+            for name in (e.get(fld) or {}):
+                if opt is None:
+                    opt_ = bool(((e.get("peerDependenciesMeta") or {}).get(name) or {}).get("optional"))
+                else:
+                    opt_ = opt
+                to = resolve_dep(frm, name, pk)
+                if to is None:
+                    continue
+                ed = (frm, to, opt_)
+                edges_out[frm].append(ed)
+                edges_in[to].append(ed)
 
-    expected, skipped = {}, {}
-    for key in sorted(pk, key=lambda k: k.count("/node_modules/")):
+    inert = set()
+
+    def gather_dep_set(start, keep_edge):
+        deps = list(start)
+        seen = set(start)
+        i = 0
+        while i < len(deps):
+            for (_, to, _o) in edges_out[deps[i]]:
+                if keep_edge(to, deps[i]) and to not in seen:
+                    seen.add(to)
+                    deps.append(to)
+            i += 1
+        changed = True
+        while changed and seen:
+            changed = False
+            for dep in list(seen):
+                for (frm, to, _o) in edges_in[dep]:
+                    if frm not in seen and keep_edge(to, frm):
+                        seen.discard(dep)
+                        changed = True
+                        break
+        return seen
+
+    def optional_set(node):
+        st = [node]
+        ss = {node}
+        i = 0
+        while i < len(st):
+            for (frm, _to, opt) in edges_in[st[i]]:
+                if not opt and frm not in ss:
+                    ss.add(frm)
+                    st.append(frm)
+            i += 1
+        return gather_dep_set(ss, lambda to, frm: to not in ss and frm not in inert)
+
+    skipped = {}
+    for key in order:
         e = pk[key]
-        par = owner(key)
+        bad = None
+        if not platform_ok(e, os_, cpu):
+            bad = f"другая платформа {e.get('os')}/{e.get('cpu')}"
+        elif e.get("libc"):
+            bad = f"libc {e.get('libc')}"   # npm проверяет libc только на Linux; на Windows такой пакет не ставится
+        else:
+            try:
+                if not engine_ok(e, node_v):
+                    bad = f"engines {e.get('engines')} против Node {need_opt('node')}"
+            except ValueError as ex:
+                fail(f"{key}: {ex}")
+                continue
+        if bad is None:
+            continue
+        if not e.get("optional"):
+            if e.get("devOptional"):
+                fail(f"{key}: devOptional пакет не подходит ({bad}); такой случай не проверен на Windows")
+            elif "другая платформа" in bad or "libc" in bad:
+                fail(f"{key}: обязательный пакет не ставится на {os_}/{cpu}: {bad}")
+            continue                       # engines у обязательного: npm только предупреждает и ставит
+        if key in inert:
+            continue
+        for n in optional_set(key):
+            if n not in inert and n != "":
+                inert.add(n)
+                skipped[n] = bad if n == key else f"нужен только для пропущенного {key}"
+
+    expected = {}
+    for key in sorted(pk, key=lambda k: k.count("/node_modules/")):
+        if key in inert:
+            continue
+        par = owner_key(key)
         if par is not None and par not in expected:
             skipped[key] = f"родитель {par} не ставится"
             continue
-        if not platform_ok(e, os_, cpu):
-            if not e.get("optional") and not e.get("devOptional"):
-                fail(f"{key}: обязательный пакет только для {e.get('os')}/{e.get('cpu')}, на {os_}/{cpu} не ставится")
-            skipped[key] = f"другая платформа {e.get('os')}/{e.get('cpu')}"
-            continue
-        expected[key] = e
+        expected[key] = pk[key]
 
     # 2. Что реально лежит на диске
     disk, links = disk_packages(os.path.join(d, "node_modules"))
@@ -705,7 +887,10 @@ def cmd_npm_tree(d):
         if key not in expected or key not in disk:
             fail(f"нет обязательного пакета {name}")
     native = sorted(k for k, e in expected.items() if e.get("os") or e.get("cpu"))
-    print(f"платформа {os_}/{cpu}: ожидается {len(expected)}, на диске {len(disk)}, пропущено {len(skipped)} (другие ОС/CPU)")
+    print(f"платформа {os_}/{cpu}, Node {need_opt('node')}: ожидается {len(expected)}, на диске {len(disk)}, пропущено {len(skipped)}")
+    for k in sorted(skipped):
+        if not (pk[k].get("os") or pk[k].get("cpu")):
+            print(f"  пропущен без os/cpu: {k}: {skipped[k]}")
     print("платформенные пакеты, которые должны стоять:", ", ".join(k.replace('node_modules/', '') for k in native))
     done("npm-tree")
 
@@ -901,7 +1086,7 @@ def main(argv):
         sys.exit(2)
     pos = []
     for x in argv[2:]:
-        m = re.fullmatch(r"--(req|py|base|os|cpu|require|exclude|optional)=(.+)", x)
+        m = re.fullmatch(r"--(req|py|base|os|cpu|node|require|exclude|optional)=(.+)", x)
         if m:
             if m.group(1) in ("require", "exclude", "optional"):
                 OPT[m.group(1)].append(m.group(2))

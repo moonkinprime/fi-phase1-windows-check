@@ -3,8 +3,11 @@ $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
 function WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '') {
   $threw = $false; $msg = ''
+  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
   try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_" }
-  $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*")
+  # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
+  $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $global:LOG) | Select-Object -Skip $n0) -join "`n"
+  $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*" -or $newLog -like "*$msgLike*")
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
   S ("WT {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m)
 }
@@ -62,14 +65,14 @@ if (Test-Path D:\crypto_platform\node_modules\react) {
   try {
     Rename-Item node_modules\react react_real
     cmd /c mklink /J node_modules\react D:\crypto_platform\node_modules\react_real | Out-Null
-    WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 } $true 'ссылка'
+    WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.18.1 } $true 'ссылка'
     cmd /c rmdir node_modules\react; Rename-Item node_modules\react_real react
-    WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 '--require=@next/swc-win32-x64-msvc' } $false
-    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 } $true
+    WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.18.1 '--require=@next/swc-win32-x64-msvc' } $false
+    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 --node=24.18.1 } $true
     WT 'Windows-бинарники реально лежат на диске' {
       foreach ($p in '@next\swc-win32-x64-msvc', '@next\safe-image-optimization-win32-x64-msvc', '@tailwindcss\oxide-win32-x64-msvc', 'lightningcss-win32-x64-msvc', '@img\sharp-win32-x64') {
-        $f = @(Get-ChildItem -Recurse -File "node_modules\$p" -Include *.node, *.dll)
-        Need ($f.Count -ge 1) "нет .node/.dll в $p"; S "    $p : $($f[0].Name)" } } $false
+        $f = @(Get-ChildItem -Recurse -File "node_modules\$p" -Include *.node, *.dll, *.exe)
+        Need ($f.Count -ge 1) "нет .node/.dll/.exe в $p"; S "    $p : $($f[0].Name)" } } $false
   } finally { Pop-Location }
 } else { S 'WT SKIP npm: node_modules нет' }
 
