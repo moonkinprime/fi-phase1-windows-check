@@ -30,7 +30,7 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `60dc91e97333501e48c2e267e1678bbb7b5be56a3af4f82086b3ea64f07d8deb` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `05719e2d315792bb438fec4c6eddff59c5d19302637bf64dd0d61f13c6f50253` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
@@ -50,6 +50,11 @@
   $global:ProgressPreference = 'SilentlyContinue'
   Set-Location -LiteralPath 'D:\crypto_platform'
   $global:LOG = "D:\crypto_platform\install_log_$(Get-Date -Format yyyy-MM-dd_HHmmss).txt"
+  # Вывод программ читаем как UTF-8 (только это окно PowerShell; системные настройки не меняются).
+  # Без этого Windows PowerShell 5.1 искажает не-ASCII вывод программ.
+  [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+  # Строка на экран и в лог, лог всегда UTF-8 (Tee-Object в 5.1 пишет UTF-16 и портит лог)
+  function global:Log { process { Write-Output "$_"; "$_" | Add-Content -Encoding UTF8 -LiteralPath $global:LOG } }
 
   function global:Invoke-Checked {
     # Запуск внешней программы. Пишет stdout+stderr в лог. Исключение, если код выхода не 0
@@ -77,7 +82,7 @@
     return "$($r[-1])".Trim()
   }
   function global:Need($cond, $msg) { if (-not $cond) { throw "СТОП: $msg" } }
-  function global:Ok($n) { "ШАГ ${n}: OK" | Tee-Object -FilePath $global:LOG -Append }
+  function global:Ok($n) { "ШАГ ${n}: OK" | Log }
   function global:RegState {
     # PATH и связанные переменные пользователя/машины + ветки реестра Python и ассоциаций .py
     $lines = New-Object System.Collections.Generic.List[string]
@@ -103,8 +108,8 @@
     $before = @($before); $after = @($after)
     $removed = @($before | Where-Object { $after -notcontains $_ })
     $added = @($after | Where-Object { $before -notcontains $_ })
-    foreach ($l in $removed) { "  удалено: $l" | Tee-Object -FilePath $global:LOG -Append }
-    foreach ($l in $added) { "  добавлено: $l" | Tee-Object -FilePath $global:LOG -Append }
+    foreach ($l in $removed) { "  удалено: $l" | Log }
+    foreach ($l in $added) { "  добавлено: $l" | Log }
     $badA = @($added | Where-Object { -not $allowAdded -or $_ -notmatch $allowAdded })
     $badR = @($removed | Where-Object { -not $allowRemoved -or $_ -notmatch $allowRemoved })
     Need ($badA.Count -eq 0 -and $badR.Count -eq 0) "$what изменилось (см. строки выше)"
@@ -124,7 +129,7 @@
   $global:PYTARGET = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314'
   $global:PYEXE = Join-Path $PYTARGET 'python.exe'
   $global:REQ = 'requirements-py314.lock'
-  "CHKPY=$CHKPY PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Tee-Object -FilePath $global:LOG -Append
+  "CHKPY=$CHKPY PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Log
   Ok 0
 }
 ```
@@ -138,13 +143,13 @@
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = '60dc91e97333501e48c2e267e1678bbb7b5be56a3af4f82086b3ea64f07d8deb'
+    'verify_locks.py'         = '05719e2d315792bb438fec4c6eddff59c5d19302637bf64dd0d61f13c6f50253'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
     Need ($h -eq $expected[$f]) "хеш $f = $h, ожидается $($expected[$f])"
-    "OK  $f  $h" | Tee-Object -FilePath $global:LOG -Append
+    "OK  $f  $h" | Log
   }
   foreach ($p in '.npmrc', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
     Need (-not (Test-Path -LiteralPath $p)) "в папке уже есть $p (папка должна быть чистой)"
@@ -189,8 +194,8 @@
                 "$env:LOCALAPPDATA\Programs\Python\Launcher", $npmPrefix, "$env:LOCALAPPDATA\npm-cache")
   $required | Set-Content -Encoding UTF8 snapshot_required.txt
   $optional | Set-Content -Encoding UTF8 snapshot_optional.txt
-  $required | ForEach-Object { "  обязательный путь: $_" } | Tee-Object -FilePath $global:LOG -Append
-  $optional | ForEach-Object { "  необязательный путь: $_" } | Tee-Object -FilePath $global:LOG -Append
+  $required | ForEach-Object { "  обязательный путь: $_" } | Log
+  $optional | ForEach-Object { "  необязательный путь: $_" } | Log
   $optArgs = @($optional | ForEach-Object { "--optional=$_" })
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
@@ -215,7 +220,7 @@
   $sig = Get-AuthenticodeSignature -LiteralPath $exe
   Need ($sig.Status -eq 'Valid') "подпись установщика: $($sig.Status) $($sig.StatusMessage)"
   Need ($sig.SignerCertificate.Subject -match '^CN=Python Software Foundation,') "подписант: $($sig.SignerCertificate.Subject)"
-  "установщик: $h; подписант $($sig.SignerCertificate.Subject); отпечаток $($sig.SignerCertificate.Thumbprint)" | Tee-Object -FilePath $global:LOG -Append
+  "установщик: $h; подписант $($sig.SignerCertificate.Subject); отпечаток $($sig.SignerCertificate.Thumbprint)" | Log
 
   $argsInst = @('/quiet', '/log', '"D:\crypto_platform\python_install.log"', "TargetDir=`"$PYTARGET`"",
                 'InstallAllUsers=0', 'PrependPath=0', 'AppendPath=0', 'Include_launcher=0', 'InstallLauncherAllUsers=0',
@@ -229,7 +234,7 @@
   $isig = Get-AuthenticodeSignature -LiteralPath $PYEXE
   Need ($isig.Status -eq 'Valid' -and $isig.SignerCertificate.Subject -match '^CN=Python Software Foundation,') "подпись $PYEXE"
   $info = @(RunOut $PYEXE -I -B -c "import sys, platform, struct; print(platform.python_version()); print(struct.calcsize('P')*8); print(sys.executable); print(sys.base_prefix)")
-  "  $($info -join ' | ')" | Tee-Object -FilePath $global:LOG -Append
+  "  $($info -join ' | ')" | Log
   Need ($info[0] -eq $PYVER) "версия $($info[0])"
   Need ($info[1] -eq '64') "разрядность $($info[1])"
   Need ($info[2] -eq $PYEXE) "sys.executable = $($info[2])"
@@ -257,7 +262,7 @@
   Run $PYEXE -I -B -m venv .venv          # venv создаёт именно 3.14.11 по полному пути
   $vpy = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
   $vi = @(RunOut $vpy -I -B -c "import sys, platform; print(platform.python_version()); print(sys.base_prefix); print(sys.prefix)")
-  "  venv: $($vi -join ' | ')" | Tee-Object -FilePath $global:LOG -Append
+  "  venv: $($vi -join ' | ')" | Log
   Need ($vi[0] -eq $PYVER -and $vi[1] -eq $PYTARGET) "venv создан не тем интерпретатором: $($vi -join ' | ')"
   Run $vpy -I -m pip --version             # pip из комплекта 3.14.11, НЕ обновлять
 

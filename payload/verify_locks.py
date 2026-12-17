@@ -889,6 +889,13 @@ def cmd_diff(a, b):
 # ---------------------------------------------------------------- вход
 
 def main(argv):
+    # Вывод всегда UTF-8: в Windows без этого print() кириллицы падает (cp1252/cp437 в канале).
+    # Окно PowerShell читает его как UTF-8 (шаг 0 INSTALL_CHECK).
+    for s_ in (sys.stdout, sys.stderr):
+        try:
+            s_.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
     if len(argv) < 2:
         print(__doc__)
         sys.exit(2)

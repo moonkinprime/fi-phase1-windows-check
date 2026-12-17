@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 New-Item -ItemType Directory -Force C:\wt_results | Out-Null
-function Log($m) { $m | Tee-Object -FilePath C:\wt_results\prepare_env.txt -Append }
+function Log($m) { Write-Host $m; "$m" | Add-Content -Encoding UTF8 -LiteralPath C:\wt_results\prepare_env.txt }
 Log "OS: $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version)"
 Log "PowerShell: $($PSVersionTable.PSVersion)"
 

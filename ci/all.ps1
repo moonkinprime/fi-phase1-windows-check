@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $R = 'C:\wt_results'
 New-Item -ItemType Directory -Force $R | Out-Null
 Start-Transcript -Path "$R\transcript.txt" -Force | Out-Null
-function S($m) { $m | Tee-Object -FilePath "$R\summary.txt" -Append }
+function S($m) { Write-Host $m; "$m" | Add-Content -Encoding UTF8 -LiteralPath "$R\summary.txt" }
 S "PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
 $md = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\..\payload\INSTALL_CHECK.md"
 $blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
