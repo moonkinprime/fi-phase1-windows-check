@@ -1,0 +1,237 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261217210343
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1
+Process ID: 3004
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.34029 Desktop
+блоков: 8
+CHKPY=C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe PYVER=3.14.11 PYTARGET=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+ШАГ 0: OK
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: False, 0 с
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+warn
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK |
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+PS>TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+>> TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK |
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; dsym: SymbolicLink; fsym: SymbolicLink
+  d:\wt\root: 6
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 849, in cmd_snapshot
+    print(f"\u0441\u043d\u0438\u043c\u043e\u043a {out}: {len(entries)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439 {kinds}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s1.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s1.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s1.json D:\wt\root -> код 1"
+WT FAIL | snapshot с junction/symlink внутри | ожидалось OK, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s1.json D:\wt\root -> код 1
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK |
+  d:\wt\root: 6
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 849, in cmd_snapshot
+    print(f"\u0441\u043d\u0438\u043c\u043e\u043a {out}: {len(entries)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439 {kinds}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s2.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s2.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s2.json D:\wt\root -> код 1"
+WT FAIL | изменение за junction не видно (вне снимка) | ожидалось OK, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s2.json D:\wt\root -> код 1
+
+  d:\wt\root: 6
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 849, in cmd_snapshot
+    print(f"\u0441\u043d\u0438\u043c\u043e\u043a {out}: {len(entries)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439 {kinds}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s3.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s3.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s3.json D:\wt\root -> код 1"
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s3.json D:\wt\root -> код 1
+FAIL
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 805, in cmd_snapshot
+    fail(f"\u043f\u0443\u0442\u044c \u0441\u043d\u0438\u043c\u043a\u0430 \u0441\u0430\u043c \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0441\u0441\u044b\u043b\u043a\u043e\u0439/junction: {rk}")
+  File "D:\crypto_platform\verify_locks.py", line 66, in fail
+    print("FAIL", msg)
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-3: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+FAIL
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 779, in cmd_snapshot
+    fail(f"\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0439 \u043f\u0443\u0442\u044c \u043d\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442: {r}")
+  File "D:\crypto_platform\verify_locks.py", line 66, in fail
+    print("FAIL", msg)
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-11: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+  d:\wt\root: 6
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 844, in cmd_snapshot
+    print(f"  {rk}: {c}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 17-19: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s6.json D:\wt\root --optional=D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s6.json D:\wt\root --optional=D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s6.json D:\wt\root --optional=D:\wt\no_such -> код 1"
+WT FAIL | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s6.json D:\wt\root --optional=D:\wt\no_such -> код 1
+  d:\wt\root: 6
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 849, in cmd_snapshot
+    print(f"\u0441\u043d\u0438\u043c\u043e\u043a {out}: {len(entries)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439 {kinds}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s7.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s7.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s7.json D:\wt\root -> код 1"
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s7.json D:\wt\root -> код 1
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 7
+Traceback (most recent call last):
+  File "D:\crypto_platform\verify_locks.py", line 926, in <module>
+    main(sys.argv)
+  File "D:\crypto_platform\verify_locks.py", line 914, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\crypto_platform\verify_locks.py", line 921, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\crypto_platform\verify_locks.py", line 849, in cmd_snapshot
+    print(f"\u0441\u043d\u0438\u043c\u043e\u043a {out}: {len(entries)} \u0437\u0430\u043f\u0438\u0441\u0435\u0439 {kinds}")
+  File "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-5: character maps to <undefined>
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT SKIP основной снимок: нет snapshot_before.json
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT SKIP реестр: нет reg_before.txt
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK |
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: хеш requirements-py314.lock = 522a64d2b1fc898c8adf6e1205f3d17ad02af76f09b8b6045e4d5b15013614c0, ожидается 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de"
+>> TerminatingError(): "СТОП: хеш requirements-py314.lock = 522a64d2b1fc898c8adf6e1205f3d17ad02af76f09b8b6045e4d5b15013614c0, ожидается 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de"
+>> TerminatingError(): "СТОП: хеш requirements-py314.lock = 522a64d2b1fc898c8adf6e1205f3d17ad02af76f09b8b6045e4d5b15013614c0, ожидается 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de"
+>> TerminatingError(): "СТОП: хеш requirements-py314.lock = 522a64d2b1fc898c8adf6e1205f3d17ad02af76f09b8b6045e4d5b15013614c0, ожидается 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de"
+WT FAIL | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш requirements-py314.lock = 522a64d2b1fc898c8adf6e1205f3d17ad02af76f09b8b6045e4d5b15013614c0, ожидается 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+WINDOWS-ТЕСТЫ: PASS 16, FAIL 4
+**********************
+Windows PowerShell transcript end
+End time: 20261217210350
+**********************
