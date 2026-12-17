@@ -1,0 +1,63 @@
+﻿PowerShell 5.1.26100.34029 Desktop
+блоков: 8
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 0 с
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 0 с
+блок 2: выполнен, строка 'ШАГ 2: OK' в логе: True, 13 с
+блок 3: выполнен, строка 'ШАГ 3: OK' в логе: True, 45 с
+блок 4: выполнен, строка 'ШАГ 4: OK' в логе: True, 20 с
+блок 5: выполнен, строка 'ШАГ 5: OK' в логе: True, 52 с
+блок 6: выполнен, строка 'ШАГ 6: OK' в логе: True, 28 с
+блок 7: выполнен, строка 'ШАГ 7: OK' в логе: True, 16 с
+ОСНОВНОЙ ПРОГОН: ВСЕ ШАГИ OK
+---- Windows-тесты
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK | 
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; dsym: SymbolicLink; fsym: SymbolicLink
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK | 
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK | 
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK | 
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT PASS | основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался | ожидалось OK, получено OK | 
+  ['c:\\users\\runneradmin\\appdata\\local\\programs\\python\\python312', 'd:\\crypto_paper', 'd:\\crypto_paper\\.venv', 'd:\\crypto_paper\\bot', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64'] ['c:\\users\\runneradmin\\appdata\\roaming\\python', 'c:\\users\\runneradmin\\appdata\\roaming\\pip', 'c:\\programdata\\pip', 'c:\\users\\runneradmin\\appdata\\local\\pip', 'c:\\users\\runneradmin\\.npmrc', 'c:\\windows\\py.exe', 'c:\\windows\\pyw.exe', 'c:\\users\\runneradmin\\appdata\\local\\programs\\python\\launcher', 'c:\\npm\\prefix', 'c:\\users\\runneradmin\\appdata\\local\\npm-cache'] ['d:\\crypto_paper\\data']
+WT PASS | основной снимок: состав путей | ожидалось OK, получено OK | 
+WT PASS | junction вместо пакета в node_modules -> npm-tree СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1
+WT PASS | npm-tree после отката | ожидалось OK, получено OK | 
+WT PASS | то же дерево как linux/x64 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1
+    @next\swc-win32-x64-msvc : next-swc.win32-x64-msvc.node
+    @next\safe-image-optimization-win32-x64-msvc : safe-image-optimization-worker.win32-x64-msvc.exe
+    @tailwindcss\oxide-win32-x64-msvc : tailwindcss-oxide.win32-x64-msvc.node
+    lightningcss-win32-x64-msvc : lightningcss.win32-x64-msvc.node
+    @img\sharp-win32-x64 : libvips-42.dll
+WT PASS | Windows-бинарники реально лежат на диске | ожидалось OK, получено OK | 
+  venv: 3.14.11 C:\Users\runneradmin\AppData\Local\Programs\Python\Python314
+  pyvenv.cfg: home = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 | include-system-site-packages = false | version = 3.14.11 | executable = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe | command = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe -m venv D:\crypto_platform\.venv
+WT PASS | лишний файл в site-packages -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | удалён файл из RECORD -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | изменён файл пакета -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | venv-match с другим --base -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1
+WT PASS | реестр сейчас: только разрешённые изменения 3.14 | ожидалось OK, получено OK | 
+WT PASS | PATH пользователя изменён -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | чужая ветка PythonCore\3.13 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | ассоциация .py изменена -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | после отката снова только 3.14 | ожидалось OK, получено OK | 
+  строк RegState: 1; веток 3.14: 1
+  установщик: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | TS: CN=Microsoft Public RSA Time Stamping Authority, OU=nShield TSS ESN:7A00-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+    статус подменённого: HashMismatch
+WT PASS | подменённый байт в установщике -> подпись не Valid | ожидалось СТОП, получено СТОП | СТОП: подпись HashMismatch
+WT PASS | подменённый установщик -> хеш не совпал | ожидалось СТОП, получено СТОП | СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8
+  python.exe: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK | 
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK | 
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = 70e2f127c90e6ed0c0be825754c4696ae2c3ee6b732fb702635b30f241ce79aa, ожидается b28de5aeec9562a9f10725d1f73ccce2620221214b2bc458d42b86adec63dfa4
+WINDOWS-ТЕСТЫ: PASS 37, FAIL 0
