@@ -40,12 +40,22 @@ for ($pass = 1; $pass -le 4; $pass++) {
       $dn = $e.GetValue('DisplayName', $null)
       if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
         $left++
+        Start-Sleep -Seconds 5
         $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn /l*v C:\wt_results\msi_uninstall_${pass}_$($e.PSChildName).log" -Wait -PassThru
         Log "pass $pass uninstall msi: $dn $($e.PSChildName) exit $($pr.ExitCode)"
       }
     }
   }
   if ($left -eq 0) { break }
+  Start-Sleep -Seconds 20
+}
+# Если MSI образа так и не удалились (1601 у документации/заголовков), убираем только их записи
+# Uninstall, чтобы VM выглядела как ПК без 3.14. Это делается ТОЛЬКО на VM и записано в лог.
+foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+  foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
+    $dn = $e.GetValue('DisplayName', $null)
+    if ($dn -and $dn -match '^Python 3\.14') { Log "VM-only: remove leftover uninstall entry $dn $($e.PSChildName)"; Remove-Item -Recurse -Force $e.PSPath }
+  }
 }
 foreach ($k in 'HKLM:\SOFTWARE\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.14', 'HKCU:\Software\Python\PythonCore\3.14') {
   if (Test-Path $k) { Log "remove leftover key $k"; Remove-Item -Recurse -Force $k }
