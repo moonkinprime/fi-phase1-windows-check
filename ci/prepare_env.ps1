@@ -34,7 +34,9 @@ foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKL
 for ($pass = 1; $pass -le 4; $pass++) {
   $left = 0
   foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-    foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
+    # порядок: pip и stdlib раньше ядра (иначе LaunchConditions = 1603), ядро последним
+    $ents = @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue | Sort-Object { $d = $_.GetValue('DisplayName', ''); if ($d -match 'pip') {0} elseif ($d -match 'Standard Library') {1} elseif ($d -match 'Core') {9} else {5} })
+    foreach ($e in $ents) {
       $dn = $e.GetValue('DisplayName', $null)
       if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
         $left++
