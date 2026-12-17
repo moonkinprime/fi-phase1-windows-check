@@ -51,7 +51,7 @@ icacls D:\wt\root\sub\locked.txt /remove:d "$env:USERNAME" | Out-Null
 # 3. Настоящий снимок основного прогона
 if (Test-Path D:\crypto_platform\snapshot_before.json) {
   WT 'основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался' {
-    $r = Py "import json;s=json.load(open(r'D:\crypto_platform\snapshot_before.json'));e=s['entries'];print(e.get(r'd:\crypto_paper\tools\junction_out','?')[:4], e.get(r'd:\crypto_paper\data'), sum(k.startswith(r'd:\crypto_paper\.venv\\') for k in e)>10, r'd:\crypto_paper\bot\live.py' in e, sum(k.startswith(r'd:\crypto_paper\data\\') or k.startswith(r'c:\outside_target') for k in e))"
+    $r = Py "import json;s=json.load(open(r'D:\crypto_platform\snapshot_before.json'));e=s['entries'];print(e.get(r'd:\crypto_paper\tools\junction_out','?')[:4], e.get(r'd:\crypto_paper\data'), sum(k.startswith('d:\\crypto_paper\\.venv\\') for k in e)>10, r'd:\crypto_paper\bot\live.py' in e, sum(k.startswith('d:\\crypto_paper\\data\\') or k.startswith('c:\\outside_target') for k in e))"
     Need ($r -eq 'LINK EXCLUDED True True 0') "получено '$r'" } $false
   WT 'основной снимок: состав путей' { S ("  " + (Py "import json;m=json.load(open(r'D:\crypto_platform\snapshot_before.json'))['meta'];print(m['roots'], m['optional'], m['excludes'])")) } $false
 } else { S 'WT SKIP основной снимок: нет snapshot_before.json' }

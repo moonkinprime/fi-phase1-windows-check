@@ -20,6 +20,28 @@ foreach ($d in "$env:LOCALAPPDATA\Programs\Python\Launcher", "$env:WINDIR") {
   if (Test-Path "$d\py.exe") { Log "py.exe: $d"; Add-Content $env:GITHUB_PATH $d }
 }
 $py = (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Launcher\py.exe","$env:WINDIR\py.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+# На ПК kaneki Python 3.14 нет, а в образе раннера он предустановлен (hostedtoolcache, для всех).
+# Прогон 3 показал: установщик 3.14.11 тогда удаляет чужой 3.14. Убираем его заранее, как на ПК.
+foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall') {
+  foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
+    $dn = $e.GetValue('DisplayName', $null)
+    if ($dn -and $dn -match '^Python 3\.14') {
+      $q = $e.GetValue('QuietUninstallString', $null)
+      if ($q) { Log "uninstall bundle: $dn :: $q"; cmd.exe /c "$q" | Out-Null; Log "  exit $LASTEXITCODE" }
+    }
+  }
+}
+foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+  foreach ($e in @(Get-ChildItem -LiteralPath $u -ErrorAction SilentlyContinue)) {
+    $dn = $e.GetValue('DisplayName', $null)
+    if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
+      Log "uninstall msi: $dn $($e.PSChildName)"; $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn" -Wait -PassThru; Log "  exit $($pr.ExitCode)"
+    }
+  }
+}
+foreach ($k in 'HKLM:\SOFTWARE\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.14', 'HKCU:\Software\Python\PythonCore\3.14') {
+  if (Test-Path $k) { Log "remove leftover key $k"; Remove-Item -Recurse -Force $k }
+}
 Log "py -0p:`n$(& $py -0p | Out-String)"
 Log "py -3.12: $(& $py -3.12 -c 'import sys,platform;print(sys.executable, platform.python_version())')"
 Log "Python314 dir exists before: $(Test-Path "$env:LOCALAPPDATA\Programs\Python\Python314")"

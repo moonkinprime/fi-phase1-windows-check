@@ -222,6 +222,23 @@
   Need ($sig.SignerCertificate.Subject -match '^CN=Python Software Foundation,') "подписант: $($sig.SignerCertificate.Subject)"
   "установщик: $h; подписант $($sig.SignerCertificate.Subject); отпечаток $($sig.SignerCertificate.Thumbprint)" | Log
 
+  # До запуска: никакого Python 3.14 на ПК быть не должно. Проверено на Windows VM: если 3.14.x уже
+  # установлен (любой областью), официальный установщик 3.14.11 его УДАЛЯЕТ/переустанавливает.
+  $py314 = @()
+  foreach ($k in 'HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.14') {
+    if (Test-Path -LiteralPath $k) { $py314 += $k }
+  }
+  foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+    if (Test-Path -LiteralPath $u) {
+      foreach ($e in @(Get-ChildItem -LiteralPath $u)) {
+        $dn = $e.GetValue('DisplayName', $null)
+        if ($dn -and $dn -match '^Python 3\.14') { $py314 += "$($e.Name) = $dn" }
+      }
+    }
+  }
+  Need ($py314.Count -eq 0) "на ПК уже есть Python 3.14: $($py314 -join '; ')"
+  Need (-not (Test-Path -LiteralPath $PYTARGET)) "папка $PYTARGET уже существует"
+
   $argsInst = @('/quiet', '/log', '"D:\crypto_platform\python_install.log"', "TargetDir=`"$PYTARGET`"",
                 'InstallAllUsers=0', 'PrependPath=0', 'AppendPath=0', 'Include_launcher=0', 'InstallLauncherAllUsers=0',
                 'AssociateFiles=0', 'Shortcuts=0', 'Include_test=0', 'Include_doc=0', 'Include_tcltk=0',
