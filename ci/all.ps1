@@ -1,4 +1,4 @@
-# Выполняет блоки INSTALL_CHECK.md по порядку в ОДНОЙ сессии Windows PowerShell 5.1 (как вставка в окно),
+﻿# Выполняет блоки INSTALL_CHECK.md по порядку в ОДНОЙ сессии Windows PowerShell 5.1 (как вставка в окно),
 # затем Windows-тесты. Итоги: C:\wt_results\summary.txt
 $ErrorActionPreference = 'Stop'
 $R = 'C:\wt_results'

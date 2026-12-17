@@ -1,4 +1,4 @@
-# Готовит VM похоже на ПК kaneki. Это НЕ часть проверяемой инструкции.
+﻿# Готовит VM похоже на ПК kaneki. Это НЕ часть проверяемой инструкции.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 New-Item -ItemType Directory -Force C:\wt_results | Out-Null

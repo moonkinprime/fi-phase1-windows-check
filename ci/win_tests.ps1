@@ -1,4 +1,4 @@
-# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
+﻿# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
 $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
 function WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '') {
