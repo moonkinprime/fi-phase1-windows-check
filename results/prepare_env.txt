@@ -1,0 +1,19 @@
+﻿OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+PowerShell: 5.1.26100.34029
+D: есть
+py3.12.10 installer sig: Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+py3.12.10 install exit 0
+py.exe: C:\Windows
+py -0p:
+ -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe
+ -V:3.14          C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+ -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+ -V:3.12          C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe
+ -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+
+py -3.12: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe 3.12.10
+Python314 dir exists before: False
+junction: Junction -> C:\outside_target
+heartbeat: True
+node: v24.18.1 C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe
+npm prefix: C:\npm\prefix
