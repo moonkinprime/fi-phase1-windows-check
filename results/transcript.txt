@@ -1,0 +1,390 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261217212903
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1
+Process ID: 6912
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.34029 Desktop
+блоков: 8
+CHKPY=C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe PYVER=3.14.11 PYTARGET=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+ШАГ 0: OK
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 0 с
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+OK  verify_locks.py  05719e2d315792bb438fec4c6eddff59c5d19302637bf64dd0d61f13c6f50253
+ШАГ 1: OK
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 0 с
+requirements-py314.lock: 34 пакетов, у всех ==версия и sha256; хешей на пакет: {1: 34}
+  по комментариям (справочно, не доказательство): {'any.whl': 27, 'win_amd64.whl': 7}
+package-lock.json: 114 скачиваемых записей, 6 inBundle (внутри архива родителя)
+хосты resolved: {'https://registry.npmjs.org/': 114}
+RESULT locks: OK
+ok  [опубликован] pypi alembic==1.20.1 sha256 9970712cfb81… = alembic-1.20.1-py3-none-any.whl
+ok  [совместим] alembic-1.20.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-doc==0.0.7 sha256 6bc31bbbec6d… = annotated_doc-0.0.7-py3-none-any.whl
+ok  [совместим] annotated_doc-0.0.7-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-types==0.8.0 sha256 f072f4d804ea… = annotated_types-0.8.0-py3-none-any.whl
+ok  [совместим] annotated_types-0.8.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi anyio==4.16.0 sha256 c66ae634e0b8… = anyio-4.16.0-py3-none-any.whl
+ok  [совместим] anyio-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi certifi==2026.11.20 sha256 7422df252437… = certifi-2026.11.20-py3-none-any.whl
+ok  [совместим] certifi-2026.11.20-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi click==8.5.1 sha256 8bb5376d2006… = click-8.5.1-py3-none-any.whl
+ok  [совместим] click-8.5.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi colorama==0.4.6 sha256 4f1d9991f5ac… = colorama-0.4.6-py2.py3-none-any.whl
+ok  [совместим] colorama-0.4.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi fastapi==0.167.0 sha256 22199e232db1… = fastapi-0.167.0-py3-none-any.whl
+ok  [совместим] fastapi-0.167.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi h11==0.16.0 sha256 63cf8bbe7522… = h11-0.16.0-py3-none-any.whl
+ok  [совместим] h11-0.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpcore==1.0.9 sha256 2d400746a406… = httpcore-1.0.9-py3-none-any.whl
+ok  [совместим] httpcore-1.0.9-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpx==0.29.0 sha256 6734dcf742ce… = httpx-0.29.0-py3-none-any.whl
+ok  [совместим] httpx-0.29.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi idna==3.22 sha256 31a31af1332d… = idna-3.22-py3-none-any.whl
+ok  [совместим] idna-3.22-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi iniconfig==2.3.1 sha256 9121e2c1fdb3… = iniconfig-2.3.1-py3-none-any.whl
+ok  [совместим] iniconfig-2.3.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi mako==1.4.3 sha256 723296007c87… = mako-1.4.3-py3-none-any.whl
+ok  [совместим] mako-1.4.3-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi markupsafe==3.0.4 sha256 c1bc67752d5f… = markupsafe-3.0.4-cp314-cp314-win_amd64.whl
+ok  [совместим] markupsafe-3.0.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi numpy==2.5.5 sha256 20145b11776d… = numpy-2.5.5-cp314-cp314-win_amd64.whl
+ok  [совместим] numpy-2.5.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi opentelemetry-api==1.46.1 sha256 d1250d198381… = opentelemetry_api-1.46.1-py3-none-any.whl
+ok  [совместим] opentelemetry_api-1.46.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi packaging==26.4 sha256 81383611a09c… = packaging-26.4-py3-none-any.whl
+ok  [совместим] packaging-26.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pandas==3.1.2 sha256 0849f0025cac… = pandas-3.1.2-cp314-cp314-win_amd64.whl
+ok  [совместим] pandas-3.1.2-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pluggy==1.7.0 sha256 7dd7b0d8832b… = pluggy-1.7.0-py3-none-any.whl
+ok  [совместим] pluggy-1.7.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg==3.3.10 sha256 a0c6910e905c… = psycopg-3.3.10-py3-none-any.whl
+ok  [совместим] psycopg-3.3.10-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg-binary==3.3.10 sha256 9440af15b23e… = psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl
+ok  [совместим] psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pydantic==2.14.4 sha256 653a2ad9f6d8… = pydantic-2.14.4-py3-none-any.whl
+ok  [совместим] pydantic-2.14.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pydantic-core==2.50.5 sha256 887424ba7c21… = pydantic_core-2.50.5-cp314-cp314-win_amd64.whl
+ok  [совместим] pydantic_core-2.50.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pygments==2.21.0 sha256 2363c69b61c4… = pygments-2.21.0-py3-none-any.whl
+ok  [совместим] pygments-2.21.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pytest==9.2.0 sha256 07acdcf88ec1… = pytest-9.2.0-py3-none-any.whl
+ok  [совместим] pytest-9.2.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi python-dateutil==4.0.0 sha256 a5e246f79eb8… = python_dateutil-4.0.0-py3-none-any.whl
+ok  [совместим] python_dateutil-4.0.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi sqlalchemy==2.1.10 sha256 0d02373b0353… = sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl
+ok  [совместим] sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi starlette==1.10.0 sha256 478c0ab3b4ce… = starlette-1.10.0-py3-none-any.whl
+ok  [совместим] starlette-1.10.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-extensions==4.16.0 sha256 481caa481374… = typing_extensions-4.16.0-py3-none-any.whl
+ok  [совместим] typing_extensions-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-inspection==0.4.5 sha256 bc210535442b… = typing_inspection-0.4.5-py3-none-any.whl
+ok  [совместим] typing_inspection-0.4.5-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi tzdata==2026.6 sha256 0a10eec6e13e… = tzdata-2026.6-py2.py3-none-any.whl
+ok  [совместим] tzdata-2026.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi uvicorn==0.56.0 sha256 978b4f27e795… = uvicorn-0.56.0-py3-none-any.whl
+ok  [совместим] uvicorn-0.56.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi websockets==17.4 sha256 70293c25d79d… = websockets-17.4-cp314-cp314-win_amd64.whl
+ok  [совместим] websockets-17.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  npm  @alloc/quick-lru@5.3.0
+ok  npm  @emnapi/runtime@1.11.3
+ok  npm  @img/colour@1.1.0
+ok  npm  @img/sharp-darwin-arm64@0.35.6
+ok  npm  @img/sharp-darwin-x64@0.35.6
+ok  npm  @img/sharp-freebsd-wasm32@0.35.6
+ok  npm  @img/sharp-libvips-darwin-arm64@1.3.5
+ok  npm  @img/sharp-libvips-darwin-x64@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linux-ppc64@1.3.5
+ok  npm  @img/sharp-libvips-linux-riscv64@1.3.5
+ok  npm  @img/sharp-libvips-linux-s390x@1.3.5
+ok  npm  @img/sharp-libvips-linux-x64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-x64@1.3.5
+ok  npm  @img/sharp-linux-arm@0.35.6
+ok  npm  @img/sharp-linux-arm64@0.35.6
+ok  npm  @img/sharp-linux-ppc64@0.35.6
+ok  npm  @img/sharp-linux-riscv64@0.35.6
+ok  npm  @img/sharp-linux-s390x@0.35.6
+ok  npm  @img/sharp-linux-x64@0.35.6
+ok  npm  @img/sharp-linuxmusl-arm64@0.35.6
+ok  npm  @img/sharp-linuxmusl-x64@0.35.6
+ok  npm  @img/sharp-wasm32@0.35.6
+ok  npm  @img/sharp-webcontainers-wasm32@0.35.6
+ok  npm  @img/sharp-win32-arm64@0.35.6
+ok  npm  @img/sharp-win32-ia32@0.35.6
+ok  npm  @img/sharp-win32-x64@0.35.6
+ok  npm  @jridgewell/gen-mapping@0.3.13
+ok  npm  @jridgewell/remapping@2.3.5
+ok  npm  @jridgewell/resolve-uri@3.1.3
+ok  npm  @jridgewell/sourcemap-codec@1.6.0
+ok  npm  @jridgewell/trace-mapping@0.3.31
+ok  npm  @next/env@16.5.2
+ok  npm  @next/safe-image-optimization@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-arm64@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-x64@0.0.5
+ok  npm  @next/safe-image-optimization-freebsd-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-webcontainers-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+ok  npm  @next/safe-image-optimization-win32-x64-msvc@0.0.5
+ok  npm  @next/swc-darwin-arm64@16.5.2
+ok  npm  @next/swc-darwin-x64@16.5.2
+ok  npm  @next/swc-linux-arm64-gnu@16.5.2
+ok  npm  @next/swc-linux-arm64-musl@16.5.2
+ok  npm  @next/swc-linux-x64-gnu@16.5.2
+ok  npm  @next/swc-linux-x64-musl@16.5.2
+ok  npm  @next/swc-win32-arm64-msvc@16.5.2
+ok  npm  @next/swc-win32-x64-msvc@16.5.2
+ok  npm  @swc/helpers@0.5.24
+ok  npm  @tailwindcss/node@4.3.5
+ok  npm  @tailwindcss/oxide@4.3.5
+ok  npm  @tailwindcss/oxide-android-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-x64@4.3.5
+ok  npm  @tailwindcss/oxide-freebsd-x64@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-wasm32-wasi@4.3.5
+ok  npm  @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+ok  npm  @tailwindcss/oxide-win32-x64-msvc@4.3.5
+ok  npm  @tailwindcss/postcss@4.3.5
+ok  npm  @types/node@24.19.4
+ok  npm  @types/react@19.3.3
+ok  npm  @types/react-dom@19.3.0
+ok  npm  baseline-browser-mapping@2.11.43
+ok  npm  caniuse-lite@1.0.30001832
+ok  npm  client-only@0.0.1
+ok  npm  csstype@3.2.4
+ok  npm  detect-libc@2.1.2
+ok  npm  enhanced-resolve@5.27.2
+ok  npm  fancy-canvas@2.1.0
+ok  npm  graceful-fs@4.2.12
+ok  npm  jiti@2.7.0
+ok  npm  lightningcss@1.33.0
+ok  npm  lightningcss-android-arm64@1.33.0
+ok  npm  lightningcss-darwin-arm64@1.33.0
+ok  npm  lightningcss-darwin-x64@1.33.0
+ok  npm  lightningcss-freebsd-x64@1.33.0
+ok  npm  lightningcss-linux-arm-gnueabihf@1.33.0
+ok  npm  lightningcss-linux-arm64-gnu@1.33.0
+ok  npm  lightningcss-linux-arm64-musl@1.33.0
+ok  npm  lightningcss-linux-x64-gnu@1.33.0
+ok  npm  lightningcss-linux-x64-musl@1.33.0
+ok  npm  lightningcss-win32-arm64-msvc@1.33.0
+ok  npm  lightningcss-win32-x64-msvc@1.33.0
+ok  npm  lightweight-charts@5.4.0
+ok  npm  magic-string@1.4.5
+ok  npm  nanoid@3.3.20
+ok  npm  next@16.5.2
+ok  npm  postcss@8.5.23
+ok  npm  picocolors@1.1.1
+ok  npm  postcss@8.5.34
+ok  npm  react@19.3.1
+ok  npm  react-dom@19.3.1
+ok  npm  scheduler@0.28.0
+ok  npm  semver@7.8.6
+ok  npm  sharp@0.35.6
+ok  npm  source-map-js@1.3.0
+ok  npm  styled-jsx@5.1.6
+ok  npm  tailwindcss@4.3.5
+ok  npm  tapable@2.3.6
+ok  npm  tslib@2.9.1
+ok  npm  typescript@6.0.3
+ok  npm  undici-types@7.24.6
+RESULT registry: OK
+ШАГ 2: OK
+блок 2: выполнен, строка 'ШАГ 2: OK' в логе: True, 21 с
+  обязательный путь: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312
+  обязательный путь: D:\crypto_paper
+  обязательный путь: D:\crypto_paper\.venv
+  обязательный путь: D:\crypto_paper\bot
+  обязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\runneradmin\AppData\Roaming\Python
+  необязательный путь: C:\Users\runneradmin\AppData\Roaming\pip
+  необязательный путь: C:\ProgramData\pip
+  необязательный путь: C:\Users\runneradmin\AppData\Local\pip
+  необязательный путь: C:\Users\runneradmin\.npmrc
+  необязательный путь: C:\Windows\py.exe
+  необязательный путь: C:\Windows\pyw.exe
+  необязательный путь: C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher
+  необязательный путь: C:\npm\prefix
+  необязательный путь: C:\Users\runneradmin\AppData\Local\npm-cache
+  c:\users\runneradmin\appdata\local\programs\python\python312: 4209
+  d:\crypto_paper: 978
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 2450
+  c:\users\runneradmin\appdata\roaming\python: нет (необязательный)
+  c:\users\runneradmin\appdata\roaming\pip: нет (необязательный)
+  c:\programdata\pip: нет (необязательный)
+  c:\users\runneradmin\appdata\local\pip: нет (необязательный)
+  c:\users\runneradmin\.npmrc: нет (необязательный)
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\runneradmin\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\npm\prefix: 18555
+  c:\users\runneradmin\appdata\local\npm-cache: нет (необязательный)
+снимок snapshot_before.json: 26201 записей {'DIR': 3546, 'F': 22646, 'EXCLUDED': 1, 'LINK': 1, 'MISSING': 7}
+RESULT snapshot: OK
+ШАГ 3: OK
+блок 3: выполнен, строка 'ШАГ 3: OK' в логе: True, 152 с
+установщик: 6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae; подписант CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US; отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5
+PS>TerminatingError(): "СТОП: на ПК уже есть Python 3.14: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit); HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)"
+>> TerminatingError(): "СТОП: на ПК уже есть Python 3.14: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit); HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)"
+>> TerminatingError(): "СТОП: на ПК уже есть Python 3.14: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit); HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)"
+блок 4: СТОП: СТОП: на ПК уже есть Python 3.14: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit); HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+warn
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK |
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+PS>TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+>> TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK |
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; dsym: SymbolicLink; fsym: SymbolicLink
+  d:\wt\root: 6
+снимок D:\wt\snaps\s1.json: 6 записей {'DIR': 2, 'LINK': 3, 'F': 1}
+RESULT snapshot: OK
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK |
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK |
+  d:\wt\root: 6
+снимок D:\wt\snaps\s2.json: 6 записей {'DIR': 2, 'LINK': 3, 'F': 1}
+RESULT snapshot: OK
+сравнено 6 / 6 записей
+RESULT diff: OK
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK |
+
+  d:\wt\root: 6
+снимок D:\wt\snaps\s3.json: 6 записей {'DIR': 2, 'LINK': 3, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\j  [LINK \\?\D:\wt\outside -> LINK \\?\D:\wt\outside2]
+сравнено 6 / 6 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+FAIL путь снимка сам является ссылкой/junction: d:\wt\root\j
+снимок D:\wt\snaps\s4.json: 1 записей {'LINK': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+FAIL обязательный путь не существует: d:\wt\no_such
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+  d:\wt\root: 6
+  d:\wt\no_such: нет (необязательный)
+снимок D:\wt\snaps\s6.json: 7 записей {'DIR': 2, 'LINK': 3, 'F': 1, 'MISSING': 1}
+RESULT snapshot: OK
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK |
+  d:\wt\root: 6
+снимок D:\wt\snaps\s7.json: 6 записей {'DIR': 2, 'LINK': 3, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\sub\f.txt  [F 3 12862f6e181922c4b652768cf8d4128626b83631b1990e9b8df54be2b725bc5d -> F 6 b06266ec5be7fdae34ed7a2e671045bb4080d7236a5fd9c3ea2f533a83558af1]
+сравнено 6 / 6 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 7
+снимок D:\wt\snaps\s8.json: 7 записей {'DIR': 2, 'LINK': 3, 'F': 1, 'UNREADABLE': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT PASS | основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался | ожидалось OK, получено OK |
+  ['c:\\users\\runneradmin\\appdata\\local\\programs\\python\\python312', 'd:\\crypto_paper', 'd:\\crypto_paper\\.venv', 'd:\\crypto_paper\\bot', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64'] ['c:\\users\\runneradmin\\appdata\\roaming\\python', 'c:\\users\\runneradmin\\appdata\\roaming\\pip', 'c:\\programdata\\pip', 'c:\\users\\runneradmin\\appdata\\local\\pip', 'c:\\users\\runneradmin\\.npmrc', 'c:\\windows\\py.exe', 'c:\\windows\\pyw.exe', 'c:\\users\\runneradmin\\appdata\\local\\programs\\python\\launcher', 'c:\\npm\\prefix', 'c:\\users\\runneradmin\\appdata\\local\\npm-cache'] ['d:\\crypto_paper\\data']
+WT PASS | основной снимок: состав путей | ожидалось OK, получено OK |
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT PASS | реестр сейчас: только разрешённые изменения 3.14 | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | PATH пользователя изменён -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | чужая ветка PythonCore\3.13 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | ассоциация .py изменена -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | после отката снова только 3.14 | ожидалось OK, получено OK |
+  строк RegState: 1; веток 3.14: 0
+  установщик: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | TS: CN=Microsoft Public RSA Time Stamping Authority, OU=nShield TSS ESN:7A00-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+    статус подменённого: HashMismatch
+PS>TerminatingError(): "СТОП: подпись HashMismatch"
+>> TerminatingError(): "СТОП: подпись HashMismatch"
+WT PASS | подменённый байт в установщике -> подпись не Valid | ожидалось СТОП, получено СТОП | СТОП: подпись HashMismatch
+PS>TerminatingError(): "СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8"
+>> TerminatingError(): "СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8"
+WT PASS | подменённый установщик -> хеш не совпал | ожидалось СТОП, получено СТОП | СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8
+PS>TerminatingError(Get-AuthenticodeSignature): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: File C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe was not found."
+>> TerminatingError(Get-AuthenticodeSignature): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: File C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe was not found."
+win_tests упал: File C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe was not found.
+**********************
+Windows PowerShell transcript end
+End time: 20261217213202
+**********************
