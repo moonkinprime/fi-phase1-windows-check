@@ -122,8 +122,10 @@ if (Test-Path D:\crypto_platform\python-3.14.11-amd64.exe) {
   $fs = [IO.File]::Open('D:\wt\tampered.exe', 'Open', 'ReadWrite'); $fs.Seek(1024, 'Begin') | Out-Null; $fs.WriteByte(0x5A); $fs.Close()
   WT 'подменённый байт в установщике -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; Need ($t.Status -eq 'Valid') "подпись $($t.Status)" } $true
   WT 'подменённый установщик -> хеш не совпал' { $h = (Get-FileHash D:\wt\tampered.exe).Hash.ToLower(); Need ($h -eq '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') "хеш $h" } $true
-  $ps = Get-AuthenticodeSignature $PYEXE
-  S "  python.exe: $($ps.Status) | $($ps.SignerCertificate.Subject)"
+  if (Test-Path -LiteralPath $PYEXE) {
+    $ps = Get-AuthenticodeSignature $PYEXE
+    S "  python.exe: $($ps.Status) | $($ps.SignerCertificate.Subject)"
+  } else { S 'WT SKIP python.exe 3.14: не установлен' }
 }
 WT 'py -3.12 после установки: тот же 3.12.10' { $x = RunOne py -3.12 -I -c "import sys,platform;print(platform.python_version(), sys.executable)"; Need ($x -eq "3.12.10 $CHKPY") "получено '$x'" } $false
 WT 'python3.14 не в PATH' { Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) 'есть в PATH' } $false
