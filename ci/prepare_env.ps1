@@ -38,7 +38,7 @@ for ($pass = 1; $pass -le 4; $pass++) {
       $dn = $e.GetValue('DisplayName', $null)
       if ($dn -and $dn -match '^Python 3\.14' -and $e.PSChildName -match '^\{') {
         $left++
-        $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn /l*v C:\wt_results\msi_uninstall_$pass_$($e.PSChildName).log" -Wait -PassThru
+        $pr = Start-Process msiexec.exe -ArgumentList "/x $($e.PSChildName) /qn /l*v C:\wt_results\msi_uninstall_${pass}_$($e.PSChildName).log" -Wait -PassThru
         Log "pass $pass uninstall msi: $dn $($e.PSChildName) exit $($pr.ExitCode)"
       }
     }
