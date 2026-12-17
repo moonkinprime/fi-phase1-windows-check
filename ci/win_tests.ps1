@@ -1,0 +1,139 @@
+# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
+$ErrorActionPreference = 'Stop'
+$VL = 'D:\crypto_platform\verify_locks.py'
+function WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '') {
+  $threw = $false; $msg = ''
+  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_" }
+  $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*")
+  $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
+  S ("WT {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m)
+}
+function Py($code) { RunOne $CHKPY -I -B -c $code }
+S "---- Windows-тесты"
+if (-not (Get-Command Run -ErrorAction SilentlyContinue)) { S "WT SKIP все: шаг 0 не выполнился"; return }
+
+# 1. Invoke-Checked на настоящих Windows-программах
+WT 'cmd /c exit 3 -> СТОП' { Run cmd.exe /c exit 3 } $true 'код 3'
+WT 'stderr при коде 0 -> не СТОП' { Run cmd.exe /c "echo warn 1>&2" } $false
+WT 'py -3.99 (нет такой версии) -> СТОП' { Run py -3.99 -c pass } $true
+WT 'npm.cmd ls несуществующего пакета -> СТОП' { Push-Location D:\crypto_platform; try { Run npm.cmd ls no-such-package-xyz } finally { Pop-Location } } $true
+WT 'старый LASTEXITCODE=0 не маскирует ошибку' { $global:LASTEXITCODE = 0; Run cmd.exe /c exit 7 } $true 'код 7'
+WT 'RunOne берёт последнюю строку' { $x = RunOne cmd.exe /c "echo a& echo  b "; Need ($x -eq 'b') "получено '$x'" } $false
+WT 'псевдоним вместо программы -> СТОП' { Set-Alias npmx npm.cmd -Scope Global; Run npmx --version } $true
+WT 'несуществующая программа -> СТОП' { Run no-such-program-xyz.exe } $true
+
+# 2. Снимок: настоящие junction, symlink, обязательные/необязательные пути, нечитаемый файл
+Remove-Item -Recurse -Force D:\wt -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force D:\wt\root\sub, D:\wt\outside, D:\wt\outside2, D:\wt\snaps | Out-Null
+Set-Content D:\wt\root\sub\f.txt 'f'; Set-Content D:\wt\outside\x.txt 'x'; Set-Content D:\wt\outside2\y.txt 'y'
+cmd /c mklink /J D:\wt\root\j D:\wt\outside | Out-Null
+cmd /c mklink /D D:\wt\root\dsym D:\wt\outside | Out-Null
+cmd /c mklink D:\wt\root\fsym.txt D:\wt\outside\x.txt | Out-Null
+S "  junction: $((Get-Item D:\wt\root\j).LinkType); dsym: $((Get-Item D:\wt\root\dsym).LinkType); fsym: $((Get-Item D:\wt\root\fsym.txt).LinkType)"
+WT 'snapshot с junction/symlink внутри' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s1.json D:\wt\root } $false
+WT 'junction/symlink записаны как LINK, внутрь не пройдено' {
+  $r = Py "import json;e=json.load(open(r'D:\wt\snaps\s1.json'))['entries'];print(e.get(r'd:\wt\root\j','?')[:4], e.get(r'd:\wt\root\dsym','?')[:4], e.get(r'd:\wt\root\fsym.txt','?')[:4], sum(1 for k in e if k.startswith(r'd:\wt\root\j\\') or k.startswith(r'd:\wt\outside')))"
+  Need ($r -eq 'LINK LINK LINK 0') "получено '$r'" } $false
+Set-Content D:\wt\outside\x.txt 'changed'
+WT 'изменение за junction не видно (вне снимка)' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s2.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s2.json } $false
+cmd /c rmdir D:\wt\root\j; cmd /c mklink /J D:\wt\root\j D:\wt\outside2 | Out-Null
+WT 'цель junction изменена -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s3.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json } $true
+WT 'путь снимка сам junction -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s4.json D:\wt\root\j } $true
+WT 'обязательный путь отсутствует -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such } $true
+WT 'необязательный путь отсутствует -> не СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s6.json D:\wt\root '--optional=D:\wt\no_such' } $false
+Set-Content D:\wt\root\sub\f.txt 'evil'
+WT 'изменён файл -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s7.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json } $true
+Set-Content D:\wt\root\sub\locked.txt 'l'
+icacls D:\wt\root\sub\locked.txt /deny "$($env:USERNAME):(R)" | Out-Null
+WT 'нечитаемый файл -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s8.json D:\wt\root } $true
+icacls D:\wt\root\sub\locked.txt /remove:d "$env:USERNAME" | Out-Null
+
+# 3. Настоящий снимок основного прогона
+if (Test-Path D:\crypto_platform\snapshot_before.json) {
+  WT 'основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался' {
+    $r = Py "import json;s=json.load(open(r'D:\crypto_platform\snapshot_before.json'));e=s['entries'];print(e.get(r'd:\crypto_paper\tools\junction_out','?')[:4], e.get(r'd:\crypto_paper\data'), sum(k.startswith(r'd:\crypto_paper\.venv\\') for k in e)>10, r'd:\crypto_paper\bot\live.py' in e, sum(k.startswith(r'd:\crypto_paper\data\\') or k.startswith(r'c:\outside_target') for k in e))"
+    Need ($r -eq 'LINK EXCLUDED True True 0') "получено '$r'" } $false
+  WT 'основной снимок: состав путей' { S ("  " + (Py "import json;m=json.load(open(r'D:\crypto_platform\snapshot_before.json'))['meta'];print(m['roots'], m['optional'], m['excludes'])")) } $false
+} else { S 'WT SKIP основной снимок: нет snapshot_before.json' }
+
+# 4. npm на Windows
+if (Test-Path D:\crypto_platform\node_modules\react) {
+  Push-Location D:\crypto_platform
+  try {
+    Rename-Item node_modules\react react_real
+    cmd /c mklink /J node_modules\react D:\crypto_platform\node_modules\react_real | Out-Null
+    WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 } $true 'ссылка'
+    cmd /c rmdir node_modules\react; Rename-Item node_modules\react_real react
+    WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 '--require=@next/swc-win32-x64-msvc' } $false
+    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 } $true
+    WT 'Windows-бинарники реально лежат на диске' {
+      foreach ($p in '@next\swc-win32-x64-msvc', '@next\safe-image-optimization-win32-x64-msvc', '@tailwindcss\oxide-win32-x64-msvc', 'lightningcss-win32-x64-msvc', '@img\sharp-win32-x64') {
+        $f = @(Get-ChildItem -Recurse -File "node_modules\$p" -Include *.node, *.dll)
+        Need ($f.Count -ge 1) "нет .node/.dll в $p"; S "    $p : $($f[0].Name)" } } $false
+  } finally { Pop-Location }
+} else { S 'WT SKIP npm: node_modules нет' }
+
+# 5. venv-match на Windows
+if (Test-Path D:\crypto_platform\.venv\Scripts\python.exe) {
+  Push-Location D:\crypto_platform
+  try {
+    $vpy = (Resolve-Path .\.venv\Scripts\python.exe).Path
+    S ("  venv: " + (RunOne $vpy -I -B -c "import sys;print(sys.version.split()[0], sys.base_prefix)"))
+    S ("  pyvenv.cfg: " + ((Get-Content .\.venv\pyvenv.cfg) -join ' | '))
+    $sp = '.\.venv\Lib\site-packages'
+    Set-Content "$sp\evil.py" 'x'
+    WT 'лишний файл в site-packages -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'лишний файл'
+    Remove-Item "$sp\evil.py"
+    Rename-Item "$sp\idna\codec.py" codec.py.bak
+    WT 'удалён файл из RECORD -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'отсутствует'
+    Rename-Item "$sp\idna\codec.py.bak" codec.py
+    Add-Content "$sp\idna\core.py" '# tampered'
+    WT 'изменён файл пакета -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'RECORD'
+    WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true
+  } finally { Pop-Location }
+} else { S 'WT SKIP venv: нет .venv' }
+
+# 6. Реестр/PATH: RegState + Compare-Lines на настоящем реестре
+if (Test-Path D:\crypto_platform\reg_before.txt) {
+  $before = Get-Content -Encoding UTF8 D:\crypto_platform\reg_before.txt
+  WT 'реестр сейчас: только разрешённые изменения 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
+  $oldPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+  [Environment]::SetEnvironmentVariable('Path', "$oldPath;C:\evil", 'User')
+  WT 'PATH пользователя изменён -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  [Environment]::SetEnvironmentVariable('Path', $oldPath, 'User')
+  New-Item -Force 'HKCU:\Software\Python\PythonCore\3.13' | Out-Null
+  WT 'чужая ветка PythonCore\3.13 -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  Remove-Item -Recurse 'HKCU:\Software\Python\PythonCore\3.13'
+  $hadPy = Test-Path 'HKCU:\Software\Classes\.py'
+  $oldDef = if ($hadPy) { (Get-Item 'HKCU:\Software\Classes\.py').GetValue('') } else { $null }
+  if (-not $hadPy) { New-Item -Force 'HKCU:\Software\Classes\.py' | Out-Null }
+  Set-Item 'HKCU:\Software\Classes\.py' -Value 'Evil.File'
+  WT 'ассоциация .py изменена -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  if ($hadPy) { if ($null -ne $oldDef) { Set-Item 'HKCU:\Software\Classes\.py' -Value $oldDef } else { (Get-Item 'HKCU:\Software\Classes\.py').OpenSubKey('', $true) | Out-Null; Remove-ItemProperty 'HKCU:\Software\Classes\.py' -Name '(default)' -ErrorAction SilentlyContinue } } else { Remove-Item -Recurse 'HKCU:\Software\Classes\.py' }
+  WT 'после отката снова только 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
+  S "  строк RegState: $(@(RegState).Count); веток 3.14: $(@(RegState | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
+} else { S 'WT SKIP реестр: нет reg_before.txt' }
+
+# 7. Подписи: установщик и python.exe
+if (Test-Path D:\crypto_platform\python-3.14.11-amd64.exe) {
+  $sig = Get-AuthenticodeSignature D:\crypto_platform\python-3.14.11-amd64.exe
+  S "  установщик: $($sig.Status) | $($sig.SignerCertificate.Subject) | $($sig.SignerCertificate.Thumbprint) | TS: $($sig.TimeStamperCertificate.Subject)"
+  Copy-Item D:\crypto_platform\python-3.14.11-amd64.exe D:\wt\tampered.exe
+  $fs = [IO.File]::Open('D:\wt\tampered.exe', 'Open', 'ReadWrite'); $fs.Seek(1024, 'Begin') | Out-Null; $fs.WriteByte(0x5A); $fs.Close()
+  WT 'подменённый байт в установщике -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; Need ($t.Status -eq 'Valid') "подпись $($t.Status)" } $true
+  WT 'подменённый установщик -> хеш не совпал' { $h = (Get-FileHash D:\wt\tampered.exe).Hash.ToLower(); Need ($h -eq '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') "хеш $h" } $true
+  $ps = Get-AuthenticodeSignature $PYEXE
+  S "  python.exe: $($ps.Status) | $($ps.SignerCertificate.Subject)"
+}
+WT 'py -3.12 после установки: тот же 3.12.10' { $x = RunOne py -3.12 -I -c "import sys,platform;print(platform.python_version(), sys.executable)"; Need ($x -eq "3.12.10 $CHKPY") "получено '$x'" } $false
+WT 'python3.14 не в PATH' { Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) 'есть в PATH' } $false
+
+# 8. Подменённый файл ловится шагом 1
+New-Item -ItemType Directory -Force D:\wt\cp2 | Out-Null
+Copy-Item D:\crypto_platform\requirements-py314.lock, D:\crypto_platform\package.json, D:\crypto_platform\package-lock.json, D:\crypto_platform\verify_locks.py D:\wt\cp2\
+Add-Content D:\wt\cp2\verify_locks.py '# x'
+Push-Location D:\wt\cp2
+WT 'шаг 1 с изменённым verify_locks.py -> СТОП на хеше' { Invoke-Expression $blocks[1] } $true 'хеш verify_locks.py'
+Pop-Location
+$n = @(Select-String -Path "$R\summary.txt" -Pattern '^WT PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^WT FAIL').Count
+S "WINDOWS-ТЕСТЫ: PASS $n, FAIL $f"

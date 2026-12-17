@@ -1,0 +1,46 @@
+name: windows-check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['payload/**', 'ci/**', '.github/workflows/**']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.x'
+      - name: Environment like kaneki's PC (NOT part of the instruction)
+        run: .\ci\prepare_env.ps1
+      - name: Run INSTALL_CHECK blocks + Windows tests in Windows PowerShell 5.1
+        run: |
+          $PSVersionTable | Out-String | Write-Host
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1
+          if ($LASTEXITCODE -ne 0) { Write-Host "all.ps1 exit $LASTEXITCODE" }
+      - name: Push results
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$env:RUNNER_TEMP\results"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item -Force -ErrorAction SilentlyContinue C:\wt_results\* $out
+          Get-ChildItem D:\crypto_platform -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.txt','.log','.json' -and $_.Name -notlike 'snapshot_*.json' -and $_.Name -ne 'package.json' -and $_.Name -ne 'package-lock.json' -and $_.Length -lt 20MB } | Copy-Item -Destination $out
+          Get-ChildItem D:\crypto_platform\npm-logs -File -ErrorAction SilentlyContinue | Copy-Item -Destination $out
+          git config user.name "windows-check"
+          git config user.email "windows-check@users.noreply.github.com"
+          $br = "results-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          git checkout --orphan $br
+          git rm -rf --cached . | Out-Null
+          New-Item -ItemType Directory -Force results | Out-Null
+          Copy-Item -Force "$out\*" results\
+          git add results
+          git commit -m "results $br" | Out-Null
+          git push origin "HEAD:refs/heads/$br"
