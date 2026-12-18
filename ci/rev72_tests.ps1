@@ -21,7 +21,9 @@ Invoke-Expression ((Cut72 $b71[0] '  function global:Find-Python314 {' "`n  # Е
 Invoke-Expression ((Cut72 $b71[0] '  function global:Assert-NetEnv {' '  function global:Assert-Signed(').Replace('global:Assert-NetEnv', 'global:Assert-NetEnv_r71'))
 
 # ======== Пункт 2. Ранняя проверка -NoProfile (дочерние окна powershell.exe) ========
-$guard = $b72[0].Substring(0, $b72[0].IndexOf("`n  & {`n") + 1) -replace [regex]::Escape('D:\crypto_platform'), 'D:\wt\a72'
+$gm = [regex]::Match($b72[0], '\r?\n  & \{\r?\n')   # начало вложенного блока (концы строк файла на Windows могут быть CRLF)
+if (-not $gm.Success) { throw 'в шаге 0 нет вложенного блока «  & {»' }
+$guard = $b72[0].Substring(0, $gm.Index + $gm.Length) -replace [regex]::Escape('D:\crypto_platform'), 'D:\wt\a72'
 WT 'A0 в шаге 0 до проверки окна нет ни одной команды (только операторы и .NET); проверка до Set-Location/Get-Date/LogW' {
   $tk = $null; $pe = $null
   $ast = [System.Management.Automation.Language.Parser]::ParseInput($guard + "  }`n}", [ref]$tk, [ref]$pe)
@@ -122,7 +124,7 @@ function DenyReg72([Microsoft.Win32.RegistryKey]$hive, [string]$sub, [bool]$on) 
 }
 function Errs72($f, [string]$prefix) { @($f | Where-Object { $_.StartsWith($prefix) -and $_ -like '*проверить не удалось*' }) }
 function FindStop72([string]$prefix, [string]$what) {
-  $f = @(Find-Python314); $e = Errs72 $f $prefix
+  $f = @(Find-Python314); $e = @(Errs72 $f $prefix)
   S "    находок $($f.Count); «проверить не удалось» по ${what}: $($e.Count) $(@($e | Select-Object -First 1) -join '')"
   Need ($e.Count -ge 1) "нет находки «проверить не удалось» для $what"
   throw "СТОП (Find-Python314): $($e[0])"
@@ -286,12 +288,19 @@ if ($ADM) {
   try { if ($cpolNew) { New-Item -Force $CPOL | Out-Null }; New-ItemProperty -LiteralPath $CPOL -Name ProxyEnable -PropertyType DWord -Value 1 -Force | Out-Null
     WT 'X11 ProxyEnable=1 в политике пользователя (HKCU\...\Policies) -> СТОП' { Assert-NetEnv } $true 'Policies' 'R72'
   } finally { Remove-ItemProperty -LiteralPath $CPOL -Name ProxyEnable -ErrorAction SilentlyContinue; if ($cpolNew) { Remove-Item -Force $CPOL -ErrorAction SilentlyContinue } }
+  $WLIS = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings'
   $wh0 = (Get-ItemProperty -LiteralPath "$LIS\Connections" -Name WinHttpSettings -ErrorAction SilentlyContinue).WinHttpSettings
+  $whw0 = (Get-ItemProperty -LiteralPath "$WLIS\Connections" -Name WinHttpSettings -ErrorAction SilentlyContinue).WinHttpSettings   # netsh пишет и в 32-битную ветку
+  S "    WinHttpSettings до: 64-бит $(if ($wh0) { $wh0[8] } else { 'нет' }), 32-бит $(if ($whw0) { $whw0[8] } else { 'нет' })"
   try {
     $o = (netsh.exe winhttp set proxy 127.0.0.1:9 2>&1) -join ' '; S "    netsh winhttp set proxy: $o"
     WT 'X12 прокси WinHTTP (netsh winhttp set proxy, администратор) -> СТОП' { Assert-NetEnv } $true 'WinHTTP' 'R72'
   } finally {
-    if ($wh0) { New-ItemProperty -LiteralPath "$LIS\Connections" -Name WinHttpSettings -PropertyType Binary -Value ([byte[]]$wh0) -Force | Out-Null } else { netsh.exe winhttp reset proxy | Out-Null }
+    netsh.exe winhttp reset proxy | Out-Null
+    foreach ($x in @(@("$LIS\Connections", $wh0), @("$WLIS\Connections", $whw0))) {
+      if ($x[1]) { New-ItemProperty -LiteralPath $x[0] -Name WinHttpSettings -PropertyType Binary -Value ([byte[]]$x[1]) -Force | Out-Null }
+      elseif (Test-Path -LiteralPath $x[0]) { Remove-ItemProperty -LiteralPath $x[0] -Name WinHttpSettings -ErrorAction SilentlyContinue }
+    }
     S "    WinHTTP после отката: $((netsh.exe winhttp show proxy) -join ' ' -replace '\s+', ' ')"
   }
 }

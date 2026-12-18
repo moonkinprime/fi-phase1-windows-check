@@ -15,7 +15,7 @@ function Between([string]$text, [string]$from, [string]$to) {
   return $text.Substring($i, $j - $i)
 }
 $allTxt = [IO.File]::ReadAllText("$PSScriptRoot\all.ps1")
-$loop = (Between $allTxt '# >>> TESTFILES72' '# <<< TESTFILES72').Replace('$PSScriptRoot', "'$PSScriptRoot'")
+$loop = (Between $allTxt '# >>> TESTFILES72' '# <<< TESTFILES72').Replace('$PSScriptRoot', $PSScriptRoot)   # путь подставлен текстом (внутри "...")
 $wtTxt = [IO.File]::ReadAllText("$PSScriptRoot\win_tests.ps1")
 Invoke-Expression (Between $wtTxt 'function global:WT(' 'function Py(')
 function global:Need($cond, $msg) { if (-not $cond) { throw "СТОП: $msg" } }   # та же, что в инструкции
