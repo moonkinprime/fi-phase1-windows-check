@@ -1,0 +1,60 @@
+OS Microsoft Windows Server 2025 Datacenter 10.0.26100 PS 5.1.26100.34029
+whoami: runnervm8z2it\runneradmin; admin: True
+---- env npm/pip/node/proxy
+  npm_config_prefix=C:\npm\prefix
+  [User] NPM_CONFIG_PREFIX = 
+  [User] npm_config_prefix = 
+  [User] PIP_NO_INPUT = 
+  [Machine] NPM_CONFIG_PREFIX = C:\npm\prefix
+  [Machine] npm_config_prefix = C:\npm\prefix
+  [Machine] PIP_NO_INPUT = 
+node: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe v24.18.1
+node.exe sha256: ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+node sig: Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | 285AE8801AFDD52B8F7B9B6436B50052911AF7C2
+npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd (all: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd; C:\Program Files\nodejs\npm.cmd)
+npm dir: C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm; builtin npmrc exists: False
+npm config ls:
+; "global" config from C:\npm\prefix\etc\npmrc
+
+cache = "C:\\npm\\cache"
+
+; "env" config from environment
+
+prefix = "C:\\npm\\prefix"
+
+; node bin location = C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe
+; node version = v24.18.1
+; npm local prefix = D:\a\fi-phase1-windows-check\fi-phase1-windows-check
+; npm version = 11.16.0
+; cwd = D:\a\fi-phase1-windows-check\fi-phase1-windows-check
+; HOME = C:\Users\runneradmin
+; Run `npm config ls -l` to show all defaults.
+
+py for verify: C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+npm-self: 
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+FAIL отпечаток npm 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 не равен ожидаемому 
+aa3966e7bf1c7ff9c59872471b02057cbd8675b22dadb51229a34250caabf3c2 (файлы npm отличаются от опубликованного npm 11.16.0)
+RESULT npm-self: FAIL (1)
+
+
+
+---- WindowsInstaller COM ProductsEx
+  ctx 3: total 0
+  ctx 4 ERROR: Type mismatch. (Exception from HRESULT: 0x80020005 (DISP_E_TYPEMISMATCH)) | Exception calling "InvokeMember" with "5" argument(s): "Type mismatch. (Exception from HRESULT: 0x80020005 (DISP_E_TYPEMISMATCH))"
+---- Appx
+  0 packages
+---- Package Cache
+  C:\ProgramData\Package Cache\{3968C13D-E58F-4C93-8FB3-763209B88B88}v3.15.3150.0: core.msi
+  C:\ProgramData\Package Cache\{9D09C9EF-A57C-422A-B79A-CC922079653A}v3.12.10150.0: core.msi
+  C:\ProgramData\Package Cache\{A785CE7C-D7B0-441D-9E02-26364E96B27C}v3.13.17150.0: core.msi
+  C:\ProgramData\Package Cache\{B074012B-9B85-4049-BA01-A58A8C4C2236}v3.11.9150.0: core.msi
+  C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0: core.msi
+---- py -0p
+ -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe
+ -V:3.14          C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+ -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+ -V:3.12          C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+ -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+
+---- PEP514
