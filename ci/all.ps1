@@ -20,18 +20,7 @@ for ($k = 0; $k -lt $blocks.Count; $k++) {
   foreach ($x in @($pe)) { if ($x) { $perr += "блок ${k}: $($x.Message) (строка $($x.Extent.StartLineNumber))" } }
 }
 S ("CI {0} | разбор всех {1} блоков парсером Windows PowerShell {2}: ошибок {3} | {4}" -f $(if ($perr.Count -eq 0 -and $PSVersionTable.PSVersion.Major -eq 5) {'PASS'} else {'FAIL'}), $blocks.Count, $PSVersionTable.PSVersion, $perr.Count, ($perr -join ' || '))
-# Только VM: у раннера кроме выбранного Node есть предустановленный Node в C:\Program Files\nodejs со своим npm в PATH.
-# На ПК kaneki Node один. Из PATH ЭТОГО процесса убираются папки с npm, кроме папки выбранного node.exe
-# (что инструкция останавливается при втором npm в PATH, проверяет тест R7 A6).
-$nd = (Split-Path (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source).TrimEnd('\')
-$kept = @(); $dropped = @()
-foreach ($pp in @($env:Path -split ';')) {
-  if (-not $pp) { continue }
-  $hasNpm = @('npm.cmd', 'npm.ps1', 'npm.exe', 'npm.bat', 'npm') | Where-Object { Test-Path -LiteralPath (Join-Path $pp $_) -PathType Leaf }
-  if ($hasNpm -and $pp.TrimEnd('\') -ine $nd) { $dropped += $pp } else { $kept += $pp }
-}
-$env:Path = $kept -join ';'
-S "  VM: Node для проверки $nd; убраны из PATH процесса папки с другим npm: $($dropped -join ', ')"
+Use-SingleNode
 $sysBefore = Sys-State
 $sysBefore | Set-Content -Encoding UTF8 "$R\sys_before.txt"
 

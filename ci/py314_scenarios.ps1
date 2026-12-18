@@ -6,6 +6,7 @@ $global:R = 'C:\wt_results'
 . "$PSScriptRoot\common.ps1"
 New-Item -ItemType Directory -Force D:\scen | Out-Null
 Copy-Item payload\requirements-py314.lock, payload\package.json, payload\package-lock.json, payload\verify_locks.py D:\scen\
+Use-SingleNode
 $md = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\..\payload\INSTALL_CHECK.md"
 $b0 = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```'))[0].Groups[1].Value -replace [regex]::Escape('D:\crypto_platform'), 'D:\scen'
 Invoke-Expression $b0

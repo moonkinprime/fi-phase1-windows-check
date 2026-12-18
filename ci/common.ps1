@@ -82,3 +82,18 @@ function global:Remove-Python314 {
     foreach ($d in @(Get-ChildItem -LiteralPath $pc -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'v3\.14\.' -or @(Get-ChildItem $_.FullName -Filter 'python-3.14*.exe' -ErrorAction SilentlyContinue).Count })) { S "  cleanup VM-only: Package Cache $($d.FullName)"; Remove-Item -Recurse -Force $d.FullName }
   }
 }
+
+function global:Use-SingleNode {
+  # Только VM: у раннера кроме выбранного Node есть предустановленный Node в C:\Program Files\nodejs со своим npm в PATH.
+  # На ПК kaneki Node один. Из PATH ЭТОГО процесса убираются папки с npm, кроме папки выбранного node.exe
+  # (что инструкция останавливается при втором npm в PATH, проверяет тест R7 A6).
+  $nd = (Split-Path (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source).TrimEnd('\')
+  $k2 = @(); $dropped = @()
+  foreach ($pp in @($env:Path -split ';')) {
+    if (-not $pp) { continue }
+    $hasNpm = @('npm.cmd', 'npm.ps1', 'npm.exe', 'npm.bat', 'npm') | Where-Object { try { Test-Path -LiteralPath ([IO.Path]::Combine($pp, $_)) -PathType Leaf } catch { $false } }
+    if ($hasNpm -and $pp.TrimEnd('\') -ine $nd) { $dropped += $pp } else { $k2 += $pp }
+  }
+  $env:Path = $k2 -join ';'
+  S "  VM: Node для проверки $nd; убраны из PATH процесса папки с другим npm: $($dropped -join ', ')"
+}
