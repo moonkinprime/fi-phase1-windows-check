@@ -1,0 +1,765 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218155435
+Username: runnervm8z2it\ciuser
+RunAs User: runnervm8z2it\ciuser
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\ci_share\ci\nonadmin_run.ps1 -NodeDir C:\hostedtoolcache\windows\node\24.18.1\x64
+Process ID: 5812
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\ciuser; администратор: False
+блоков: 8
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100 (это Windows Server, НЕ Windows 11); PowerShell 5.1.26100.34029 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.34029: ошибок 0 |
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+  удалена переменная окна: npm_config_before
+  удалена переменная окна: npm_config_cache
+  удалена переменная окна: npm_config_cafile
+  удалена переменная окна: npm_config_globalconfig
+  удалена переменная окна: Npm_Config_Https_Proxy
+  удалена переменная окна: npm_config_ignore_scripts
+  удалена переменная окна: npm_config_omit
+  удалена переменная окна: npm_config_prefix
+  удалена переменная окна: NPM_CONFIG_REGISTRY
+  удалена переменная окна: npm_config_script_shell
+  удалена переменная окна: npm_config_strict_ssl
+  удалена переменная окна: npm_config_userconfig
+  удалена переменная окна: PIP_BREAK_SYSTEM_PACKAGES
+  удалена переменная окна: PIP_CERT
+  удалена переменная окна: PIP_CONFIG_FILE
+  удалена переменная окна: PIP_CONSTRAINT
+  удалена переменная окна: PIP_EXTRA_INDEX_URL
+  удалена переменная окна: PIP_FIND_LINKS
+  удалена переменная окна: PIP_IGNORE_INSTALLED
+  удалена переменная окна: PIP_INDEX_URL
+  удалена переменная окна: PIP_NO_BINARY
+  удалена переменная окна: PIP_NO_DEPS
+  удалена переменная окна: PIP_PREFIX
+  удалена переменная окна: PIP_PROXY
+  удалена переменная окна: PIP_REQUIRE_VIRTUALENV
+  удалена переменная окна: PIP_ROOT
+  удалена переменная окна: PIP_SRC
+  удалена переменная окна: PIP_TARGET
+  удалена переменная окна: PIP_TRUSTED_HOST
+  удалена переменная окна: PIP_USER
+  удалена переменная окна: NODE_ENV
+  удалена переменная окна: PYTHONPATH
+  удалена переменная окна: PYTHONSTARTUP
+  удалена переменная окна: PYTHONUSERBASE
+  лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+  npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+  npm.ps1: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 | SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe (официальный)
+  по имени npm найдено: ExternalScript npm.ps1 C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1
+  по имени npm найдено: Application npm.cmd C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd
+  по имени npm найдено: Application npm C:\hostedtoolcache\windows\node\24.18.1\x64\npm
+  по имени npm найдено: ExternalScript npm.ps1 C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1
+  по имени npm найдено: Application npm.cmd C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd
+  поиск по имени npm: имён 14, найдено 5, всё из C:\hostedtoolcache\windows\node\24.18.1\x64 и официальное
+PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+PS>TerminatingError(): "СТОП: команда PowerShell Get-FileHash перекрыта: Function 
+    [CmdletBinding(DefaultParameterSetName = "Path", HelpURI = "https://go.microsoft.com/fwlink/?LinkId=517145")]
+    param(
+        [Parameter(Mandatory, ParameterSetName="Path", Position = 0)]
+        [System.String[]]
+        $Path,
+
+        [Parameter(Mandatory, ParameterSetName="LiteralPath", ValueFromPipelineByPropertyName = $true)]
+        [Alias("PSPath")]
+        [System.String[]]
+        $LiteralPath,
+        
+        [Parameter(Mandatory, ParameterSetName="Stream")]
+        [System.IO.Stream]
+        $InputStream,
+
+        [ValidateSet("SHA1", "SHA256", "SHA384", "SHA512", "MACTripleDES", "MD5", "RIPEMD160")]
+        [System.String]
+        $Algorithm="SHA256"
+    )
+    
+    begin
+    {
+        # Construct the strongly-typed crypto object
+        
+        # First see if it has a FIPS algorithm  
+        $hasherType = "System.Security.Cryptography.${Algorithm}CryptoServiceProvider" -as [Type]
+        if ($hasherType)
+        {
+            $hasher = $hasherType::New()
+        }
+        else
+        {
+            # Check if the type is supported in the current system
+            $algorithmType = "System.Security.Cryptography.${Algorithm}" -as [Type]
+            if ($algorithmType)
+            {
+                if ($Algorithm -eq "MACTripleDES")
+                {
+                    $hasher = $algorithmType::New()
+                }
+                else
+                {
+                    $hasher = $algorithmType::Create()
+                }
+            }
+            else
+            {
+                $errorId = "AlgorithmTypeNotSupported"
+                $errorCategory = [System.Management.Automation.ErrorCategory]::InvalidArgument
+                $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::AlgorithmTypeNotSupported -f $Algorithm
+                $exception = [System.InvalidOperationException]::New($errorMessage)
+                $errorRecord = [System.Management.Automation.ErrorRecord]::New($exception, $errorId, $errorCategory, $null)
+                $PSCmdlet.ThrowTerminatingError($errorRecord)
+            }
+        }
+
+        function GetStreamHash
+        {
+            param(
+                [System.IO.Stream]
+                $InputStream,
+
+                [System.String]
+                $RelatedPath,
+
+                [System.Security.Cryptography.HashAlgorithm]
+                $Hasher)
+
+            # Compute file-hash using the crypto object
+            [Byte[]] $computedHash = $Hasher.ComputeHash($InputStream)
+            [string] $hash = [BitConverter]::ToString($computedHash) -replace '-',''
+
+            if ($RelatedPath -eq $null)
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                }
+            }
+            else
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                    Path = $RelatedPath
+                }
+            }
+            $retVal.psobject.TypeNames.Insert(0, "Microsoft.Powershell.Utility.FileHash")
+            $retVal
+        }
+    }
+    
+    process
+    {
+        if($PSCmdlet.ParameterSetName -eq "Stream")
+        {
+            GetStreamHash -InputStream $InputStream -RelatedPath $null -Hasher $hasher
+        }
+        else
+        {
+            $pathsToProcess = @()
+            if($PSCmdlet.ParameterSetName  -eq "LiteralPath")
+            {
+                $pathsToProcess += Resolve-Path -LiteralPath $LiteralPath | Foreach-Object ProviderPath
+            }
+            if($PSCmdlet.ParameterSetName -eq "Path")
+            {
+                $pathsToProcess += Resolve-Path $Path | Foreach-Object ProviderPath
+            }
+
+            foreach($filePath in $pathsToProcess)
+            {
+                if(Test-Path -LiteralPath $filePath -PathType Container)
+                {
+                    continue
+                }
+
+                try
+                {
+                    # Read the file specified in $FilePath as a Byte array
+                    [system.io.stream]$stream = [system.io.file]::OpenRead($filePath)
+                    GetStreamHash -InputStream $stream  -RelatedPath $filePath -Hasher $hasher
+                }
+                catch [Exception]
+                {
+                    $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::FileReadError -f $FilePath, $_
+                    Write-Error -Message $errorMessage -Category ReadError -ErrorId "FileReadError" -TargetObject $FilePath
+                    return
+                }
+                finally
+                {
+                    if($stream)
+                    {
+                        $stream.Dispose()
+                    }
+                }                            
+            }
+        }
+    }
+"
+PS>TerminatingError(): "СТОП: команда PowerShell Get-FileHash перекрыта: Function 
+    [CmdletBinding(DefaultParameterSetName = "Path", HelpURI = "https://go.microsoft.com/fwlink/?LinkId=517145")]
+    param(
+        [Parameter(Mandatory, ParameterSetName="Path", Position = 0)]
+        [System.String[]]
+        $Path,
+
+        [Parameter(Mandatory, ParameterSetName="LiteralPath", ValueFromPipelineByPropertyName = $true)]
+        [Alias("PSPath")]
+        [System.String[]]
+        $LiteralPath,
+        
+        [Parameter(Mandatory, ParameterSetName="Stream")]
+        [System.IO.Stream]
+        $InputStream,
+
+        [ValidateSet("SHA1", "SHA256", "SHA384", "SHA512", "MACTripleDES", "MD5", "RIPEMD160")]
+        [System.String]
+        $Algorithm="SHA256"
+    )
+    
+    begin
+    {
+        # Construct the strongly-typed crypto object
+        
+        # First see if it has a FIPS algorithm  
+        $hasherType = "System.Security.Cryptography.${Algorithm}CryptoServiceProvider" -as [Type]
+        if ($hasherType)
+        {
+            $hasher = $hasherType::New()
+        }
+        else
+        {
+            # Check if the type is supported in the current system
+            $algorithmType = "System.Security.Cryptography.${Algorithm}" -as [Type]
+            if ($algorithmType)
+            {
+                if ($Algorithm -eq "MACTripleDES")
+                {
+                    $hasher = $algorithmType::New()
+                }
+                else
+                {
+                    $hasher = $algorithmType::Create()
+                }
+            }
+            else
+            {
+                $errorId = "AlgorithmTypeNotSupported"
+                $errorCategory = [System.Management.Automation.ErrorCategory]::InvalidArgument
+                $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::AlgorithmTypeNotSupported -f $Algorithm
+                $exception = [System.InvalidOperationException]::New($errorMessage)
+                $errorRecord = [System.Management.Automation.ErrorRecord]::New($exception, $errorId, $errorCategory, $null)
+                $PSCmdlet.ThrowTerminatingError($errorRecord)
+            }
+        }
+
+        function GetStreamHash
+        {
+            param(
+                [System.IO.Stream]
+                $InputStream,
+
+                [System.String]
+                $RelatedPath,
+
+                [System.Security.Cryptography.HashAlgorithm]
+                $Hasher)
+
+            # Compute file-hash using the crypto object
+            [Byte[]] $computedHash = $Hasher.ComputeHash($InputStream)
+            [string] $hash = [BitConverter]::ToString($computedHash) -replace '-',''
+
+            if ($RelatedPath -eq $null)
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                }
+            }
+            else
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                    Path = $RelatedPath
+                }
+            }
+            $retVal.psobject.TypeNames.Insert(0, "Microsoft.Powershell.Utility.FileHash")
+            $retVal
+        }
+    }
+    
+    process
+    {
+        if($PSCmdlet.ParameterSetName -eq "Stream")
+        {
+            GetStreamHash -InputStream $InputStream -RelatedPath $null -Hasher $hasher
+        }
+        else
+        {
+            $pathsToProcess = @()
+            if($PSCmdlet.ParameterSetName  -eq "LiteralPath")
+            {
+                $pathsToProcess += Resolve-Path -LiteralPath $LiteralPath | Foreach-Object ProviderPath
+            }
+            if($PSCmdlet.ParameterSetName -eq "Path")
+            {
+                $pathsToProcess += Resolve-Path $Path | Foreach-Object ProviderPath
+            }
+
+            foreach($filePath in $pathsToProcess)
+            {
+                if(Test-Path -LiteralPath $filePath -PathType Container)
+                {
+                    continue
+                }
+
+                try
+                {
+                    # Read the file specified in $FilePath as a Byte array
+                    [system.io.stream]$stream = [system.io.file]::OpenRead($filePath)
+                    GetStreamHash -InputStream $stream  -RelatedPath $filePath -Hasher $hasher
+                }
+                catch [Exception]
+                {
+                    $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::FileReadError -f $FilePath, $_
+                    Write-Error -Message $errorMessage -Category ReadError -ErrorId "FileReadError" -TargetObject $FilePath
+                    return
+                }
+                finally
+                {
+                    if($stream)
+                    {
+                        $stream.Dispose()
+                    }
+                }                            
+            }
+        }
+    }
+"
+>> TerminatingError(): "СТОП: команда PowerShell Get-FileHash перекрыта: Function 
+    [CmdletBinding(DefaultParameterSetName = "Path", HelpURI = "https://go.microsoft.com/fwlink/?LinkId=517145")]
+    param(
+        [Parameter(Mandatory, ParameterSetName="Path", Position = 0)]
+        [System.String[]]
+        $Path,
+
+        [Parameter(Mandatory, ParameterSetName="LiteralPath", ValueFromPipelineByPropertyName = $true)]
+        [Alias("PSPath")]
+        [System.String[]]
+        $LiteralPath,
+        
+        [Parameter(Mandatory, ParameterSetName="Stream")]
+        [System.IO.Stream]
+        $InputStream,
+
+        [ValidateSet("SHA1", "SHA256", "SHA384", "SHA512", "MACTripleDES", "MD5", "RIPEMD160")]
+        [System.String]
+        $Algorithm="SHA256"
+    )
+    
+    begin
+    {
+        # Construct the strongly-typed crypto object
+        
+        # First see if it has a FIPS algorithm  
+        $hasherType = "System.Security.Cryptography.${Algorithm}CryptoServiceProvider" -as [Type]
+        if ($hasherType)
+        {
+            $hasher = $hasherType::New()
+        }
+        else
+        {
+            # Check if the type is supported in the current system
+            $algorithmType = "System.Security.Cryptography.${Algorithm}" -as [Type]
+            if ($algorithmType)
+            {
+                if ($Algorithm -eq "MACTripleDES")
+                {
+                    $hasher = $algorithmType::New()
+                }
+                else
+                {
+                    $hasher = $algorithmType::Create()
+                }
+            }
+            else
+            {
+                $errorId = "AlgorithmTypeNotSupported"
+                $errorCategory = [System.Management.Automation.ErrorCategory]::InvalidArgument
+                $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::AlgorithmTypeNotSupported -f $Algorithm
+                $exception = [System.InvalidOperationException]::New($errorMessage)
+                $errorRecord = [System.Management.Automation.ErrorRecord]::New($exception, $errorId, $errorCategory, $null)
+                $PSCmdlet.ThrowTerminatingError($errorRecord)
+            }
+        }
+
+        function GetStreamHash
+        {
+            param(
+                [System.IO.Stream]
+                $InputStream,
+
+                [System.String]
+                $RelatedPath,
+
+                [System.Security.Cryptography.HashAlgorithm]
+                $Hasher)
+
+            # Compute file-hash using the crypto object
+            [Byte[]] $computedHash = $Hasher.ComputeHash($InputStream)
+            [string] $hash = [BitConverter]::ToString($computedHash) -replace '-',''
+
+            if ($RelatedPath -eq $null)
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                }
+            }
+            else
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                    Path = $RelatedPath
+                }
+            }
+            $retVal.psobject.TypeNames.Insert(0, "Microsoft.Powershell.Utility.FileHash")
+            $retVal
+        }
+    }
+    
+    process
+    {
+        if($PSCmdlet.ParameterSetName -eq "Stream")
+        {
+            GetStreamHash -InputStream $InputStream -RelatedPath $null -Hasher $hasher
+        }
+        else
+        {
+            $pathsToProcess = @()
+            if($PSCmdlet.ParameterSetName  -eq "LiteralPath")
+            {
+                $pathsToProcess += Resolve-Path -LiteralPath $LiteralPath | Foreach-Object ProviderPath
+            }
+            if($PSCmdlet.ParameterSetName -eq "Path")
+            {
+                $pathsToProcess += Resolve-Path $Path | Foreach-Object ProviderPath
+            }
+
+            foreach($filePath in $pathsToProcess)
+            {
+                if(Test-Path -LiteralPath $filePath -PathType Container)
+                {
+                    continue
+                }
+
+                try
+                {
+                    # Read the file specified in $FilePath as a Byte array
+                    [system.io.stream]$stream = [system.io.file]::OpenRead($filePath)
+                    GetStreamHash -InputStream $stream  -RelatedPath $filePath -Hasher $hasher
+                }
+                catch [Exception]
+                {
+                    $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::FileReadError -f $FilePath, $_
+                    Write-Error -Message $errorMessage -Category ReadError -ErrorId "FileReadError" -TargetObject $FilePath
+                    return
+                }
+                finally
+                {
+                    if($stream)
+                    {
+                        $stream.Dispose()
+                    }
+                }                            
+            }
+        }
+    }
+"
+блок 0: СТОП: СТОП: команда PowerShell Get-FileHash перекрыта: Function 
+    [CmdletBinding(DefaultParameterSetName = "Path", HelpURI = "https://go.microsoft.com/fwlink/?LinkId=517145")]
+    param(
+        [Parameter(Mandatory, ParameterSetName="Path", Position = 0)]
+        [System.String[]]
+        $Path,
+
+        [Parameter(Mandatory, ParameterSetName="LiteralPath", ValueFromPipelineByPropertyName = $true)]
+        [Alias("PSPath")]
+        [System.String[]]
+        $LiteralPath,
+        
+        [Parameter(Mandatory, ParameterSetName="Stream")]
+        [System.IO.Stream]
+        $InputStream,
+
+        [ValidateSet("SHA1", "SHA256", "SHA384", "SHA512", "MACTripleDES", "MD5", "RIPEMD160")]
+        [System.String]
+        $Algorithm="SHA256"
+    )
+    
+    begin
+    {
+        # Construct the strongly-typed crypto object
+        
+        # First see if it has a FIPS algorithm  
+        $hasherType = "System.Security.Cryptography.${Algorithm}CryptoServiceProvider" -as [Type]
+        if ($hasherType)
+        {
+            $hasher = $hasherType::New()
+        }
+        else
+        {
+            # Check if the type is supported in the current system
+            $algorithmType = "System.Security.Cryptography.${Algorithm}" -as [Type]
+            if ($algorithmType)
+            {
+                if ($Algorithm -eq "MACTripleDES")
+                {
+                    $hasher = $algorithmType::New()
+                }
+                else
+                {
+                    $hasher = $algorithmType::Create()
+                }
+            }
+            else
+            {
+                $errorId = "AlgorithmTypeNotSupported"
+                $errorCategory = [System.Management.Automation.ErrorCategory]::InvalidArgument
+                $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::AlgorithmTypeNotSupported -f $Algorithm
+                $exception = [System.InvalidOperationException]::New($errorMessage)
+                $errorRecord = [System.Management.Automation.ErrorRecord]::New($exception, $errorId, $errorCategory, $null)
+                $PSCmdlet.ThrowTerminatingError($errorRecord)
+            }
+        }
+
+        function GetStreamHash
+        {
+            param(
+                [System.IO.Stream]
+                $InputStream,
+
+                [System.String]
+                $RelatedPath,
+
+                [System.Security.Cryptography.HashAlgorithm]
+                $Hasher)
+
+            # Compute file-hash using the crypto object
+            [Byte[]] $computedHash = $Hasher.ComputeHash($InputStream)
+            [string] $hash = [BitConverter]::ToString($computedHash) -replace '-',''
+
+            if ($RelatedPath -eq $null)
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                }
+            }
+            else
+            {
+                $retVal = [PSCustomObject] @{
+                    Algorithm = $Algorithm.ToUpperInvariant()
+                    Hash = $hash
+                    Path = $RelatedPath
+                }
+            }
+            $retVal.psobject.TypeNames.Insert(0, "Microsoft.Powershell.Utility.FileHash")
+            $retVal
+        }
+    }
+    
+    process
+    {
+        if($PSCmdlet.ParameterSetName -eq "Stream")
+        {
+            GetStreamHash -InputStream $InputStream -RelatedPath $null -Hasher $hasher
+        }
+        else
+        {
+            $pathsToProcess = @()
+            if($PSCmdlet.ParameterSetName  -eq "LiteralPath")
+            {
+                $pathsToProcess += Resolve-Path -LiteralPath $LiteralPath | Foreach-Object ProviderPath
+            }
+            if($PSCmdlet.ParameterSetName -eq "Path")
+            {
+                $pathsToProcess += Resolve-Path $Path | Foreach-Object ProviderPath
+            }
+
+            foreach($filePath in $pathsToProcess)
+            {
+                if(Test-Path -LiteralPath $filePath -PathType Container)
+                {
+                    continue
+                }
+
+                try
+                {
+                    # Read the file specified in $FilePath as a Byte array
+                    [system.io.stream]$stream = [system.io.file]::OpenRead($filePath)
+                    GetStreamHash -InputStream $stream  -RelatedPath $filePath -Hasher $hasher
+                }
+                catch [Exception]
+                {
+                    $errorMessage = [Microsoft.PowerShell.Commands.UtilityResources]::FileReadError -f $FilePath, $_
+                    Write-Error -Message $errorMessage -Category ReadError -ErrorId "FileReadError" -TargetObject $FilePath
+                    return
+                }
+                finally
+                {
+                    if($stream)
+                    {
+                        $stream.Dispose()
+                    }
+                }                            
+            }
+        }
+    }
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+warn
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK |
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+PS>TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+>> TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK |
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+  d:\wt\root: 4
+снимок D:\wt\snaps\s1.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK |
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s2.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+сравнено 4 / 4 записей
+RESULT diff: OK
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK |
+
+  d:\wt\root: 4
+снимок D:\wt\snaps\s3.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\j  [LINK \\?\D:\wt\outside -> LINK \\?\D:\wt\outside2]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+FAIL путь снимка сам является ссылкой/junction: d:\wt\root\j
+снимок D:\wt\snaps\s4.json: 1 записей {'LINK': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+FAIL обязательный путь не существует: d:\wt\no_such
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+  d:\wt\root: 4
+  d:\wt\no_such: нет (необязательный)
+снимок D:\wt\snaps\s6.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'MISSING': 1}
+RESULT snapshot: OK
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s7.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\sub\f.txt  [F 3 12862f6e181922c4b652768cf8d4128626b83631b1990e9b8df54be2b725bc5d -> F 6 b06266ec5be7fdae34ed7a2e671045bb4080d7236a5fd9c3ea2f533a83558af1]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 5
+снимок D:\wt\snaps\s8.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'UNREADABLE': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT SKIP основной снимок: нет snapshot_before.json
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT SKIP реестр: нет reg_before.txt
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK |
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK |
+    лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK |
+    Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK |
+    node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK |
+WT SKIP подпись python.exe 3.14.11: шаг 4 не пройден
+    PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+    npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+WT PASS | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+WINDOWS-ТЕСТЫ: PASS 24, FAIL 0
+---- Изоляция pip/npm
+ISO SKIP: основной прогон не дошёл до конца
+---- Сбои на каждом шаге
+FT SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7
+R7 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.1 (поиск npm по имени, -NoProfile, перекрытие команд, проверка перед каждым npm)
+R71 SKIP: основной прогон не дошёл до конца
+ИТОГ ТЕСТОВ: PASS 25, FAIL 0
+**********************
+Windows PowerShell transcript end
+End time: 20261218155543
+**********************
