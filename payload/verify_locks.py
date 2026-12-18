@@ -273,7 +273,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None          # любой 3xx превращается в HTTPError
 
 
-_OPENER = urllib.request.build_opener(_NoRedirect)
+# ProxyHandler({}): только прямое соединение; прокси из переменных окружения и из реестра Windows
+# (urllib читает их сам) не используются.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
 
 
 def get_json(url):

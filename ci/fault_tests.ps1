@@ -16,6 +16,12 @@ $d = Fresh 1b; New-Item -ItemType Directory "$d\node_modules" | Out-Null
 WT 'F1b шаг 1: папка не чистая (node_modules) -> СТОП' { InDir $d 1 } $true 'node_modules' 'FT'
 $d = Fresh 2; (Get-Content -Raw "$d\package-lock.json").Replace('https://registry.npmjs.org/react/-/react-', 'https://evil.invalid/react/-/react-') | Set-Content -NoNewline "$d\package-lock.json"
 WT 'F2 шаг 2: в package-lock чужой адрес архива -> СТОП' { InDir $d 2 } $true 'evil.invalid' 'FT'
+$is = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+$pe0 = (Get-ItemProperty $is).ProxyEnable; $ps0 = (Get-ItemProperty $is).ProxyServer
+Set-ItemProperty $is ProxyEnable 1; Set-ItemProperty $is ProxyServer '127.0.0.1:9'
+$d = Fresh 2b
+WT 'F2b шаг 2: включён системный прокси Windows -> СТОП до запросов к PyPI/npm' { InDir $d 2 } $true 'системный прокси' 'FT'
+Set-ItemProperty $is ProxyEnable $(if ($null -ne $pe0) { $pe0 } else { 0 }); if ($null -ne $ps0) { Set-ItemProperty $is ProxyServer $ps0 } else { Remove-ItemProperty $is ProxyServer -ErrorAction SilentlyContinue }
 $d = Fresh 3; Set-Content "$d\snapshot_before.json" '{}'
 WT 'F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП' { InDir $d 3 } $true '' 'FT'
 $d = Fresh 4
@@ -39,14 +45,13 @@ $env:NODE_TLS_REJECT_UNAUTHORIZED = '0'
 WT 'F6b шаг 6: NODE_TLS_REJECT_UNAUTHORIZED=0 -> СТОП' { InDir $d 6 } $true 'NODE_TLS_REJECT_UNAUTHORIZED' 'FT'
 Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED
 WT 'F6c шаг 6: node_modules не создан' { Need (-not (Test-Path "$d\node_modules")) 'node_modules есть' } $false '' 'FT'
-$d = Fresh 7
-foreach ($f in 'snapshot_before.json', 'snapshot_required.txt', 'snapshot_optional.txt', 'reg_before.txt', 'npm_global_before.txt', 'py_list_before.txt', 'products_before.txt') { Copy-Item "$CP\$f" $d }
+# Для шага 7 свежий снимок «до» в отдельной папке (шаг 3 там же): тесты выше сами меняют систему
+$d = Fresh 7; InDir $d 3
 Set-Content -Encoding UTF8 D:\crypto_paper\bot\injected.py 'x = 1'
 WT 'F7 шаг 7: новый файл в D:\crypto_paper\bot -> СТОП' { InDir $d 7 } $true 'injected.py' 'FT'
 Remove-Item D:\crypto_paper\bot\injected.py
+$d = Fresh 7b; InDir $d 3
 [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ';C:\evil_user_path', 'User')
-$d = Fresh 7b
-foreach ($f in 'snapshot_before.json', 'snapshot_required.txt', 'snapshot_optional.txt', 'reg_before.txt', 'npm_global_before.txt', 'py_list_before.txt', 'products_before.txt') { Copy-Item "$CP\$f" $d }
 WT 'F7b шаг 7: изменён PATH пользователя -> СТОП' { InDir $d 7 } $true 'evil_user_path' 'FT'
 [Environment]::SetEnvironmentVariable('Path', ([Environment]::GetEnvironmentVariable('Path', 'User')).Replace(';C:\evil_user_path', ''), 'User')
 

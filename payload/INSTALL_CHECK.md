@@ -45,7 +45,7 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `721b7d7bfbc0c08dd3e20223aacb5cda2f4c13bfd4bffa892185e52102cb20bc` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `bf44c017a084f1b7242c7f8f5ad8b7e344745c972fcd7504560d20bb79ed3646` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
@@ -190,6 +190,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # Их не убираем молча: их кто-то задал в системе или профиле, это нужно понять. СТОП.
     $bad = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|NO_PROXY|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|SSL_CERT_FILE|SSL_CERT_DIR|PYTHONHTTPSVERIFY|NODE_OPTIONS|NODE_TLS_REJECT_UNAUTHORIZED|NODE_EXTRA_CA_CERTS|NODE_USE_SYSTEM_CA|NODE_PATH)$' } | ForEach-Object { $_.Name })
     Need ($bad.Count -eq 0) "заданы переменные окружения, влияющие на загрузку: $($bad -join ', ')"
+    # Системный прокси Windows (его читают Python/pip и PowerShell): включён = СТОП. Только чтение.
+    $is = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+    Need (-not ($is -and ($is.ProxyEnable -eq 1 -or "$($is.AutoConfigURL)" -ne ''))) "включён системный прокси Windows: ProxyEnable=$($is.ProxyEnable) ProxyServer=$($is.ProxyServer) AutoConfigURL=$($is.AutoConfigURL)"
   }
   function global:Assert-Signed($path, $subjectRe, $what) {
     $s = Get-AuthenticodeSignature -LiteralPath $path
@@ -319,11 +322,12 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $expected = [ordered]@{
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = '721b7d7bfbc0c08dd3e20223aacb5cda2f4c13bfd4bffa892185e52102cb20bc'
+    'verify_locks.py'         = 'bf44c017a084f1b7242c7f8f5ad8b7e344745c972fcd7504560d20bb79ed3646'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
@@ -357,6 +361,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # 2.1 Офлайн: только 'имя==версия' + sha256; в package-lock 114 скачиваемых записей строго
   #     https://registry.npmjs.org/<имя>/-/<имя>-<версия>.tgz + sha512; 6 inBundle без своих URL;
   #     нет link/git/file/псевдонимов/hasInstallScript; корень lock = package.json; в package.json нет scripts.
@@ -373,6 +378,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
   # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
   # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено;
@@ -407,6 +413,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $exe = 'python-3.14.11-amd64.exe'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
   Invoke-WebRequest -UseBasicParsing -Uri "https://www.python.org/ftp/python/3.14.11/$exe" -OutFile $exe
@@ -459,10 +466,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # Окружение pip. Унаследованные PIP_* (PIP_TARGET, PIP_PREFIX, PIP_USER, PIP_ROOT, PIP_INDEX_URL, ...)
-  # уже убраны в шаге 0; повторяем, на случай если их задали позже в этом окне.
-  Clear-ToolEnv
-  Assert-NetEnv
+  # уже убраны в шаге 0 и в начале этого шага.
   # Файлы настроек pip (глобальный ProgramData\pip\pip.ini, пользовательский, pip.ini внутри venv):
   # pip пропускает ВСЕ, только если PIP_CONFIG_FILE равен os.devnull, на Windows это строго 'nul'
   # (сравнение с учётом регистра; 'NUL' из редакции 5 НЕ срабатывал). --isolated этого не делает:
@@ -516,13 +522,12 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $nv = RunOne $NODEEXE --version
   Need ($nv -eq 'v24.18.1') "Node $nv, нужен v24.18.1"
   $plat = RunOne $NODEEXE -p "process.platform + ' ' + process.arch"
   Need ($plat -eq 'win32 x64') "платформа Node: $plat"
-  # Окружение: унаследованные npm_config_* (любой регистр) убраны; прокси/сертификаты/NODE_OPTIONS = СТОП
-  Clear-ToolEnv
-  Assert-NetEnv
+  # Окружение: унаследованные npm_config_* (любой регистр) убраны в начале шага; прокси/сертификаты/NODE_OPTIONS = СТОП
   # Настройки npm берутся только из трёх источников под нашим контролем:
   #  (1) встроенный файл npm (разрешена только строка prefix=, проверяет npm-config);
   #  (2) файл проекта D:\crypto_platform\.npmrc с фиксированным текстом ниже;
@@ -575,6 +580,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $required = @(Get-Content -Encoding UTF8 snapshot_required.txt)
   $optArgs = @(Get-Content -Encoding UTF8 snapshot_optional.txt | ForEach-Object { "--optional=$_" })
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_after.json @required @optArgs '--exclude=D:\crypto_paper\data'
@@ -582,7 +588,6 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   # npm с теми же настройками, что в шаге 3
-  Clear-ToolEnv
   Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut $NPMCMD ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
   Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'

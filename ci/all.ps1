@@ -55,7 +55,7 @@ if ($global:MAIN_OK) {
   CI 'шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна' ($miss.Count -eq 0) "убрано $($removed.Count): $($removed -join ', '); не убрано: $($miss -join ', ')"
   $evil = @('C:\evil_pip_target', 'C:\evil_pip_prefix', 'C:\evil_pip_root', 'C:\evil_ini_target', 'C:\evil_npm_prefix', 'C:\evil_npm_cache', 'C:\evil_userbase', 'C:\evil_src') | Where-Object { Test-Path $_ }
   CI 'ни одна враждебная папка (target/prefix/root/cache) не создана' ($evil.Count -eq 0) ($evil -join ', ')
-  $hits = @(Get-ChildItem D:\crypto_platform -Recurse -File -Include *.log, *.txt, *.json -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(node_modules|\.venv)\\' -and $_.Name -notlike 'snapshot_*' } | Select-String -Pattern 'evil' -SimpleMatch | Where-Object { $_.Line -notmatch 'удалена переменная окна|существует .*(не читается)|hostile' })
+  $hits = @(Get-ChildItem D:\crypto_platform -Recurse -File -Include *.log, *.txt, *.json -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(node_modules|\.venv)\\' -and $_.Name -notlike 'snapshot_*' } | Select-String -Pattern 'evil\.invalid|evil2\.invalid|C:\\evil_|127\.0\.0\.1:9' | Where-Object { $_.Line -notmatch 'удалена переменная окна' })
   CI 'в логах установки нет обращений к evil-адресам/путям' ($hits.Count -eq 0) (@($hits | Select-Object -First 3 | ForEach-Object { "$($_.Filename):$($_.LineNumber) $($_.Line)" }) -join ' || ')
   $sp = 'D:\crypto_platform\.venv\Lib\site-packages'
   CI 'пакеты легли в .venv проекта' ((Test-Path "$sp\fastapi") -and (Test-Path "$sp\numpy") -and (Test-Path "$sp\psycopg_binary")) $sp
@@ -72,10 +72,11 @@ print('OK' if not bad else '; '.join(bad))"
   $sysAfter = Sys-State
   $sysAfter | Set-Content -Encoding UTF8 "$R\sys_after.txt"
   $added = @($sysAfter | Where-Object { $sysBefore -notcontains $_ }); $gone = @($sysBefore | Where-Object { $sysAfter -notcontains $_ })
-  $okAdd = '^UNINSTALL HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
+  # установщик 3.14.11 добавляет 1 видимую запись (HKCU) и скрытые записи компонентов MSI (на VM: в HKLM\...\Uninstall)
+  $okAdd = '^UNINSTALL HK(CU|LM):\\S+ Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
   $badA = @($added | Where-Object { $_ -notmatch $okAdd })
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
-  CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые 3.14.11 HKCU' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
+  CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
 }
 foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1') {
   try { . "$PSScriptRoot\$t" } catch { S "$t упал: $_" }
