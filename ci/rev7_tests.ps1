@@ -9,7 +9,7 @@ function Frag($block, $from, $to) {
   if ($i -lt 0 -or $j -le $i) { throw "фрагмент '$from' не найден в блоке" }
   return $block.Substring($i, $j - $i)
 }
-$fragWrap = Frag $global:blocks[0] '  $global:NODESHA = $nodeh' '  $global:NPMBUILTIN'
+$fragWrap = Frag $global:blocks[0] '  $global:NODESHA = ' '  $global:NPMBUILTIN'
 $fragPfx = Frag $global:blocks[1] '  $pfx = @(' '  Ok 1'
 S "  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): $(@($fragWrap -split "`n").Count) строк; шага 1 (prefix): $(@($fragPfx -split "`n").Count) строк"
 function RunWrap { $nodeh = $global:NODESHA; Invoke-Expression $fragWrap }
