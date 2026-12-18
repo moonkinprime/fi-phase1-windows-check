@@ -10,6 +10,7 @@
 2. **`npm.cmd` и `npm.ps1` сверяются по SHA-256** с файлами официального Node 24.18.1 (они не запускаются, но ими пользуешься ты). Проверяется не только файл рядом с `node.exe`: всё, что PowerShell найдёт по имени `npm` (PATH, псевдонимы, функции профиля), обязано быть из папки `node.exe`. Если `npm.cmd` на этом ПК выбрал бы другой `npm-cli.js` (по настройкам пользователя или переменной `npm_config_prefix` любого уровня), СТОП.
 3. **Проверенный файл = запускаемый файл.** SHA-256 `node.exe` и отпечаток npm проверяются заново прямо перед каждым шагом, где запускается npm (шаги 1, 3, 6, 7), а не один раз в начале.
 4. `verify_locks.py` редакции 7: строгий разбор продолжения строк в `requirements-py314.lock`; в деревьях npm и снимках открываются только обычные файлы (FIFO, устройство, сокет, ссылка = СТОП без открытия, ошибка чтения = СТОП с текстом); сверка venv не выходит за пределы `.venv` и не проходит ссылки/junction; обязательная npm-зависимость, которой нет в `package-lock.json`, = СТОП; исключение снимка не может быть ссылкой или junction.
+5. `Assert-Signed` возвращает ровно одну строку (SHA-256). Найдено на Windows VM: в редакции 6 строка лога тоже попадала в результат функции, сравнения вида `$nodeh -eq '…'` срабатывали только за счёт фильтрации массива; при новой повторной сверке это дало ложную остановку. Теперь сравнение строгое, со строкой.
 
 Что было исправлено в редакции 6 против редакции 5 (по независимому аудиту 18.12):
 
@@ -210,7 +211,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $s = Get-AuthenticodeSignature -LiteralPath $path
     Need ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match $subjectRe) "$what ${path}: подпись $($s.Status), $($s.SignerCertificate.Subject)"
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
-    "  ${what}: $path | подпись Valid | $($s.SignerCertificate.Subject) | отпечаток $($s.SignerCertificate.Thumbprint) | SHA-256 $h" | Log
+    # строка только на экран и в лог (не в вывод функции): функция возвращает ровно одну строку, хеш
+    $line = "  ${what}: $path | подпись Valid | $($s.SignerCertificate.Subject) | отпечаток $($s.SignerCertificate.Thumbprint) | SHA-256 $h"
+    Write-Host $line; LogW $line
     return $h
   }
   function global:Assert-NodeNpm {
@@ -320,7 +323,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # SHA-256 архивов сверены с SHASUMS256.txt, подписанным ключом выпуска Node.js DD792F59…0DDBF2B7
   Need ($nodeh -eq 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') "node.exe не из официального Node 24.18.1 win-x64: SHA-256 $nodeh"
   Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
-  $global:NODESHA = $nodeh
+  $global:NODESHA = 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582'   # = $nodeh, проверено строкой выше
   # npm запускается ТОЛЬКО так: & $NODEEXE $NPMCLI <аргументы>. npm.cmd и npm.ps1 не запускаются никогда:
   # они сами выбирают npm-cli.js (если в <prefix>\node_modules\npm есть другой npm, запускают его).
   $global:NPMDIR = Join-Path $NODEDIR 'node_modules\npm'
