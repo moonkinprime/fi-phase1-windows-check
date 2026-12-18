@@ -1329,6 +1329,8 @@ def cmd_snapshot(out, roots):
                     q = os.path.dirname(q)
     if any(key_of(out) == r or key_of(out).startswith(r + os.sep) for r in rootkeys):
         fail("файл снимка не может лежать внутри проверяемых путей")
+    if os.path.lexists(out):
+        fail(f"файл снимка {out} уже существует: старый снимок не перезаписывается")
     if FAILS:
         done("snapshot")
 
@@ -1383,8 +1385,12 @@ def cmd_snapshot(out, roots):
         counts[rk] = len(entries) - n0
     snap = {"meta": {"tool": TOOL, "created": time.strftime("%Y-%m-%d %H:%M:%S"),
                      "roots": required, "optional": optional, "excludes": excludes}, "entries": entries}
-    with open(out, "x", encoding="utf-8") as f:
-        json.dump(snap, f, ensure_ascii=False, indent=0, sort_keys=True)
+    try:
+        with open(out, "x", encoding="utf-8") as f:
+            json.dump(snap, f, ensure_ascii=False, indent=0, sort_keys=True)
+    except OSError as ex:
+        fail(f"файл снимка {out} не записан: {describe(ex)}")
+        done("snapshot")
     for rk, c in counts.items():
         print(f"  {rk}: {c}")
     kinds = {}
@@ -1623,6 +1629,21 @@ def main(argv):
     if c not in arity or (arity[c] > 0 and len(pos) != arity[c]) or (arity[c] < 0 and len(pos) < -arity[c]):
         print(__doc__)
         sys.exit(2)
+    try:
+        _run(c, pos)
+    except SystemExit:
+        raise
+    except BaseException as ex:            # любая непредусмотренная ошибка = FAIL текстом, без traceback
+        tb = ex.__traceback__
+        while tb is not None and tb.tb_next is not None:
+            tb = tb.tb_next
+        where = f"{os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno}" if tb is not None else "?"
+        print(f"FAIL непредусмотренная ошибка {c}: {describe(ex)} (место: {where}); проверка НЕ выполнена")
+        print(f"RESULT {c}: FAIL (1)")
+        sys.exit(1)
+
+
+def _run(c, pos):
     {"locks": lambda: cmd_locks(pos[0]),
      "registry": lambda: cmd_registry(pos[0]),
      "pip-report": lambda: cmd_pip_report(pos[0], pos[1]),

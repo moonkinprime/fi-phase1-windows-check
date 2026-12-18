@@ -54,7 +54,7 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
@@ -383,7 +383,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = 'd4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4'
+    'verify_locks.py'         = 'f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
