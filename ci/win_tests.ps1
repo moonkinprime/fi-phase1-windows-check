@@ -4,11 +4,14 @@ $VL = 'D:\crypto_platform\verify_locks.py'
 function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '', [string]$tag = 'WT') {
   $threw = $false; $msg = ''
   $logAtStart = $global:LOG
-  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+  $n0 = if ($global:LOG -and (Test-Path -LiteralPath $global:LOG)) { @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count } else { 0 }
   try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_" }
   # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
-  $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n"
-  if ($global:LOG -ne $logAtStart) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
+  $newLog = ''
+  if ($logAtStart -and (Test-Path -LiteralPath $logAtStart)) { $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n" }
+  if ($global:LOG -ne $logAtStart -and (Test-Path -LiteralPath $global:LOG)) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
+  # сбой внутри блока инструкции (тесты FT): причина СТОП должна попасть и в лог (trap в каждом блоке)
+  if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
   if ($expectStop -and $newLog -match 'ШАГ \d: OK') { $msg = "НОВАЯ СТРОКА ШАГ OK ПОСЛЕ ОСТАНОВКИ; $msg"; $threw = $false }
   $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*" -or $newLog -like "*$msgLike*")

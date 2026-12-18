@@ -43,18 +43,48 @@ $nodeDir = Split-Path (Get-Command node.exe).Source
 $cred = New-Object System.Management.Automation.PSCredential($u, (ConvertTo-SecureString $pw -AsPlainText -Force))
 $argl = "-NoProfile -ExecutionPolicy Bypass -File $share\ci\nonadmin_run.ps1 -NodeDir `"$nodeDir`""
 $t0 = Get-Date
+S "сеанс раннера: SessionId $((Get-Process -Id $PID).SessionId), UserInteractive $([Environment]::UserInteractive)"
+$us = 'C:\wt_results_user\summary.txt'
+function Show-UserProgress([ref]$seen) {
+  # ход прогона пользователя виден в журнале задания (на случай зависания)
+  if (Test-Path $us) { $l = @(Get-Content -Encoding UTF8 $us); if ($l.Count -gt $seen.Value) { $l[$seen.Value..($l.Count - 1)] | ForEach-Object { Write-Host "  [ciuser] $_" }; $seen.Value = $l.Count } }
+}
+function Show-UserProcs {
+  foreach ($p in @(Get-CimInstance Win32_Process)) {
+    $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue
+    if ($o -and $o.User -eq $u) { S "    процесс ciuser: $($p.ProcessId) $($p.Name) $($p.CommandLine)" }
+    if ($p.Name -match '^WerFault') { S "    WerFault: $($p.ProcessId) $($p.CommandLine)" }
+  }
+}
+$seen = 0; $done = $false
 try {
   $pr = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory $share -ArgumentList $argl -WindowStyle Hidden -PassThru
   S "Start-Process -Credential: PID $($pr.Id) $(Get-Date -Format HH:mm:ss)"
-  if (-not $pr.WaitForExit(55 * 60 * 1000)) { S 'истекло время ожидания'; $pr.Kill() }
+  while (-not $pr.WaitForExit(30000)) {
+    Show-UserProgress ([ref]$seen)
+    $min = ((Get-Date) - $t0).TotalMinutes
+    if (($min -gt 4 -and -not (Test-Path $us)) -or $min -gt 40) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
+  }
+  Show-UserProgress ([ref]$seen)
   S "процесс пользователя завершён: код $($pr.ExitCode), $([int]((Get-Date) - $t0).TotalMinutes) мин"
+  $done = Test-Path $us
+  if (-not $done) { throw 'процесс пользователя завершился, не начав прогон' }
 } catch {
   S "Start-Process -Credential не сработал: $_ ; запасной путь: задача планировщика"
+  # всё, что успел запустить первый путь, остановить; папки вернуть в исходное состояние (только VM)
+  foreach ($p in @(Get-CimInstance Win32_Process)) { $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue; if ($o -and $o.User -eq $u) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } }
+  Start-Sleep 3
+  New-Item -ItemType Directory -Force "$R\nonadmin_try1" | Out-Null
+  Copy-Item -Force C:\wt_results_user\* "$R\nonadmin_try1\" -ErrorAction SilentlyContinue
+  Remove-Item -Recurse -Force C:\wt_results_user\*, D:\crypto_platform\*, D:\crypto_paper\*, D:\wt\* -ErrorAction SilentlyContinue
+  Copy-Item payload\requirements-py314.lock, payload\package.json, payload\package-lock.json, payload\verify_locks.py D:\crypto_platform\
+  $t1 = Get-Date; $seen = 0
   $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argl
-  $set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 55) -AllowStartIfOnBatteries
+  $set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 40) -AllowStartIfOnBatteries
   Register-ScheduledTask -TaskName ci_nonadmin -Action $act -Settings $set -User $u -Password $pw -RunLevel Limited | Out-Null
   Start-ScheduledTask -TaskName ci_nonadmin
-  do { Start-Sleep 20; $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t0).TotalMinutes -lt 56)
+  do { Start-Sleep 30; Show-UserProgress ([ref]$seen); $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t1).TotalMinutes -lt 41)
+  if ($st -eq 'Running') { S 'задача: истекло время, процессы:'; Show-UserProcs }
   S "задача завершена: состояние $st, LastTaskResult $((Get-ScheduledTaskInfo -TaskName ci_nonadmin).LastTaskResult)"
 }
 New-Item -ItemType Directory -Force "$R\nonadmin" | Out-Null

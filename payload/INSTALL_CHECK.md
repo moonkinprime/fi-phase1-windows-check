@@ -11,7 +11,8 @@
 3. **Перед установщиком Python ищутся следы 3.14 восемью способами** (PEP 514 любого поставщика, «Программы и компоненты», Windows Installer API, реестр Windows Installer, Package Cache, папки по умолчанию, Microsoft Store, `py -0p` и PATH). Любая находка или невозможность проверить = СТОП. Ничего не удаляется.
 4. **Программы запускаются по проверенному полному пути.** `py.exe`, Python 3.12.10, `node.exe`, `npm.cmd` находятся один раз в шаге 0, у каждого проверяется подпись; у `node.exe` ещё и SHA-256 официального Node 24.18.1, у npm отпечаток всех 1916 файлов (новая команда `npm-self`), у установленного `python.exe` SHA-256. Прокси, свои корневые сертификаты, `NODE_OPTIONS` и подобные переменные = СТОП.
 5. **Списки установленных программ** (записи «Программы и компоненты» и MSI) сравниваются до и после: разрешено добавить только Python 3.14.11.
-6. Исправлены формулировки: шаг 1 проверяет 4 файла (не 5); что даёт и чего не даёт `--ignore-scripts`; таблица «какой хеш кто проверяет».
+6. **Каждая остановка записывается в лог.** В начале каждого блока стоит `trap`: причина СТОП (или любая ошибка PowerShell) попадает в `install_log_*.txt`, а не только на экран; шаг 0 создаёт лог первой строкой. Найденные при проверке на Windows ошибки редакции 5 (чтение `PIP_CONFIG_FILE=NUL`, журналы npm в `%LOCALAPPDATA%\npm-cache`, проверка `NODE_OPTIONS` после первого запуска node) исправлены.
+7. Исправлены формулировки: шаг 1 проверяет 4 файла (не 5); что даёт и чего не даёт `--ignore-scripts`; таблица «какой хеш кто проверяет».
 
 Из редакции 5 сохраняется (проверено на настоящей Windows): `verify_locks.py` пишет UTF-8 при английской локали, лог всегда UTF-8, при уже установленном Python 3.14 установщик 3.14.11 его удаляет, поэтому шаг 4 останавливается заранее. Файлы из этой папки нельзя пропускать через инструменты, меняющие концы строк (например Git с `autocrlf`): изменится SHA-256, и шаг 1 честно остановится.
 
@@ -79,6 +80,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $global:ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   $global:ProgressPreference = 'SilentlyContinue'
   Set-Location -LiteralPath 'D:\crypto_platform'
   $global:LOG = "D:\crypto_platform\install_log_$(Get-Date -Format yyyy-MM-dd_HHmmss).txt"
@@ -90,6 +93,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $global:UTF8NB = New-Object System.Text.UTF8Encoding $false
   function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
   function global:Log { process { Write-Output "$_"; LogW "$_" } }
+  LogW "ШАГ 0: начало $(Get-Date -Format s); PowerShell $($PSVersionTable.PSVersion); пользователь $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
 
   function global:Invoke-Checked {
     # Запуск внешней программы. Пишет stdout+stderr в лог. Исключение, если код выхода не 0
@@ -322,6 +326,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $expected = [ordered]@{
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
@@ -361,6 +367,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # 2.1 Офлайн: только 'имя==версия' + sha256; в package-lock 114 скачиваемых записей строго
   #     https://registry.npmjs.org/<имя>/-/<имя>-<версия>.tgz + sha512; 6 inBundle без своих URL;
@@ -378,6 +386,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
   # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
@@ -413,6 +423,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $exe = 'python-3.14.11-amd64.exe'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -466,6 +478,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # Окружение pip. Унаследованные PIP_* (PIP_TARGET, PIP_PREFIX, PIP_USER, PIP_ROOT, PIP_INDEX_URL, ...)
   # уже убраны в шаге 0 и в начале этого шага.
@@ -522,6 +536,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $nv = RunOne $NODEEXE --version
   Need ($nv -eq 'v24.18.1') "Node $nv, нужен v24.18.1"
@@ -580,6 +596,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $required = @(Get-Content -Encoding UTF8 snapshot_required.txt)
   $optArgs = @(Get-Content -Encoding UTF8 snapshot_optional.txt | ForEach-Object { "--optional=$_" })

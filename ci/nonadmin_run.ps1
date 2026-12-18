@@ -10,8 +10,10 @@ try {
   S "  группа Administrators включена в токен: $(@(whoami /groups | Select-String 'S-1-5-32-544' | Select-String 'Enabled group').Count -gt 0)"
   $env:Path = "$NodeDir;$env:Path"
   # Python 3.12.10 этим пользователем, как у kaneki (только для себя, с лаунчером py)
-  $p = Start-Process 'C:\ci_share\python-3.12.10-amd64.exe' -Wait -PassThru -ArgumentList '/quiet', 'InstallAllUsers=0', 'PrependPath=0', 'Include_launcher=1', 'InstallLauncherAllUsers=0', 'Include_test=0', "/log `"$R\py312_install.log`""
-  S "py3.12.10 (обычный пользователь) exit $($p.ExitCode)"
+  S "старт $(Get-Date -Format HH:mm:ss)"
+  $p = Start-Process 'C:\ci_share\python-3.12.10-amd64.exe' -PassThru -ArgumentList '/quiet', 'InstallAllUsers=0', 'PrependPath=0', 'Include_launcher=1', 'InstallLauncherAllUsers=0', 'Include_test=0', "/log `"$R\py312_install.log`""
+  if (-not $p.WaitForExit(10 * 60 * 1000)) { S 'установщик 3.12.10 висит 10 мин: остановлен'; $p.Kill() }
+  S "py3.12.10 (обычный пользователь) exit $($p.ExitCode) $(Get-Date -Format HH:mm:ss)"
   $l = "$env:LOCALAPPDATA\Programs\Python\Launcher"
   if (Test-Path "$l\py.exe") { $env:Path = "$l;$env:Path" }
   $py = (Get-Command py.exe -CommandType Application | Select-Object -First 1).Source
