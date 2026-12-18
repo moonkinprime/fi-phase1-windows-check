@@ -1,0 +1,29 @@
+name: diag72
+on:
+  push:
+    branches: [main]
+    paths: ['diag/**']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diag as admin
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\diag\diag72.ps1
+      - name: Diag as standard user
+        run: |
+          $u = 'diaguser'; $pw = 'Dg!' + [guid]::NewGuid().ToString('N').Substring(0, 16) + 'a9Z'
+          New-LocalUser -Name $u -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $u
+          New-Item -ItemType Directory -Force C:\diag72, C:\diagshare | Out-Null; Copy-Item diag\diag72.ps1 C:\diagshare\
+          icacls C:\diag72 /grant "${u}:(OI)(CI)M" | Out-Null; icacls C:\diagshare /grant "${u}:(OI)(CI)RX" | Out-Null
+          $cred = New-Object System.Management.Automation.PSCredential($u, (ConvertTo-SecureString $pw -AsPlainText -Force))
+          $p = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory C:\diagshare -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File C:\diagshare\diag72.ps1' -WindowStyle Hidden -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill() }
+          Get-ChildItem C:\diag72 | ForEach-Object { Write-Host "---- $($_.Name)"; Get-Content -Encoding UTF8 $_.FullName }
