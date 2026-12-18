@@ -77,20 +77,24 @@ try {
   WT 'B2 шаг 1: prefix из %USERPROFILE%\.npmrc ведёт к другому npm -> СТОП' { RunPfx } $true 'запустил бы другой npm' 'R7'
 } finally { if ($null -ne $unOld) { Restore $un $unOld } else { Remove-Item $un } }
 WT 'B3 шаг 1 без подмены -> OK (prefix = папка node.exe или без npm)' { RunPfx } $false '' 'R7'
-$lg = Get-Content -Encoding UTF8 -LiteralPath $global:LOG
+$mainLog = @(Get-ChildItem D:\crypto_platform\install_log_*.txt | Sort-Object LastWriteTime)[0].FullName   # лог основного прогона (тесты сбоев шага 0 меняют $global:LOG)
+$lg = Get-Content -Encoding UTF8 -LiteralPath $mainLog
 WT 'B4 основной прогон: шаг 1 записал prefix-ы, включая prefix из враждебной переменной окна' {
   $l = @($lg | Where-Object { $_ -like '*prefix npm: *' }); foreach ($x in $l) { S "    $($x.Trim())" }
   Need ($l.Count -ge 2 -and ($l -join ' ') -like '*C:\evil_npm_prefix*') "строк $($l.Count)" } $false '' 'R7'
 
 # ---- C. Проверенный файл = запускаемый файл (Assert-NodeNpm перед каждым запуском npm)
+# как в инструкции: из папки D:\crypto_platform (verify_locks.py вызывается по относительному пути)
+Push-Location D:\crypto_platform
 WT 'C1 Assert-NodeNpm без изменений -> OK' { Assert-NodeNpm } $false '' 'R7'
 $cli = Join-Path $NPMDIR 'lib\cli.js'; $b = Bytes $cli
-try { [IO.File]::AppendAllText($cli, ' '); WT 'C2 изменён байт в файле npm после шага 1 -> СТОП перед запуском' { Assert-NodeNpm } $true '' 'R7' } finally { Restore $cli $b }
+try { [IO.File]::AppendAllText($cli, ' '); WT 'C2 изменён байт в файле npm после шага 1 -> СТОП перед запуском' { Assert-NodeNpm } $true 'отпечаток npm' 'R7' } finally { Restore $cli $b }
 $b = Bytes $NPMCLI
-try { [IO.File]::AppendAllText($NPMCLI, ' '); WT 'C3 изменён сам npm-cli.js -> СТОП' { Assert-NodeNpm } $true '' 'R7' } finally { Restore $NPMCLI $b }
+try { [IO.File]::AppendAllText($NPMCLI, ' '); WT 'C3 изменён сам npm-cli.js -> СТОП' { Assert-NodeNpm } $true 'отпечаток npm' 'R7' } finally { Restore $NPMCLI $b }
 $b = Bytes $NODEEXE
 try { $fs = [IO.File]::Open($NODEEXE, 'Append'); $fs.WriteByte(0); $fs.Close(); WT 'C4 изменён node.exe после шага 0 -> СТОП' { Assert-NodeNpm } $true 'node.exe изменился' 'R7' } finally { Restore $NODEEXE $b }
 WT 'C5 после откатов Assert-NodeNpm -> OK' { Assert-NodeNpm } $false '' 'R7'
+Pop-Location
 WT 'C6 в инструкции нет ни одного запуска npm.cmd/npm.ps1/npm по имени' {
   $calls = @($global:blocks | ForEach-Object { [regex]::Matches($_, '(?m)^\s*.*\b(Run|RunOut|RunOne|Invoke-Checked|&)\s+(\$NPMCMD|npm(\.cmd|\.ps1)?)\b') } | ForEach-Object { $_.Value.Trim() })
   Need ($calls.Count -eq 0) ($calls -join ' || ') } $false '' 'R7'
@@ -155,13 +159,13 @@ try {
   $lb = Bytes D:\crypto_platform\package-lock.json
   try {
     $j = [IO.File]::ReadAllText('D:\crypto_platform\package-lock.json')
-    $j2 = $j.Replace('"node_modules/react-dom": {', '"node_modules/react-dom": {' + "`n      `"dependencies`": {`"evil-missing`": `"1.0.0`"},")
+    $j2 = $j.Replace('"node_modules/react": {', '"node_modules/react": {' + "`n      `"dependencies`": {`"evil-missing`": `"1.0.0`"},")   # у react нет своего поля dependencies (иначе дубликат ключа)
     Need ($j2 -ne $j) 'замена не сработала'
     [IO.File]::WriteAllText('D:\crypto_platform\package-lock.json', $j2)
     WT 'D14 npm-tree: обязательная зависимость отсутствует в package-lock -> СТОП' { Run $CHKPY -I -B $VL @nt } $true 'обязательная зависимость evil-missing' 'R7'
-    $j3 = $j.Replace('"node_modules/react-dom": {', '"node_modules/react-dom": {' + "`n      `"optionalDependencies`": {`"opt-missing`": `"1.0.0`"},")
+    $j3 = $j.Replace('"node_modules/react": {', '"node_modules/react": {' + "`n      `"optionalDependencies`": {`"opt-missing`": `"1.0.0`"},")
     [IO.File]::WriteAllText('D:\crypto_platform\package-lock.json', $j3)
-    WT 'D15 npm-tree: необязательная зависимость отсутствует -> OK' { Run $CHKPY -I -B $VL @nt } $false '' 'R7'
+    WT 'D15 npm-tree: необязательная зависимость отсутствует -> OK (и перечислена)' { Run $CHKPY -I -B $VL @nt } $false 'opt-missing' 'R7'
   } finally { Restore D:\crypto_platform\package-lock.json $lb }
   WT 'D16 package-lock.json восстановлен (хеш)' { Need ((Get-FileHash package-lock.json).Hash.ToLower() -eq 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d') 'хеш' } $false '' 'R7'
   Rename-Item node_modules nm_real
@@ -172,8 +176,9 @@ try {
 } finally { Pop-Location }
 
 # ---- E. Ни одного traceback во всех запусках verify_locks (лог инструкции + тесты)
-WT 'E1 в логе нет Traceback (все ошибки verify_locks выданы текстом)' {
-  $t = @(Select-String -Path $global:LOG -Pattern 'Traceback' -SimpleMatch); Need ($t.Count -eq 0) "Traceback: $($t.Count)" } $false '' 'R7'
+WT 'E1 во всех логах инструкции (основной прогон и тесты) нет Traceback: все ошибки verify_locks выданы текстом' {
+  $logs = @(Get-ChildItem D:\crypto_platform, D:\wt -Recurse -File -Filter 'install_log_*.txt' -ErrorAction SilentlyContinue)
+  $t = @($logs | Select-String -Pattern 'Traceback' -SimpleMatch); S "    логов проверено: $($logs.Count)"; Need ($logs.Count -ge 1 -and $t.Count -eq 0) "Traceback: $($t.Count)" } $false '' 'R7'
 
 # ---- F. npm.cmd/npm.ps1 и файлы npm в официальном MSI (только админ-задание)
 if ($ADM) {

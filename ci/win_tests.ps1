@@ -101,9 +101,11 @@ if (Test-Path D:\crypto_platform\.venv\Scripts\python.exe) {
     Rename-Item "$sp\idna\codec.py" codec.py.bak
     WT 'удалён файл из RECORD -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'отсутствует'
     Rename-Item "$sp\idna\codec.py.bak" codec.py
+    $coreOrig = [IO.File]::ReadAllBytes((Resolve-Path "$sp\idna\core.py").Path)   # rev7: только откат после теста
     Add-Content "$sp\idna\core.py" '# tampered'
     WT 'изменён файл пакета -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'RECORD'
     WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true
+    [IO.File]::WriteAllBytes((Resolve-Path "$sp\idna\core.py").Path, $coreOrig)
   } finally { Pop-Location }
 } else { S 'WT SKIP venv: нет .venv' }
 
