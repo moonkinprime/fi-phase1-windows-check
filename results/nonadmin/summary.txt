@@ -1,0 +1,52 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+py3.12.10 (обычный пользователь) exit 1459
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\ciuser; администратор: False
+блоков: 8
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 1 с
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 3 с
+блок 2: СТОП: СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py registry . --req=requirements-py314.lock --py=3.14.11 -> код 1
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK | 
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK | 
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK | 
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK | 
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT SKIP основной снимок: нет snapshot_before.json
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT SKIP реестр: нет reg_before.txt
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK | 
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK | 
+    лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK | 
+    Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK | 
+    node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK | 
+WT FAIL | подпись Valid и SHA-256 в логе: python.exe 3.14.11 | ожидалось OK, получено СТОП | СТОП: нет строки
+    PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCMD=C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+WT PASS | npm.cmd из папки node.exe, node.exe = официальный хеш | ожидалось OK, получено OK | 
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = ba912cfcd829883d61ab6ff6448a0b6b012f8d86fc730d21fef8bbac8bc78c44, ожидается 9716c912017a5b3b49bd2d10361d83e1d14d56e22445bd0237039b78410cfb7c
+WINDOWS-ТЕСТЫ: PASS 24, FAIL 1
+---- Изоляция pip/npm
+ISO SKIP: основной прогон не дошёл до конца
+---- Сбои на каждом шаге
+FT SKIP: основной прогон не дошёл до конца
+ИТОГ ТЕСТОВ: PASS 24, FAIL 1
