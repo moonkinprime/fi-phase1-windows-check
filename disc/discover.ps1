@@ -2,7 +2,8 @@
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $R = 'C:\disc'; New-Item -ItemType Directory -Force $R | Out-Null
-function L($m) { Write-Host $m; "$m" | Add-Content -Encoding UTF8 "$R\disc.txt" }
+$U = New-Object System.Text.UTF8Encoding $false
+function L($m) { Write-Host $m; [IO.File]::AppendAllText("$R\disc.txt", "$m`r`n", $U) }
 L "OS $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version) PS $($PSVersionTable.PSVersion)"
 L "whoami: $(whoami); admin: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
 L "---- env npm/pip/node/proxy"
@@ -11,6 +12,7 @@ foreach ($s in 'User','Machine') { foreach ($n in 'NPM_CONFIG_PREFIX','npm_confi
 $node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
 L "node: $node $(& $node --version)"
 $s = Get-AuthenticodeSignature $node
+L "node.exe sha256: $((Get-FileHash $node).Hash.ToLower())"
 L "node sig: $($s.Status) | $($s.SignerCertificate.Subject) | $($s.SignerCertificate.Thumbprint)"
 $npmc = (Get-Command npm.cmd -CommandType Application | Select-Object -First 1).Source
 L "npm.cmd: $npmc (all: $((Get-Command npm.cmd -All -CommandType Application | ForEach-Object Source) -join '; '))"
@@ -49,3 +51,20 @@ $p = Start-Process $exe -Wait -PassThru -ArgumentList '/quiet', "/log `"$R\inst.
 L "install exit $($p.ExitCode)"
 foreach ($f in 'python.exe','pythonw.exe','python314.dll','python3.dll','vcruntime140.dll','vcruntime140_1.dll') { if (Test-Path "$t\$f") { $sg = Get-AuthenticodeSignature "$t\$f"; L "  $f $((Get-FileHash "$t\$f").Hash.ToLower()) $($sg.Status) $($sg.SignerCertificate.Subject)" } else { L "  $f MISSING" } }
 L "  files in target: $(@(Get-ChildItem -Recurse -File $t).Count)"
+
+L "---- Products (classic)"
+try { $wi = New-Object -ComObject WindowsInstaller.Installer; $codes = $wi.GetType().InvokeMember('Products','GetProperty',$null,$wi,$null); $n=0; foreach ($c in @($codes)) { $n++; $nm = $wi.GetType().InvokeMember('ProductInfo','GetProperty',$null,$wi,@($c,'ProductName')); if ($nm -match 'Python') { L "  $c $nm" } }; L "  total $n" } catch { L "  ERROR $($_.Exception.Message)" }
+L "---- Node MSI administrative extract"
+$msi = "$env:RUNNER_TEMP\node-v24.18.1-x64.msi"
+Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/node-v24.18.1-x64.msi -OutFile $msi
+L "msi sha256 $((Get-FileHash $msi).Hash.ToLower()) (SHASUMS256: af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836)"
+$p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/a `"$msi`" /qn TARGETDIR=C:\nodemsi /l*v C:\disc\nodemsi.log"
+L "msiexec /a exit $($p.ExitCode)"
+$ne = @(Get-ChildItem C:\nodemsi -Recurse -Filter node.exe | Select-Object -First 1)
+if ($ne) {
+  L "msi node.exe $($ne[0].FullName) $((Get-FileHash $ne[0].FullName).Hash.ToLower())"
+  $nd = Join-Path $ne[0].DirectoryName 'node_modules\npm'
+  & $py -I -B "$PSScriptRoot\verify_locks.py" npm-self $nd --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 --list 2>&1 | Set-Content -Encoding UTF8 "$R\npm_self_msi.txt"
+  L "msi npm-self: $(Get-Content "$R\npm_self_msi.txt" | Select-String -Pattern 'отпечаток|RESULT' | Out-String)"
+  if (Test-Path "$nd\npmrc") { L "msi builtin npmrc: $(Get-Content -Raw "$nd\npmrc")" } else { L "msi: no builtin npmrc" }
+}
