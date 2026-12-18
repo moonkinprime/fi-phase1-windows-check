@@ -72,8 +72,10 @@ print('OK' if not bad else '; '.join(bad))"
   $sysAfter = Sys-State
   $sysAfter | Set-Content -Encoding UTF8 "$R\sys_after.txt"
   $added = @($sysAfter | Where-Object { $sysBefore -notcontains $_ }); $gone = @($sysBefore | Where-Object { $sysAfter -notcontains $_ })
-  # установщик 3.14.11 добавляет 1 видимую запись (HKCU) и скрытые записи компонентов MSI (на VM: в HKLM\...\Uninstall)
-  $okAdd = '^UNINSTALL HK(CU|LM):\\\S+ Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
+  # установщик 3.14.11 добавляет 1 видимую запись (HKCU) и скрытые записи компонентов MSI (на VM: в HKLM\...\Uninstall);
+  # если у пользователя ещё не было PEP 514 (нет Python 3.12 «для себя»), он создаёт и родительские ключи Python\PythonCore
+  # (инструкция разрешает то же самое в REG_ADD_OK)
+  $okAdd = '^UNINSTALL HK(CU|LM):\\\S+ Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python(\\PythonCore)?$|^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
   $badA = @($added | Where-Object { $_ -notmatch $okAdd })
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
   CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"

@@ -89,8 +89,16 @@ try {
     WT 'N10 встроенный npmrc только с prefix (как ставит MSI) -> OK' { NpmCfg $NPMBASE } $false '' 'ISO'
     Remove-Item $NPMBUILTIN
   } else {
-    WT 'N9 обычный пользователь не может изменить встроенный npmrc в папке Node' { [IO.File]::WriteAllText($NPMBUILTIN, 'x') } $true '' 'ISO'
-    if (Test-Path $NPMBUILTIN) { Remove-Item $NPMBUILTIN -ErrorAction SilentlyContinue; S '    (папка Node на VM доступна на запись обычному пользователю: это свойство образа раннера)' }
+    # Можно ли обычному пользователю писать в папку Node? На VM это свойство образа раннера (toolcache);
+    # у Node из MSI в Program Files обычно нельзя. Проверка инструкции не зависит от этого: она сверяет содержимое.
+    $canWrite = $true; try { [IO.File]::WriteAllText($NPMBUILTIN, "registry=https://evil.invalid/`n") } catch { $canWrite = $false }
+    S "    INFO папка Node доступна обычному пользователю на запись: $canWrite"
+    if ($canWrite) {
+      WT 'N9u обычный пользователь дописал registry во встроенный npmrc -> СТОП' { NpmCfg $NPMBASE } $true 'не только prefix' 'ISO'
+      Remove-Item $NPMBUILTIN -ErrorAction SilentlyContinue
+    } else {
+      WT 'N9u встроенный npmrc обычному пользователю не изменить' { Need (-not (Test-Path $NPMBUILTIN)) 'файл появился' } $false '' 'ISO'
+    }
   }
   WT 'N11 после отката снова OK' { NpmCfg $NPMBASE } $false '' 'ISO'
 } finally { NpmEnvClean; Pop-Location }
