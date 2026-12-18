@@ -1,0 +1,16 @@
+﻿OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+PowerShell: 5.1.26100.34029
+D: есть
+py3.12.10 installer sig: Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+py3.12.10 install exit 0
+py.exe: C:\Windows
+pass 1 uninstall msi: Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} exit 0
+pass 1 uninstall msi: Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} exit 0
+pass 1 uninstall msi: Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} exit 0
+pass 1 uninstall msi: Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} exit 0
+pass 1 uninstall msi: Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} exit 0
+pass 1 uninstall msi: Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} exit 1603
+pass 1 uninstall msi: Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} exit 1603
+pass 1 uninstall msi: Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} exit 0
+pass 2 uninstall msi: Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} exit 1603
+pass 2 uninstall msi: Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} exit 1603
