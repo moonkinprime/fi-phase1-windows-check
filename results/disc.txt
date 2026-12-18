@@ -1,0 +1,132 @@
+OS Microsoft Windows Server 2025 Datacenter 10.0.26100 PS 5.1.26100.34029
+whoami: runnervm8z2it\runneradmin; admin: True
+---- env npm/pip/node/proxy
+  npm_config_prefix=C:\npm\prefix
+  [User] NPM_CONFIG_PREFIX = 
+  [User] npm_config_prefix = 
+  [User] PIP_NO_INPUT = 
+  [Machine] NPM_CONFIG_PREFIX = C:\npm\prefix
+  [Machine] npm_config_prefix = C:\npm\prefix
+  [Machine] PIP_NO_INPUT = 
+node: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe v24.18.1
+node.exe sha256: ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+node sig: Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | 285AE8801AFDD52B8F7B9B6436B50052911AF7C2
+npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd (all: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd; C:\Program Files\nodejs\npm.cmd)
+npm dir: C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm; builtin npmrc exists: False
+npm config ls:
+; "global" config from C:\npm\prefix\etc\npmrc
+
+cache = "C:\\npm\\cache"
+
+; "env" config from environment
+
+prefix = "C:\\npm\\prefix"
+
+; node bin location = C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe
+; node version = v24.18.1
+; npm local prefix = D:\a\fi-phase1-windows-check\fi-phase1-windows-check
+; npm version = 11.16.0
+; cwd = D:\a\fi-phase1-windows-check\fi-phase1-windows-check
+; HOME = C:\Users\runneradmin
+; Run `npm config ls -l` to show all defaults.
+
+py for verify: C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+npm-self: 
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+FAIL отпечаток npm 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 не равен ожидаемому 
+aa3966e7bf1c7ff9c59872471b02057cbd8675b22dadb51229a34250caabf3c2 (файлы npm отличаются от опубликованного npm 11.16.0)
+RESULT npm-self: FAIL (1)
+
+
+
+---- WindowsInstaller COM ProductsEx
+  ctx 3: total 0
+  ctx 4 ERROR: Type mismatch. (Exception from HRESULT: 0x80020005 (DISP_E_TYPEMISMATCH)) | Exception calling "InvokeMember" with "5" argument(s): "Type mismatch. (Exception from HRESULT: 0x80020005 (DISP_E_TYPEMISMATCH))"
+---- Appx
+  0 packages
+---- Package Cache
+  C:\ProgramData\Package Cache\{3968C13D-E58F-4C93-8FB3-763209B88B88}v3.15.3150.0: core.msi
+  C:\ProgramData\Package Cache\{9D09C9EF-A57C-422A-B79A-CC922079653A}v3.12.10150.0: core.msi
+  C:\ProgramData\Package Cache\{A785CE7C-D7B0-441D-9E02-26364E96B27C}v3.13.17150.0: core.msi
+  C:\ProgramData\Package Cache\{B074012B-9B85-4049-BA01-A58A8C4C2236}v3.11.9150.0: core.msi
+  C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0: core.msi
+---- py -0p
+ -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe
+ -V:3.14          C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+ -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+ -V:3.12          C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+ -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+
+---- PEP514
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+  HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15
+  HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Python\PyLauncher
+---- install 3.14.11 per-user into temp dir (hash discovery)
+installer sha256 6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae
+install exit 0
+  python.exe fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6 Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+  pythonw.exe ded23cc34eed29089e009f385faa0e94eb85d3a46d19a909a48679807cf0b73f Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+  python314.dll b197419fe856549a3615d2040de386aca089b8c4a76905079dd2fed2bad528b4 Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+  python3.dll 8077ff03aeee45e0c74e27be7444d5daab05912072446cd6a574fc7b95d81243 Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+  vcruntime140.dll d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7 Valid CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  vcruntime140_1.dll a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e Valid CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  files in target: 2032
+---- Products (classic)
+  {3678E4D1-A010-4A09-B931-B52C6115F01C} Python 3.14.11 Development Libraries (64-bit)
+  {BA096947-EA64-4C62-81A6-B336A32A70A1} Python 3.14.11 Standard Library (64-bit)
+  {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} Python 3.14.11 Core Interpreter (64-bit)
+  {B05F1168-C41B-46DC-A6B0-2914123471FD} Python 3.14.11 Executables (64-bit)
+  {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} Python 3.14.11 pip Bootstrap (64-bit)
+  {EF4A3D60-9A53-4697-A18D-D3353F8554E6} Python 3.12.10 Development Libraries (64-bit)
+  {1D653E80-09B2-40AB-9530-7DF12E632F8A} Python 3.11.9 pip Bootstrap (64-bit)
+  {E53577D0-9AB1-4AC8-BF72-CDC0FCE6D0BA} Python 3.15.3 Documentation (64-bit)
+  {2F953451-7B80-496E-B2B0-845DC84A355A} Microsoft.NET.Runtime.Emscripten.Python (x64)
+  {9AFDC691-40E5-4B15-835F-9A524AC4672C} Python 3.11.9 Standard Library (64-bit)
+  {558C4CF1-82E8-4C42-BC91-5F1E96E9C99C} Python 3.13.17 Tcl/Tk Support (64-bit)
+  {B8E77753-72CF-4F9E-AED7-7A334DCDD462} Python 3.15.3 Executables (64-bit)
+  {CD0A1663-DC2D-41BD-89AF-E1089E841822} Python 3.12.10 pip Bootstrap (64-bit)
+  {0F113663-8C98-4AA8-866D-4F4E9743CD4B} Python 3.13.17 pip Bootstrap (64-bit)
+  {75485683-EF03-41E6-BF21-D1491694548C} Python 3.12.10 Tcl/Tk Support (64-bit)
+  {A9F91BE3-1B3B-4CB4-A169-19E13DD70BEA} Python 3.11.9 Test Suite (64-bit)
+  {89CF4504-7191-417B-91EE-C50BADAEBF67} Python 3.15.3 Test Suite (64-bit)
+  {E8717434-E3C0-4B3C-8132-FD1BC65A0AC9} Python 3.13.17 Documentation (64-bit)
+  {DAC30545-E0EF-4714-BE89-50A8BB6A26BA} Python 3.13.17 Standard Library (64-bit)
+  {7F743AA5-74BF-42E4-B1EB-051B5F054002} Python 3.13.17 Development Libraries (64-bit)
+  {7E8C62E5-B67D-4D2E-B056-88613B37793E} Python 3.13.17 Executables (64-bit)
+  {57AC2A86-EC99-4E9C-9FF9-15DAA88D1FAE} Python 3.11.9 Tcl/Tk Support (64-bit)
+  {9A9D7147-11F5-4567-BCF0-8ECAA9C669DF} Python 3.15.3 Tcl/Tk Support (64-bit)
+  {DE12B597-D4BF-4B1B-BF5F-C5CE41AFBDFC} Python 3.12.10 Standard Library (64-bit)
+  {18DF3488-2245-432B-A023-3AA05C2A00C8} Python 3.12.10 Documentation (64-bit)
+  {346A05C8-AB25-4A4A-8DE9-16517A83DDE5} Python 3.15.3 Development Libraries (64-bit)
+  {D1B258C8-2ADB-4A29-BE7D-CB07C1B92EE5} Python Launcher
+  {84567389-0D55-4B10-A5BD-80528AB30B29} Python 3.15.3 pip Bootstrap (64-bit)
+  {CFAA9E99-3909-4A1A-9A31-25183A2DE5D0} Python 3.15.3 Standard Library (64-bit)
+  {425B36E9-4EA6-47B4-88C3-E798BA903188} Python 3.11.9 Documentation (64-bit)
+  {2F453F5A-23E4-4AE8-A333-C7D4E5026A68} Python 3.13.17 Test Suite (64-bit)
+  {B074012B-9B85-4049-BA01-A58A8C4C2236} Python 3.11.9 Core Interpreter (64-bit)
+  {A785CE7C-D7B0-441D-9E02-26364E96B27C} Python 3.13.17 Core Interpreter (64-bit)
+  {C038789C-DCB5-42D3-8C51-3BC9DDB26B90} Python 3.11.9 Executables (64-bit)
+  {3968C13D-E58F-4C93-8FB3-763209B88B88} Python 3.15.3 Core Interpreter (64-bit)
+  {0158093D-F809-455B-9429-6D16A4B5D118} Python 3.12.10 Executables (64-bit)
+  {CEE03ABD-D5F9-4104-BFA5-520711B8D71F} Python 3.11.9 Development Libraries (64-bit)
+  {29CEC70F-9D96-472B-B6A1-AE7578376985} Python 3.11.9 Utility Scripts (64-bit)
+  {01F171AF-1F21-435E-BEE4-FCC4360C896C} Python 3.12.10 Test Suite (64-bit)
+  {9D09C9EF-A57C-422A-B79A-CC922079653A} Python 3.12.10 Core Interpreter (64-bit)
+  total 408
+---- Node MSI administrative extract
+msi sha256 af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836 (SHASUMS256: af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836)
+msiexec /a exit 0
+msi node.exe C:\nodemsi\PFiles64\nodejs\node.exe ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+msi npm-self: 
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+  встроенный npmrc не входит в отпечаток (его содержимое проверяет npm-config --builtin=)
+RESULT npm-self: OK
+
+
+
+msi builtin npmrc: prefix=${APPDATA}\npm
+
