@@ -90,9 +90,9 @@ print('OK' if not bad else '; '.join(bad))"
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
   CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
 }
-foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1') {
+foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1') {
   try { . "$PSScriptRoot\$t" } catch { S "$t упал: $_" }
 }
-$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7) FAIL').Count
+$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7|R71) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7|R71) FAIL').Count
 S "ИТОГ ТЕСТОВ: PASS $n, FAIL $f"
 Stop-Transcript | Out-Null

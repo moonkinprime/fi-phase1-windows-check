@@ -22,7 +22,7 @@ jobs:
       - name: Base like kaneki's PC (NOT part of the instruction)
         run: .\ci\prepare_base.ps1
       - name: Python 3.14 detection scenarios + VM-only cleanup
-        run: .\ci\py314_scenarios.ps1
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\py314_scenarios.ps1   # rev7.1: шаг 0 требует -NoProfile
       - name: Hostile pip/npm config files
         run: .\ci\hostile.ps1
       - name: INSTALL_CHECK blocks in hostile env + tests (Windows PowerShell 5.1, admin)

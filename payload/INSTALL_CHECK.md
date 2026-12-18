@@ -1,10 +1,16 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7, 18.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.1, 18.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
 Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.18.1 (официальный, с npm 11.16.0), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
 
-Что изменилось против редакции 6 (по дополнительному аудиту 18.12):
+Что изменилось в редакции 7.1 против редакции 7 (self-audit проверки npm, 18.12):
+
+1. **Окно PowerShell только без профиля: `powershell.exe -NoProfile`.** Найдено: в PowerShell псевдоним важнее функции и командлета. Псевдоним `Need` → `Out-Null` из профиля (или набранный в окне) отключил бы все проверки инструкции, псевдоним с именем полного пути к `node.exe` подменил бы запускаемую программу, функция `Get-Command` подменила бы поиск npm. Шаг 0 первым делом останавливается, если окно открыто без `-NoProfile` или установлен перехват поиска команд; затем `Assert-Commands` проверяет, что каждая команда, которой пользуются шаги 0–7, это функция этой инструкции или командлет из `$PSHOME`, а не псевдоним, чужая функция или командлет из другого модуля. `Invoke-Checked` запускает найденное приложение как объект команды (`& $cmd`), а не по строке пути.
+2. **Поиск по имени `npm` переписан (`Assert-NpmByName`).** Проверяются имя `npm`, `npm.ps1` и `npm` + каждое расширение из `PATHEXT` (как ищут PowerShell и cmd.exe), а также текущая папка. СТОП: псевдоним, функция, фильтр, командлет; любой найденный файл вне папки `node.exe`; файл в папке `node.exe`, которого нет в официальном Node 24.18.1 (допустимы только `npm`, `npm.cmd`, `npm.ps1`, каждый со своим SHA-256); ссылка; не нашлись `npm.cmd` и `npm.ps1` из папки `node.exe`; любая ошибка `Get-Command`, кроме «команда не найдена». Вызывается в шаге 0 и ещё раз в шаге 7.
+3. **`Assert-NodeNpm` стоит непосредственно перед каждым запуском npm.** Все запуски npm идут только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала проверяет команды окна, SHA-256 `node.exe` и отпечаток всех файлов npm, затем запускает `$NODEEXE $NPMCLI` (или `npm-prefix.js`). В редакции 7 проверка шла один раз в начале шага, а в шаге 6 за ней шло 11 запусков npm.
+
+Что изменилось в редакции 7 против редакции 6 (по дополнительному аудиту 18.12):
 
 1. **npm запускается без `npm.cmd`: `node.exe` + `npm-cli.js` из проверенной папки.** Найдено при аудите: `npm.cmd` (и `npm.ps1`) сам выбирает, какой npm запустить. Он вызывает `npm-prefix.js`, тот читает `%USERPROFILE%\.npmrc`, глобальный npmrc и `npm_config_prefix`, и если в `<prefix>\node_modules\npm\bin\npm-cli.js` лежит другой npm, `npm.cmd` запускает ЕГО. Редакция 6 сверяла отпечаток встроенного npm, а запускала `npm.cmd`, то есть могла запустить непроверенный npm (на Windows VM это воспроизведено, см. отчёт). Теперь каждый вызов npm = `$NODEEXE $NPMCLI …`, где оба пути найдены в шаге 0, `node.exe` сверен по SHA-256, `npm-cli.js` входит в отпечаток `npm-self`.
 2. **`npm.cmd` и `npm.ps1` сверяются по SHA-256** с файлами официального Node 24.18.1 (они не запускаются, но ими пользуешься ты). Проверяется не только файл рядом с `node.exe`: всё, что PowerShell найдёт по имени `npm` (PATH, псевдонимы, функции профиля), обязано быть из папки `node.exe`. Если `npm.cmd` на этом ПК выбрал бы другой `npm-cli.js` (по настройкам пользователя или переменной `npm_config_prefix` любого уровня), СТОП.
@@ -37,9 +43,10 @@
 7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось.
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
 9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.
-10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.18.1; по имени `npm` нашлось что-то не из папки `node.exe`; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
+10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.18.1; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
+11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией или командлетом не из `$PSHOME`.
 
-Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
+Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`) и запускает именно найденный объект (`& $cmd`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. npm запускается только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала вызывает `Assert-NodeNpm`. Окно открывается с `-NoProfile`, а `Assert-Commands` (конец шага 0 и перед каждым npm) проверяет, что ни `Need`, ни `Run`, ни одна другая команда инструкции не перекрыта псевдонимом или чужой функцией. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
 
 Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU/HKLM/WOW6432Node; записи «Программы и компоненты» `Python 3.14*` в трёх ветках; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
 
@@ -72,6 +79,7 @@
 | `node.exe` 24.18.1 | `ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582` + подпись OpenJS | инструкция, шаг 0 и повторно в шагах 1, 3, 6, 7 | из официальных `node-v24.18.1-win-x64.zip` и `node-v24.18.1-x64.msi`; их SHA-256 сверены с `SHASUMS256.txt` с подписью ключа выпуска Node.js `DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7` |
 | файлы npm 11.16.0 в Node | отпечаток `26d423cd…d9188` (1916 файлов, включая `bin\npm-cli.js`, который запускается) | инструкция, шаги 1, 3, 6, 7 (`npm-self`) | из тех же zip и MSI (совпадают); отличие от `npm-11.16.0.tgz` разобрано пофайлово в отчёте |
 | `npm.cmd`, `npm.ps1` рядом с `node.exe` | `21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8`, `e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe` | инструкция, шаг 0 (не запускаются) | из официального `node-v24.18.1-win-x64.zip` (SHA-256 архива сверен с подписанным `SHASUMS256.txt`); из MSI: см. отчёт редакции 7 |
+| `npm` (без расширения) рядом с `node.exe`, если есть | `13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb` | инструкция, шаги 0 и 7, `Assert-NpmByName` (не запускается) | из того же официального zip |
 | `py.exe`, Python 3.12.10 | только подпись PSF (хеш пишется в лог) | инструкция, шаг 0 | уже стоят на ПК |
 | Состав `node_modules`, RECORD в venv, снимки, реестр | — | инструкция, шаги 5–7 | вычисляется на месте |
 | Всё остальное в отчёте (тесты, сценарии) | — | **только CI** (одноразовая VM), не инструкция | — |
@@ -84,7 +92,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
 
 ## Шаг 0. Сессия PowerShell и функции
 
-Новое окно Windows PowerShell, не от администратора.
+Новое окно Windows PowerShell **без профиля**, не от администратора: Win+R → `powershell.exe -NoProfile` → Enter. Без `-NoProfile` шаг 0 остановится: профиль может задать псевдонимы и функции, которые важнее команд инструкции.
 
 ```powershell
 & {
@@ -103,6 +111,17 @@ Node.js (если ещё не стоит; это отдельный пункт �
   function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
   function global:Log { process { Write-Output "$_"; LogW "$_" } }
   LogW "ШАГ 0: начало $(Get-Date -Format s); PowerShell $($PSVersionTable.PSVersion); пользователь $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
+  # Окно без профиля и без перехватов поиска команд. В PowerShell псевдоним важнее функции и командлета:
+  # псевдоним Need -> Out-Null из профиля отключил бы все проверки ниже. Здесь только .NET и операторы.
+  $cl = [Environment]::GetCommandLineArgs(); $noProfile = $false
+  for ($k = 1; $k -lt $cl.Count; $k++) {
+    if ($cl[$k] -match '^[-/](c|command|f|file|e|ec|enc|encodedcommand)$') { break }   # дальше текст команды
+    if ($cl[$k] -match '^[-/]nop(r|ro|rof|rofi|rofil|rofile)?$') { $noProfile = $true }
+  }
+  if (-not $noProfile) { throw "СТОП: окно PowerShell открыто без -NoProfile ($($cl -join ' ')). Закрой его и открой: Win+R -> powershell.exe -NoProfile" }
+  foreach ($hk in 'PreCommandLookupAction', 'PostCommandLookupAction', 'CommandNotFoundAction') {
+    if ($null -ne $ExecutionContext.InvokeCommand.$hk) { throw "СТОП: в окне установлен перехват поиска команд ($hk)" }
+  }
 
   function global:Invoke-Checked {
     # Запуск внешней программы. Пишет stdout+stderr в лог. Исключение, если код выхода не 0
@@ -112,7 +131,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
     LogW "> $($cmd.Source) $($ArgList -join ' ')"
     $global:LASTEXITCODE = -424242
     $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    try { $all = @(& $cmd.Source @ArgList 2>&1) } finally { $ErrorActionPreference = $old }
+    # запускается найденный объект приложения, не строка пути (строку мог бы перехватить псевдоним с таким именем)
+    try { $all = @(& $cmd @ArgList 2>&1) } finally { $ErrorActionPreference = $old }
     $code = $global:LASTEXITCODE
     $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
     $err = @($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
@@ -216,14 +236,56 @@ Node.js (если ещё не стоит; это отдельный пункт �
     Write-Host $line; LogW $line
     return $h
   }
+  # Все команды, которыми пользуются шаги 0–7 (полноту списка проверяет тест по разбору всех блоков)
+  $global:OWNCMDS = @('LogW', 'Log', 'Invoke-Checked', 'Run', 'RunOut', 'RunOne', 'Need', 'Ok', 'RegState', 'Compare-Lines',
+    'ProductList', 'Clear-ToolEnv', 'Assert-NetEnv', 'Assert-Signed', 'Assert-Commands', 'Assert-NodeNpm', 'Assert-NpmByName',
+    'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314')
+  $global:PSCMDS = @('ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
+    'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
+    'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
+    'Test-Path', 'Where-Object', 'Write-Host', 'Write-Output')
+  function global:Assert-Commands {
+    # Каждое имя должно найтись именно тем, что задумано: функции инструкции = функции (не псевдоним),
+    # команды PowerShell = командлеты из $PSHOME (не псевдоним, не функция, не командлет из другого модуля).
+    # Поиск через $ExecutionContext.InvokeCommand.GetCommand: тот же порядок, что при запуске, перекрыть его нельзя.
+    $ic = $ExecutionContext.InvokeCommand
+    foreach ($hk in 'PreCommandLookupAction', 'PostCommandLookupAction', 'CommandNotFoundAction') {
+      if ($null -ne $ic.$hk) { throw "СТОП: в окне установлен перехват поиска команд ($hk)" }
+    }
+    $psh = [IO.Path]::GetFullPath($PSHOME).TrimEnd('\') + '\'
+    foreach ($n in $OWNCMDS) {
+      $c = $ic.GetCommand($n, [Management.Automation.CommandTypes]::All)
+      if ($null -eq $c -or "$($c.CommandType)" -cne 'Function') { throw "СТОП: команда инструкции $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Definition)" } else { 'не найдена' })" }
+    }
+    foreach ($n in $PSCMDS) {
+      $c = $ic.GetCommand($n, [Management.Automation.CommandTypes]::All)
+      if ($null -eq $c -or "$($c.CommandType)" -cne 'Cmdlet') { throw "СТОП: команда PowerShell $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Definition)" } else { 'не найдена' })" }
+      $core = [bool]($c.PSSnapIn -and $c.PSSnapIn.Name -ceq 'Microsoft.PowerShell.Core')
+      $inHome = $false
+      if (-not $core -and $null -ne $c.Module -and "$($c.Module.ModuleBase)" -ne '') {
+        $inHome = ([IO.Path]::GetFullPath($c.Module.ModuleBase).TrimEnd('\') + '\').StartsWith($psh, [StringComparison]::OrdinalIgnoreCase)
+      }
+      if (-not ($core -or $inHome)) { throw "СТОП: командлет $n не из Windows PowerShell: модуль $($c.ModuleName) $(if ($c.Module) { $c.Module.ModuleBase })" }
+    }
+  }
   function global:Assert-NodeNpm {
-    # Прямо перед запуском npm: node.exe тот же (SHA-256), все файлы npm те же (npm-self, включая npm-cli.js)
+    # Прямо перед запуском npm: команды окна не перекрыты, node.exe тот же (SHA-256),
+    # все файлы npm те же (npm-self, включая npm-cli.js)
+    Assert-Commands
+    $ni = Get-Item -LiteralPath $NODEEXE -Force -ErrorAction Stop
+    Need (-not ($ni.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$NODEEXE является ссылкой"
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $NODEEXE).Hash.ToLower()
     Need ($h -eq $NODESHA) "node.exe изменился с шага 0: SHA-256 $h"
     $ci = Get-Item -LiteralPath $NPMCLI -Force -ErrorAction Stop
     Need (-not ($ci.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$NPMCLI является ссылкой"
     Run $CHKPY -I -B verify_locks.py npm-self $NPMDIR "--expect=$NPMSELF"
   }
+  # Единственный способ запустить npm в этой инструкции: проверка прямо перед КАЖДЫМ запуском,
+  # затем проверенный node.exe с проверенным npm-cli.js (npm-prefix.js), без npm.cmd/npm.ps1
+  function global:NpmRun    { Assert-NodeNpm; Run $NODEEXE $NPMCLI @args }
+  function global:NpmOut    { Assert-NodeNpm; RunOut $NODEEXE $NPMCLI @args }
+  function global:NpmOne    { Assert-NodeNpm; RunOne $NODEEXE $NPMCLI @args }
+  function global:NpmPrefix { Assert-NodeNpm; RunOne $NODEEXE $NPMPFX }
   function global:Find-Python314 {
     # Все известные мне способы найти уже установленный Python 3.14 или его остатки. Только чтение.
     # Любая находка или невозможность проверить = неоднозначность = СТОП до установщика.
@@ -324,7 +386,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Need ($nodeh -eq 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') "node.exe не из официального Node 24.18.1 win-x64: SHA-256 $nodeh"
   Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
   $global:NODESHA = 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582'   # = $nodeh, проверено строкой выше
-  # npm запускается ТОЛЬКО так: & $NODEEXE $NPMCLI <аргументы>. npm.cmd и npm.ps1 не запускаются никогда:
+  # npm запускается ТОЛЬКО через NpmRun/NpmOut/NpmOne/NpmPrefix (Assert-NodeNpm, затем $NODEEXE $NPMCLI).
+  # npm.cmd и npm.ps1 не запускаются никогда:
   # они сами выбирают npm-cli.js (если в <prefix>\node_modules\npm есть другой npm, запускают его).
   $global:NPMDIR = Join-Path $NODEDIR 'node_modules\npm'
   $global:NPMCLI = Join-Path $NPMDIR 'bin\npm-cli.js'
@@ -344,16 +407,55 @@ Node.js (если ещё не стоит; это отдельный пункт �
     Need ($wh -eq $wrappers[$w]) "$wp не из официального Node 24.18.1: SHA-256 $wh, ожидается $($wrappers[$w])"
     "  ${w}: $wp | SHA-256 $wh (официальный)" | Log
   }
-  # Что PowerShell и cmd найдут по имени npm: всё обязано быть из папки node.exe. Псевдоним или функция
-  # npm (например из профиля PowerShell) и любой другой npm в PATH = СТОП.
-  $byName = @(Get-Command -Name npm, npm.cmd, npm.ps1, npm.bat, npm.exe -All -ErrorAction SilentlyContinue)
-  Need ($byName.Count -ge 1) "по имени npm ничего не найдено"
-  foreach ($c in $byName) {
-    $src = if ($c.CommandType -in 'Application', 'ExternalScript') { $c.Source } else { '' }
-    "  по имени npm найдено: $($c.CommandType) $($c.Name) $src" | Log
-    Need ($c.CommandType -in 'Application', 'ExternalScript') "npm переопределён: $($c.CommandType) $($c.Name) (псевдоним/функция)"
-    Need ((Split-Path -Parent $src) -eq $NODEDIR) "по имени npm находится $src не из папки node.exe ($NODEDIR)"
+  # Что PowerShell и cmd.exe найдут по имени npm (см. Assert-NpmByName): только официальные npm, npm.cmd,
+  # npm.ps1 из папки node.exe. Псевдоним, функция, любой другой файл или ошибка поиска = СТОП.
+  $global:NPMWRAP = @{
+    'npm'     = '13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb'
+    'npm.cmd' = '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'
+    'npm.ps1' = 'e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe'
   }
+  function global:Assert-NpmByName {
+    # Имена, под которыми npm запускается по имени: npm, npm.ps1 и npm + каждое расширение PATHEXT
+    $names = New-Object System.Collections.Generic.List[string]
+    foreach ($x in @('', '.ps1', '.com', '.exe', '.bat', '.cmd') + @("$env:PATHEXT".Split(';'))) {
+      $nm = 'npm' + $x.Trim().ToLowerInvariant()
+      if (($x -eq '' -or $x.Trim() -ne '') -and -not $names.Contains($nm)) { $names.Add($nm) }
+    }
+    $found = New-Object System.Collections.Generic.List[object]
+    foreach ($nm in $names) {
+      # Модульное имя: функция Get-Command из профиля не может подменить поиск
+      $gcErr = $null
+      $r = @(Microsoft.PowerShell.Core\Get-Command -Name $nm -All -ErrorAction SilentlyContinue -ErrorVariable gcErr)
+      foreach ($er in @($gcErr)) {
+        # допустимо только «команда не найдена»; любая другая ошибка = проверить не удалось = СТОП
+        Need ("$($er.FullyQualifiedErrorId)" -like 'CommandNotFoundException*') "поиск npm по имени ${nm} не удался: $($er.FullyQualifiedErrorId): $($er.Exception.Message)"
+      }
+      foreach ($c in $r) { $found.Add($c) }
+      # cmd.exe сначала ищет в текущей папке
+      $here = [IO.Path]::Combine((Get-Location).ProviderPath, $nm)
+      Need (-not [IO.File]::Exists($here) -and -not [IO.Directory]::Exists($here)) "в текущей папке есть $here (cmd.exe запустил бы его вместо npm из папки node.exe)"
+    }
+    $seen = @{}
+    foreach ($c in $found) {
+      $t = "$($c.CommandType)"
+      $src = if ($t -ceq 'Application' -or $t -ceq 'ExternalScript') { "$($c.Source)" } else { '' }
+      "  по имени npm найдено: $t $($c.Name) $src" | Log
+      Need ($t -ceq 'Application' -or $t -ceq 'ExternalScript') "npm переопределён: $t $($c.Name) (псевдоним/функция/командлет)"
+      Need ($src -ne '') "у найденного по имени npm нет пути: $t $($c.Name)"
+      $full = [IO.Path]::GetFullPath($src)
+      Need ([IO.Path]::GetDirectoryName($full).TrimEnd('\') -ieq $NODEDIR.TrimEnd('\')) "по имени npm находится $src не из папки node.exe ($NODEDIR)"
+      $leaf = [IO.Path]::GetFileName($full).ToLowerInvariant()
+      Need ($NPMWRAP.ContainsKey($leaf)) "по имени npm находится ${full}: такого файла нет в официальном Node 24.18.1 (допустимы только npm, npm.cmd, npm.ps1)"
+      $fi = Get-Item -LiteralPath $full -Force -ErrorAction Stop
+      Need (-not $fi.PSIsContainer -and -not ($fi.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$full не обычный файл (ссылка/каталог)"
+      $fh = (Get-FileHash -Algorithm SHA256 -LiteralPath $full).Hash.ToLower()
+      Need ($fh -eq $NPMWRAP[$leaf]) "$full не из официального Node 24.18.1: SHA-256 $fh"
+      $seen[$leaf] = $true
+    }
+    Need ($seen.ContainsKey('npm.cmd') -and $seen.ContainsKey('npm.ps1')) "по имени npm не нашлись npm.cmd и npm.ps1 из папки node.exe ($NODEDIR); найдено: $($found.Count)"
+    "  поиск по имени npm: имён $($names.Count), найдено $($found.Count), всё из $NODEDIR и официальное" | Log
+  }
+  Assert-NpmByName
   $global:NPMBUILTIN = Join-Path $NPMDIR 'npmrc'
   # Свои пустые файлы настроек npm вместо пользовательского и глобального (их содержимое npm не прочитает)
   $global:NPMUSER = 'D:\crypto_platform\isolated_user.npmrc'
@@ -367,6 +469,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $global:PYEXE = Join-Path $PYTARGET 'python.exe'
   $global:REQ = 'requirements-py314.lock'
   "PYL=$PYL CHKPY=$CHKPY NODEEXE=$NODEEXE NPMCLI=$NPMCLI PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Log
+  Assert-Commands      # все функции инструкции определены, ни одна команда не перекрыта
+  "  команды окна: $($OWNCMDS.Count) функций инструкции и $($PSCMDS.Count) командлетов из $PSHOME, перекрытий нет" | Log
   Ok 0
 }
 ```
@@ -410,7 +514,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # %USERPROFILE%\.npmrc, глобальный npmrc, встроенный npmrc) или из переменной npm_config_prefix и,
   # если <prefix>\node_modules\npm\bin\npm-cli.js существует, запускают ЕГО. npm-prefix.js входит в
   # проверенный выше отпечаток; запускается проверенным node.exe; ничего не меняет, только печатает prefix.
-  $pfx = @(@(RunOne $NODEEXE $NPMPFX) + $NPM_ENV_PFX)
+  $pfx = @(@(NpmPrefix) + $NPM_ENV_PFX)
   foreach ($p in $pfx) {
     $cand = Join-Path $p 'node_modules\npm\bin\npm-cli.js'
     "  prefix npm: $p -> $cand" | Log
@@ -458,7 +562,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # каждая команда npm оставляет там файл _logs\*.log, и снимок «после» честно останавливается).
   $global:NPMRO = @('--update-notifier=false', '--audit=false', '--fund=false', '--logs-max=0', '--cache=D:\crypto_platform\.npm-cache')
   Assert-NodeNpm
-  $npmPrefix = RunOne $NODEEXE $NPMCLI config get prefix @NPMRO
+  $npmPrefix = NpmOne config get prefix @NPMRO
   # Обязательные пути: должны существовать, иначе СТОП
   $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', $NODEDIR)
   # Необязательные: могут отсутствовать (запишутся как MISSING; появление = отличие в шаге 7)
@@ -472,7 +576,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $optArgs = @($optional | ForEach-Object { "--optional=$_" })
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
-  (RunOut $NODEEXE $NPMCLI ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
+  (NpmOut ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
   (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
   (ProductList) | Set-Content -Encoding UTF8 products_before.txt
   Ok 3
@@ -616,26 +720,26 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # Любой другой источник (env, user, global) или любое критичное значение не то = СТОП (npm-config).
   $npmrc = "registry=https://registry.npmjs.org/`nstrict-ssl=true`nignore-scripts=true`naudit=false`nfund=false`nupdate-notifier=false`nallow-git=none`n"
   [IO.File]::WriteAllText('D:\crypto_platform\.npmrc', $npmrc)
-  foreach ($x in "$env:USERPROFILE\.npmrc", (Join-Path (RunOne $NODEEXE $NPMCLI config get prefix "--userconfig=$NPMUSER" @NPMRO) 'etc\npmrc')) {
+  foreach ($x in "$env:USERPROFILE\.npmrc", (Join-Path (NpmOne config get prefix "--userconfig=$NPMUSER" @NPMRO) 'etc\npmrc')) {
     if (Test-Path -LiteralPath $x) { "  существует $x (не читается: --userconfig/--globalconfig на свои пустые файлы)" | Log }
   }
-  (RunOut $NODEEXE $NPMCLI config ls -l --json @NPMBASE) | Set-Content -Encoding UTF8 npm_config.json
-  (RunOut $NODEEXE $NPMCLI config ls @NPMBASE) | Set-Content -Encoding UTF8 npm_config_ls.txt
+  (NpmOut config ls -l --json @NPMBASE) | Set-Content -Encoding UTF8 npm_config.json
+  (NpmOut config ls @NPMBASE) | Set-Content -Encoding UTF8 npm_config_ls.txt
   Run $CHKPY -I -B verify_locks.py npm-config npm_config.json npm_config_ls.txt "--userconfig=$NPMUSER" "--globalconfig=$NPMGLOBAL" `
       '--project=D:\crypto_platform\.npmrc' '--cache=D:\crypto_platform\.npm-cache' "--builtin=$NPMBUILTIN"
   # Те же ключевые значения ещё раз, прямо у npm
-  Need ((RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE) -eq 'true') "strict-ssl не true"
-  Need ((RunOne $NODEEXE $NPMCLI config get ignore-scripts @NPMBASE) -eq 'true') "ignore-scripts не включён"
-  Need ((RunOne $NODEEXE $NPMCLI config get registry @NPMBASE) -eq 'https://registry.npmjs.org/') "registry не npmjs"
-  Need ((RunOne $NODEEXE $NPMCLI config get allow-git @NPMBASE) -eq 'none') "allow-git не none"
+  Need ((NpmOne config get strict-ssl @NPMBASE) -eq 'true') "strict-ssl не true"
+  Need ((NpmOne config get ignore-scripts @NPMBASE) -eq 'true') "ignore-scripts не включён"
+  Need ((NpmOne config get registry @NPMBASE) -eq 'https://registry.npmjs.org/') "registry не npmjs"
+  Need ((NpmOne config get allow-git @NPMBASE) -eq 'none') "allow-git не none"
   # Состав node_modules зависит от версии npm: npm 10 ставит 59 пакетов, npm 11.16.0 (в Node 24.18.1) ставит 56
   # (проверено на настоящей Windows). Проверка ниже повторяет правила npm 11, поэтому нужен ровно 11.16.0.
-  $npmv = RunOne $NODEEXE $NPMCLI --version @NPMBASE
+  $npmv = NpmOne --version @NPMBASE
   Need ($npmv -eq '11.16.0') "npm $npmv, проверка рассчитана на npm 11.16.0"
 
   # 6.1 Установка строго по package-lock.json; npm сверяет sha512 каждого архива; при расхождении
   #     package.json и lock npm ci останавливается и lock не меняет
-  Run $NODEEXE $NPMCLI ci @NPMBASE --ignore-scripts --strict-ssl=true --include=dev --include=optional --no-audit --no-fund --logs-dir .\npm-logs --registry=https://registry.npmjs.org/
+  NpmRun ci @NPMBASE --ignore-scripts --strict-ssl=true --include=dev --include=optional --no-audit --no-fund --logs-dir .\npm-logs --registry=https://registry.npmjs.org/
 
   # 6.2 Проверки
   $logs = @(Get-ChildItem -LiteralPath .\npm-logs -Filter *.log)
@@ -645,8 +749,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
       --require=@next/swc-win32-x64-msvc --require=@next/safe-image-optimization-win32-x64-msvc `
       --require=@tailwindcss/oxide-win32-x64-msvc --require=lightningcss-win32-x64-msvc --require=@img/sharp-win32-x64
   Run $CHKPY -I -B verify_locks.py npm-scripts .
-  Run $NODEEXE $NPMCLI ls --all @NPMBASE
-  Run $NODEEXE $NPMCLI ls next postcss @NPMBASE               # next@16.5.2 со своим postcss@8.5.23; корневой postcss@8.5.34
+  NpmRun ls --all @NPMBASE
+  NpmRun ls next postcss @NPMBASE               # next@16.5.2 со своим postcss@8.5.23; корневой postcss@8.5.34
   $h = (Get-FileHash -Algorithm SHA256 -LiteralPath package-lock.json).Hash.ToLower()
   Need ($h -eq 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d') "package-lock.json изменился: $h"
   Ok 6
@@ -671,9 +775,10 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   # npm с теми же настройками, что в шаге 3
   Assert-NodeNpm
-  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut $NODEEXE $NPMCLI ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
+  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (NpmOut ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
   Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
+  Assert-NpmByName    # по имени npm по-прежнему только официальные npm, npm.cmd, npm.ps1 из папки node.exe
   Ok 7
 }
 ```
