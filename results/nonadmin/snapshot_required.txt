@@ -1,0 +1,5 @@
+﻿C:\hostedtoolcache\windows\Python\3.12.10\x64
+D:\crypto_paper
+D:\crypto_paper\.venv
+D:\crypto_paper\bot
+C:\hostedtoolcache\windows\node\24.18.1\x64
