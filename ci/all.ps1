@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 $global:R = $Results
 New-Item -ItemType Directory -Force $R | Out-Null
 . "$PSScriptRoot\common.ps1"
+. "$PSScriptRoot\harness72.ps1"
 Start-Transcript -Path "$R\transcript.txt" -Force | Out-Null
 S "PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition); пользователь $(whoami); администратор: $(IsAdmin)"
 $global:PAYLOAD = (Resolve-Path "$PSScriptRoot\..\payload").Path
@@ -42,10 +43,14 @@ Set-Hostile
 S "враждебных переменных задано: $($HOSTILE.Count); враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)"
 
 $global:MAIN_OK = $true
+$global:RUN_START = Get-Date      # rev7.2: лог основного прогона должен быть создан не раньше этого момента
+$global:MAIN_LOG = $null
 for ($i = 0; $i -lt $blocks.Count; $i++) {
   $t0 = Get-Date
   try {
     Invoke-Expression $blocks[$i]
+    if ($i -eq 0) { $global:MAIN_LOG = $global:LOG; S "  лог основного прогона: $MAIN_LOG" }   # rev7.2: запомнить ДО тестов (тесты меняют `$LOG)
+    elseif ($global:LOG -ne $global:MAIN_LOG) { S "блок ${i}: `$LOG сменился ($LOG)"; $global:MAIN_OK = $false; break }
     $okLine = Select-String -Path $global:LOG -Pattern "ШАГ ${i}: OK" -SimpleMatch -Quiet
     S ("блок {0}: выполнен, строка 'ШАГ {0}: OK' в логе: {1}, {2:n0} с" -f $i, $okLine, ((Get-Date) - $t0).TotalSeconds)
     if (-not $okLine) { $global:MAIN_OK = $false; break }
@@ -90,9 +95,14 @@ print('OK' if not bad else '; '.join(bad))"
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
   CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
 }
-foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1') {
-  try { . "$PSScriptRoot\$t" } catch { S "$t упал: $_" }
+# rev7.2: файл тестов, упавший с исключением, = строка CRASH FAIL (входит в счёт FAIL); раньше было «упал» вне счёта
+$global:TESTFILES = @('win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1', 'rev72_tests.ps1')
+# >>> TESTFILES72
+foreach ($t in $global:TESTFILES) {
+  try { . "$PSScriptRoot\$t" } catch { S ("CRASH FAIL | {0} упал | {1} | {2}" -f $t, ("$_" -replace "`r?`n", ' '), ($_.ScriptStackTrace -replace "`r?`n", ' <- ')) }
 }
-$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7|R71) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7|R71) FAIL').Count
-S "ИТОГ ТЕСТОВ: PASS $n, FAIL $f"
+# <<< TESTFILES72
+Assert-Required -SummaryPath "$R\summary.txt" -Mode $(if ($NonAdmin) { 'nonadmin' } else { 'admin' })
+$code = Finish-Run -SummaryPath "$R\summary.txt" -MainOk $global:MAIN_OK
 Stop-Transcript | Out-Null
+exit $code

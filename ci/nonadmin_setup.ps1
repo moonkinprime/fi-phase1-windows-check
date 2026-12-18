@@ -34,6 +34,14 @@ New-Item -ItemType Directory -Force D:\crypto_platform, D:\crypto_paper, D:\wt, 
 Copy-Item payload\requirements-py314.lock, payload\package.json, payload\package-lock.json, payload\verify_locks.py D:\crypto_platform\
 foreach ($d in 'D:\crypto_platform', 'D:\crypto_paper', 'D:\wt', 'C:\wt_results_user') { icacls $d /grant "${u}:(OI)(CI)M" | Out-Null }
 icacls $share /grant "${u}:(OI)(CI)RX" | Out-Null
+# rev7.2 (тест R72 F3 под обычным пользователем): папка в ProgramData\Package Cache, которой ciuser позже сам
+# запретит чтение. Обычный пользователь не может создавать там папки, поэтому её создаёт администратор VM и даёт
+# ciuser полный доступ к ней (чтобы он мог поставить и снять запрет). Имя не v3.14: основной прогон её читает и
+# ничего не находит.
+$pcU = Join-Path $env:ProgramData 'Package Cache\wt72_userdeny'
+New-Item -ItemType Directory -Force $pcU | Out-Null
+icacls $pcU /grant "${u}:(OI)(CI)F" | Out-Null
+S "  папка для теста F3: $pcU (ciuser: F)"
 # 4b. Windows Server по умолчанию запрещает обычным пользователям ставить MSI «для себя» (журнал MSI:
 #     Machine policy value 'DisableMsi' is 1 -> установщик Python вернул 1625). На Windows 10/11 (клиент)
 #     по умолчанию это разрешено. Только на VM ставим клиентское значение политики DisableMSI=0.
@@ -74,6 +82,7 @@ try {
     if (($min -gt 4 -and -not (Test-Path $us)) -or $min -gt 40) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
   }
   Show-UserProgress ([ref]$seen)
+  $global:USER_EXIT = $pr.ExitCode
   S "процесс пользователя завершён: код $($pr.ExitCode), $([int]((Get-Date) - $t0).TotalMinutes) мин"
   $done = Test-Path $us
   if (-not $done) { throw 'процесс пользователя завершился, не начав прогон' }
@@ -98,3 +107,12 @@ try {
 New-Item -ItemType Directory -Force "$R\nonadmin" | Out-Null
 Copy-Item -Force C:\wt_results_user\* "$R\nonadmin\" -ErrorAction SilentlyContinue
 Get-ChildItem D:\crypto_platform -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.txt', '.log', '.json' -and $_.Name -notlike 'snapshot_*.json' -and $_.Name -notlike 'package*.json' -and $_.Length -lt 20MB } | Copy-Item -Destination "$R\nonadmin\"
+# rev7.2: итог прогона обычного пользователя решает исход задания (раньше задание было зелёным при любых FAIL)
+$sumU = "$R\nonadmin\summary.txt"
+$okU = (Test-Path -LiteralPath $sumU) -and (Select-String -LiteralPath $sumU -Pattern '^ИТОГ CI: OK' -Quiet)
+$failU = if (Test-Path -LiteralPath $sumU) { @(Select-String -LiteralPath $sumU -Pattern '^\S+ FAIL' | ForEach-Object { $_.Line }) } else { @('нет summary.txt') }
+S "обычный пользователь: код процесса $global:USER_EXIT; ИТОГ CI: $(if ($okU) { 'OK' } else { 'FAIL' }); строк FAIL $($failU.Count)"
+if (-not $okU -or $failU.Count -gt 0 -or ($null -ne $global:USER_EXIT -and $global:USER_EXIT -ne 0)) {
+  foreach ($x in ($failU | Select-Object -First 20)) { S "  $x" }
+  throw 'прогон обычного пользователя: FAIL (см. строки выше)'
+}

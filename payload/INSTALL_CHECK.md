@@ -1,8 +1,15 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.1, 18.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.2, 18.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
 Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.18.1 (официальный, с npm 11.16.0), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+
+Что изменилось в редакции 7.2 против редакции 7.1 (дополнительный аудит 18.12, 18:28):
+
+1. **Проверка `-NoProfile` и перехватов поиска команд стоит в самом начале шага 0**, до `Set-Location`, `Get-Date`, `LogW` и `Log` (в 7.1 она шла после них, и функции профиля с этими именами успели бы выполниться). До конца проверки используются только операторы языка и методы .NET; без `-NoProfile` блок сразу останавливается, причина пишется в `install_log_*_STOP.txt` тоже через .NET. Разбор командной строки повторяет `powershell.exe`: параметры только до первого слова-не-параметра или до `-Command`/`-File`/`-EncodedCommand`, неоднозначное или неизвестное слово = конец разбора (лишняя остановка вместо ложного «без профиля»).
+2. **Поиск следов Python 3.14 строгий (fail-closed).** В 7.1 папки `Package Cache` и папки по умолчанию читались с `-ErrorAction SilentlyContinue`, а ветки реестра проверялись `Test-Path`: папка, которую прочитать не дали, выглядела пустой (проверено на Windows VM: `Get-Item 'папка\Python314*'` в папке без права чтения молча возвращает 0 элементов). Теперь реестр читается через .NET (`RegSubKeysStrict`, `RegValuesStrict`), папки через `PathStrict`/`DirStrict`/`ListStrict`: «ключа/папки нет» = норма, прочитано = норма, любая ошибка доступа, перечисления или чтения = находка «проверить не удалось» = СТОП. Так же строго проверяются `PATH` (поиск `python3.14*.exe` по каждой существующей папке), папка `Python314` до и после установщика, списки «до/после» реестра и установленных программ, чистота папки проекта и `npm-cli.js` по prefix.
+3. **Системный прокси проверяется по всем источникам.** `Internet Settings` пользователя, машины, 32-битной ветки и политик (`ProxyEnable`, `ProxyServer`, `AutoConfigURL`, `AutoDetect`); двоичные настройки подключений (`DefaultConnectionSettings`, `SavedLegacySettings`, VPN/модем: прокси, PAC, автообнаружение); прокси WinHTTP (`WinHttpSettings`); итоговый прокси .NET для pypi.org, files.pythonhosted.org, registry.npmjs.org, python.org (с учётом PAC и автообнаружения WPAD) и прокси по умолчанию окна. Что угодно включено = СТОП; прочитать не удалось = СТОП (в 7.1 ошибка чтения означала «прокси нет»). Автообнаружение WPAD включено в Windows по умолчанию, поэтому само по себе не СТОП: решает итог .NET.
+4. Текст регулярного выражения разбора аргументов и `-like 'CommandNotFoundException*'` в файле 7.1 без обратных косых (сверено по байтам); обратные косые в присланном на аудит тексте появились при копировании (экранирование Markdown). Подробно в отчёте.
 
 Что изменилось в редакции 7.1 против редакции 7 (self-audit проверки npm, 18.12):
 
@@ -40,15 +47,15 @@
 4. Неподходящее колесо (не `cp314`/`py3` под `win_amd64`), неизвестный домен, Git, локальный путь или прямая ссылка в lock-файлах или логах.
 5. Любая программа вернула ненулевой код или упала.
 6. Снимок «после» отличается от снимка «до», кроме ожидаемого: ветки реестра `HKCU\Software\Python\PythonCore\3.14`, строки `3.14` в `py -0p` и записей «Python 3.14.11 …» в списке установленных программ.
-7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось.
+7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось (нет доступа к ключу реестра или папке, ошибка перечисления или чтения).
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
-9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.
+9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.; включён системный прокси Windows в любом источнике (пользователь, машина, политики, PAC, WinHTTP, итоговый прокси .NET) или его не удалось проверить.
 10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.18.1; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
 11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией окна или командой модуля не из `$PSHOME`.
 
 Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`) и запускает именно найденный объект (`& $cmd`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. npm запускается только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала вызывает `Assert-NodeNpm`. Окно открывается с `-NoProfile`, а `Assert-Commands` (конец шага 0 и перед каждым npm) проверяет, что ни `Need`, ни `Run`, ни одна другая команда инструкции не перекрыта псевдонимом или чужой функцией. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
 
-Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU/HKLM/WOW6432Node; записи «Программы и компоненты» `Python 3.14*` в трёх ветках; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
+Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU/HKLM/WOW6432Node; записи «Программы и компоненты» `Python 3.14*` в трёх ветках; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Каждый источник читается строго (редакция 7.2): нет ключа или папки = норма, ошибка доступа, перечисления или чтения = находка «проверить не удалось» = СТОП. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
 
 Если случилась остановка: ничего не удалять за пределами `D:\crypto_platform`, ничего не переустанавливать, прислать `install_log_*.txt` и все `*.log`, `*.json`, `*.txt` из `D:\crypto_platform`.
 
@@ -92,10 +99,52 @@ Node.js (если ещё не стоит; это отдельный пункт �
 
 ## Шаг 0. Сессия PowerShell и функции
 
-Новое окно Windows PowerShell **без профиля**, не от администратора: Win+R → `powershell.exe -NoProfile` → Enter. Без `-NoProfile` шаг 0 остановится: профиль может задать псевдонимы и функции, которые важнее команд инструкции.
+Новое окно Windows PowerShell **без профиля**, не от администратора: Win+R → `powershell.exe -NoProfile` → Enter. Без `-NoProfile` шаг 0 остановится первым же действием, ещё до любой команды PowerShell: профиль может задать псевдонимы и функции, которые важнее команд инструкции.
 
 ```powershell
 & {
+  # ---- rev7.2: проверка окна ПЕРВОЙ, до любой команды PowerShell. Профиль мог подменить любую команду
+  # (Set-Location, Get-Date, LogW, Write-Host...), поэтому до конца этой проверки здесь только операторы
+  # языка и методы .NET: ни одного командлета, функции или псевдонима. Без -NoProfile блок сразу остановится.
+  $stop72 = $null
+  try {
+    # Разбор командной строки powershell.exe так же, как её разбирает Windows PowerShell 5.1: параметры
+    # идут до первого слова-не-параметра или до -Command/-File/-EncodedCommand; всё дальше = текст команды
+    # или аргументы скрипта, там слово -NoProfile ничего не значит. Сокращения параметров допускаются, как
+    # у powershell.exe; неоднозначное или неизвестное слово = конец разбора (то есть -NoProfile после него
+    # не засчитывается: лучше лишняя остановка, чем ложный «без профиля»).
+    $cl = [System.Environment]::GetCommandLineArgs(); $noProfile = $false
+    for ($k = 1; $k -lt $cl.Length; $k++) {
+      $a = [string]$cl[$k]
+      if ($a.Length -lt 2 -or ($a[0] -ne '-' -and $a[0] -ne '/')) { break }   # начало текста команды
+      $p = $a.Substring(1).ToLowerInvariant(); $long = $null
+      foreach ($n in 'noprofile', 'nologo', 'noexit', 'noninteractive', 'sta', 'mta', 'command', 'file', 'encodedcommand',
+                     'executionpolicy', 'windowstyle', 'version', 'inputformat', 'outputformat', 'psconsolefile', 'configurationname') {
+        if ($n.StartsWith($p)) { if ($null -eq $long) { $long = $n } else { $long = '?' } }
+      }
+      if ($p -eq 'ep') { $long = 'executionpolicy' }
+      if ($long -eq 'noprofile') { $noProfile = $true }
+      elseif ($long -eq 'nologo' -or $long -eq 'noexit' -or $long -eq 'noninteractive' -or $long -eq 'sta' -or $long -eq 'mta') { }
+      elseif ($long -eq 'executionpolicy' -or $long -eq 'windowstyle' -or $long -eq 'version' -or $long -eq 'inputformat' -or
+              $long -eq 'outputformat' -or $long -eq 'psconsolefile' -or $long -eq 'configurationname') { $k++ }   # параметр со значением
+      else { break }   # -Command, -File, -EncodedCommand, неоднозначное или неизвестное
+    }
+    if (-not $noProfile) { $stop72 = "СТОП: окно PowerShell открыто без -NoProfile ($($cl -join ' ')). Закрой его и открой: Win+R -> powershell.exe -NoProfile" }
+    else {
+      # Перехваты поиска команд (их мог поставить кто угодно, набрав команду в этом окне)
+      $ic = $ExecutionContext.InvokeCommand
+      foreach ($hk in 'PreCommandLookupAction', 'PostCommandLookupAction', 'CommandNotFoundAction') {
+        if ($null -ne $ic.$hk) { $stop72 = "СТОП: в окне установлен перехват поиска команд ($hk)"; break }
+      }
+    }
+  } catch { $stop72 = 'СТОП: проверить окно PowerShell не удалось: ' + $_.Exception.Message }
+  if ($null -ne $stop72) {
+    # Причина остановки в отдельный лог тоже через .NET; если и это не удалось, остановка всё равно ниже (throw)
+    try { [System.IO.File]::AppendAllText('D:\crypto_platform\install_log_' + [System.DateTime]::Now.ToString('yyyy-MM-dd_HHmmss') + '_STOP.txt', $stop72 + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { }
+    throw $stop72
+  }
+  # Проверка окна пройдена. Дальше шаг 0 как раньше (вложенный блок, отступ тела сохранён).
+  & {
   $global:ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
   trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
@@ -111,17 +160,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
   function global:Log { process { Write-Output "$_"; LogW "$_" } }
   LogW "ШАГ 0: начало $(Get-Date -Format s); PowerShell $($PSVersionTable.PSVersion); пользователь $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
-  # Окно без профиля и без перехватов поиска команд. В PowerShell псевдоним важнее функции и командлета:
-  # псевдоним Need -> Out-Null из профиля отключил бы все проверки ниже. Здесь только .NET и операторы.
-  $cl = [Environment]::GetCommandLineArgs(); $noProfile = $false
-  for ($k = 1; $k -lt $cl.Count; $k++) {
-    if ($cl[$k] -match '^[-/](c|command|f|file|e|ec|enc|encodedcommand)$') { break }   # дальше текст команды
-    if ($cl[$k] -match '^[-/]nop(r|ro|rof|rofi|rofil|rofile)?$') { $noProfile = $true }
-  }
-  if (-not $noProfile) { throw "СТОП: окно PowerShell открыто без -NoProfile ($($cl -join ' ')). Закрой его и открой: Win+R -> powershell.exe -NoProfile" }
-  foreach ($hk in 'PreCommandLookupAction', 'PostCommandLookupAction', 'CommandNotFoundAction') {
-    if ($null -ne $ExecutionContext.InvokeCommand.$hk) { throw "СТОП: в окне установлен перехват поиска команд ($hk)" }
-  }
+  # (rev7.2: проверка -NoProfile и перехватов поиска команд перенесена в самое начало блока, до Set-Location/Get-Date/LogW)
 
   function global:Invoke-Checked {
     # Запуск внешней программы. Пишет stdout+stderr в лог. Исключение, если код выхода не 0
@@ -167,7 +206,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
       foreach ($c in 'python.exe', 'pythonw.exe', 'py.exe', 'node.exe') { $roots += "$h\$c" }
     }
     foreach ($root in $roots) {
-      if (-not (Test-Path -LiteralPath $root)) { $lines.Add("KEY $root MISSING"); continue }
+      if ($null -eq (RegSubKeysStrict $root)) { $lines.Add("KEY $root MISSING"); continue }   # rev7.2: нет ключа = MISSING, нет доступа = СТОП
       foreach ($k in @(Get-Item -LiteralPath $root) + @(Get-ChildItem -LiteralPath $root -Recurse)) {
         $lines.Add("KEY $($k.Name)")
         foreach ($n in $k.GetValueNames()) { $lines.Add("VAL $($k.Name) [$n] = $($k.GetValue($n, $null, 'DoNotExpandEnvironmentNames'))") }
@@ -191,15 +230,14 @@ Node.js (если ещё не стоит; это отдельный пункт �
   function global:ProductList {
     # Установленные программы: видимые записи «Программы и компоненты» + зарегистрированные MSI-продукты
     $lines = New-Object System.Collections.Generic.List[string]
+    # rev7.2: строгое чтение (ветки нет = пусто; нет доступа = СТОП, а не пустой список)
     foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-      if (Test-Path -LiteralPath $u) {
-        foreach ($e in @(Get-ChildItem -LiteralPath $u)) { $dn = $e.GetValue('DisplayName', $null); if ($dn) { $lines.Add("UNINSTALL $dn | $($e.GetValue('DisplayVersion', ''))") } }
-      }
+      $es = RegSubKeysStrict $u 'DisplayName', 'DisplayVersion'
+      if ($null -ne $es) { foreach ($e in $es) { if ($e.DisplayName) { $lines.Add("UNINSTALL $($e.DisplayName) | $($e.DisplayVersion)") } } }
     }
     foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
-      if (Test-Path -LiteralPath $pr) {
-        foreach ($e in @(Get-ChildItem -LiteralPath $pr)) { $pn = $e.GetValue('ProductName', $null); if ($pn) { $lines.Add("MSI $pn") } }
-      }
+      $es = RegSubKeysStrict $pr 'ProductName'
+      if ($null -ne $es) { foreach ($e in $es) { if ($e.ProductName) { $lines.Add("MSI $($e.ProductName)") } } }
     }
     return ,@($lines | Sort-Object -Unique)
   }
@@ -223,9 +261,56 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # Их не убираем молча: их кто-то задал в системе или профиле, это нужно понять. СТОП.
     $bad = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|NO_PROXY|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|SSL_CERT_FILE|SSL_CERT_DIR|PYTHONHTTPSVERIFY|NODE_OPTIONS|NODE_TLS_REJECT_UNAUTHORIZED|NODE_EXTRA_CA_CERTS|NODE_USE_SYSTEM_CA|NODE_PATH)$' } | ForEach-Object { $_.Name })
     Need ($bad.Count -eq 0) "заданы переменные окружения, влияющие на загрузку: $($bad -join ', ')"
-    # Системный прокси Windows (его читают Python/pip и PowerShell): включён = СТОП. Только чтение.
-    $is = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
-    Need (-not ($is -and ($is.ProxyEnable -eq 1 -or "$($is.AutoConfigURL)" -ne ''))) "включён системный прокси Windows: ProxyEnable=$($is.ProxyEnable) ProxyServer=$($is.ProxyServer) AutoConfigURL=$($is.AutoConfigURL)"
+    # Системный прокси Windows (rev7.2: все источники, пользователя и машины, включая политики). Его читают
+    # Python/pip (ProxyEnable/ProxyServer пользователя), Invoke-WebRequest шага 4 (.NET: настройки WinINET,
+    # файл PAC, автообнаружение WPAD, defaultProxy из .config) и службы на WinHTTP. Включён любой = СТОП.
+    # Не удалось прочитать любой источник = СТОП, а не «прокси нет». Только чтение.
+    $px = New-Object System.Collections.Generic.List[string]
+    $wpad = New-Object System.Collections.Generic.List[string]
+    $nRead = 0
+    foreach ($r in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings',
+                   'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings',
+                   'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings') {
+      $v = RegValuesStrict $r @('ProxyEnable', 'ProxyServer', 'AutoConfigURL', 'AutoDetect')
+      if ($null -ne $v) {
+        $nRead++
+        foreach ($n in 'ProxyEnable', 'AutoDetect') {
+          # включено = значение есть и не 0 (DWORD; если вдруг двоичное, хоть один ненулевой байт)
+          $x = $v[$n]
+          $on = if ($x -is [byte[]]) { @($x | Where-Object { $_ -ne 0 }).Count -gt 0 } else { "$x" -ne '' -and "$x" -ne '0' }
+          if ($on -and $n -eq 'ProxyEnable') { $px.Add("$r ProxyEnable=$x ProxyServer=$($v['ProxyServer'])") }
+          if ($on -and $n -eq 'AutoDetect') { $wpad.Add("$r AutoDetect=$x") }
+        }
+        if ("$($v['AutoConfigURL'])" -ne '') { $px.Add("$r AutoConfigURL=$($v['AutoConfigURL'])") }
+      }
+      # Настройки подключений: DefaultConnectionSettings, SavedLegacySettings, подключения VPN/модема (флаги в байте 8:
+      # 0x02 прокси, 0x04 адрес PAC, 0x08 автообнаружение) и WinHttpSettings (байт 8: 1 = напрямую)
+      $cv = RegValuesStrict "$r\Connections" @()
+      if ($null -ne $cv) {
+        $nRead++
+        foreach ($n in @($cv.Keys)) {
+          $b = $cv[$n]
+          if ($b -isnot [byte[]] -or $b.Length -lt 12) { $px.Add("$r\Connections [$n]: формат не распознан (проверить нельзя)"); continue }
+          if ($n -eq 'WinHttpSettings') { if ($b[8] -ne 1 -or $b[9] -ne 0 -or $b[10] -ne 0 -or $b[11] -ne 0) { $px.Add("WinHTTP: $r\Connections [WinHttpSettings] флаги $($b[8]) (1 = напрямую)") } ; continue }
+          if ($b[8] -band 0x02) { $px.Add("$r\Connections [$n]: включён прокси-сервер") }
+          if ($b[8] -band 0x04) { $px.Add("$r\Connections [$n]: включён адрес автонастройки (PAC)") }
+          if ($b[8] -band 0x08) { $wpad.Add("$r\Connections [$n]") }
+        }
+      }
+    }
+    # Итог так, как его видит .NET (им пользуется Invoke-WebRequest шага 4): системный прокси с учётом PAC и
+    # автообнаружения WPAD (оно включено в Windows по умолчанию, поэтому само по себе не СТОП) и прокси по
+    # умолчанию этого окна (defaultProxy из powershell.exe.config/machine.config или заданный в сессии).
+    try {
+      $sp = [System.Net.WebRequest]::GetSystemWebProxy(); $dp = [System.Net.WebRequest]::DefaultWebProxy
+      foreach ($u in 'https://pypi.org/simple/', 'https://files.pythonhosted.org/packages/', 'https://registry.npmjs.org/', 'https://www.python.org/ftp/python/') {
+        $uri = [System.Uri]$u
+        if (-not $sp.IsBypassed($uri) -or $sp.GetProxy($uri).AbsoluteUri -ne $uri.AbsoluteUri) { $px.Add("системный прокси для ${u}: $($sp.GetProxy($uri))") }
+        if ($null -ne $dp -and (-not $dp.IsBypassed($uri) -or $dp.GetProxy($uri).AbsoluteUri -ne $uri.AbsoluteUri)) { $px.Add("прокси по умолчанию окна для ${u}: $($dp.GetProxy($uri))") }
+      }
+    } catch { $px.Add("итоговый прокси .NET проверить не удалось: $($_.Exception.Message)") }
+    Need ($px.Count -eq 0) "включён системный прокси Windows или его нельзя проверить: $($px -join '; ')"
+    "  прокси: прочитано ключей $nRead, прокси нет; автообнаружение WPAD: $(if ($wpad.Count) { 'включено (итог .NET: напрямую)' } else { 'выключено' })" | Log
   }
   function global:Assert-Signed($path, $subjectRe, $what) {
     $s = Get-AuthenticodeSignature -LiteralPath $path
@@ -239,7 +324,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # Все команды, которыми пользуются шаги 0–7 (полноту списка проверяет тест по разбору всех блоков)
   $global:OWNCMDS = @('LogW', 'Log', 'Invoke-Checked', 'Run', 'RunOut', 'RunOne', 'Need', 'Ok', 'RegState', 'Compare-Lines',
     'ProductList', 'Clear-ToolEnv', 'Assert-NetEnv', 'Assert-Signed', 'Assert-Commands', 'Assert-NodeNpm', 'Assert-NpmByName',
-    'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314')
+    'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314', 'RegSubKeysStrict', 'RegValuesStrict', 'PathStrict', 'DirStrict', 'ListStrict')
   $global:PSCMDS = @('ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
     'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
@@ -289,23 +374,115 @@ Node.js (если ещё не стоит; это отдельный пункт �
   function global:NpmOut    { Assert-NodeNpm; RunOut $NODEEXE $NPMCLI @args }
   function global:NpmOne    { Assert-NodeNpm; RunOne $NODEEXE $NPMCLI @args }
   function global:NpmPrefix { Assert-NodeNpm; RunOne $NODEEXE $NPMPFX }
+  # ---- rev7.2: строгое чтение реестра и папок (только чтение). Три исхода и только три:
+  # «нет такого ключа/папки» = норма; прочитано без ошибок = норма; ЛЮБАЯ ошибка доступа, перечисления
+  # или чтения = исключение «СТОП: ...». Ни -ErrorAction SilentlyContinue, ни Test-Path (он отвечает
+  # «нет» и тогда, когда прочитать не дали).
+  function global:RegSubKeysStrict([string]$path, [string[]]$values = @()) {
+    # Подключи ключа HKCU:\... или HKLM:\...: $null = ключа нет; иначе массив объектов
+    # { Name = полный путь подключа; Child = имя подключа; <имя значения> = значение или $null }
+    if ($path -match '^HKCU:\\(.+)$') { $base = [Microsoft.Win32.Registry]::CurrentUser }
+    elseif ($path -match '^HKLM:\\(.+)$') { $base = [Microsoft.Win32.Registry]::LocalMachine }
+    else { throw "СТОП: неизвестный раздел реестра $path" }
+    $sub = $Matches[1]
+    try {
+      $k = $base.OpenSubKey($sub, $false)       # отказ в доступе = исключение; ключа нет = $null
+      if ($null -eq $k) { return $null }
+      $o = New-Object System.Collections.Generic.List[object]
+      try {
+        foreach ($n in $k.GetSubKeyNames()) {
+          $c = $k.OpenSubKey($n, $false)
+          if ($null -eq $c) { throw "подключ $n исчез во время чтения" }
+          try {
+            $h = [ordered]@{ Name = $c.Name; Child = $n }
+            foreach ($v in $values) { $h[$v] = $c.GetValue($v, $null) }
+            $o.Add([pscustomobject]$h)
+          } finally { $c.Close() }
+        }
+      } finally { $k.Close() }
+      return ,$o.ToArray()
+    } catch { throw "СТОП: реестр $path не читается: $($_.Exception.Message -replace '^СТОП: ', '')" }
+  }
+  function global:RegValuesStrict([string]$path, [string[]]$values) {
+    # Значения одного ключа: $null = ключа нет; иначе hashtable имя -> значение ($null = значения нет). Ошибка = СТОП
+    if ($path -match '^HKCU:\\(.+)$') { $base = [Microsoft.Win32.Registry]::CurrentUser }
+    elseif ($path -match '^HKLM:\\(.+)$') { $base = [Microsoft.Win32.Registry]::LocalMachine }
+    else { throw "СТОП: неизвестный раздел реестра $path" }
+    $sub = $Matches[1]
+    try {
+      $k = $base.OpenSubKey($sub, $false)
+      if ($null -eq $k) { return $null }
+      try {
+        $h = @{}
+        $names = if ($values.Count) { $values } else { $k.GetValueNames() }
+        foreach ($v in $names) { $h[$v] = $k.GetValue($v, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) }
+        return $h
+      } finally { $k.Close() }
+    } catch { throw "СТОП: реестр $path не читается: $($_.Exception.Message -replace '^СТОП: ', '')" }
+  }
+  function global:PathStrict([string]$path) {
+    # $false = файла/папки нет; $true = есть (файл или папка); нет доступа, неверный путь, любая ошибка = СТОП
+    try {
+      if (-not [System.IO.Path]::IsPathRooted($path)) { $path = [System.IO.Path]::Combine((Get-Location -PSProvider FileSystem).ProviderPath, $path) }   # .NET считает от своей папки, не от Set-Location
+      $null = [System.IO.File]::GetAttributes($path); return $true
+    }
+    catch {
+      $e = $_.Exception; if ($e -is [System.Management.Automation.MethodInvocationException] -and $e.InnerException) { $e = $e.InnerException }
+      if ($e -is [System.IO.FileNotFoundException] -or $e -is [System.IO.DirectoryNotFoundException]) { return $false }
+      throw "СТОП: $path не читается: $($e.GetType().FullName): $($e.Message)"
+    }
+  }
+  function global:DirStrict([string]$path) {
+    # $false = папки нет; $true = папка есть; нет доступа, ошибка или на этом месте файл = СТОП
+    try {
+      if (-not [System.IO.Path]::IsPathRooted($path)) { $path = [System.IO.Path]::Combine((Get-Location -PSProvider FileSystem).ProviderPath, $path) }   # .NET считает от своей папки, не от Set-Location
+      $a = [System.IO.File]::GetAttributes($path)
+    }
+    catch {
+      $e = $_.Exception; if ($e -is [System.Management.Automation.MethodInvocationException] -and $e.InnerException) { $e = $e.InnerException }
+      if ($e -is [System.IO.FileNotFoundException] -or $e -is [System.IO.DirectoryNotFoundException]) { return $false }
+      throw "СТОП: $path не читается: $($e.GetType().FullName): $($e.Message)"
+    }
+    if (($a -band [System.IO.FileAttributes]::Directory) -eq 0) { throw "СТОП: $path существует, но это не папка" }
+    return $true
+  }
+  function global:ListStrict([string]$path, [string]$pattern, [string]$kind) {
+    # Содержимое СУЩЕСТВУЮЩЕЙ папки (полные пути): kind = dirs | files | all. Любая ошибка = СТОП, не «пусто»
+    try {
+      if (-not [System.IO.Path]::IsPathRooted($path)) { $path = [System.IO.Path]::Combine((Get-Location -PSProvider FileSystem).ProviderPath, $path) }   # .NET считает от своей папки, не от Set-Location
+      if ($kind -eq 'dirs') { return ,([System.IO.Directory]::GetDirectories($path, $pattern)) }
+      if ($kind -eq 'files') { return ,([System.IO.Directory]::GetFiles($path, $pattern)) }
+      return ,([System.IO.Directory]::GetFileSystemEntries($path, $pattern))
+    } catch {
+      $e = $_.Exception; if ($e -is [System.Management.Automation.MethodInvocationException] -and $e.InnerException) { $e = $e.InnerException }
+      throw "СТОП: содержимое папки $path не читается: $($e.GetType().FullName): $($e.Message)"
+    }
+  }
   function global:Find-Python314 {
     # Все известные мне способы найти уже установленный Python 3.14 или его остатки. Только чтение.
     # Любая находка или невозможность проверить = неоднозначность = СТОП до установщика.
+    # rev7.2: каждый источник читается строго (RegSubKeysStrict/DirStrict/ListStrict): ключа или папки нет =
+    # норма; ошибка доступа, перечисления или чтения = находка «проверить не удалось» (тоже СТОП), а не «нет».
     $f = New-Object System.Collections.Generic.List[string]
     # 1. PEP 514: любой поставщик (PythonCore, ContinuumAnalytics, ...) с тегом 3.14*
     foreach ($root in 'HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python') {
-      if (Test-Path -LiteralPath $root) {
-        foreach ($co in @(Get-ChildItem -LiteralPath $root)) {
-          foreach ($tag in @(Get-ChildItem -LiteralPath $co.PSPath)) { if ($tag.PSChildName -match '^3\.14') { $f.Add("PEP 514: $($tag.Name)") } }
+      try {
+        $cos = RegSubKeysStrict $root
+        if ($null -ne $cos) {
+          foreach ($co in $cos) {
+            $tags = RegSubKeysStrict "$root\$($co.Child)"
+            if ($null -eq $tags) { throw "ключ $($co.Name) исчез во время чтения" }
+            foreach ($tag in $tags) { if ($tag.Child -match '^3\.14') { $f.Add("PEP 514: $($tag.Name)") } }
+          }
         }
-      }
+      } catch { $f.Add("PEP 514: $root проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     }
     # 2. Видимые записи «Программы и компоненты» (3 ветки)
     foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-      if (Test-Path -LiteralPath $u) {
-        foreach ($e in @(Get-ChildItem -LiteralPath $u)) { $dn = $e.GetValue('DisplayName', $null); if ($dn -match '^Python 3\.14') { $f.Add("Uninstall: $($e.Name) = $dn") } }
-      }
+      try {
+        $es = RegSubKeysStrict $u 'DisplayName'     # массив целиком (не через конвейер); $null = ветки нет
+        if ($null -ne $es) { foreach ($e in $es) { if ($e.DisplayName -match '^Python 3\.14') { $f.Add("Uninstall: $($e.Name) = $($e.DisplayName)") } } }
+      } catch { $f.Add("Uninstall: $u проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     }
     # 3. Windows Installer API (COM, только чтение): все продукты машины и текущего пользователя.
     #    Win32_Product НЕ используется: он запускает проверку/«восстановление» каждого MSI.
@@ -323,35 +500,51 @@ Node.js (если ещё не стоит; это отдельный пункт �
     } catch { $f.Add("Windows Installer: проверить не удалось: $($_.Exception.Message)") }
     # 4. То же через реестр Windows Installer (продукты машины и текущего пользователя)
     foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
-      if (Test-Path -LiteralPath $pr) {
-        foreach ($e in @(Get-ChildItem -LiteralPath $pr)) { $pn = $e.GetValue('ProductName', $null); if ($pn -match '^Python 3\.14') { $f.Add("Installer\Products: $($e.Name) = $pn") } }
-      }
+      try {
+        $es = RegSubKeysStrict $pr 'ProductName'
+        if ($null -ne $es) { foreach ($e in $es) { if ($e.ProductName -match '^Python 3\.14') { $f.Add("Installer\Products: $($e.Name) = $($e.ProductName)") } } }
+      } catch { $f.Add("Installer\Products: $pr проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     }
-    # 5. Кеш установщиков (Package Cache): папки v3.14.* с пакетами Python или сам установщик 3.14
+    # 5. Кеш установщиков (Package Cache): папки v3.14.* с пакетами Python или сам установщик 3.14.
+    #    Каждая папка кеша перечисляется строго: папка, которую прочитать не дали, = «проверить не удалось».
     $pyMsi = '^(core|exe|lib|dev|doc|tcltk|test|pip|launcher|path|appendpath|freethreaded|ucrt)(_d|_pdb)?\.msi$'
-    foreach ($pc in (Join-Path $env:ProgramData 'Package Cache'), (Join-Path $env:LOCALAPPDATA 'Package Cache')) {
-      if (Test-Path -LiteralPath $pc) {
-        foreach ($d in @(Get-ChildItem -LiteralPath $pc -Directory -ErrorAction SilentlyContinue)) {
-          $files = @(Get-ChildItem -LiteralPath $d.FullName -File -ErrorAction SilentlyContinue)
-          $exe314 = @($files | Where-Object { $_.Name -match '^python-3\.14.*\.exe$' })
-          $msi = @($files | Where-Object { $_.Name -match $pyMsi })
-          if ($exe314.Count -or ($d.Name -match 'v3\.14\.' -and $msi.Count)) { $f.Add("Package Cache: $($d.FullName)") }
+    foreach ($pcBase in $env:ProgramData, $env:LOCALAPPDATA) {
+      $pc = "$pcBase\Package Cache"
+      try {
+        if ("$pcBase" -eq '') { throw 'переменная ProgramData/LOCALAPPDATA пуста' }
+        if (DirStrict $pc) {
+          foreach ($d in (ListStrict $pc '*' 'dirs')) {
+            $files = ListStrict $d '*' 'files'
+            $names = @(foreach ($x in $files) { [System.IO.Path]::GetFileName($x) })
+            $exe314 = @($names | Where-Object { $_ -match '^python-3\.14.*\.exe$' })
+            $msi = @($names | Where-Object { $_ -match $pyMsi })
+            if ($exe314.Count -or ([System.IO.Path]::GetFileName($d) -match 'v3\.14\.' -and $msi.Count)) { $f.Add("Package Cache: $d") }
+          }
         }
-      }
+      } catch { $f.Add("Package Cache: $pc проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     }
-    # 6. Папки по умолчанию (установщик python.org, менеджер установки Python, старые пути)
-    $cands = @((Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314*'), (Join-Path $env:ProgramFiles 'Python314*'),
-               "$env:SystemDrive\Python314*", (Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.14*'))
-    if (${env:ProgramFiles(x86)}) { $cands += (Join-Path ${env:ProgramFiles(x86)} 'Python314*') }
-    foreach ($c in $cands) { foreach ($x in @(Get-Item -Path $c -ErrorAction SilentlyContinue)) { $f.Add("папка: $($x.FullName)") } }
+    # 6. Папки по умолчанию (установщик python.org, менеджер установки Python, старые пути): родительская
+    #    папка читается строго, затем ищется маска
+    $cands = @(@("$env:LOCALAPPDATA\Programs\Python", 'Python314*'), @("$env:ProgramFiles", 'Python314*'),
+               @("$env:SystemDrive\", 'Python314*'), @("$env:LOCALAPPDATA\Python", 'pythoncore-3.14*'))
+    if (${env:ProgramFiles(x86)}) { $cands += ,@("${env:ProgramFiles(x86)}", 'Python314*') }
+    foreach ($c in $cands) {
+      try {
+        if ($c[0] -eq '' -or $c[0] -like '\*') { throw 'переменная окружения для этой папки пуста' }
+        if (DirStrict $c[0]) { foreach ($x in (ListStrict $c[0] $c[1] 'all')) { $f.Add("папка: $x") } }
+      } catch { $f.Add("папка: $($c[0])\$($c[1]) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+    }
     # 7. Microsoft Store (текущий пользователь)
     try {
       foreach ($a in @(Get-AppxPackage -Name 'PythonSoftwareFoundation.Python.3.14*' -ErrorAction Stop)) { $f.Add("Microsoft Store: $($a.PackageFullName)") }
     } catch { $f.Add("Microsoft Store: проверить не удалось: $($_.Exception.Message)") }
-    # 8. Что видит лаунчер py и что лежит в PATH
+    # 8. Что видит лаунчер py и что лежит в PATH (каждая существующая папка PATH читается строго)
     foreach ($l in @(RunOut $PYL -0p)) { if ($l -match '^\s*-V:3\.14') { $f.Add("py -0p: $($l.Trim())") } }
-    foreach ($n in 'python3.14.exe', 'python3.14t.exe', 'python3.14w.exe') {
-      foreach ($c in @(Get-Command $n -CommandType Application -ErrorAction SilentlyContinue)) { $f.Add("PATH: $($c.Source)") }
+    foreach ($pp in @("$env:Path" -split ';')) {
+      $q = $pp.Trim().Trim('"')
+      if ($q -eq '') { continue }
+      try { if (DirStrict $q) { foreach ($x in (ListStrict $q 'python3.14*.exe' 'files')) { $f.Add("PATH: $x") } } }
+      catch { $f.Add("PATH: папка $q проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     }
     return $f.ToArray()    # по одному элементу: @(Find-Python314) = список находок
   }
@@ -475,6 +668,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Assert-Commands      # все функции инструкции определены, ни одна команда не перекрыта
   "  команды окна: $($OWNCMDS.Count) функций инструкции и $($PSCMDS.Count) команд PowerShell из $PSHOME, перекрытий нет" | Log
   Ok 0
+  }
 }
 ```
 
@@ -499,9 +693,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
     "OK  $f  $h" | Log
   }
   foreach ($p in '.npmrc', '.npm-cache', 'npm-logs', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
-    Need (-not (Test-Path -LiteralPath $p)) "в папке уже есть $p (папка должна быть чистой)"
+    Need (-not (PathStrict $p)) "в папке уже есть $p (папка должна быть чистой)"
   }
-  Need (-not (Test-Path -LiteralPath $PYTARGET)) "папка $PYTARGET уже существует"
+  Need (-not (PathStrict $PYTARGET)) "папка $PYTARGET уже существует"   # rev7.2: нет доступа = СТОП, а не «папки нет»
 
   # Ранняя проверка: нет ли на ПК Python 3.14 или его остатков (подробно в шаге 4; там она повторяется)
   $found = @(Find-Python314)
@@ -521,7 +715,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   foreach ($p in $pfx) {
     $cand = Join-Path $p 'node_modules\npm\bin\npm-cli.js'
     "  prefix npm: $p -> $cand" | Log
-    if (Test-Path -LiteralPath $cand) {
+    if (PathStrict $cand) {   # rev7.2: нет доступа = СТОП, а не «файла нет»
       Need ([IO.Path]::GetFullPath($cand) -eq [IO.Path]::GetFullPath($NPMCLI)) "npm.cmd на этом ПК запустил бы другой npm: $cand (prefix $p), а не проверенный $NPMCLI"
     }
   }
@@ -613,7 +807,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $found = @(Find-Python314)
   foreach ($x in $found) { "  найдено: $x" | Log }
   Need ($found.Count -eq 0) "найдены следы Python 3.14 ($($found.Count)), см. строки «найдено» выше"
-  Need (-not (Test-Path -LiteralPath $PYTARGET)) "папка $PYTARGET уже существует"
+  Need (-not (PathStrict $PYTARGET)) "папка $PYTARGET уже существует"   # rev7.2: нет доступа = СТОП, а не «папки нет»
 
   $argsInst = @('/quiet', '/log', '"D:\crypto_platform\python_install.log"', "TargetDir=`"$PYTARGET`"",
                 'InstallAllUsers=0', 'PrependPath=0', 'AppendPath=0', 'Include_launcher=0', 'InstallLauncherAllUsers=0',
@@ -638,7 +832,10 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   Need ((RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
-  Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) "python3.14 появился в PATH"
+  foreach ($pp in @("$env:Path" -split ';')) {   # rev7.2: каждая существующая папка PATH читается строго
+    $q = $pp.Trim().Trim('"')
+    if ($q -ne '' -and (DirStrict $q)) { $px = ListStrict $q 'python3.14*.exe' 'files'; Need ($px.Count -eq 0) "python3.14 появился в PATH: $($px -join ', ')" }
+  }
   Ok 4
 }
 ```

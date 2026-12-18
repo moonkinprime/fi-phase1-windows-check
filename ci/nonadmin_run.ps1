@@ -31,4 +31,6 @@ try {
   & "$PSScriptRoot\hostile.ps1" -UserOnly
   Set-Location 'C:\ci_share'
   & "$PSScriptRoot\all.ps1" -Results $R -NonAdmin
-} catch { S "nonadmin_run упал: $_ | $($_.ScriptStackTrace)" }
+  $code = $LASTEXITCODE      # rev7.2: all.ps1 возвращает 1 при любом FAIL
+} catch { S "CRASH FAIL | nonadmin_run упал | $_ | $($_.ScriptStackTrace)"; $code = 1 }
+exit $code

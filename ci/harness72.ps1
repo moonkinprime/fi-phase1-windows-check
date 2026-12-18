@@ -1,0 +1,81 @@
+# Надёжность CI (редакция 7.2, НЕ часть инструкции): упавший файл тестов = FAIL (цикл в all.ps1), обязательные тесты
+# не могут пропасть молча, S6 смотрит только лог ТЕКУЩЕГО основного прогона, CI завершается с кодом 1
+# при любом FAIL. Используется ci/all.ps1, ci/rev71_tests.ps1 (S6) и самопроверкой ci/selftest72.ps1.
+
+function global:Get-CurrentMainLog {
+  # Лог основного прогона ЭТОГО запуска CI. $MainLog = путь, который шаг 0 основного прогона записал в
+  # $global:LOG (all.ps1 запоминает его сразу после блока 0). Старые логи из папки не берутся никогда.
+  param([string]$MainLog, [datetime]$RunStart)
+  if (-not $MainLog) { throw 'нет лога текущего основного прогона (шаг 0 не создал лог)' }
+  if (-not (Test-Path -LiteralPath $MainLog -PathType Leaf)) { throw "лог текущего прогона не найден: $MainLog" }
+  $fi = Get-Item -LiteralPath $MainLog
+  if ($fi.CreationTimeUtc -lt $RunStart.ToUniversalTime().AddSeconds(-2)) { throw "лог $MainLog создан раньше этого прогона ($($fi.CreationTimeUtc.ToString('s')) < $($RunStart.ToUniversalTime().ToString('s')))" }
+  $first = @(Get-Content -Encoding UTF8 -LiteralPath $MainLog -TotalCount 1)
+  if ($first.Count -lt 1 -or $first[0] -notlike 'ШАГ 0: начало*') { throw "лог $MainLog начинается не со строки 'ШАГ 0: начало'" }
+  return (Resolve-Path -LiteralPath $MainLog).Path
+}
+
+function global:Measure-NpmPrecheck {
+  # Ядро теста S6: в основном прогоне (строки до «ШАГ 7: OK») каждому запуску npm (npm-cli.js / npm-prefix.js)
+  # непосредственно предшествует Assert-NodeNpm (строка запуска verify_locks.py npm-self и RESULT npm-self: OK).
+  # Возвращает объект {Runs; Bad; HasStep7}. Без «ШАГ 7: OK» в ЭТОМ логе = исключение.
+  param([string]$LogPath, [string]$NodeExe, [string]$NpmCli, [string]$NpmPfx)
+  $all = @(Get-Content -Encoding UTF8 -LiteralPath $LogPath)
+  $end = -1; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -like '*ШАГ 7: OK*') { $end = $i; break } }
+  if ($end -le 0) { throw "в логе текущего прогона нет 'ШАГ 7: OK': $LogPath" }
+  $lines = $all[0..$end]
+  $cmdIdx = @(for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i].StartsWith('> ')) { $i } })
+  $n = 0; $bad = @()
+  for ($k = 0; $k -lt $cmdIdx.Count; $k++) {
+    $l = $lines[$cmdIdx[$k]]
+    if ($l.StartsWith("> $NodeExe $NpmCli") -or $l.StartsWith("> $NodeExe $NpmPfx")) {
+      $n++
+      $prev = if ($k -gt 0) { $cmdIdx[$k - 1] } else { -1 }
+      $between = if ($prev -ge 0) { $lines[($prev + 1)..($cmdIdx[$k] - 1)] } else { @() }
+      if ($prev -lt 0 -or $lines[$prev] -notmatch ' verify_locks\.py npm-self ' -or -not ($between -contains 'RESULT npm-self: OK')) { $bad += $l.Substring(0, [Math]::Min(150, $l.Length)) }
+    }
+  }
+  return [pscustomobject]@{ Runs = $n; Bad = $bad }
+}
+
+# Обязательные тесты. ID = первое слово названия теста. Пропуск обязательного теста (SKIP, ранний выход,
+# падение файла) = FAIL. Разрешённые по режиму исключения перечислены явно.
+$global:REQ71_ALL = @('S1','S2','S3','S4','S5','S6','S7','N0','N1','N2','N3','N4','N5','N6','N7','N10','N11','N12','N13','N14','N15',
+  'W1','W2','W2b','W3','W4','W5','W6','W7','G0','G1','G2','P1','G3','G4','P2','G5','G5b','G6')
+$global:REQ71_ADMIN = @('N8', 'N9', 'N16')   # обычному пользователю папка node.exe недоступна на запись, MSI-копии Node нет (явный SKIP)
+$global:REQ72_ALL = @('A0','B1','A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','H1','P3','H2',
+  'F1','P4','F2','F3b','P5','F3','F4','P6','F5','F6','F7','F8','F9','F10','P7','F11','F12','F13','F15','F16',
+  'X0','X1','X2','P8','X3','X4','X5','X6','P9','X7','X8','P10','X13','U1','U2','U3','U4','U5')
+$global:REQ72_ADMIN = @('F14', 'X9', 'X10', 'X11', 'X12')   # запись в HKLM и HKCU\Software\Policies, netsh winhttp: только администратор
+$global:MIN_TAG = @{ admin = @{ CI = 8; WT = 42; ISO = 19; FT = 18; R7 = 50; PY314 = 10 }; nonadmin = @{ CI = 8; WT = 42; ISO = 18; FT = 18; R7 = 44 } }
+
+function global:Assert-Required {
+  # $Req71/$Req72 = обязательные ID (по умолчанию по режиму); $Min = минимальное число тестов по тегам
+  param([string]$SummaryPath, [string]$Mode, [string[]]$Req71 = $null, [string[]]$Req72 = $null, [hashtable]$Min = $null)
+  if ($null -eq $Req71) { $Req71 = @($REQ71_ALL) + $(if ($Mode -eq 'admin') { @($REQ71_ADMIN) } else { @() }) }
+  if ($null -eq $Req72) { $Req72 = @($REQ72_ALL) + $(if ($Mode -eq 'admin') { @($REQ72_ADMIN) } else { @() }) }
+  if ($null -eq $Min) { $Min = $MIN_TAG[$Mode]; if ($null -eq $Min) { $Min = @{} } }
+  $t = @(Get-Content -Encoding UTF8 -LiteralPath $SummaryPath)
+  $ids = @{}
+  foreach ($l in $t) { if ($l -match '^(R71|R72) (PASS|FAIL) \| (\S+) ') { $ids["$($Matches[1]) $($Matches[3])"] = $Matches[2] } }
+  $req = @($Req71 | ForEach-Object { "R71 $_" }) + @($Req72 | ForEach-Object { "R72 $_" })
+  $missing = @($req | Where-Object { -not $ids.ContainsKey($_) })
+  S ("REQ {0} | обязательные тесты R71/R72 ({1}): выполнено {2} из {3} | не выполнены (пропуск = FAIL): {4}" -f $(if ($missing.Count -eq 0) { 'PASS' } else { 'FAIL' }), $Mode, ($req.Count - $missing.Count), $req.Count, ($missing -join ', '))
+  foreach ($tag in @($Min.Keys | Sort-Object)) {
+    $n = @($t | Where-Object { $_ -match "^$tag (PASS|FAIL) " }).Count
+    S ("REQ {0} | тестов {1}: {2} (не меньше {3})" -f $(if ($n -ge $Min[$tag]) { 'PASS' } else { 'FAIL' }), $tag, $n, $Min[$tag])
+  }
+}
+
+function global:Finish-Run {
+  # Итог: PASS/FAIL/SKIP по всем тегам; код 1 при любом FAIL (включая CRASH и REQ) или если основной прогон не дошёл до конца
+  param([string]$SummaryPath, [bool]$MainOk)
+  $t = @(Get-Content -Encoding UTF8 -LiteralPath $SummaryPath)
+  $p = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|PY314|REQ|H72) PASS' }).Count
+  $f = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|PY314|REQ|H72|CRASH) FAIL' }).Count
+  $s = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|PY314) SKIP' }).Count
+  S "ИТОГ ТЕСТОВ: PASS $p, FAIL $f, SKIP $s"
+  $ok = ($f -eq 0 -and $MainOk -and $p -gt 0)
+  S "ИТОГ CI: $(if ($ok) { 'OK' } else { 'FAIL' }) (основной прогон: $(if ($MainOk) { 'все шаги OK' } else { 'НЕ ДОШЁЛ ДО КОНЦА' }))"
+  return $(if ($ok) { 0 } else { 1 })
+}

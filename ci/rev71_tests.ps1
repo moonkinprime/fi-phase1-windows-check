@@ -51,26 +51,17 @@ WT 'S4 нигде нет запуска по строке пути (& $x.Source)
 WT 'S5 шаг 0: проверка -NoProfile и перехватов стоит до определения первой функции-проверки' {
   $b0 = $global:blocks[0]
   Need ($b0.IndexOf('GetCommandLineArgs') -gt 0 -and $b0.IndexOf('GetCommandLineArgs') -lt $b0.IndexOf('function global:Invoke-Checked')) 'порядок' } $false '' 'R71'
-$mainLog = @(Get-ChildItem D:\crypto_platform\install_log_*.txt | Sort-Object LastWriteTime)[0].FullName
+# rev7.2: S6 привязан к логу ТЕКУЩЕГО основного прогона ($MAIN_LOG из all.ps1, создан не раньше $RUN_START,
+# начинается с «ШАГ 0: начало»). Раньше брался самый старый install_log_*.txt в папке (мог быть от другого прогона).
+$mainLog = $null; $mainLogErr = ''
+try { $mainLog = Get-CurrentMainLog -MainLog $global:MAIN_LOG -RunStart $global:RUN_START } catch { $mainLogErr = "$_" }
 WT 'S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK)' {
   # только основной прогон инструкции: до строки «ШАГ 7: OK» (после неё в тот же лог пишут тесты CI, которые зовут npm сами)
-  $all = @(Get-Content -Encoding UTF8 -LiteralPath $mainLog)
-  $end = -1; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -like '*ШАГ 7: OK*') { $end = $i; break } }
-  Need ($end -gt 0) 'в логе нет ШАГ 7: OK'
-  $lines = $all[0..$end]
-  $cmdIdx = @(for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i].StartsWith('> ')) { $i } })
-  $n = 0; $bad = @()
-  for ($k = 0; $k -lt $cmdIdx.Count; $k++) {
-    $l = $lines[$cmdIdx[$k]]
-    if ($l.StartsWith("> $NODEEXE $NPMCLI") -or $l.StartsWith("> $NODEEXE $NPMPFX")) {
-      $n++
-      $prev = if ($k -gt 0) { $cmdIdx[$k - 1] } else { -1 }
-      $between = if ($prev -ge 0) { $lines[($prev + 1)..($cmdIdx[$k] - 1)] } else { @() }
-      if ($prev -lt 0 -or $lines[$prev] -notmatch ' verify_locks\.py npm-self ' -or -not ($between -contains 'RESULT npm-self: OK')) { $bad += $l.Substring(0, [Math]::Min(150, $l.Length)) }
-    }
-  }
-  S "    запусков npm в основном прогоне: $n, без проверки прямо перед ним: $($bad.Count)"
-  Need ($n -eq 15 -and $bad.Count -eq 0) "запусков $n (ожидается 15: шаг 1 — 1, шаг 3 — 2, шаг 6 — 11, шаг 7 — 1); $($bad -join ' || ')" } $false '' 'R71'
+  Need ($null -ne $mainLog) "нет лога текущего прогона: $mainLogErr"
+  S "    лог текущего основного прогона: $mainLog ($((Get-Item -LiteralPath $mainLog).CreationTime.ToString('s')), старт CI $($global:RUN_START.ToString('s')))"
+  $m = Measure-NpmPrecheck -LogPath $mainLog -NodeExe $NODEEXE -NpmCli $NPMCLI -NpmPfx $NPMPFX
+  S "    запусков npm в основном прогоне: $($m.Runs), без проверки прямо перед ним: $($m.Bad.Count)"
+  Need ($m.Runs -eq 15 -and $m.Bad.Count -eq 0) "запусков $($m.Runs) (ожидается 15: шаг 1 — 1, шаг 3 — 2, шаг 6 — 11, шаг 7 — 1); $($m.Bad -join ' || ')" } $false '' 'R71'
 WT 'S7 основной прогон: шаг 0 записал проверку команд окна и поиск по имени npm (имена из PATHEXT)' {
   $t = [IO.File]::ReadAllText($mainLog)
   Need ($t -match 'команды окна: \d+ функций инструкции и \d+ команд PowerShell' -and $t -match 'поиск по имени npm: имён \d+, найдено \d+') 'строк нет' } $false '' 'R71'
