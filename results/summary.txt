@@ -1,0 +1,7 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100; PowerShell 5.1.26100.34029; user runnervm8z2it\runneradmin; admin True
+D: есть
+  env раннера: npm_config_prefix=C:\npm\prefix
+py3.12.10 install exit 0
+py.exe: C:\Windows
+heartbeat бота: True
+node: v24.18.1 C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe
