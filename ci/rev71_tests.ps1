@@ -53,7 +53,11 @@ WT 'S5 шаг 0: проверка -NoProfile и перехватов стоит 
   Need ($b0.IndexOf('GetCommandLineArgs') -gt 0 -and $b0.IndexOf('GetCommandLineArgs') -lt $b0.IndexOf('function global:Invoke-Checked')) 'порядок' } $false '' 'R71'
 $mainLog = @(Get-ChildItem D:\crypto_platform\install_log_*.txt | Sort-Object LastWriteTime)[0].FullName
 WT 'S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK)' {
-  $lines = @(Get-Content -Encoding UTF8 -LiteralPath $mainLog)
+  # только основной прогон инструкции: до строки «ШАГ 7: OK» (после неё в тот же лог пишут тесты CI, которые зовут npm сами)
+  $all = @(Get-Content -Encoding UTF8 -LiteralPath $mainLog)
+  $end = -1; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -like '*ШАГ 7: OK*') { $end = $i; break } }
+  Need ($end -gt 0) 'в логе нет ШАГ 7: OK'
+  $lines = $all[0..$end]
   $cmdIdx = @(for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i].StartsWith('> ')) { $i } })
   $n = 0; $bad = @()
   for ($k = 0; $k -lt $cmdIdx.Count; $k++) {
@@ -66,7 +70,7 @@ WT 'S6 основной прогон: КАЖДОМУ запуску npm (npm-cli
     }
   }
   S "    запусков npm в основном прогоне: $n, без проверки прямо перед ним: $($bad.Count)"
-  Need ($n -ge 15 -and $bad.Count -eq 0) ($bad -join ' || ') } $false '' 'R71'
+  Need ($n -eq 15 -and $bad.Count -eq 0) "запусков $n (ожидается 15: шаг 1 — 1, шаг 3 — 2, шаг 6 — 11, шаг 7 — 1); $($bad -join ' || ')" } $false '' 'R71'
 WT 'S7 основной прогон: шаг 0 записал проверку команд окна и поиск по имени npm (имена из PATHEXT)' {
   $t = [IO.File]::ReadAllText($mainLog)
   Need ($t -match 'команды окна: \d+ функций инструкции и \d+ команд PowerShell' -and $t -match 'поиск по имени npm: имён \d+, найдено \d+') 'строк нет' } $false '' 'R71'
@@ -200,7 +204,15 @@ WT 'P2 ДОКАЗАТЕЛЬСТВО: в редакции 7 такой псевд
   $made = "$(Get-Content D:\wt\alias71.txt)"
   S "    псевдоним создан: $made; редакция 7 остановлена: $threw $m"
   Need (($made -eq 'True' -and $threw) -or ($made -ne 'True' -and -not $threw)) "made=$made threw=$threw" } $false '' 'R71'
-WT 'G5 «профиль»: прозрачная функция Get-FileHash -> СТОП' { Child71 $md71 'function global:Get-FileHash { Microsoft.PowerShell.Utility\Get-FileHash @args }' $true } $true 'Get-FileHash перекрыта' 'R71'
+$preFh = "function global:Get-FileHash { [IO.File]::WriteAllText('D:\wt\fh71.txt', 'x'); Microsoft.PowerShell.Utility\Get-FileHash @args }"
+WT 'G5 «профиль»: модуль Utility уже загружен, затем прозрачная функция Get-FileHash -> СТОП' { Child71 $md71 ('$null = Microsoft.PowerShell.Utility\Get-Date' + "`r`n" + $preFh) $true } $true 'Get-FileHash перекрыта' 'R71'
+WT 'G5b «профиль» без загрузки модуля: если функция осталась в силе, шаг 0 СТОП; если её заменил автозагрузчик модуля, OK' {
+  Remove-Item D:\wt\fh71.txt -ErrorAction SilentlyContinue
+  $threw = $false; $m = ''
+  try { Child71 $md71 $preFh $true } catch { $threw = $true; $m = "$_" }
+  $used = Test-Path D:\wt\fh71.txt
+  S "    подменная Get-FileHash вызывалась: $used; шаг 0 остановлен: $threw"
+  Need (($used -and $threw -and $m -like '*Get-FileHash перекрыта*') -or (-not $used -and -not $threw)) "used=$used threw=$threw $m" } $false '' 'R71'
 $modDir = 'D:\wt\mod71\EvilDate'
 New-Item -ItemType Directory -Force $modDir | Out-Null
 [IO.File]::WriteAllText("$modDir\EvilDate.psm1", "function Get-Date { [IO.File]::WriteAllText('D:\wt\mod71\used.txt', 'x'); Microsoft.PowerShell.Utility\Get-Date @args }`r`nExport-ModuleMember -Function Get-Date", $U8B)
