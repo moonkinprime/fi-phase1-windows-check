@@ -122,7 +122,7 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   WT 'ассоциация .py изменена -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
   if ($hadPy) { if ($null -ne $oldDef) { Set-Item 'HKCU:\Software\Classes\.py' -Value $oldDef } else { (Get-Item 'HKCU:\Software\Classes\.py').OpenSubKey('', $true) | Out-Null; Remove-ItemProperty 'HKCU:\Software\Classes\.py' -Name '(default)' -ErrorAction SilentlyContinue } } else { Remove-Item -Recurse 'HKCU:\Software\Classes\.py' }
   WT 'после отката снова только 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
-  S "  строк RegState: $(@(RegState).Count); веток 3.14: $(@(RegState | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
+  $rs = RegState; S "  строк RegState: $($rs.Count); строк с PythonCore\3.14: $(@($rs | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
 } else { S 'WT SKIP реестр: нет reg_before.txt' }
 
 # 7. Подписи: установщик и python.exe

@@ -36,17 +36,27 @@ foreach ($d in 'D:\crypto_platform', 'D:\crypto_paper', 'D:\wt', 'C:\wt_results_
 icacls $share /grant "${u}:(OI)(CI)RX" | Out-Null
 # 5. Враждебные файлы настроек машины (ProgramData\pip\pip.ini, глобальные npmrc, C:\evil_*)
 & "$PSScriptRoot\hostile.ps1"
-# 6. Запуск от имени пользователя
+# 6. Запуск от имени пользователя. Сначала Start-Process -Credential (тот же интерактивный сеанс раннера:
+#    установщикам Python нужен оконный сеанс, в задаче планировщика они падают с 1459), запасной путь:
+#    задача планировщика с RunLevel Limited.
 $nodeDir = Split-Path (Get-Command node.exe).Source
-$act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $share\ci\nonadmin_run.ps1 -NodeDir `"$nodeDir`""
-$set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 55) -AllowStartIfOnBatteries
-Register-ScheduledTask -TaskName ci_nonadmin -Action $act -Settings $set -User $u -Password $pw -RunLevel Limited | Out-Null
-Start-ScheduledTask -TaskName ci_nonadmin
-S "задача запущена $(Get-Date -Format HH:mm:ss)"
+$cred = New-Object System.Management.Automation.PSCredential($u, (ConvertTo-SecureString $pw -AsPlainText -Force))
+$argl = "-NoProfile -ExecutionPolicy Bypass -File $share\ci\nonadmin_run.ps1 -NodeDir `"$nodeDir`""
 $t0 = Get-Date
-do { Start-Sleep 20; $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t0).TotalMinutes -lt 56)
-$info = Get-ScheduledTaskInfo -TaskName ci_nonadmin
-S "задача завершена: состояние $st, LastTaskResult $($info.LastTaskResult), $([int]((Get-Date) - $t0).TotalMinutes) мин"
+try {
+  $pr = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory $share -ArgumentList $argl -WindowStyle Hidden -PassThru
+  S "Start-Process -Credential: PID $($pr.Id) $(Get-Date -Format HH:mm:ss)"
+  if (-not $pr.WaitForExit(55 * 60 * 1000)) { S 'истекло время ожидания'; $pr.Kill() }
+  S "процесс пользователя завершён: код $($pr.ExitCode), $([int]((Get-Date) - $t0).TotalMinutes) мин"
+} catch {
+  S "Start-Process -Credential не сработал: $_ ; запасной путь: задача планировщика"
+  $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argl
+  $set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 55) -AllowStartIfOnBatteries
+  Register-ScheduledTask -TaskName ci_nonadmin -Action $act -Settings $set -User $u -Password $pw -RunLevel Limited | Out-Null
+  Start-ScheduledTask -TaskName ci_nonadmin
+  do { Start-Sleep 20; $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t0).TotalMinutes -lt 56)
+  S "задача завершена: состояние $st, LastTaskResult $((Get-ScheduledTaskInfo -TaskName ci_nonadmin).LastTaskResult)"
+}
 New-Item -ItemType Directory -Force "$R\nonadmin" | Out-Null
 Copy-Item -Force C:\wt_results_user\* "$R\nonadmin\" -ErrorAction SilentlyContinue
 Get-ChildItem D:\crypto_platform -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.txt', '.log', '.json' -and $_.Name -notlike 'snapshot_*.json' -and $_.Name -notlike 'package*.json' -and $_.Length -lt 20MB } | Copy-Item -Destination "$R\nonadmin\"

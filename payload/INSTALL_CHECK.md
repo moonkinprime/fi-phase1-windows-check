@@ -45,7 +45,7 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `9716c912017a5b3b49bd2d10361d83e1d14d56e22445bd0237039b78410cfb7c` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `721b7d7bfbc0c08dd3e20223aacb5cda2f4c13bfd4bffa892185e52102cb20bc` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
@@ -323,7 +323,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = '9716c912017a5b3b49bd2d10361d83e1d14d56e22445bd0237039b78410cfb7c'
+    'verify_locks.py'         = '721b7d7bfbc0c08dd3e20223aacb5cda2f4c13bfd4bffa892185e52102cb20bc'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
@@ -375,9 +375,11 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $ErrorActionPreference = 'Stop'
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
   # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
-  # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено.
-  $npmRO = @('--update-notifier=false', '--audit=false', '--fund=false')
-  $npmPrefix = RunOne $NPMCMD config get prefix @npmRO
+  # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено;
+  # --logs-max=0 и свой кеш: npm не пишет журнал в %LOCALAPPDATA%\npm-cache (найдено на VM: иначе
+  # каждая команда npm оставляет там файл _logs\*.log, и снимок «после» честно останавливается).
+  $global:NPMRO = @('--update-notifier=false', '--audit=false', '--fund=false', '--logs-max=0', '--cache=D:\crypto_platform\.npm-cache')
+  $npmPrefix = RunOne $NPMCMD config get prefix @NPMRO
   # Обязательные пути: должны существовать, иначе СТОП
   $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', $NODEDIR)
   # Необязательные: могут отсутствовать (запишутся как MISSING; появление = отличие в шаге 7)
@@ -391,7 +393,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $optArgs = @($optional | ForEach-Object { "--optional=$_" })
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
-  (RunOut $NPMCMD ls -g --depth=0 @npmRO) | Set-Content -Encoding UTF8 npm_global_before.txt
+  (RunOut $NPMCMD ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
   (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
   (ProductList) | Set-Content -Encoding UTF8 products_before.txt
   Ok 3
@@ -529,7 +531,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # Любой другой источник (env, user, global) или любое критичное значение не то = СТОП (npm-config).
   $npmrc = "registry=https://registry.npmjs.org/`nstrict-ssl=true`nignore-scripts=true`naudit=false`nfund=false`nupdate-notifier=false`nallow-git=none`n"
   [IO.File]::WriteAllText('D:\crypto_platform\.npmrc', $npmrc)
-  foreach ($x in "$env:USERPROFILE\.npmrc", (Join-Path (RunOne $NPMCMD config get prefix --userconfig=$NPMUSER --update-notifier=false) 'etc\npmrc')) {
+  foreach ($x in "$env:USERPROFILE\.npmrc", (Join-Path (RunOne $NPMCMD config get prefix "--userconfig=$NPMUSER" @NPMRO) 'etc\npmrc')) {
     if (Test-Path -LiteralPath $x) { "  существует $x (не читается: --userconfig/--globalconfig на свои пустые файлы)" | Log }
   }
   (RunOut $NPMCMD config ls -l --json @NPMBASE) | Set-Content -Encoding UTF8 npm_config.json
@@ -581,8 +583,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   # npm с теми же настройками, что в шаге 3
   Clear-ToolEnv
-  $npmRO = @('--update-notifier=false', '--audit=false', '--fund=false')
-  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut $NPMCMD ls -g --depth=0 @npmRO) $null $null 'глобальные npm-пакеты'
+  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut $NPMCMD ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
   Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
   Ok 7

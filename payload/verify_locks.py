@@ -277,8 +277,21 @@ _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 def get_json(url):
-    """HTTPS GET без перенаправлений. Исключение при: другом хосте/схеме, коде != 200,
-    не-JSON типе, ответе > 20 МБ, ошибке разбора. Вызывающий превращает исключение в FAIL."""
+    """HTTPS GET без перенаправлений. Временные ошибки сервера (HTTP 500/502/503/504) повторяются
+    до 3 раз с паузой 3 с (на Windows VM npm registry один раз ответил 502). Исключение при:
+    другом хосте/схеме, другом коде != 200, не-JSON типе, ответе > 20 МБ, ошибке разбора.
+    Вызывающий превращает исключение в FAIL. Содержимое ответа никогда не «повторяется до успеха»."""
+    for attempt in range(3):
+        try:
+            return _get_json_once(url)
+        except urllib.error.HTTPError as ex:
+            if ex.code not in (500, 502, 503, 504) or attempt == 2:
+                raise
+            print(f"  повтор {attempt + 1}/2 после HTTP {ex.code}: {url}")
+            time.sleep(3)
+
+
+def _get_json_once(url):
     u = urllib.parse.urlsplit(url)
     if u.scheme != "https" or u.hostname not in QUERY_HOSTS:
         raise ValueError(f"запрещённый адрес {url}")
