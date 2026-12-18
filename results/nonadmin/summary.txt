@@ -1,0 +1,46 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 18:56:41
+установщик 3.12.10 висит 5 мин: остановлен
+py3.12.10 (обычный пользователь) exit -1 19:01:41
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+CRASH FAIL | nonadmin_run упал | At C:\ci_share\ci\harness72.ps1:9 char:38
++   if (-not $MainLog) { throw 'Ð½ÐµÑ‚ Ð»Ð¾Ð³Ð° Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð¾ÑÐ½ ...
++                                      ~~~~~~~~
+Unexpected token 'Ð»Ð¾Ð³Ð°' in expression or statement.
+
+At C:\ci_share\ci\harness72.ps1:14 char:153
++ ... ainLog Ð½Ð°Ñ‡Ð¸Ð½Ð°ÐµÑ‚ÑÑ Ð½Ðµ ÑÐ¾ ÑÑ‚Ñ€Ð¾ÐºÐ¸ 'Ð¨ÐÐ“ 0: Ð½Ð°Ñ‡Ð ...
++                                                                ~~
+Unexpected token '0:' in expression or statement.
+
+At C:\ci_share\ci\harness72.ps1:25 char:87
++ ... Ð² Ð»Ð¾Ð³Ðµ Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð¿Ñ€Ð¾Ð³Ð¾Ð½Ð° Ð½ÐµÑ‚ 'Ð¨ÐÐ“ 7: OK': $L ...
++                                                                ~~
+Unexpected token '7:' in expression or statement.
+
+At C:\ci_share\ci\harness72.ps1:79 char:167
++ ...  'Ð²ÑÐµ ÑˆÐ°Ð³Ð¸ OK' } else { 'ÐÐ• Ð”ÐžÐ¨ÐÐ› Ð”Ðž ÐšÐžÐÐ¦Ð' }))"
++                                                                    ~~~~~~
+The string is missing the terminator: '.
+
+At C:\ci_share\ci\harness72.ps1:70 char:28
++ function global:Finish-Run {
++                            ~
+Missing closing '}' in statement block or type definition.
+
+At C:\ci_share\ci\harness72.ps1:25 char:19
++   if ($end -le 0) { throw "Ð² Ð»Ð¾Ð³Ðµ Ñ‚ÐµÐºÑƒÑ‰ÐµÐ³Ð¾ Ð¿Ñ€Ð¾Ð³Ð¾Ð½Ð ...
++                   ~
+Missing closing '}' in statement block or type definition.
+
+At C:\ci_share\ci\harness72.ps1:14 char:76
++ ... unt -lt 1 -or $first[0] -notlike 'Ð¨ÐÐ“ 0: Ð½Ð°Ñ‡Ð°Ð»Ð¾*') { throw " ...
++                                                                 ~
+Missing closing '}' in statement block or type definition.
+
+At C:\ci_share\ci\harness72.ps1:5 char:36
++ function global:Get-CurrentMainLog {
++                                    ~
+Missing closing '}' in statement block or type definition. | at <ScriptBlock>, C:\ci_share\ci\all.ps1: line 8
+at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 33
