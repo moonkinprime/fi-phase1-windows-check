@@ -1,0 +1,32 @@
+name: discover
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['disc/**']
+permissions:
+  contents: write
+jobs:
+  discover:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.x'
+      - run: .\disc\discover.ps1
+      - name: Push results
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Continue'
+          git config user.name "windows-check"; git config user.email "windows-check@users.noreply.github.com"
+          $br = "disc-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          git checkout --orphan $br; git rm -rf --cached . | Out-Null
+          New-Item -ItemType Directory -Force results | Out-Null
+          Copy-Item -Force C:\disc\* results\
+          git add results; git commit -m "disc $br" | Out-Null
+          git push origin "HEAD:refs/heads/$br"
