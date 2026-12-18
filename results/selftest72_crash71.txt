@@ -1,0 +1,6 @@
+selftest72: случай crash71
+---- Тесты редакции 7.1 (поиск npm по имени, -NoProfile, перекрытие команд, проверка перед каждым npm)
+CRASH FAIL | rev71_tests.ps1 упал | You cannot call a method on a null-valued expression. | at Frag71, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\rev71_tests.ps1: line 8 <- at <ScriptBlock>, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\rev71_tests.ps1: line 12 <- at <ScriptBlock>, <No file>: line 3 <- at <ScriptBlock>, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\selftest72.ps1: line 29
+REQ FAIL | обязательные тесты R71/R72 (admin): выполнено 0 из 42 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R71 N8, R71 N9, R71 N16
+ИТОГ ТЕСТОВ: PASS 0, FAIL 2, SKIP 0
+ИТОГ CI: FAIL (основной прогон: все шаги OK)
