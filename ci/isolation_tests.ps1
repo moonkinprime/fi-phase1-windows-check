@@ -56,17 +56,17 @@ WT 'P5b базовый Python 3.14.11 остался без iniconfig' { $x = Ru
 # npm: проверка npm-config ловит каждую враждебную настройку
 Push-Location D:\crypto_platform
 function NpmCfg([string[]]$extra) {
-  (RunOut $NPMCMD config ls -l --json @extra) | Set-Content -Encoding UTF8 D:\wt\iso\c.json
-  (RunOut $NPMCMD config ls @extra) | Set-Content -Encoding UTF8 D:\wt\iso\c.txt
+  (RunOut $NODEEXE $NPMCLI config ls -l --json @extra) | Set-Content -Encoding UTF8 D:\wt\iso\c.json
+  (RunOut $NODEEXE $NPMCLI config ls @extra) | Set-Content -Encoding UTF8 D:\wt\iso\c.txt
   Run $CHKPY -I -B $VL npm-config D:\wt\iso\c.json D:\wt\iso\c.txt "--userconfig=$NPMUSER" "--globalconfig=$NPMGLOBAL" '--project=D:\crypto_platform\.npmrc' '--cache=D:\crypto_platform\.npm-cache' "--builtin=$NPMBUILTIN"
 }
 function NpmEnvClean { Get-ChildItem Env: | Where-Object { $_.Name -match '^npm_config_' } | ForEach-Object { Remove-Item "Env:$($_.Name)" } }
 try {
   NpmEnvClean
   WT 'N0 как в шаге 6: чистое окружение + $NPMBASE -> OK' { NpmCfg $NPMBASE } $false '' 'ISO'
-  WT 'N0b strict-ssl = true прямо у npm' { $x = RunOne $NPMCMD config get strict-ssl @NPMBASE; Need ($x -eq 'true') $x } $false '' 'ISO'
+  WT 'N0b strict-ssl = true прямо у npm' { $x = RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE; Need ($x -eq 'true') $x } $false '' 'ISO'
   $env:npm_config_strict_ssl = 'false'
-  WT 'N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами' { $x = RunOne $NPMCMD config get strict-ssl @NPMBASE; S "    npm config get strict-ssl = $x"; Need ($x -eq 'true') "strict-ssl=$x" } $true '' 'ISO'
+  WT 'N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами' { $x = RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE; S "    npm config get strict-ssl = $x"; Need ($x -eq 'true') "strict-ssl=$x" } $true '' 'ISO'
   WT 'N2 npm_config_strict_ssl=false -> npm-config СТОП' { NpmCfg $NPMBASE } $true 'strict-ssl' 'ISO'
   NpmEnvClean; $env:NPM_CONFIG_REGISTRY = 'https://evil.invalid/'
   WT 'N3 NPM_CONFIG_REGISTRY (верхний регистр) -> СТОП' { NpmCfg $NPMBASE } $true 'registry' 'ISO'

@@ -1,4 +1,4 @@
-"""verify_locks.py, редакция 6 (18.12.2026). Проверки для INSTALL_CHECK.md, только стандартная библиотека.
+"""verify_locks.py, редакция 7 (18.12.2026). Проверки для INSTALL_CHECK.md, только стандартная библиотека.
 
 Запуск всегда так:   <python> -I -B verify_locks.py <команда> [аргументы]
 Код выхода: 0 = всё совпало; 1 = найдена проблема (строки FAIL); 2 = неверный вызов.
@@ -57,7 +57,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TOOL = "verify_locks rev6"
+TOOL = "verify_locks rev7"
 FAILS = []
 COMMENT_FILES = {}      # имя пакета -> имена колёс из комментариев lock-файла (справочно)
 OPT = {"req": "requirements.lock", "py": None, "base": None, "os": None, "cpu": None, "node": None,
@@ -68,6 +68,77 @@ NPM_REG = "https://registry.npmjs.org/"
 PY_FILE_HOST = "files.pythonhosted.org"
 QUERY_HOSTS = {"pypi.org", "registry.npmjs.org"}
 REPARSE = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+
+
+class NotRegular(Exception):
+    """Объект не обычный файл (ссылка, каталог, FIFO, устройство, сокет...): не открывается."""
+
+
+def file_kind(st):
+    m = st.st_mode
+    if is_link(st):
+        return "ссылка/junction"
+    for test, name in ((stat.S_ISDIR, "каталог"), (stat.S_ISREG, "файл"), (stat.S_ISFIFO, "FIFO"),
+                       (stat.S_ISCHR, "символьное устройство"), (stat.S_ISBLK, "блочное устройство"),
+                       (stat.S_ISSOCK, "сокет")):
+        if test(m):
+            return name
+    return f"неизвестный тип {stat.S_IFMT(m):o}"
+
+
+def open_regular(fp):
+    """Открыть на чтение ТОЛЬКО обычный файл. Тип проверяется по lstat ДО открытия
+    (FIFO, устройство, сокет, ссылка, junction не открываются), после открытия fstat
+    обязан показать тот же обычный файл (защита от подмены между проверкой и открытием)."""
+    st = os.lstat(fp)
+    if is_link(st) or not stat.S_ISREG(st.st_mode):
+        raise NotRegular(f"не обычный файл ({file_kind(st)})")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(fp, flags)
+    try:
+        fst = os.fstat(fd)
+        same = (not st.st_ino or not fst.st_ino) or (st.st_ino, st.st_dev) == (fst.st_ino, fst.st_dev)
+        if not stat.S_ISREG(fst.st_mode) or not same:
+            raise NotRegular("файл подменён между проверкой и открытием")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def hash_regular(fp, algo="sha256"):
+    h = hashlib.new(algo)
+    with open_regular(fp) as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h
+
+
+def inside(p, root, strict=True):
+    """p лежит внутри root (по строкам пути, после нормализации; ссылки проверяются отдельно)."""
+    p, root = key_of(p), key_of(root)
+    try:
+        common = os.path.commonpath([p, root])
+    except ValueError:                     # разные диски в Windows
+        return False
+    return common == root and (p != root or not strict)
+
+
+def link_in_chain(p):
+    """Первый компонент пути p (от корня диска до самого p), который является ссылкой
+    или junction; None, если таких нет. Ошибка lstat пробрасывается."""
+    p = os.path.abspath(p)
+    chain = []
+    while True:
+        chain.append(p)
+        up = os.path.dirname(p)
+        if up == p:
+            break
+        p = up
+    for q in reversed(chain):
+        if is_link(os.lstat(q)):
+            return q
+    return None
 
 
 # ---------------------------------------------------------------- общее
@@ -102,14 +173,34 @@ def load_json(path):
 
 
 def read_reqlock(path):
-    """name -> (version, [sha256...]). Разрешены только: комментарии, пустые строки,
-    'имя==версия \\' и '--hash=sha256:<64 hex>'. Любая другая строка (опция pip, URL,
-    путь, имя без точной версии) = FAIL."""
+    r"""name -> (version, [sha256...]).
+
+    Формат строгий, по правилам pip для продолжения строк (обратный слеш в конце строки):
+      имя==версия \
+          --hash=sha256:<64 hex> \      (сколько угодно, у последнего хеша слеша нет)
+          --hash=sha256:<64 hex>
+    Хеш принадлежит только той записи, которую продолжает: предыдущая физическая строка
+    обязана кончаться на '\'. Комментарии и пустые строки разрешены только МЕЖДУ записями.
+    FAIL: хеш без продолжения (потерян '\'), запись без хеша, новый пакет внутри
+    продолжения (лишний '\'), комментарий или пустая строка внутри продолжения, файл
+    оборвался на '\', любая другая строка (опция pip, URL, путь, имя без точной версии)."""
     with open(path, encoding="utf-8") as f:
         text = f.read().replace("\r\n", "\n")
-    out, cur = {}, None
-    for i, raw in enumerate(text.split("\n"), 1):
+    out, cur, cont, cont_from = {}, None, False, 0
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()                        # перевод строки в конце файла - не пустая строка
+    for i, raw in enumerate(lines, 1):
         line = raw.strip()
+        if cont:
+            if not line:
+                fail(f"{OPT['req']}:{i} пустая строка внутри продолжения записи со строки {cont_from}")
+                cont = False
+                continue
+            if line.startswith("#"):
+                fail(f"{OPT['req']}:{i} комментарий внутри продолжения записи со строки {cont_from}")
+                cont = False
+                continue
         if not line:
             continue
         if line.startswith("#"):
@@ -117,19 +208,36 @@ def read_reqlock(path):
             if c and cur:
                 COMMENT_FILES.setdefault(cur, []).append(c.group(1))
             continue
-        if line.endswith("\\"):
-            line = line[:-1].strip()
-        m = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9.+!-]+)", line)
-        h = re.fullmatch(r"--hash=sha256:([0-9a-f]{64})", line)
+        ends = line.endswith("\\")
+        body = line[:-1].strip() if ends else line
+        m = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9.+!-]+)", body)
+        h = re.fullmatch(r"--hash=sha256:([0-9a-f]{64})", body)
         if m:
+            if cont:
+                fail(f"{OPT['req']}:{i} новая запись {body} внутри продолжения записи со строки {cont_from} "
+                     f"(лишний '\\' в конце предыдущей строки)")
             cur = norm(m.group(1))
             if cur in out:
                 fail(f"{OPT['req']}:{i} повтор {cur}")
-            out[cur] = (m.group(2), [])
-        elif h and cur:
-            out[cur][1].append(h.group(1))
+                cur = None
+            else:
+                out[cur] = (m.group(2), [])
+            if not ends:
+                fail(f"{OPT['req']}:{i} у записи {body} нет '\\' в конце: хеши ниже к ней не относятся")
+            cont, cont_from = ends, i
+        elif h:
+            if not cont or cur is None:
+                fail(f"{OPT['req']}:{i} хеш не продолжает ни одну запись (у предыдущей строки нет '\\')")
+            elif h.group(1) in out[cur][1]:
+                fail(f"{OPT['req']}:{i} повтор хеша у {cur}")
+            else:
+                out[cur][1].append(h.group(1))
+            cont = ends
         else:
             fail(f"{OPT['req']}:{i} неожиданная строка: {line[:80]}")
+            cont = ends
+    if cont:
+        fail(f"{OPT['req']}: файл оборвался на '\\' (запись со строки {cont_from} не закончена)")
     for n, (v, hs) in out.items():
         if not hs:
             fail(f"{OPT['req']}: у {n}=={v} нет --hash")
@@ -455,12 +563,21 @@ def verify_pyc(pyc):
             return False, f"неожиданный уровень оптимизации {fn}"
         opt = int(m.group(1))
     src = os.path.join(os.path.dirname(d), parts[0] + ".py")
-    if not os.path.isfile(src):
+    try:
+        sst = os.lstat(src)
+    except FileNotFoundError:
         return False, "нет исходного .py"
-    with open(pyc, "rb") as f:
-        data = f.read()
-    with open(src, "rb") as f:
-        sb = f.read()
+    except OSError as ex:
+        return False, f"исходник не проверен: {describe(ex)}"
+    if is_link(sst) or not stat.S_ISREG(sst.st_mode):
+        return False, f"исходник .py не обычный файл ({file_kind(sst)})"
+    try:
+        with open_regular(pyc) as f:
+            data = f.read()
+        with open_regular(src) as f:
+            sb = f.read()
+    except (OSError, NotRegular) as ex:
+        return False, f"не прочитан: {describe(ex)}"
     if data[:4] != importlib.util.MAGIC_NUMBER:
         return False, "magic number не этой версии Python"
     flags = int.from_bytes(data[4:8], "little")
@@ -478,8 +595,78 @@ def verify_pyc(pyc):
     return True, ""
 
 
+WIN_RESERVED = {"con", "prn", "aux", "nul", "conin$", "conout$"} | {f"{p}{i}" for p in ("com", "lpt") for i in range(1, 10)}
+
+
+def bad_segment(seg):
+    """Причина, по которой компонент пути из RECORD недопустим, или None."""
+    if seg in ("", "."):
+        return "пустой компонент или '.'"
+    if "\x00" in seg or ":" in seg:
+        return "':' или NUL в имени (диск, поток NTFS)"
+    if seg != seg.rstrip(". "):
+        return "точка или пробел в конце имени (Windows их отбрасывает)"
+    if seg.split(".")[0].lower().rstrip(" ") in WIN_RESERVED:
+        return "зарезервированное имя устройства Windows"
+    if any(ord(c) < 32 or c in '<>"|?*' for c in seg):
+        return "недопустимый символ"
+    return None
+
+
+def resolve_in_prefix(prefix, start_rel, rel):
+    """Путь rel из RECORD (относительно каталога start_rel внутри prefix) -> абсолютный путь
+    строго внутри prefix. Разбор по компонентам без обращения к диску: абсолютные пути,
+    диски, UNC, '..' за пределы prefix, странные имена -> ValueError. Возвращает
+    (полный путь, список компонентов от prefix)."""
+    if not rel or rel.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", rel) or os.path.isabs(rel):
+        raise ValueError("абсолютный путь или путь с диском")
+    parts = list(start_rel)
+    for seg in re.split(r"[\\/]", rel):
+        if seg == "..":
+            if not parts:
+                raise ValueError("выход за пределы venv через '..'")
+            parts.pop()
+            continue
+        why = bad_segment(seg)
+        if why:
+            raise ValueError(why)
+        parts.append(seg)
+    if not parts:
+        raise ValueError("путь указывает на сам venv")
+    fp = os.path.join(prefix, *parts)
+    if not inside(fp, prefix):
+        raise ValueError("путь не внутри venv")
+    return fp, parts
+
+
+def check_chain(prefix, parts, want_dir=False):
+    """lstat каждого компонента от prefix до файла: ни одной ссылки/junction/точки
+    повторной обработки; промежуточные = каталоги; последний = обычный файл.
+    Возвращает None (всё хорошо), 'missing' или текст причины."""
+    cur = prefix
+    for i, seg in enumerate(parts):
+        cur = os.path.join(cur, seg)
+        try:
+            st = os.lstat(cur)
+        except FileNotFoundError:
+            return "missing"
+        except OSError as ex:
+            return f"lstat {cur}: {describe(ex)}"
+        last = i == len(parts) - 1
+        if is_link(st):
+            return f"ссылка/junction на пути: {cur}"
+        if not last and not stat.S_ISDIR(st.st_mode):
+            return f"компонент пути не каталог ({file_kind(st)}): {cur}"
+        if last and want_dir and not stat.S_ISDIR(st.st_mode):
+            return f"не каталог ({file_kind(st)}): {cur}"
+        if last and not want_dir and not stat.S_ISREG(st.st_mode):
+            return f"не обычный файл ({file_kind(st)})"
+    return None
+
+
 def cmd_venv_match(d):
     import importlib.metadata as md
+    import sysconfig
     pyver, base = need_opt("py"), need_opt("base")
     if platform.python_version() != pyver:
         fail(f"интерпретатор {platform.python_version()}, нужен {pyver}")
@@ -491,12 +678,30 @@ def cmd_venv_match(d):
         fail(f"venv {sys.prefix}, ожидается {os.path.join(d, '.venv')}")
     if not same_path(sys.base_prefix, base):
         fail(f"базовый интерпретатор {sys.base_prefix}, ожидается {base}")
+    prefix = key_of(sys.prefix)
+    try:
+        lk = link_in_chain(prefix)
+        pst = os.lstat(prefix)
+    except OSError as ex:
+        fail(f"путь к venv не проверен: {describe(ex)}")
+        done("venv-match")
+        return
+    if lk:
+        fail(f"на пути к venv есть ссылка/junction: {lk} (файлы читались бы не из .venv)")
+    if not stat.S_ISDIR(pst.st_mode):
+        fail(f"venv не каталог: {prefix}")
+    if FAILS:
+        done("venv-match")
+        return
     cfg = {}
-    with open(os.path.join(sys.prefix, "pyvenv.cfg"), encoding="utf-8") as f:
-        for line in f:
-            if "=" in line:
-                k, v = line.split("=", 1)
-                cfg[k.strip().lower()] = v.strip()
+    try:
+        with open_regular(os.path.join(prefix, "pyvenv.cfg")) as f:
+            for line in f.read().decode("utf-8").splitlines():
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    cfg[k.strip().lower()] = v.strip()
+    except (OSError, NotRegular, UnicodeDecodeError) as ex:
+        fail(f"pyvenv.cfg не прочитан: {describe(ex)}")
     # Windows: home = папка python.exe = base; Linux/macOS: base/bin
     if not (same_path(cfg.get("home", ""), base) or same_path(cfg.get("home", ""), os.path.join(base, "bin"))):
         fail(f"pyvenv.cfg home = {cfg.get('home')}")
@@ -505,29 +710,73 @@ def cmd_venv_match(d):
     if (cfg.get("version") or cfg.get("version_info")) != pyver:
         fail(f"pyvenv.cfg version = {cfg.get('version') or cfg.get('version_info')}")
 
+    # Каталоги пакетов venv: строго внутри prefix, без ссылок на пути
+    sites = set()
+    for k in ("purelib", "platlib"):
+        sp = key_of(sysconfig.get_path(k))
+        if not inside(sp, prefix):
+            fail(f"site-packages ({k}) вне venv: {sp}")
+            continue
+        why = check_chain(prefix, os.path.relpath(sp, prefix).split(os.sep), want_dir=True)
+        if why:
+            fail(f"site-packages ({k}): {'отсутствует' if why == 'missing' else why}")
+            continue
+        sites.add(sp)
+
     req = read_reqlock(req_path(d))
     inst, claimed, nohash = {}, set(), []
     n_hashed = 0
     for dist in md.distributions():
-        n = norm(dist.metadata["Name"])
+        dpath = getattr(dist, "_path", None)
+        if dpath is None:
+            fail(f"дистрибутив неизвестного типа {type(dist).__name__}: файлы проверить нельзя")
+            continue
+        dinfo = key_of(str(dpath))
+        site = os.path.dirname(dinfo)
+        if site not in sites or not inside(dinfo, prefix):
+            fail(f"метаданные пакета вне site-packages venv: {dinfo}")
+            continue
+        start = os.path.relpath(site, prefix).split(os.sep)
+        meta_ok = True
+        for fn in ("METADATA", "RECORD"):
+            why = check_chain(prefix, start + [os.path.basename(dinfo), fn])
+            if why:
+                fail(f"{os.path.basename(dinfo)}/{fn}: {'отсутствует' if why == 'missing' else why}")
+                meta_ok = False
+        if not meta_ok:
+            continue
+        try:
+            with open_regular(os.path.join(dinfo, "RECORD")) as f:
+                rec = f.read().decode("utf-8")
+            n = norm(dist.metadata["Name"])
+            ver = dist.version
+        except (OSError, NotRegular, UnicodeDecodeError, KeyError, TypeError) as ex:
+            fail(f"{os.path.basename(dinfo)}: метаданные не прочитаны: {describe(ex)}")
+            continue
         if n in inst:
-            fail(f"{n}: установлен дважды ({inst[n]} и {dist.version})")
-        inst[n] = dist.version
+            fail(f"{n}: установлен дважды ({inst[n]} и {ver})")
+        inst[n] = ver
         # RECORD читается напрямую: importlib.metadata.Distribution.files в Python 3.12+
         # молча пропускает отсутствующие на диске файлы (skip_missing_files), так что
-        # по нему удалённый файл заметить нельзя.
-        rec = dist.read_text("RECORD")
-        if rec is None:
-            fail(f"{n}: нет RECORD, состав файлов проверить нельзя")
-            continue
+        # по нему удалённый файл заметить нельзя. Путь каждой строки разбирается сам,
+        # без locate_file(): только внутри venv, без ссылок, только обычные файлы.
         for row in csv.reader(rec.splitlines()):
             if not row or not row[0]:
                 continue
             rel, hv = row[0], (row[1] if len(row) > 1 else "")
-            fp = key_of(str(dist.locate_file(rel)))
+            try:
+                fp, parts = resolve_in_prefix(prefix, start, rel)
+            except ValueError as ex:
+                fail(f"{n}: путь из RECORD отклонён ({ex}): {rel}")
+                continue
+            fp = key_of(fp)
             claimed.add(fp)
-            if not os.path.lexists(fp):
+            why = check_chain(prefix, parts)
+            if why == "missing":
                 fail(f"{n}: файл из RECORD отсутствует: {rel}")
+                continue
+            if why:
+                fail(f"{n}: файл из RECORD не проверен ({why}): {rel}")
                 continue
             if not hv:
                 nohash.append(fp)          # существует, но содержимое НЕ проверено
@@ -537,9 +786,8 @@ def cmd_venv_match(d):
                 fail(f"{n}: в RECORD неизвестный или слабый хеш для {rel}: {mode}")
                 continue
             try:
-                with open(fp, "rb") as f:
-                    dg = hashlib.new(mode, f.read()).digest()
-            except (OSError, ValueError) as ex:
+                dg = hash_regular(fp, mode).digest()
+            except (OSError, ValueError, NotRegular) as ex:
                 fail(f"{n}: файл {rel} не проверен: {describe(ex)}")
                 continue
             if base64.urlsafe_b64encode(dg).rstrip(b"=").decode() != val:
@@ -559,19 +807,42 @@ def cmd_venv_match(d):
     for sub in ("common", "nt" if os.name == "nt" else "posix"):
         if os.path.isdir(os.path.join(tdir, sub)):
             templates |= {x.lower() if os.name == "nt" else x for x in os.listdir(os.path.join(tdir, sub))}
-    scripts = key_of(os.path.join(sys.prefix, "Scripts" if os.name == "nt" else "bin"))
+    scripts = key_of(os.path.join(prefix, "Scripts" if os.name == "nt" else "bin"))
     exe_re = r"^pythonw?\.exe$" if os.name == "nt" else r"^(python|python3|python3\.\d+|\U0001d70bthon)$"
     own, extra, pyc_rec, pyc_cache = [], [], 0, 0
-    stack = [key_of(sys.prefix)]
+    stack = [prefix]
     while stack:
         cur = stack.pop()
-        for ent in os.scandir(cur):
+        try:
+            with os.scandir(cur) as it:
+                ents = sorted(it, key=lambda e: e.name)
+        except OSError as ex:
+            fail(f"каталог venv не прочитан: {cur}: {describe(ex)}")
+            continue
+        for ent in ents:
             p = key_of(ent.path)
-            st = os.lstat(p)
-            if stat.S_ISDIR(st.st_mode) and not is_link(st):
+            try:
+                st = os.lstat(p)
+            except OSError as ex:
+                fail(f"lstat не удался: {p}: {describe(ex)}")
+                continue
+            name = os.path.basename(p)
+            parent = os.path.dirname(p)
+            if is_link(st):
+                # ссылки допустимы только собственные ссылки venv на Linux/macOS
+                if os.name != "nt" and ((parent == prefix and name == "lib64") or
+                                        (parent == scripts and re.match(exe_re, name))):
+                    own.append(p)
+                else:
+                    fail(f"ссылка/junction в venv (не пройдена): {p}")
+                continue
+            if stat.S_ISDIR(st.st_mode):
                 stack.append(p)
                 continue
-            if p.lower().endswith(".pyc") and not is_link(st):
+            if not stat.S_ISREG(st.st_mode):
+                fail(f"необычный объект в venv ({file_kind(st)}), не открыт: {p}")
+                continue
+            if p.lower().endswith(".pyc"):
                 ok, why = verify_pyc(p)
                 if not ok:
                     fail(f"pyc не соответствует исходнику ({why}): {p}")
@@ -582,9 +853,7 @@ def cmd_venv_match(d):
                 continue
             if p in claimed:
                 continue
-            name = os.path.basename(p)
-            parent = os.path.dirname(p)
-            if (parent == key_of(sys.prefix) and name in ("pyvenv.cfg", ".gitignore", "lib64")) or \
+            if (parent == prefix and name in ("pyvenv.cfg", ".gitignore")) or \
                (parent == scripts and (name in templates or re.match(exe_re, name))):
                 own.append(p)
             else:
@@ -631,21 +900,49 @@ def disk_packages(nm_dir, prefix=""):
     """Все каталоги пакетов под node_modules: ключ вида node_modules/a/node_modules/@s/b.
     Ссылки (symlink/junction) не проходятся, а отмечаются как ошибка."""
     found, links = {}, []
-    if not os.path.isdir(nm_dir):
+    try:
+        nst = os.lstat(nm_dir)
+    except FileNotFoundError:
         return found, links
-    for ent in sorted(os.scandir(nm_dir), key=lambda x: x.name):
+    except OSError as ex:
+        fail(f"{nm_dir}: {describe(ex)}")
+        return found, links
+    if is_link(nst):
+        links.append(nm_dir)
+        return found, links
+    if not stat.S_ISDIR(nst.st_mode):
+        fail(f"{nm_dir}: не каталог ({file_kind(nst)})")
+        return found, links
+    try:
+        ents = sorted(os.scandir(nm_dir), key=lambda x: x.name)
+    except OSError as ex:
+        fail(f"каталог не читается: {nm_dir}: {describe(ex)}")
+        return found, links
+    for ent in ents:
         if ent.name.startswith("."):
             continue
-        st = os.lstat(ent.path)
+        try:
+            st = os.lstat(ent.path)
+        except OSError as ex:
+            fail(f"свойства не читаются: {ent.path}: {describe(ex)}")
+            continue
         if is_link(st):
             links.append(ent.path)
             continue
         if not stat.S_ISDIR(st.st_mode):
             continue
         if ent.name.startswith("@"):
-            subs = [s for s in sorted(os.scandir(ent.path), key=lambda x: x.name)]
+            try:
+                subs = sorted(os.scandir(ent.path), key=lambda x: x.name)
+            except OSError as ex:
+                fail(f"каталог не читается: {ent.path}: {describe(ex)}")
+                continue
             for s in subs:
-                sst = os.lstat(s.path)
+                try:
+                    sst = os.lstat(s.path)
+                except OSError as ex:
+                    fail(f"свойства не читаются: {s.path}: {describe(ex)}")
+                    continue
                 if is_link(sst):
                     links.append(s.path)
                 elif stat.S_ISDIR(sst.st_mode):
@@ -775,23 +1072,38 @@ def cmd_npm_tree(d):
     order = list(pk)                       # порядок как в lock = порядок обхода в npm
     edges_out = {k: [] for k in [""] + order}
     edges_in = {k: [] for k in [""] + order}
+    missing_opt = []                       # необязательные зависимости, которых нет в lock (норма npm)
     for frm in [""] + order:
         e = lock["packages"][frm]
-        kinds = [("dependencies", False), ("optionalDependencies", True), ("peerDependencies", None)]
-        if frm == "":
-            kinds.append(("devDependencies", False))
-        for fld, opt in kinds:
+        # Тип ребра по правилам npm 11 (@npmcli/arborist Node#loadDeps): peerDependencies
+        # делятся по peerDependenciesMeta.optional на peer / peerOptional; dependencies =
+        # обязательные; optionalDependencies ПЕРЕКРЫВАЮТ dependencies с тем же именем
+        # (документация package.json); devDependencies учитываются только у корня.
+        # Неоднозначный случай (имя и в dependencies/devDependencies, и в необязательных
+        # peer) считается обязательным: строже, ложного OK не будет.
+        meta = e.get("peerDependenciesMeta") or {}
+        want = {}
+        for name in (e.get("peerDependencies") or {}):
+            want[name] = ("peerDependencies (optional)" if (meta.get(name) or {}).get("optional") is True
+                          else "peerDependencies", (meta.get(name) or {}).get("optional") is True)
+        req_flds = ["dependencies"] + (["devDependencies"] if frm == "" else [])
+        for fld in req_flds:
             for name in (e.get(fld) or {}):
-                if opt is None:
-                    opt_ = bool(((e.get("peerDependenciesMeta") or {}).get(name) or {}).get("optional"))
+                want[name] = (fld, False)
+        for name in (e.get("optionalDependencies") or {}):
+            want[name] = ("optionalDependencies", True)
+        for name, (fld, opt_) in want.items():
+            to = resolve_dep(frm, name, pk)
+            if to is None:
+                if opt_:
+                    missing_opt.append(f"{frm or 'корень'} -> {name} ({fld})")
                 else:
-                    opt_ = opt
-                to = resolve_dep(frm, name, pk)
-                if to is None:
-                    continue
-                ed = (frm, to, opt_)
-                edges_out[frm].append(ed)
-                edges_in[to].append(ed)
+                    fail(f"{frm or 'корень'}: обязательная зависимость {name} ({fld}) "
+                         f"отсутствует в package-lock.json")
+                continue
+            ed = (frm, to, opt_)
+            edges_out[frm].append(ed)
+            edges_in[to].append(ed)
 
     inert = set()
 
@@ -917,6 +1229,9 @@ def cmd_npm_tree(d):
         if not (pk[k].get("os") or pk[k].get("cpu")):
             print(f"  пропущен без os/cpu: {k}: {skipped[k]}")
     print("платформенные пакеты, которые должны стоять:", ", ".join(k.replace('node_modules/', '') for k in native))
+    print(f"необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): {len(missing_opt)}")
+    for m in missing_opt:
+        print(f"  {m}")
     done("npm-tree")
 
 
@@ -966,11 +1281,8 @@ def cmd_log_hosts(log, hosts):
 # ---------------------------------------------------------------- снимки
 
 def file_hash(fp):
-    h = hashlib.sha256()
-    with open(fp, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
+    """SHA-256 обычного файла; другой тип = NotRegular без открытия."""
+    return hash_regular(fp).hexdigest()
 
 
 def key_of(p):
@@ -988,10 +1300,33 @@ def cmd_snapshot(out, roots):
         if not os.path.lexists(r):
             fail(f"обязательный путь не существует: {r}")
     for ex in excludes:
-        if not any(ex.startswith(r + os.sep) for r in rootkeys):
+        owners = [r for r in rootkeys if ex.startswith(r + os.sep)]
+        if not owners:
             fail(f"исключение {ex} не лежит внутри ни одного пути снимка")
-        elif not os.path.isdir(ex):
-            fail(f"исключение {ex} не существует или не каталог")
+            continue
+        # lstat, а не os.path.isdir: isdir идёт по ссылке, и ссылка/junction прошла бы как каталог
+        try:
+            est = os.lstat(ex)
+        except OSError as e_:
+            fail(f"исключение {ex} не существует или не читается: {describe(e_)}")
+            continue
+        if is_link(est):
+            fail(f"исключение {ex} является ссылкой/junction: исключать можно только настоящий каталог")
+        elif not stat.S_ISDIR(est.st_mode):
+            fail(f"исключение {ex} не каталог ({file_kind(est)})")
+        else:
+            # на пути от корня снимка до исключения тоже не должно быть ссылок
+            for r in owners:
+                q = os.path.dirname(ex)
+                while len(q) > len(r):
+                    try:
+                        if is_link(os.lstat(q)):
+                            fail(f"исключение {ex} лежит за ссылкой/junction {q}")
+                            break
+                    except OSError as e_:
+                        fail(f"{q}: {describe(e_)}")
+                        break
+                    q = os.path.dirname(q)
     if any(key_of(out) == r or key_of(out).startswith(r + os.sep) for r in rootkeys):
         fail("файл снимка не может лежать внутри проверяемых путей")
     if FAILS:
@@ -1044,7 +1379,7 @@ def cmd_snapshot(out, roots):
                 elif stat.S_ISREG(est.st_mode):
                     record_file(entries, p, est)
                 else:
-                    entries[p] = "OTHER"
+                    entries[p] = "OTHER " + file_kind(est)     # FIFO/устройство/сокет: не открывается
         counts[rk] = len(entries) - n0
     snap = {"meta": {"tool": TOOL, "created": time.strftime("%Y-%m-%d %H:%M:%S"),
                      "roots": required, "optional": optional, "excludes": excludes}, "entries": entries}
@@ -1070,7 +1405,7 @@ def safe_readlink(p):
 def record_file(entries, p, st):
     try:
         entries[p] = f"F {st.st_size} {file_hash(p)}"
-    except OSError as ex:
+    except (OSError, NotRegular) as ex:
         entries[p] = "UNREADABLE"
         fail(f"{p}: {describe(ex)}")
 
@@ -1181,35 +1516,62 @@ def cmd_npm_config(cfg_json, cfg_ls):
 
 
 def tree_manifest(root, skip_root=()):
-    """(относительный путь с '/', sha256) для всех файлов; ссылки = FAIL и не проходятся."""
+    """(относительный путь с '/', sha256) для всех файлов под root.
+    Разрешены только обычные файлы и каталоги. Ссылка/junction, FIFO, устройство, сокет и
+    любой другой тип = FAIL без открытия. Ошибка lstat/чтения каталога/чтения файла = FAIL
+    с понятным текстом (без traceback). skip_root пропускает только обычные файлы."""
     out = []
+    try:
+        rst = os.lstat(root)
+    except OSError as ex:
+        fail(f"папка не читается: {root}: {describe(ex)}")
+        return out
+    if is_link(rst) or not stat.S_ISDIR(rst.st_mode):
+        fail(f"{root}: не настоящий каталог ({file_kind(rst)})")
+        return out
     stack = [root]
     while stack:
         cur = stack.pop()
         try:
-            ents = list(os.scandir(cur))
+            ents = sorted(os.scandir(cur), key=lambda x: x.name)
         except OSError as ex:
             fail(f"каталог не читается: {cur}: {describe(ex)}")
             continue
         for ent in ents:
-            st = os.lstat(ent.path)
             rel = os.path.relpath(ent.path, root).replace(os.sep, "/")
+            try:
+                st = os.lstat(ent.path)
+            except OSError as ex:
+                fail(f"свойства не читаются: {ent.path}: {describe(ex)}")
+                continue
             if is_link(st):
                 fail(f"ссылка/junction внутри дерева: {ent.path}")
                 continue
             if stat.S_ISDIR(st.st_mode):
                 stack.append(ent.path)
                 continue
+            if not stat.S_ISREG(st.st_mode):
+                fail(f"нестандартный тип ({file_kind(st)}) внутри дерева, не открывается: {ent.path}")
+                continue
             if rel in skip_root:
                 continue
-            out.append((rel, file_hash(ent.path)))
+            try:
+                out.append((rel, file_hash(ent.path)))
+            except (OSError, NotRegular) as ex:
+                fail(f"файл не прочитан: {ent.path}: {describe(ex)}")
     out.sort()
     return out
 
 
 def cmd_npm_self(d):
-    if not os.path.isfile(os.path.join(d, "bin", "npm-cli.js")):
-        fail(f"{d}: это не папка npm (нет bin/npm-cli.js)")
+    cli = os.path.join(d, "bin", "npm-cli.js")
+    try:
+        cst = os.lstat(cli)
+        ok = stat.S_ISREG(cst.st_mode) and not is_link(cst)
+    except OSError:
+        ok = False
+    if not ok:
+        fail(f"{d}: это не папка npm (нет обычного файла bin/npm-cli.js)")
         done("npm-self")
     man = tree_manifest(d, skip_root=("npmrc",))
     dig = hashlib.sha256("".join(f"{r}\t{h}\n" for r, h in man).encode()).hexdigest()

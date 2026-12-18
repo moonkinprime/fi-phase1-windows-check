@@ -11,6 +11,27 @@ $global:PAYLOAD = (Resolve-Path "$PSScriptRoot\..\payload").Path
 $md = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
 $global:blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
 S "блоков: $($blocks.Count)"
+S "ОС: $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version) (это Windows Server, НЕ Windows 11); PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
+# Разбор КАЖДОГО блока парсером именно этого Windows PowerShell 5.1 (до выполнения)
+$perr = @()
+for ($k = 0; $k -lt $blocks.Count; $k++) {
+  $pe = $null; $tk = $null
+  [void][System.Management.Automation.Language.Parser]::ParseInput($blocks[$k], [ref]$tk, [ref]$pe)
+  foreach ($x in @($pe)) { if ($x) { $perr += "блок ${k}: $($x.Message) (строка $($x.Extent.StartLineNumber))" } }
+}
+S ("CI {0} | разбор всех {1} блоков парсером Windows PowerShell {2}: ошибок {3} | {4}" -f $(if ($perr.Count -eq 0 -and $PSVersionTable.PSVersion.Major -eq 5) {'PASS'} else {'FAIL'}), $blocks.Count, $PSVersionTable.PSVersion, $perr.Count, ($perr -join ' || '))
+# Только VM: у раннера кроме выбранного Node есть предустановленный Node в C:\Program Files\nodejs со своим npm в PATH.
+# На ПК kaneki Node один. Из PATH ЭТОГО процесса убираются папки с npm, кроме папки выбранного node.exe
+# (что инструкция останавливается при втором npm в PATH, проверяет тест R7 A6).
+$nd = (Split-Path (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source).TrimEnd('\')
+$kept = @(); $dropped = @()
+foreach ($pp in @($env:Path -split ';')) {
+  if (-not $pp) { continue }
+  $hasNpm = @('npm.cmd', 'npm.ps1', 'npm.exe', 'npm.bat', 'npm') | Where-Object { Test-Path -LiteralPath (Join-Path $pp $_) -PathType Leaf }
+  if ($hasNpm -and $pp.TrimEnd('\') -ine $nd) { $dropped += $pp } else { $kept += $pp }
+}
+$env:Path = $kept -join ';'
+S "  VM: Node для проверки $nd; убраны из PATH процесса папки с другим npm: $($dropped -join ', ')"
 $sysBefore = Sys-State
 $sysBefore | Set-Content -Encoding UTF8 "$R\sys_before.txt"
 
@@ -80,9 +101,9 @@ print('OK' if not bad else '; '.join(bad))"
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
   CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
 }
-foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1') {
+foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1') {
   try { . "$PSScriptRoot\$t" } catch { S "$t упал: $_" }
 }
-$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT) FAIL').Count
+$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT|R7) FAIL').Count
 S "ИТОГ ТЕСТОВ: PASS $n, FAIL $f"
 Stop-Transcript | Out-Null

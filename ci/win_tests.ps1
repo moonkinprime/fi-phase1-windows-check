@@ -150,7 +150,7 @@ foreach ($w in 'лаунчер py', 'Python для проверок', 'node.exe'
   if ($w -eq 'python.exe 3.14.11' -and -not ($lg -match 'ШАГ 4: OK')) { S "WT SKIP подпись python.exe 3.14.11: шаг 4 не пройден"; continue }
   WT "подпись Valid и SHA-256 в логе: $w" { $l = @($lg | Where-Object { $_ -like "*  ${w}: *подпись Valid*" }); Need ($l.Count -ge 1) "нет строки"; S "    $($l[0].Trim())" } $false
 }
-WT 'npm.cmd из папки node.exe, node.exe = официальный хеш' { $l = @($lg | Where-Object { $_ -like '*NPMCMD=*' }); Need ($l.Count -ge 1) 'нет строки'; S "    $($l[0].Trim())" } $false
+WT 'npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=)' { $l = @($lg | Where-Object { $_ -like '*NPMCLI=*' }); $w = @($lg | Where-Object { $_ -like '*  npm.cmd: *(официальный)*' }); Need ($l.Count -ge 1 -and $w.Count -ge 1) 'нет строк'; S "    $($l[0].Trim())"; S "    $($w[0].Trim())" } $false
 
 # 8. Подменённый файл ловится шагом 1
 New-Item -ItemType Directory -Force D:\wt\cp2 | Out-Null
