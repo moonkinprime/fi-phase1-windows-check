@@ -41,7 +41,7 @@ L "---- Appx"; try { L "  $(@(Get-AppxPackage -Name 'PythonSoftwareFoundation.Py
 L "---- Package Cache"
 foreach ($pc in "$env:ProgramData\Package Cache", "$env:LOCALAPPDATA\Package Cache") { if (Test-Path $pc) { Get-ChildItem $pc -Directory -ErrorAction SilentlyContinue | ForEach-Object { $f = @(Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | ForEach-Object Name); if (($f -join ' ') -match 'python|core\.msi|v3\.') { L "  $($_.FullName): $($f -join ', ')" } } } }
 L "---- py -0p"; L (& C:\Windows\py.exe -0p 2>&1 | Out-String)
-L "---- PEP514"; foreach ($r in 'HKCU:\Software\Python','HKLM:\SOFTWARE\Python','HKLM:\SOFTWARE\WOW6432Node\Python') { if (Test-Path $r) { Get-ChildItem $r -Recurse -Depth 1 | ForEach-Object { L "  $($_.Name)" } } }
+L "---- PEP514"; foreach ($rr in 'HKCU:\Software\Python','HKLM:\SOFTWARE\Python','HKLM:\SOFTWARE\WOW6432Node\Python') { if (Test-Path $rr) { Get-ChildItem $rr -Recurse -Depth 1 | ForEach-Object { L "  $($_.Name)" } } }
 L "---- install 3.14.11 per-user into temp dir (hash discovery)"
 $exe = "$env:RUNNER_TEMP\python-3.14.11-amd64.exe"
 Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe -OutFile $exe
