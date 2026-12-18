@@ -1,4 +1,4 @@
-# Враждебные файлы настроек pip/npm (как будто их оставила другая программа). НЕ часть инструкции.
+﻿# Враждебные файлы настроек pip/npm (как будто их оставила другая программа). НЕ часть инструкции.
 param([switch]$UserOnly)
 $evilPip = "[global]`r`nindex-url = https://evil.invalid/simple`r`nextra-index-url = https://evil2.invalid/simple`r`ntarget = C:\evil_ini_target`r`nno-binary = :all:`r`ntrusted-host = evil.invalid`r`n[install]`r`nuser = true`r`n"
 $evilNpm = "registry=https://evil.invalid/`r`nstrict-ssl=false`r`nignore-scripts=false`r`nscript-shell=C:\evil_shell.cmd`r`nomit=dev`r`n"

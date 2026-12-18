@@ -1,4 +1,4 @@
-"""verify_locks.py, редакция 5 (17.12.2026). Проверки для INSTALL_CHECK.md, только стандартная библиотека.
+"""verify_locks.py, редакция 6 (18.12.2026). Проверки для INSTALL_CHECK.md, только стандартная библиотека.
 
 Запуск всегда так:   <python> -I -B verify_locks.py <команда> [аргументы]
 Код выхода: 0 = всё совпало; 1 = найдена проблема (строки FAIL); 2 = неверный вызов.
@@ -22,6 +22,10 @@
   --exclude=<путь> исключить ровно этот каталог из снимка (snapshot, можно несколько)
   --optional=<путь> необязательный путь снимка: может не существовать (запишется MISSING,
                    его появление потом покажет diff); все позиционные пути обязательны
+  --userconfig= --globalconfig= --project= --cache= --builtin=
+                   ожидаемые файлы и папки настроек npm (npm-config)
+  --expect=<sha256> ожидаемый отпечаток дерева файлов npm (npm-self)
+  --list           напечатать список файлов с хешами (npm-self)
 
 Команды:
   locks <dir>                      офлайн: структура requirements.lock, package.json, package-lock.json
@@ -31,6 +35,10 @@
   npm-tree <dir> --os= --cpu= --node=   node_modules на диске = package-lock для этой платформы (правила npm 11)
   npm-scripts <dir>                у установленных пакетов нет install-скриптов и binding.gyp
   log-hosts <log> <host>...        все URL в логе только с разрешённых хостов
+  npm-config <config.json> <config_ls.txt> --userconfig= --globalconfig= --project= --cache= [--builtin=]
+                                   действующие настройки npm (вывод npm config ls -l --json и npm config ls)
+                                   = ожидаемые; источники настроек только наши файлы и командная строка
+  npm-self <папка npm>             отпечаток всех файлов самого npm (кроме встроенного npmrc) = --expect
   snapshot <out.json> <path>...    SHA-256 всех файлов под путями; отсутствие обязательного пути = FAIL
   diff <before.json> <after.json>  сравнение двух снимков
 """
@@ -49,11 +57,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TOOL = "verify_locks rev5"
+TOOL = "verify_locks rev6"
 FAILS = []
 COMMENT_FILES = {}      # имя пакета -> имена колёс из комментариев lock-файла (справочно)
 OPT = {"req": "requirements.lock", "py": None, "base": None, "os": None, "cpu": None, "node": None,
-       "require": [], "exclude": [], "optional": []}
+       "require": [], "exclude": [], "optional": [],
+       "userconfig": None, "globalconfig": None, "project": None, "cache": None, "builtin": None,
+       "expect": None, "list": False}
 NPM_REG = "https://registry.npmjs.org/"
 PY_FILE_HOST = "files.pythonhosted.org"
 QUERY_HOSTS = {"pypi.org", "registry.npmjs.org"}
@@ -1073,6 +1083,137 @@ def cmd_diff(a, b):
 
 # ---------------------------------------------------------------- вход
 
+# ---------------------------------------------------------------- настройки и подлинность npm
+
+NPM_EXPECT = {
+    # то, что задаёт наш файл .npmrc (шаг 6) и что не должен переопределять никто другой
+    "registry": "https://registry.npmjs.org/", "strict-ssl": True, "ignore-scripts": True,
+    "audit": False, "fund": False, "update-notifier": False, "allow-git": "none",
+    # значения по умолчанию, изменение которых меняет источник, проверку TLS или состав установки
+    "ca": None, "cafile": None, "cert": None, "key": None, "proxy": None, "https-proxy": None,
+    "script-shell": None, "node-options": None, "offline": False, "prefer-offline": False,
+    "omit": [], "before": None, "force": False, "legacy-peer-deps": False, "package-lock": True,
+    "package-lock-only": False, "install-links": False, "global": False, "dry-run": False,
+    "os": None, "cpu": None, "libc": None, "foreground-scripts": False, "replace-registry-host": "npmjs",
+    "workspaces": None,
+}
+
+
+NPM_PROJECT_KEYS = {"registry", "strict-ssl", "ignore-scripts", "audit", "fund", "update-notifier", "allow-git"}
+
+
+def cmd_npm_config(cfg_json, cfg_ls):
+    try:
+        with open(cfg_json, encoding="utf-8-sig") as f:
+            cfg = json.load(f)
+        with open(cfg_ls, encoding="utf-8-sig") as f:
+            ls = f.read()
+    except (OSError, ValueError) as ex:
+        fail(f"не читается вывод npm config: {describe(ex)}")
+        done("npm-config")
+    for k, want in NPM_EXPECT.items():
+        if k not in cfg:
+            fail(f"npm config: нет ключа {k} (другая версия npm?)")
+        elif cfg[k] != want:
+            fail(f"npm config: {k} = {cfg[k]!r}, ожидается {want!r}")
+    if cfg.get("noproxy") not in ("", [], [""], None):
+        fail(f"npm config: noproxy = {cfg.get('noproxy')!r}, ожидается пусто")
+    for k, opt in (("userconfig", "userconfig"), ("globalconfig", "globalconfig"), ("cache", "cache")):
+        if not same_path(str(cfg.get(k)), need_opt(opt)):
+            fail(f"npm config: {k} = {cfg.get(k)!r}, ожидается {need_opt(opt)}")
+    for k in cfg:
+        if k.startswith("//") or re.fullmatch(r"@[^:]+:registry", k):
+            fail(f"npm config: найдена настройка реестра или доступа {k} (подменяет источник пакетов)")
+    sources = re.findall(r'^; "([^"]+)" config from (.*)$', ls, flags=re.M)
+    if not sources:
+        fail("npm config ls: не найдено ни одного раздела источника настроек")
+    for kind, where in sources:
+        where = where.strip()
+        if kind == "project" and same_path(where, need_opt("project")):
+            continue
+        if kind == "cli":
+            continue
+        if kind == "builtin" and OPT["builtin"] and same_path(where, OPT["builtin"]):
+            continue
+        fail(f"npm берёт настройки из неподконтрольного источника: {kind} ({where})")
+    if OPT["builtin"] and os.path.lexists(OPT["builtin"]):
+        try:
+            with open(OPT["builtin"], encoding="utf-8-sig") as f:
+                lines = [x.strip() for x in f.read().splitlines()]
+        except OSError as ex:
+            fail(f"встроенный npmrc не читается: {describe(ex)}")
+            lines = []
+        for x in lines:
+            if x and not x.startswith((";", "#")) and not re.fullmatch(r"prefix\s*=.*", x):
+                fail(f"встроенный npmrc {OPT['builtin']} содержит не только prefix: {x}")
+    proj = need_opt("project")
+    try:
+        with open(proj, encoding="utf-8-sig") as f:
+            plines = [x.strip() for x in f.read().splitlines()]
+    except OSError as ex:
+        fail(f"файл проекта .npmrc не читается: {describe(ex)}")
+        plines = []
+    for x in plines:
+        if not x or x.startswith((";", "#")):
+            continue
+        key = x.split("=", 1)[0].strip()
+        if key not in NPM_PROJECT_KEYS:
+            fail(f"{proj}: неожиданная строка {x!r} (разрешены только {', '.join(sorted(NPM_PROJECT_KEYS))})")
+    for kind, where in sources:
+        print(f"источник настроек npm: {kind} {where.strip()}")
+    print(f"npm config: проверено {len(NPM_EXPECT) + 4} ключей; registry {cfg.get('registry')}, strict-ssl {cfg.get('strict-ssl')}, ignore-scripts {cfg.get('ignore-scripts')}")
+    done("npm-config")
+
+
+def tree_manifest(root, skip_root=()):
+    """(относительный путь с '/', sha256) для всех файлов; ссылки = FAIL и не проходятся."""
+    out = []
+    stack = [root]
+    while stack:
+        cur = stack.pop()
+        try:
+            ents = list(os.scandir(cur))
+        except OSError as ex:
+            fail(f"каталог не читается: {cur}: {describe(ex)}")
+            continue
+        for ent in ents:
+            st = os.lstat(ent.path)
+            rel = os.path.relpath(ent.path, root).replace(os.sep, "/")
+            if is_link(st):
+                fail(f"ссылка/junction внутри дерева: {ent.path}")
+                continue
+            if stat.S_ISDIR(st.st_mode):
+                stack.append(ent.path)
+                continue
+            if rel in skip_root:
+                continue
+            out.append((rel, file_hash(ent.path)))
+    out.sort()
+    return out
+
+
+def cmd_npm_self(d):
+    if not os.path.isfile(os.path.join(d, "bin", "npm-cli.js")):
+        fail(f"{d}: это не папка npm (нет bin/npm-cli.js)")
+        done("npm-self")
+    man = tree_manifest(d, skip_root=("npmrc",))
+    dig = hashlib.sha256("".join(f"{r}\t{h}\n" for r, h in man).encode()).hexdigest()
+    try:
+        ver = load_json(os.path.join(d, "package.json")).get("version")
+    except Exception as ex:
+        ver = f"? ({describe(ex)})"
+    if OPT["list"]:
+        for r, h in man:
+            print(f"{h}  {r}")
+    print(f"npm {ver}: файлов {len(man)}, отпечаток {dig}")
+    if os.path.lexists(os.path.join(d, "npmrc")):
+        print("  встроенный npmrc не входит в отпечаток (его содержимое проверяет npm-config --builtin=)")
+    exp = need_opt("expect")
+    if dig != exp.lower():
+        fail(f"отпечаток npm {dig} не равен ожидаемому {exp} (файлы npm отличаются от опубликованного npm 11.16.0)")
+    done("npm-self")
+
+
 def main(argv):
     # Вывод всегда UTF-8: в Windows без этого print() кириллицы падает (cp1252/cp437 в канале).
     # Окно PowerShell читает его как UTF-8 (шаг 0 INSTALL_CHECK).
@@ -1086,8 +1227,10 @@ def main(argv):
         sys.exit(2)
     pos = []
     for x in argv[2:]:
-        m = re.fullmatch(r"--(req|py|base|os|cpu|node|require|exclude|optional)=(.+)", x)
-        if m:
+        m = re.fullmatch(r"--(req|py|base|os|cpu|node|require|exclude|optional|userconfig|globalconfig|project|cache|builtin|expect)=(.+)", x)
+        if x == "--list":
+            OPT["list"] = True
+        elif m:
             if m.group(1) in ("require", "exclude", "optional"):
                 OPT[m.group(1)].append(m.group(2))
             else:
@@ -1098,7 +1241,7 @@ def main(argv):
         else:
             pos.append(x)
     arity = {"locks": 1, "registry": 1, "pip-report": 2, "venv-match": 1, "npm-tree": 1,
-             "npm-scripts": 1, "log-hosts": -2, "snapshot": -1, "diff": 2}
+             "npm-scripts": 1, "log-hosts": -2, "snapshot": -1, "diff": 2, "npm-config": 2, "npm-self": 1}
     c = argv[1]
     if c not in arity or (arity[c] > 0 and len(pos) != arity[c]) or (arity[c] < 0 and len(pos) < -arity[c]):
         print(__doc__)
@@ -1111,7 +1254,9 @@ def main(argv):
      "npm-scripts": lambda: cmd_npm_scripts(pos[0]),
      "log-hosts": lambda: cmd_log_hosts(pos[0], pos[1:]),
      "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
-     "diff": lambda: cmd_diff(pos[0], pos[1])}[c]()
+     "diff": lambda: cmd_diff(pos[0], pos[1]),
+     "npm-config": lambda: cmd_npm_config(pos[0], pos[1]),
+     "npm-self": lambda: cmd_npm_self(pos[0])}[c]()
 
 
 if __name__ == "__main__":

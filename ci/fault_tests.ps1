@@ -1,0 +1,65 @@
+﻿# Сбой на каждом критическом шаге: блок шага в отдельной папке, одна внедрённая неисправность.
+# Ожидается исключение (СТОП) и ни одной новой строки «ШАГ N: OK». НЕ часть инструкции.
+S "---- Сбои на каждом шаге"
+if (-not (Get-Command WT -ErrorAction SilentlyContinue) -or -not $global:MAIN_OK) { S 'FT SKIP: основной прогон не дошёл до конца'; return }
+$CP = 'D:\crypto_platform'
+function Fresh($name) {
+  $d = "D:\wt\ft_$name"; Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null
+  Copy-Item "$CP\requirements-py314.lock", "$CP\package.json", "$CP\package-lock.json", "$CP\verify_locks.py" $d
+  return $d
+}
+function InDir($d, $i) { Push-Location $d; try { Invoke-Expression $global:blocks[$i] } finally { Pop-Location } }
+
+$d = Fresh 1; Add-Content "$d\package.json" ' '
+WT 'F1 шаг 1: изменён package.json (1 пробел) -> СТОП на хеше' { InDir $d 1 } $true 'хеш package.json' 'FT'
+$d = Fresh 1b; New-Item -ItemType Directory "$d\node_modules" | Out-Null
+WT 'F1b шаг 1: папка не чистая (node_modules) -> СТОП' { InDir $d 1 } $true 'node_modules' 'FT'
+$d = Fresh 2; (Get-Content -Raw "$d\package-lock.json").Replace('https://registry.npmjs.org/react/-/react-', 'https://evil.invalid/react/-/react-') | Set-Content -NoNewline "$d\package-lock.json"
+WT 'F2 шаг 2: в package-lock чужой адрес архива -> СТОП' { InDir $d 2 } $true 'evil.invalid' 'FT'
+$d = Fresh 3; Set-Content "$d\snapshot_before.json" '{}'
+WT 'F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП' { InDir $d 3 } $true '' 'FT'
+$d = Fresh 4
+$il = @(Get-ChildItem "$CP\python_install*.log" | ForEach-Object { "$($_.Name) $($_.LastWriteTimeUtc.Ticks)" })
+$py0 = (Get-Item $PYEXE).LastWriteTimeUtc.Ticks
+WT 'F4 шаг 4: Python 3.14 уже стоит (после основного прогона) -> СТОП до установщика' { InDir $d 4 } $true 'найдены следы Python 3.14' 'FT'
+WT 'F4b шаг 4: установщик не запускался (журналы установщика и python.exe не изменились)' {
+  $il2 = @(Get-ChildItem "$CP\python_install*.log" | ForEach-Object { "$($_.Name) $($_.LastWriteTimeUtc.Ticks)" })
+  Need ((Compare-Object $il $il2).Count -eq 0 -and (Get-Item $PYEXE).LastWriteTimeUtc.Ticks -eq $py0) 'установщик запускался' } $false '' 'FT'
+$d = Fresh 5; $env:HTTPS_PROXY = 'http://127.0.0.1:9'
+WT 'F5 шаг 5: задан HTTPS_PROXY -> СТОП до создания venv' { InDir $d 5 } $true 'HTTPS_PROXY' 'FT'
+Remove-Item Env:HTTPS_PROXY
+WT 'F5b шаг 5: .venv не создан' { Need (-not (Test-Path "$d\.venv")) '.venv есть' } $false '' 'FT'
+$d = Fresh 5c; $env:REQUESTS_CA_BUNDLE = 'C:\evil.pem'
+WT 'F5c шаг 5: задан REQUESTS_CA_BUNDLE -> СТОП' { InDir $d 5 } $true 'REQUESTS_CA_BUNDLE' 'FT'
+Remove-Item Env:REQUESTS_CA_BUNDLE
+$d = Fresh 6; $env:NODE_OPTIONS = '--require C:\evil.js'
+WT 'F6 шаг 6: задан NODE_OPTIONS -> СТОП до npm' { InDir $d 6 } $true 'NODE_OPTIONS' 'FT'
+Remove-Item Env:NODE_OPTIONS
+$env:NODE_TLS_REJECT_UNAUTHORIZED = '0'
+WT 'F6b шаг 6: NODE_TLS_REJECT_UNAUTHORIZED=0 -> СТОП' { InDir $d 6 } $true 'NODE_TLS_REJECT_UNAUTHORIZED' 'FT'
+Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED
+WT 'F6c шаг 6: node_modules не создан' { Need (-not (Test-Path "$d\node_modules")) 'node_modules есть' } $false '' 'FT'
+$d = Fresh 7
+foreach ($f in 'snapshot_before.json', 'snapshot_required.txt', 'snapshot_optional.txt', 'reg_before.txt', 'npm_global_before.txt', 'py_list_before.txt', 'products_before.txt') { Copy-Item "$CP\$f" $d }
+Set-Content -Encoding UTF8 D:\crypto_paper\bot\injected.py 'x = 1'
+WT 'F7 шаг 7: новый файл в D:\crypto_paper\bot -> СТОП' { InDir $d 7 } $true 'injected.py' 'FT'
+Remove-Item D:\crypto_paper\bot\injected.py
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ';C:\evil_user_path', 'User')
+$d = Fresh 7b
+foreach ($f in 'snapshot_before.json', 'snapshot_required.txt', 'snapshot_optional.txt', 'reg_before.txt', 'npm_global_before.txt', 'py_list_before.txt', 'products_before.txt') { Copy-Item "$CP\$f" $d }
+WT 'F7b шаг 7: изменён PATH пользователя -> СТОП' { InDir $d 7 } $true 'evil_user_path' 'FT'
+[Environment]::SetEnvironmentVariable('Path', ([Environment]::GetEnvironmentVariable('Path', 'User')).Replace(';C:\evil_user_path', ''), 'User')
+
+# Шаг 0 последним: он переопределяет глобальные переменные окна
+$b0 = $global:blocks[0] -replace [regex]::Escape('D:\crypto_platform'), 'D:\wt\ft0'
+New-Item -ItemType Directory -Force D:\wt\ft0, D:\wt\fakenode, D:\wt\fakenpm | Out-Null
+$oldPath = $env:Path
+Copy-Item $CHKPY D:\wt\fakenode\node.exe
+$env:Path = "D:\wt\fakenode;$oldPath"
+WT 'F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП' { Invoke-Expression $b0 } $true 'node.exe' 'FT'
+Set-Content -Encoding ASCII D:\wt\fakenpm\npm.cmd '@echo 11.16.0'
+$env:Path = "D:\wt\fakenpm;$oldPath"
+WT 'F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП' { Invoke-Expression $b0 } $true 'npm.cmd' 'FT'
+$env:Path = $oldPath; $env:NODE_OPTIONS = '--inspect'
+WT 'F0c шаг 0: NODE_OPTIONS -> СТОП' { Invoke-Expression $b0 } $true 'NODE_OPTIONS' 'FT'
+Remove-Item Env:NODE_OPTIONS

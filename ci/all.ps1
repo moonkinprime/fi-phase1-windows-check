@@ -1,14 +1,36 @@
-﻿# Выполняет блоки INSTALL_CHECK.md по порядку в ОДНОЙ сессии Windows PowerShell 5.1 (как вставка в окно),
-# затем Windows-тесты. Итоги: C:\wt_results\summary.txt
+﻿# Выполняет блоки INSTALL_CHECK.md по порядку в ОДНОЙ сессии Windows PowerShell 5.1 (как вставка в окно)
+# во ВРАЖДЕБНОМ окружении (переменные PIP_*/npm_config_* и файлы настроек), затем проверки и тесты.
+param([string]$Results = 'C:\wt_results', [switch]$NonAdmin)
 $ErrorActionPreference = 'Stop'
-$R = 'C:\wt_results'
+$global:R = $Results
 New-Item -ItemType Directory -Force $R | Out-Null
+. "$PSScriptRoot\common.ps1"
 Start-Transcript -Path "$R\transcript.txt" -Force | Out-Null
-function S($m) { Write-Host $m; "$m" | Add-Content -Encoding UTF8 -LiteralPath "$R\summary.txt" }
-S "PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
-$md = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\..\payload\INSTALL_CHECK.md"
-$blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
+S "PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition); пользователь $(whoami); администратор: $(IsAdmin)"
+$global:PAYLOAD = (Resolve-Path "$PSScriptRoot\..\payload").Path
+$md = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
+$global:blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
 S "блоков: $($blocks.Count)"
+$sysBefore = Sys-State
+$sysBefore | Set-Content -Encoding UTF8 "$R\sys_before.txt"
+
+# ---- враждебное окружение (наследуется окном PowerShell и всеми программами)
+$global:HOSTILE = [ordered]@{
+  PIP_TARGET = 'C:\evil_pip_target'; PIP_PREFIX = 'C:\evil_pip_prefix'; PIP_USER = '1'; PIP_ROOT = 'C:\evil_pip_root'
+  PIP_INDEX_URL = 'https://evil.invalid/simple'; PIP_EXTRA_INDEX_URL = 'https://evil2.invalid/simple'; PIP_FIND_LINKS = 'C:\evil_links'
+  PIP_NO_BINARY = ':all:'; PIP_TRUSTED_HOST = 'evil.invalid'; PIP_CONSTRAINT = 'C:\evil_constraint.txt'; PIP_IGNORE_INSTALLED = '1'
+  PIP_NO_DEPS = '1'; PIP_CONFIG_FILE = 'C:\evil_pip.ini'; PIP_PROXY = 'http://127.0.0.1:9'; PIP_CERT = 'C:\evil.pem'; PIP_SRC = 'C:\evil_src'
+  PIP_REQUIRE_VIRTUALENV = '0'; PIP_BREAK_SYSTEM_PACKAGES = '1'
+  npm_config_strict_ssl = 'false'; NPM_CONFIG_REGISTRY = 'https://evil.invalid/'; npm_config_ignore_scripts = 'false'
+  npm_config_cafile = 'C:\evil.pem'; npm_config_userconfig = 'C:\evil_user.npmrc'; npm_config_globalconfig = 'C:\evil_global.npmrc'
+  npm_config_prefix = 'C:\evil_npm_prefix'; npm_config_omit = 'dev'; npm_config_before = '2020-01-01'; npm_config_script_shell = 'C:\evil_shell.cmd'
+  Npm_Config_Https_Proxy = 'http://127.0.0.1:9'; npm_config_cache = 'C:\evil_npm_cache'
+  NODE_ENV = 'production'; PYTHONPATH = 'C:\evil_pythonpath'; PYTHONSTARTUP = 'C:\evil_startup.py'; PYTHONUSERBASE = 'C:\evil_userbase'
+}
+function global:Set-Hostile { foreach ($k in $HOSTILE.Keys) { Set-Item -LiteralPath "Env:$k" -Value $HOSTILE[$k] } }
+Set-Hostile
+S "враждебных переменных задано: $($HOSTILE.Count); враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)"
+
 $global:MAIN_OK = $true
 for ($i = 0; $i -lt $blocks.Count; $i++) {
   $t0 = Get-Date
@@ -24,5 +46,40 @@ for ($i = 0; $i -lt $blocks.Count; $i++) {
   }
 }
 S "ОСНОВНОЙ ПРОГОН: $(if ($global:MAIN_OK) {'ВСЕ ШАГИ OK'} else {'ОСТАНОВЛЕН'})"
-try { . "$PSScriptRoot\win_tests.ps1" } catch { S "win_tests упал: $_" }
+
+# ---- проверки CI поверх инструкции (независимо от её собственных проверок)
+function CI($name, [bool]$ok, $detail = '') { S ("CI {0} | {1} | {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), $name, $detail) }
+if ($global:MAIN_OK) {
+  $removed = @(Select-String -Path $global:LOG -Pattern 'удалена переменная окна: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+  $miss = @($HOSTILE.Keys | Where-Object { $_ -match '^(PIP_|npm_config_|NODE_ENV|PYTHONPATH|PYTHONSTARTUP|PYTHONUSERBASE)' -and $removed -notcontains $_ })
+  CI 'шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна' ($miss.Count -eq 0) "убрано $($removed.Count): $($removed -join ', '); не убрано: $($miss -join ', ')"
+  $evil = @('C:\evil_pip_target', 'C:\evil_pip_prefix', 'C:\evil_pip_root', 'C:\evil_ini_target', 'C:\evil_npm_prefix', 'C:\evil_npm_cache', 'C:\evil_userbase', 'C:\evil_src') | Where-Object { Test-Path $_ }
+  CI 'ни одна враждебная папка (target/prefix/root/cache) не создана' ($evil.Count -eq 0) ($evil -join ', ')
+  $hits = @(Get-ChildItem D:\crypto_platform -Recurse -File -Include *.log, *.txt, *.json -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(node_modules|\.venv)\\' -and $_.Name -notlike 'snapshot_*' } | Select-String -Pattern 'evil' -SimpleMatch | Where-Object { $_.Line -notmatch 'удалена переменная окна|существует .*(не читается)|hostile' })
+  CI 'в логах установки нет обращений к evil-адресам/путям' ($hits.Count -eq 0) (@($hits | Select-Object -First 3 | ForEach-Object { "$($_.Filename):$($_.LineNumber) $($_.Line)" }) -join ' || ')
+  $sp = 'D:\crypto_platform\.venv\Lib\site-packages'
+  CI 'пакеты легли в .venv проекта' ((Test-Path "$sp\fastapi") -and (Test-Path "$sp\numpy") -and (Test-Path "$sp\psycopg_binary")) $sp
+  CI 'node_modules в проекте (не в evil prefix)' (Test-Path D:\crypto_platform\node_modules\next\package.json) ''
+  $enc = & $CHKPY -I -B -c "import sys,glob;bad=[];import os
+for f in glob.glob(r'D:\crypto_platform\install_log_*.txt'):
+    b=open(f,'rb').read()
+    try: b.decode('utf-8')
+    except Exception as e: bad.append(f+': '+str(e))
+    if b'\x00' in b: bad.append(f+': NUL bytes (UTF-16?)')
+    if 'ШАГ 7: OK' not in b.decode('utf-8','replace'): bad.append(f+': нет ШАГ 7')
+print('OK' if not bad else '; '.join(bad))"
+  CI 'лог установки: чистый UTF-8, без NUL (нет UTF-16), кириллица читается' ($enc -eq 'OK') $enc
+  $sysAfter = Sys-State
+  $sysAfter | Set-Content -Encoding UTF8 "$R\sys_after.txt"
+  $added = @($sysAfter | Where-Object { $sysBefore -notcontains $_ }); $gone = @($sysBefore | Where-Object { $sysAfter -notcontains $_ })
+  $okAdd = '^UNINSTALL HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
+  $badA = @($added | Where-Object { $_ -notmatch $okAdd })
+  foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
+  CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые 3.14.11 HKCU' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
+}
+foreach ($t in 'win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1') {
+  try { . "$PSScriptRoot\$t" } catch { S "$t упал: $_" }
+}
+$n = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT) PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^(WT|CI|ISO|FT) FAIL').Count
+S "ИТОГ ТЕСТОВ: PASS $n, FAIL $f"
 Stop-Transcript | Out-Null

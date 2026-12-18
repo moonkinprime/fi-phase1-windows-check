@@ -1,15 +1,19 @@
 ﻿# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
 $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
-function WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '') {
+function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '', [string]$tag = 'WT') {
   $threw = $false; $msg = ''
+  $logAtStart = $global:LOG
   $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
   try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_" }
   # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
-  $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $global:LOG) | Select-Object -Skip $n0) -join "`n"
+  $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n"
+  if ($global:LOG -ne $logAtStart) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
+  # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
+  if ($expectStop -and $newLog -match 'ШАГ \d: OK') { $msg = "НОВАЯ СТРОКА ШАГ OK ПОСЛЕ ОСТАНОВКИ; $msg"; $threw = $false }
   $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*" -or $newLog -like "*$msgLike*")
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
-  S ("WT {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m)
+  S ("{5} {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m, $tag)
 }
 function Py($code) { RunOne $CHKPY -I -B -c $code }
 S "---- Windows-тесты"
@@ -30,13 +34,17 @@ Remove-Item -Recurse -Force D:\wt -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force D:\wt\root\sub, D:\wt\outside, D:\wt\outside2, D:\wt\snaps | Out-Null
 Set-Content D:\wt\root\sub\f.txt 'f'; Set-Content D:\wt\outside\x.txt 'x'; Set-Content D:\wt\outside2\y.txt 'y'
 cmd /c mklink /J D:\wt\root\j D:\wt\outside | Out-Null
-cmd /c mklink /D D:\wt\root\dsym D:\wt\outside | Out-Null
-cmd /c mklink D:\wt\root\fsym.txt D:\wt\outside\x.txt | Out-Null
-S "  junction: $((Get-Item D:\wt\root\j).LinkType); dsym: $((Get-Item D:\wt\root\dsym).LinkType); fsym: $((Get-Item D:\wt\root\fsym.txt).LinkType)"
+$ADM = IsAdmin
+if ($ADM) {
+  cmd /c mklink /D D:\wt\root\dsym D:\wt\outside | Out-Null
+  cmd /c mklink D:\wt\root\fsym.txt D:\wt\outside\x.txt | Out-Null
+  S "  junction: $((Get-Item D:\wt\root\j).LinkType); dsym: $((Get-Item D:\wt\root\dsym).LinkType); fsym: $((Get-Item D:\wt\root\fsym.txt).LinkType)"
+} else { S "  junction: $((Get-Item D:\wt\root\j).LinkType); символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)" }
 WT 'snapshot с junction/symlink внутри' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s1.json D:\wt\root } $false
 WT 'junction/symlink записаны как LINK, внутрь не пройдено' {
   $r = Py "import json;e=json.load(open(r'D:\wt\snaps\s1.json'))['entries'];print(e.get(r'd:\wt\root\j','?')[:4], e.get(r'd:\wt\root\dsym','?')[:4], e.get(r'd:\wt\root\fsym.txt','?')[:4], sum(1 for k in e if k.startswith(r'd:\wt\root\j\\') or k.startswith(r'd:\wt\outside')))"
-  Need ($r -eq 'LINK LINK LINK 0') "получено '$r'" } $false
+  $want = if ($ADM) { 'LINK LINK LINK 0' } else { 'LINK ? ? 0' }
+  Need ($r -eq $want) "получено '$r', ожидается '$want'" } $false
 Set-Content D:\wt\outside\x.txt 'changed'
 WT 'изменение за junction не видно (вне снимка)' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s2.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s2.json } $false
 cmd /c rmdir D:\wt\root\j; cmd /c mklink /J D:\wt\root\j D:\wt\outside2 | Out-Null
@@ -132,6 +140,13 @@ if (Test-Path D:\crypto_platform\python-3.14.11-amd64.exe) {
 }
 WT 'py -3.12 после установки: тот же 3.12.10' { $x = RunOne py -3.12 -I -c "import sys,platform;print(platform.python_version(), sys.executable)"; Need ($x -eq "3.12.10 $CHKPY") "получено '$x'" } $false
 WT 'python3.14 не в PATH' { Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) 'есть в PATH' } $false
+
+# 7b. Подлинность и место программ по логу шага 0/4
+$lg = Get-Content -Encoding UTF8 -LiteralPath $global:LOG
+foreach ($w in 'лаунчер py', 'Python для проверок', 'node.exe', 'python.exe 3.14.11') {
+  WT "подпись Valid и SHA-256 в логе: $w" { $l = @($lg | Where-Object { $_ -like "*  ${w}: *подпись Valid*" }); Need ($l.Count -ge 1) "нет строки"; S "    $($l[0].Trim())" } $false
+}
+WT 'npm.cmd из папки node.exe, node.exe = официальный хеш' { $l = @($lg | Where-Object { $_ -like '*NPMCMD=*' }); Need ($l.Count -ge 1) 'нет строки'; S "    $($l[0].Trim())" } $false
 
 # 8. Подменённый файл ловится шагом 1
 New-Item -ItemType Directory -Force D:\wt\cp2 | Out-Null

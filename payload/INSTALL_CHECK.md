@@ -1,12 +1,19 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 5, 17.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 6, 18.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
-Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.18.x, lock-файлы `requirements-py314.lock` и `package-lock.json`.
+Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.18.1 (официальный, с npm 11.16.0), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
 
-Что изменилось против редакции 4: обязательные пути снимка (Python 3.12, `D:\crypto_paper`, его `.venv` и `bot`, папка Node) обязаны существовать, иначе СТОП; остальные пути помечены необязательными и если появятся, это покажет сравнение. Сверка venv теперь проверяет существование каждого файла из RECORD (RECORD читается напрямую: стандартный `importlib.metadata` в Python 3.12+ молча скрывает удалённые файлы), считает отдельно файлы без хеша и ловит лишние файлы. Проверка колёс повторяет правила `packaging` (abi3 от cp32 до cp314). В шаге 2 раздельно проверяются «хеш опубликован PyPI» и «колесо совместимо с CPython 3.14.11 win_amd64».
+Что изменилось против редакции 5 (по независимому аудиту 18.12):
 
-Найдено и исправлено при прогоне на настоящей Windows (Windows Server 2025, Windows PowerShell 5.1, одноразовая VM GitHub Actions): (а) `verify_locks.py` падал на выводе кириллицы при английской локали Windows, теперь пишет UTF-8, а шаг 0 читает вывод программ как UTF-8 только в этом окне; (б) `Tee-Object` в PowerShell 5.1 писал строки лога в UTF-16 вперемешку с UTF-8, теперь все строки лога идут через `Log` в UTF-8; (в) если на компьютере уже стоит любой Python 3.14, официальный установщик 3.14.11 удаляет его части, поэтому шаг 4 теперь останавливается заранее. Файлы из этой папки нельзя пропускать через инструменты, меняющие концы строк (например Git с `autocrlf`): изменится SHA-256, и шаг 1 честно остановится.
+1. **pip изолирован полностью.** Все унаследованные `PIP_*` убираются из окна (шаг 0 и снова шаг 5), каждый вызов pip идёт с `--isolated --require-virtualenv`, а `PIP_CONFIG_FILE=nul`. Ошибка редакции 5: там стояло `NUL`; pip отключает файлы настроек только при точном совпадении с `nul`, поэтому глобальный `ProgramData\pip\pip.ini` и `pip.ini` внутри venv всё равно читались. Перед установкой `pip config list` обязан быть пустым.
+2. **npm изолирован полностью.** Все `npm_config_*` (любой регистр) убираются; пользовательский и глобальный файлы настроек заменяются своими пустыми (`--userconfig`, `--globalconfig`); файл проекта `.npmrc` с фиксированным текстом (`strict-ssl=true`, `ignore-scripts=true`, `registry`, `allow-git=none` и др.). Новая проверка `verify_locks.py npm-config` останавливает установку, если npm берёт хоть одну настройку из неподконтрольного источника или любое из 36 критичных значений не то; `strict-ssl`, `ignore-scripts`, `registry`, `allow-git` ещё раз читаются прямо у npm.
+3. **Перед установщиком Python ищутся следы 3.14 восемью способами** (PEP 514 любого поставщика, «Программы и компоненты», Windows Installer API, реестр Windows Installer, Package Cache, папки по умолчанию, Microsoft Store, `py -0p` и PATH). Любая находка или невозможность проверить = СТОП. Ничего не удаляется.
+4. **Программы запускаются по проверенному полному пути.** `py.exe`, Python 3.12.10, `node.exe`, `npm.cmd` находятся один раз в шаге 0, у каждого проверяется подпись; у `node.exe` ещё и SHA-256 официального Node 24.18.1, у npm отпечаток всех 1916 файлов (новая команда `npm-self`), у установленного `python.exe` SHA-256. Прокси, свои корневые сертификаты, `NODE_OPTIONS` и подобные переменные = СТОП.
+5. **Списки установленных программ** (записи «Программы и компоненты» и MSI) сравниваются до и после: разрешено добавить только Python 3.14.11.
+6. Исправлены формулировки: шаг 1 проверяет 4 файла (не 5); что даёт и чего не даёт `--ignore-scripts`; таблица «какой хеш кто проверяет».
+
+Из редакции 5 сохраняется (проверено на настоящей Windows): `verify_locks.py` пишет UTF-8 при английской локали, лог всегда UTF-8, при уже установленном Python 3.14 установщик 3.14.11 его удаляет, поэтому шаг 4 останавливается заранее. Файлы из этой папки нельзя пропускать через инструменты, меняющие концы строк (например Git с `autocrlf`): изменится SHA-256, и шаг 1 честно остановится.
 
 ## Главное правило: остановка
 
@@ -17,10 +24,15 @@
 3. Не хватает зависимости или есть лишняя: отчёт сухого прогона pip, `pip check`, сверка venv, сверка `node_modules`.
 4. Неподходящее колесо (не `cp314`/`py3` под `win_amd64`), неизвестный домен, Git, локальный путь или прямая ссылка в lock-файлах или логах.
 5. Любая программа вернула ненулевой код или упала.
-6. Снимок «после» отличается от снимка «до», кроме ровно одного ожидаемого изменения: ветки реестра `HKCU\Software\Python\PythonCore\3.14` и строки `3.14` в `py -0p`.
-7. Python 3.14 любой версии уже установлен (до запуска установщика) или папка `%LOCALAPPDATA%\Programs\Python\Python314` уже существует.
+6. Снимок «после» отличается от снимка «до», кроме ожидаемого: ветки реестра `HKCU\Software\Python\PythonCore\3.14`, строки `3.14` в `py -0p` и записей «Python 3.14.11 …» в списке установленных программ.
+7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось.
+8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
+9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.
+10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те, или `npm.cmd` лежит не рядом с `node.exe`.
 
 Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
+
+Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU/HKLM/WOW6432Node; записи «Программы и компоненты» `Python 3.14*` в трёх ветках; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
 
 Если случилась остановка: ничего не удалять за пределами `D:\crypto_platform`, ничего не переустанавливать, прислать `install_log_*.txt` и все `*.log`, `*.json`, `*.txt` из `D:\crypto_platform`.
 
@@ -33,13 +45,30 @@
 | `requirements-py314.lock` | 34 Python-пакета для CPython 3.14.11, Windows x64 | `8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de` |
 | `package.json` | npm-зависимости (точные версии) | `1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2` |
 | `package-lock.json` | полное npm-дерево, 120 записей | `b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d` |
-| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `b28de5aeec9562a9f10725d1f73ccce2620221214b2bc458d42b86adec63dfa4` |
+| `verify_locks.py` | проверки (stdlib, только чтение и один новый файл снимка) | `9716c912017a5b3b49bd2d10361d83e1d14d56e22445bd0237039b78410cfb7c` |
 
 `requirements.lock` (3.12.10) и `archive_v1_NOT_USED` не копировать.
 
-Происхождение хешей: их посчитал я (`sha256sum`) в облачной песочнице над файлами, которые проверял; третья сторона их не подписывала. Они доказывают только, что у тебя те же файлы. Подлинность содержимого проверяется независимо в шаге 2: каждый из 34 SHA-256 сверяется с PyPI, каждый из 114 `integrity` с npm registry. Хеши опубликованы ещё в `README.md` и `verification_2026-12-17.md`; при расхождении где угодно СТОП.
+Происхождение хешей четырёх файлов: их посчитал я (`sha256sum`) в облачной песочнице над файлами, которые проверял; третья сторона их не подписывала. Они доказывают только, что у тебя те же файлы. Подлинность содержимого lock-файлов проверяется независимо в шаге 2: каждый из 34 SHA-256 сверяется с PyPI, каждый из 114 `integrity` с npm registry. Хеши опубликованы ещё в `README.md` и `review_rev6_2026-12-18.md`; при расхождении где угодно СТОП.
+
+### Какой хеш кто проверяет
+
+| Что | Значение | Кто проверяет | Откуда взято |
+|---|---|---|---|
+| 4 файла из таблицы выше | см. таблицу | инструкция, шаг 1 | посчитано мной в песочнице |
+| 34 Python-пакета | SHA-256 в `requirements-py314.lock` | pip (`--require-hashes`) в шаге 5 + сверка с PyPI в шаге 2 + RECORD в venv | PyPI |
+| 114 npm-архивов | sha512 `integrity` в `package-lock.json` | npm ci в шаге 6 + сверка с registry в шаге 2 | npm registry |
+| Установщик Python 3.14.11 | `6151191b…dabae` + подпись PSF | инструкция, шаг 4 | python.org (ты подтвердил независимо) |
+| `python.exe` 3.14.11 после установки | `fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6` + подпись PSF | инструкция, шаг 4 | **только из прогонов на Windows VM** (тот же установщик); третьей стороной не публикуется |
+| `node.exe` 24.18.1 | `ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582` + подпись OpenJS | инструкция, шаг 0 | из официальных `node-v24.18.1-win-x64.zip` и `node-v24.18.1-x64.msi`; их SHA-256 сверены с `SHASUMS256.txt` с подписью ключа выпуска Node.js `DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7` |
+| файлы npm 11.16.0 в Node | отпечаток `26d423cd…d9188` (1916 файлов) | инструкция, шаг 1 (`npm-self`) | из тех же zip и MSI (совпадают); отличие от `npm-11.16.0.tgz` разобрано пофайлово в отчёте |
+| `py.exe`, Python 3.12.10 | только подпись PSF (хеш пишется в лог) | инструкция, шаг 0 | уже стоят на ПК |
+| Состав `node_modules`, RECORD в venv, снимки, реестр | — | инструкция, шаги 5–7 | вычисляется на месте |
+| Всё остальное в отчёте (тесты, сценарии) | — | **только CI** (одноразовая VM), не инструкция | — |
 
 Установщик Python: `https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe`, официальный SHA-256 `6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae` (ты подтвердил его независимо), подпись Authenticode «Python Software Foundation».
+
+Node.js (если ещё не стоит; это отдельный пункт списка установок и отдельное «да»): официальный `node-v24.18.1-x64.msi` с nodejs.org, SHA-256 `af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836`. Инструкция проверяет уже установленный Node и не ставит его.
 
 ---
 
@@ -57,21 +86,24 @@
   # Без этого Windows PowerShell 5.1 искажает не-ASCII вывод программ.
   [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
   # Строка на экран и в лог, лог всегда UTF-8 (Tee-Object в 5.1 пишет UTF-16 и портит лог)
-  function global:Log { process { Write-Output "$_"; "$_" | Add-Content -Encoding UTF8 -LiteralPath $global:LOG } }
+  # Все строки лога пишутся одним способом (.NET): UTF-8 без BOM, концы строк CRLF.
+  $global:UTF8NB = New-Object System.Text.UTF8Encoding $false
+  function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
+  function global:Log { process { Write-Output "$_"; LogW "$_" } }
 
   function global:Invoke-Checked {
     # Запуск внешней программы. Пишет stdout+stderr в лог. Исключение, если код выхода не 0
     # или программа кода не вернула. Возвращает строки stdout.
     param([Parameter(Mandatory = $true)][string]$Exe, [string[]]$ArgList = @(), [switch]$Quiet)
     $cmd = Get-Command -Name $Exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
-    "> $($cmd.Source) $($ArgList -join ' ')" | Add-Content -Encoding UTF8 -LiteralPath $global:LOG
+    LogW "> $($cmd.Source) $($ArgList -join ' ')"
     $global:LASTEXITCODE = -424242
     $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     try { $all = @(& $cmd.Source @ArgList 2>&1) } finally { $ErrorActionPreference = $old }
     $code = $global:LASTEXITCODE
     $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
     $err = @($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
-    if ($out.Count + $err.Count -gt 0) { ($out + $err) | Add-Content -Encoding UTF8 -LiteralPath $global:LOG }
+    if ($out.Count + $err.Count -gt 0) { LogW ($out + $err) }
     if (-not $Quiet) { ($out + $err) | ForEach-Object { Write-Host $_ } }
     if ($code -eq -424242) { throw "СТОП: $Exe не вернул код завершения" }
     if ($code -ne 0) { throw "СТОП: $Exe $($ArgList -join ' ') -> код $code" }
@@ -94,9 +126,14 @@
         $lines.Add("ENV $scope $v = " + [Environment]::GetEnvironmentVariable($v, $scope))
       }
     }
-    foreach ($root in 'HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python',
-                      'HKCU:\Software\Classes\.py', 'HKCU:\Software\Classes\Python.File',
-                      'HKLM:\SOFTWARE\Classes\.py', 'HKLM:\SOFTWARE\Classes\Python.File') {
+    $roots = @('HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python')
+    foreach ($h in 'HKCU:\Software\Classes', 'HKLM:\SOFTWARE\Classes') {
+      foreach ($c in '.py', '.pyw', '.pyz', '.pyzw', '.pyc', 'Python.File', 'Python.NoConFile', 'Python.ArchiveFile', 'Python.NoConArchiveFile', 'Python.CompiledFile') { $roots += "$h\$c" }
+    }
+    foreach ($h in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths') {
+      foreach ($c in 'python.exe', 'pythonw.exe', 'py.exe', 'node.exe') { $roots += "$h\$c" }
+    }
+    foreach ($root in $roots) {
       if (-not (Test-Path -LiteralPath $root)) { $lines.Add("KEY $root MISSING"); continue }
       foreach ($k in @(Get-Item -LiteralPath $root) + @(Get-ChildItem -LiteralPath $root -Recurse)) {
         $lines.Add("KEY $($k.Name)")
@@ -117,22 +154,162 @@
     $badR = @($removed | Where-Object { -not $allowRemoved -or $_ -notmatch $allowRemoved })
     Need ($badA.Count -eq 0 -and $badR.Count -eq 0) "$what изменилось (см. строки выше)"
   }
+
+  function global:ProductList {
+    # Установленные программы: видимые записи «Программы и компоненты» + зарегистрированные MSI-продукты
+    $lines = New-Object System.Collections.Generic.List[string]
+    foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+      if (Test-Path -LiteralPath $u) {
+        foreach ($e in @(Get-ChildItem -LiteralPath $u)) { $dn = $e.GetValue('DisplayName', $null); if ($dn) { $lines.Add("UNINSTALL $dn | $($e.GetValue('DisplayVersion', ''))") } }
+      }
+    }
+    foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
+      if (Test-Path -LiteralPath $pr) {
+        foreach ($e in @(Get-ChildItem -LiteralPath $pr)) { $pn = $e.GetValue('ProductName', $null); if ($pn) { $lines.Add("MSI $pn") } }
+      }
+    }
+    return ,@($lines | Sort-Object -Unique)
+  }
+  $global:PROD_ADD_OK = '^(UNINSTALL|MSI) Python 3\.14\.11 '
+
+  function global:Clear-ToolEnv {
+    # Все унаследованные переменные pip (PIP_*) и npm (npm_config_*, без учёта регистра) удаляются
+    # из окружения ЭТОГО окна PowerShell (не из системы). Имена пишутся в лог, значения нет.
+    foreach ($e in @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_)' })) {
+      "  удалена переменная окна: $($e.Name)" | Log
+      Remove-Item -LiteralPath "Env:$($e.Name)"
+    }
+    foreach ($n in 'NODE_ENV', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONUSERBASE') {
+      if (Test-Path -LiteralPath "Env:$n") { "  удалена переменная окна: $n" | Log; Remove-Item -LiteralPath "Env:$n" }
+    }
+    $left = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_)' })
+    Need ($left.Count -eq 0) "не удалось убрать переменные: $(@($left | ForEach-Object Name) -join ', ')"
+  }
+  function global:Assert-NetEnv {
+    # Переменные, которые меняют, откуда и как идут загрузки (прокси, корневые сертификаты, код Node).
+    # Их не убираем молча: их кто-то задал в системе или профиле, это нужно понять. СТОП.
+    $bad = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|NO_PROXY|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE|SSL_CERT_FILE|SSL_CERT_DIR|PYTHONHTTPSVERIFY|NODE_OPTIONS|NODE_TLS_REJECT_UNAUTHORIZED|NODE_EXTRA_CA_CERTS|NODE_USE_SYSTEM_CA|NODE_PATH)$' } | ForEach-Object { $_.Name })
+    Need ($bad.Count -eq 0) "заданы переменные окружения, влияющие на загрузку: $($bad -join ', ')"
+  }
+  function global:Assert-Signed($path, $subjectRe, $what) {
+    $s = Get-AuthenticodeSignature -LiteralPath $path
+    Need ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match $subjectRe) "$what ${path}: подпись $($s.Status), $($s.SignerCertificate.Subject)"
+    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
+    "  ${what}: $path | подпись Valid | $($s.SignerCertificate.Subject) | отпечаток $($s.SignerCertificate.Thumbprint) | SHA-256 $h" | Log
+    return $h
+  }
+  function global:Find-Python314 {
+    # Все известные мне способы найти уже установленный Python 3.14 или его остатки. Только чтение.
+    # Любая находка или невозможность проверить = неоднозначность = СТОП до установщика.
+    $f = New-Object System.Collections.Generic.List[string]
+    # 1. PEP 514: любой поставщик (PythonCore, ContinuumAnalytics, ...) с тегом 3.14*
+    foreach ($root in 'HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python') {
+      if (Test-Path -LiteralPath $root) {
+        foreach ($co in @(Get-ChildItem -LiteralPath $root)) {
+          foreach ($tag in @(Get-ChildItem -LiteralPath $co.PSPath)) { if ($tag.PSChildName -match '^3\.14') { $f.Add("PEP 514: $($tag.Name)") } }
+        }
+      }
+    }
+    # 2. Видимые записи «Программы и компоненты» (3 ветки)
+    foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+      if (Test-Path -LiteralPath $u) {
+        foreach ($e in @(Get-ChildItem -LiteralPath $u)) { $dn = $e.GetValue('DisplayName', $null); if ($dn -match '^Python 3\.14') { $f.Add("Uninstall: $($e.Name) = $dn") } }
+      }
+    }
+    # 3. Windows Installer API (COM, только чтение): все продукты машины и текущего пользователя.
+    #    Win32_Product НЕ используется: он запускает проверку/«восстановление» каждого MSI.
+    try {
+      $wi = New-Object -ComObject WindowsInstaller.Installer
+      $codes = $wi.GetType().InvokeMember('Products', 'GetProperty', $null, $wi, $null)
+      $nAll = 0
+      foreach ($code in @($codes)) {
+        $nAll++
+        try { $name = $wi.GetType().InvokeMember('ProductInfo', 'GetProperty', $null, $wi, @($code, 'ProductName')) }
+        catch { $f.Add("Windows Installer: имя продукта $code не читается: $($_.Exception.Message)"); continue }
+        if ($name -match '^Python 3\.14') { $f.Add("Windows Installer: $code = $name") }
+      }
+      if ($nAll -eq 0) { $f.Add('Windows Installer: список продуктов пуст (так не бывает, проверка не сработала)') }
+    } catch { $f.Add("Windows Installer: проверить не удалось: $($_.Exception.Message)") }
+    # 4. То же через реестр Windows Installer (продукты машины и текущего пользователя)
+    foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
+      if (Test-Path -LiteralPath $pr) {
+        foreach ($e in @(Get-ChildItem -LiteralPath $pr)) { $pn = $e.GetValue('ProductName', $null); if ($pn -match '^Python 3\.14') { $f.Add("Installer\Products: $($e.Name) = $pn") } }
+      }
+    }
+    # 5. Кеш установщиков (Package Cache): папки v3.14.* с пакетами Python или сам установщик 3.14
+    $pyMsi = '^(core|exe|lib|dev|doc|tcltk|test|pip|launcher|path|appendpath|freethreaded|ucrt)(_d|_pdb)?\.msi$'
+    foreach ($pc in (Join-Path $env:ProgramData 'Package Cache'), (Join-Path $env:LOCALAPPDATA 'Package Cache')) {
+      if (Test-Path -LiteralPath $pc) {
+        foreach ($d in @(Get-ChildItem -LiteralPath $pc -Directory -ErrorAction SilentlyContinue)) {
+          $files = @(Get-ChildItem -LiteralPath $d.FullName -File -ErrorAction SilentlyContinue)
+          $exe314 = @($files | Where-Object { $_.Name -match '^python-3\.14.*\.exe$' })
+          $msi = @($files | Where-Object { $_.Name -match $pyMsi })
+          if ($exe314.Count -or ($d.Name -match 'v3\.14\.' -and $msi.Count)) { $f.Add("Package Cache: $($d.FullName)") }
+        }
+      }
+    }
+    # 6. Папки по умолчанию (установщик python.org, менеджер установки Python, старые пути)
+    $cands = @((Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314*'), (Join-Path $env:ProgramFiles 'Python314*'),
+               "$env:SystemDrive\Python314*", (Join-Path $env:LOCALAPPDATA 'Python\pythoncore-3.14*'))
+    if (${env:ProgramFiles(x86)}) { $cands += (Join-Path ${env:ProgramFiles(x86)} 'Python314*') }
+    foreach ($c in $cands) { foreach ($x in @(Get-Item -Path $c -ErrorAction SilentlyContinue)) { $f.Add("папка: $($x.FullName)") } }
+    # 7. Microsoft Store (текущий пользователь)
+    try {
+      foreach ($a in @(Get-AppxPackage -Name 'PythonSoftwareFoundation.Python.3.14*' -ErrorAction Stop)) { $f.Add("Microsoft Store: $($a.PackageFullName)") }
+    } catch { $f.Add("Microsoft Store: проверить не удалось: $($_.Exception.Message)") }
+    # 8. Что видит лаунчер py и что лежит в PATH
+    foreach ($l in @(RunOut $PYL -0p)) { if ($l -match '^\s*-V:3\.14') { $f.Add("py -0p: $($l.Trim())") } }
+    foreach ($n in 'python3.14.exe', 'python3.14t.exe', 'python3.14w.exe') {
+      foreach ($c in @(Get-Command $n -CommandType Application -ErrorAction SilentlyContinue)) { $f.Add("PATH: $($c.Source)") }
+    }
+    return ,$f.ToArray()
+  }
+
   # Единственное ожидаемое изменение реестра от установщика 3.14 (PEP 514, только HKCU)
   $global:REG_ADD_OK = '^KEY HKEY_CURRENT_USER\\Software\\Python$|^(KEY|VAL) HKEY_CURRENT_USER\\Software\\Python\\PythonCore( |$)|^(KEY|VAL) HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14( |\\|$)'
   $global:REG_DEL_OK = '^KEY HKCU:\\Software\\Python MISSING$'
 
+  # Окружение этого окна: убрать унаследованные PIP_* и npm_config_*, остановиться на прокси/сертификатах
+  Clear-ToolEnv
+  Assert-NetEnv
+
   # Python для проверок: существующий 3.12.10, только читает файлы (-I: без чужих настроек, -B: без .pyc)
-  $global:CHKPY = RunOne py -3.12 -I -c "import sys; print(sys.executable)"
+  # Дальше все программы вызываются по полному пути, найденному и проверенному здесь,
+  # а не по имени: подложенный позже в PATH файл с тем же именем не будет запущен.
+  $global:PYL = (Get-Command py.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+  $null = Assert-Signed $PYL '^CN=Python Software Foundation,' 'лаунчер py'
+  $global:CHKPY = RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)"
   Need (Test-Path -LiteralPath $CHKPY -PathType Leaf) "не найден $CHKPY"
   $v = RunOne $CHKPY -I -B -c "import platform, struct; print(platform.python_version(), struct.calcsize('P')*8)"
   Need ($v -eq '3.12.10 64') "Python для проверок: '$v', ожидается '3.12.10 64'"
+  $null = Assert-Signed $CHKPY '^CN=Python Software Foundation,' 'Python для проверок'
+
+  # Node и npm: какие именно файлы будут запускаться
+  $n = Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
+  $global:NODEEXE = $n.Source
+  $global:NODEDIR = Split-Path -Parent $NODEEXE
+  $nodeh = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe'
+  # node.exe из официального node-v24.18.1-win-x64.zip (= из node-v24.18.1-x64.msi, проверено на VM);
+  # SHA-256 архивов сверены с SHASUMS256.txt, подписанным ключом выпуска Node.js DD792F59…0DDBF2B7
+  Need ($nodeh -eq 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') "node.exe не из официального Node 24.18.1 win-x64: SHA-256 $nodeh"
+  Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
+  $global:NPMCMD = (Get-Command npm.cmd -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+  Need ((Split-Path -Parent $NPMCMD) -eq $NODEDIR) "npm.cmd ($NPMCMD) не из папки node.exe ($NODEDIR)"
+  "  npm.cmd: $NPMCMD" | Log
+  $global:NPMDIR = Join-Path $NODEDIR 'node_modules\npm'
+  $global:NPMBUILTIN = Join-Path $NPMDIR 'npmrc'
+  # Свои пустые файлы настроек npm вместо пользовательского и глобального (их содержимое npm не прочитает)
+  $global:NPMUSER = 'D:\crypto_platform\isolated_user.npmrc'
+  $global:NPMGLOBAL = 'D:\crypto_platform\isolated_global.npmrc'
+  foreach ($x in $NPMUSER, $NPMGLOBAL) { [IO.File]::WriteAllText($x, '') }
+  $global:NPMBASE = @("--userconfig=$NPMUSER", "--globalconfig=$NPMGLOBAL", '--cache=D:\crypto_platform\.npm-cache')
 
   # Выбранный вариант: Python 3.14.11 в явную папку
   $global:PYVER = '3.14.11'
   $global:PYTARGET = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314'
   $global:PYEXE = Join-Path $PYTARGET 'python.exe'
   $global:REQ = 'requirements-py314.lock'
-  "CHKPY=$CHKPY PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Log
+  "PYL=$PYL CHKPY=$CHKPY NODEEXE=$NODEEXE NPMCMD=$NPMCMD PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Log
   Ok 0
 }
 ```
@@ -146,7 +323,7 @@
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
     'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
     'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = 'b28de5aeec9562a9f10725d1f73ccce2620221214b2bc458d42b86adec63dfa4'
+    'verify_locks.py'         = '9716c912017a5b3b49bd2d10361d83e1d14d56e22445bd0237039b78410cfb7c'
   }
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
@@ -154,10 +331,21 @@
     Need ($h -eq $expected[$f]) "хеш $f = $h, ожидается $($expected[$f])"
     "OK  $f  $h" | Log
   }
-  foreach ($p in '.npmrc', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
+  foreach ($p in '.npmrc', '.npm-cache', 'npm-logs', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
     Need (-not (Test-Path -LiteralPath $p)) "в папке уже есть $p (папка должна быть чистой)"
   }
   Need (-not (Test-Path -LiteralPath $PYTARGET)) "папка $PYTARGET уже существует"
+
+  # Ранняя проверка: нет ли на ПК Python 3.14 или его остатков (подробно в шаге 4; там она повторяется)
+  $found = @(Find-Python314)
+  foreach ($x in $found) { "  найдено: $x" | Log }
+  Need ($found.Count -eq 0) "найдены следы Python 3.14 ($($found.Count)), см. строки «найдено» выше"
+
+  # npm, который будет работать: все 1916 файлов совпадают с npm из официального Node 24.18.1 win-x64
+  # (сам этот npm = npm-11.16.0.tgz с точностью до концов строк CRLF, пробелов в конце строк, 18 удалённых
+  # тестовых файлов и пустого .npmrc; сверено пофайлово). Файл npmrc в корне npm (его кладёт установщик MSI)
+  # в отпечаток не входит, его содержимое проверяет шаг 6.
+  Run $CHKPY -I -B verify_locks.py npm-self $NPMDIR '--expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188'
   Ok 1
 }
 ```
@@ -185,12 +373,13 @@
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
-  $py312base = RunOne py -3.12 -I -c "import sys; print(sys.base_prefix)"
-  $node = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  Need ($null -ne $node) "Node.js не установлен (это отдельный пункт списка установок)"
-  $npmPrefix = RunOne npm.cmd config get prefix
+  $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
+  # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
+  # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено.
+  $npmRO = @('--update-notifier=false', '--audit=false', '--fund=false')
+  $npmPrefix = RunOne $NPMCMD config get prefix @npmRO
   # Обязательные пути: должны существовать, иначе СТОП
-  $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', (Split-Path -Parent $node.Source))
+  $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', $NODEDIR)
   # Необязательные: могут отсутствовать (запишутся как MISSING; появление = отличие в шаге 7)
   $optional = @("$env:APPDATA\Python", "$env:APPDATA\pip", "$env:ProgramData\pip", "$env:LOCALAPPDATA\pip",
                 "$env:USERPROFILE\.npmrc", "$env:WINDIR\py.exe", "$env:WINDIR\pyw.exe",
@@ -202,8 +391,9 @@
   $optArgs = @($optional | ForEach-Object { "--optional=$_" })
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
-  (RunOut npm.cmd ls -g --depth=0) | Set-Content -Encoding UTF8 npm_global_before.txt
-  (RunOut py -0p) | Set-Content -Encoding UTF8 py_list_before.txt
+  (RunOut $NPMCMD ls -g --depth=0 @npmRO) | Set-Content -Encoding UTF8 npm_global_before.txt
+  (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
+  (ProductList) | Set-Content -Encoding UTF8 products_before.txt
   Ok 3
 }
 ```
@@ -227,19 +417,11 @@
 
   # До запуска: никакого Python 3.14 на ПК быть не должно. Проверено на Windows VM: если 3.14.x уже
   # установлен (любой областью), официальный установщик 3.14.11 его УДАЛЯЕТ/переустанавливает.
-  $py314 = @()
-  foreach ($k in 'HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.14') {
-    if (Test-Path -LiteralPath $k) { $py314 += $k }
-  }
-  foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-    if (Test-Path -LiteralPath $u) {
-      foreach ($e in @(Get-ChildItem -LiteralPath $u)) {
-        $dn = $e.GetValue('DisplayName', $null)
-        if ($dn -and $dn -match '^Python 3\.14') { $py314 += "$($e.Name) = $dn" }
-      }
-    }
-  }
-  Need ($py314.Count -eq 0) "на ПК уже есть Python 3.14: $($py314 -join '; ')"
+  # Find-Python314 ищет 8 способами (см. шаг 0 и раздел «Что проверяется перед установщиком»).
+  # Любая находка, в том числе «проверить не удалось» = неоднозначно = СТОП. Ничего не удаляется.
+  $found = @(Find-Python314)
+  foreach ($x in $found) { "  найдено: $x" | Log }
+  Need ($found.Count -eq 0) "найдены следы Python 3.14 ($($found.Count)), см. строки «найдено» выше"
   Need (-not (Test-Path -LiteralPath $PYTARGET)) "папка $PYTARGET уже существует"
 
   $argsInst = @('/quiet', '/log', '"D:\crypto_platform\python_install.log"', "TargetDir=`"$PYTARGET`"",
@@ -251,8 +433,9 @@
 
   # Где и что поставилось
   Need (Test-Path -LiteralPath $PYEXE -PathType Leaf) "нет $PYEXE"
-  $isig = Get-AuthenticodeSignature -LiteralPath $PYEXE
-  Need ($isig.Status -eq 'Valid' -and $isig.SignerCertificate.Subject -match '^CN=Python Software Foundation,') "подпись $PYEXE"
+  $pyh = Assert-Signed $PYEXE '^CN=Python Software Foundation,' 'python.exe 3.14.11'
+  # SHA-256 python.exe из установщика 3.14.11 (взят из двух прогонов на Windows VM, см. отчёт rev6)
+  Need ($pyh -eq 'fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6') "SHA-256 $PYEXE = $pyh, ожидается fc50e7da…d0da6"
   $info = @(RunOut $PYEXE -I -B -c "import sys, platform, struct; print(platform.python_version()); print(struct.calcsize('P')*8); print(sys.executable); print(sys.base_prefix)")
   "  $($info -join ' | ')" | Log
   Need ($info[0] -eq $PYVER) "версия $($info[0])"
@@ -262,7 +445,8 @@
 
   # Ничего лишнего: PATH, ассоциации, лаунчер и старый Python
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
-  Need ((RunOne py -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
+  Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  Need ((RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
   Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) "python3.14 появился в PATH"
   Ok 4
 }
@@ -273,20 +457,36 @@
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
-  $env:PIP_CONFIG_FILE = 'NUL'            # не читать никакие pip.ini
-  $env:PIP_REQUIRE_VIRTUALENV = '1'       # pip откажется ставить что-либо вне venv
-  $env:PIP_DISABLE_PIP_VERSION_CHECK = '1'
-  $env:PIP_NO_INPUT = '1'
-  Remove-Item Env:PIP_INDEX_URL, Env:PIP_EXTRA_INDEX_URL, Env:PIP_FIND_LINKS, Env:PIP_TRUSTED_HOST, Env:PYTHONPATH, Env:PYTHONHOME -ErrorAction SilentlyContinue
+  # Окружение pip. Унаследованные PIP_* (PIP_TARGET, PIP_PREFIX, PIP_USER, PIP_ROOT, PIP_INDEX_URL, ...)
+  # уже убраны в шаге 0; повторяем, на случай если их задали позже в этом окне.
+  Clear-ToolEnv
+  Assert-NetEnv
+  # Файлы настроек pip (глобальный ProgramData\pip\pip.ini, пользовательский, pip.ini внутри venv):
+  # pip пропускает ВСЕ, только если PIP_CONFIG_FILE равен os.devnull, на Windows это строго 'nul'
+  # (сравнение с учётом регистра; 'NUL' из редакции 5 НЕ срабатывал). --isolated этого не делает:
+  # он пропускает переменные PIP_* и пользовательский файл, но глобальный и venv-файл читает.
+  $env:PIP_CONFIG_FILE = 'nul'
+  foreach ($ini in "$env:ProgramData\pip\pip.ini", "$env:APPDATA\pip\pip.ini", "$env:LOCALAPPDATA\pip\pip.ini", "$env:USERPROFILE\pip\pip.ini", "$env:USERPROFILE\pip.ini") {
+    if (Test-Path -LiteralPath $ini) { "  существует $ini (не читается: PIP_CONFIG_FILE=nul)" | Log }
+  }
 
   Run $PYEXE -I -B -m venv .venv          # venv создаёт именно 3.14.11 по полному пути
   $vpy = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
   $vi = @(RunOut $vpy -I -B -c "import sys, platform; print(platform.python_version()); print(sys.base_prefix); print(sys.prefix)")
   "  venv: $($vi -join ' | ')" | Log
   Need ($vi[0] -eq $PYVER -and $vi[1] -eq $PYTARGET) "venv создан не тем интерпретатором: $($vi -join ' | ')"
-  Run $vpy -I -m pip --version             # pip из комплекта 3.14.11, НЕ обновлять
+  # Общие флаги каждого вызова pip: -I (Python без PYTHON* и пользовательского site-packages),
+  # --isolated (pip без PIP_* и пользовательского файла), --require-virtualenv (только внутри venv)
+  $pipbase = @('-I', '-m', 'pip', '--isolated', '--require-virtualenv', '--disable-pip-version-check', '--no-input')
+  Run $vpy @pipbase --version             # pip из комплекта 3.14.11, НЕ обновлять
+  # Доказательство изоляции до установки: pip не видит ни одной настройки ни из файлов, ни из окружения
+  $cfg = @(RunOut $vpy @pipbase config list | Where-Object { "$_".Trim() -ne '' })
+  Need ($cfg.Count -eq 0) "pip видит настройки: $($cfg -join '; ')"
+  (RunOut $vpy @pipbase config debug) | ForEach-Object { "  pip config debug: $_" } | Log
+  $pe = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^PIP_' -and $_.Name -ne 'PIP_CONFIG_FILE' } | ForEach-Object Name)
+  Need ($pe.Count -eq 0) "в окружении есть переменные pip: $($pe -join ', ')"
 
-  $pipargs = @('-I', '-m', 'pip', 'install', '--no-cache-dir', '--progress-bar', 'off',
+  $pipargs = $pipbase + @('install', '--no-cache-dir', '--progress-bar', 'off',
                '--index-url', 'https://pypi.org/simple', '--require-hashes', '--only-binary=:all:', '-r', $REQ)
 
   # 5.1 Доказательство полноты: сухой прогон БЕЗ --no-deps. pip сам разрешает зависимости по метаданным;
@@ -300,7 +500,7 @@
   Run $CHKPY -I -B verify_locks.py log-hosts pip_install.log pypi.org files.pythonhosted.org
 
   # 5.3 Обязательные условия успеха
-  Run $vpy -I -m pip check
+  Run $vpy @pipbase check
   Run $vpy -I -B verify_locks.py venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET"
   Run $vpy -I -B -c "import fastapi, starlette, uvicorn, pydantic, sqlalchemy, psycopg, alembic, httpx, websockets, numpy, pandas, pytest; print('imports ok')"
   $impl = RunOne $vpy -I -B -c "import psycopg; print(psycopg.pq.__impl__)"
@@ -314,26 +514,41 @@
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
-  $nv = RunOne node.exe --version
-  Need ($nv -match '^v24\.18\.\d+$') "Node $nv, нужен v24.18.x"
-  $plat = RunOne node.exe -p "process.platform + ' ' + process.arch"
+  $nv = RunOne $NODEEXE --version
+  Need ($nv -eq 'v24.18.1') "Node $nv, нужен v24.18.1"
+  $plat = RunOne $NODEEXE -p "process.platform + ' ' + process.arch"
   Need ($plat -eq 'win32 x64') "платформа Node: $plat"
-  New-Item -ItemType File -Path empty.npmrc -Force | Out-Null
-  $env:npm_config_userconfig = (Resolve-Path -LiteralPath .\empty.npmrc).Path   # не читать ~\.npmrc
-  $env:npm_config_ignore_scripts = 'true'                                         # скрипты запрещены и через окружение
-  $env:npm_config_cache = Join-Path (Get-Location) '.npm-cache'                   # кеш внутри проекта
-  $env:npm_config_update_notifier = 'false'
-  Remove-Item Env:NODE_ENV, Env:npm_config_omit, Env:npm_config_registry -ErrorAction SilentlyContinue
-  Need ((RunOne npm.cmd config get ignore-scripts) -eq 'true') "ignore-scripts не включён"
-  Need ((RunOne npm.cmd config get registry) -eq 'https://registry.npmjs.org/') "registry не npmjs"
+  # Окружение: унаследованные npm_config_* (любой регистр) убраны; прокси/сертификаты/NODE_OPTIONS = СТОП
+  Clear-ToolEnv
+  Assert-NetEnv
+  # Настройки npm берутся только из трёх источников под нашим контролем:
+  #  (1) встроенный файл npm (разрешена только строка prefix=, проверяет npm-config);
+  #  (2) файл проекта D:\crypto_platform\.npmrc с фиксированным текстом ниже;
+  #  (3) флаги командной строки $NPMBASE: пустые userconfig/globalconfig (свои файлы вместо
+  #      %USERPROFILE%\.npmrc и <prefix>\etc\npmrc), кеш внутри проекта.
+  # Любой другой источник (env, user, global) или любое критичное значение не то = СТОП (npm-config).
+  $npmrc = "registry=https://registry.npmjs.org/`nstrict-ssl=true`nignore-scripts=true`naudit=false`nfund=false`nupdate-notifier=false`nallow-git=none`n"
+  [IO.File]::WriteAllText('D:\crypto_platform\.npmrc', $npmrc)
+  foreach ($x in "$env:USERPROFILE\.npmrc", (Join-Path (RunOne $NPMCMD config get prefix --userconfig=$NPMUSER --update-notifier=false) 'etc\npmrc')) {
+    if (Test-Path -LiteralPath $x) { "  существует $x (не читается: --userconfig/--globalconfig на свои пустые файлы)" | Log }
+  }
+  (RunOut $NPMCMD config ls -l --json @NPMBASE) | Set-Content -Encoding UTF8 npm_config.json
+  (RunOut $NPMCMD config ls @NPMBASE) | Set-Content -Encoding UTF8 npm_config_ls.txt
+  Run $CHKPY -I -B verify_locks.py npm-config npm_config.json npm_config_ls.txt "--userconfig=$NPMUSER" "--globalconfig=$NPMGLOBAL" `
+      '--project=D:\crypto_platform\.npmrc' '--cache=D:\crypto_platform\.npm-cache' "--builtin=$NPMBUILTIN"
+  # Те же ключевые значения ещё раз, прямо у npm
+  Need ((RunOne $NPMCMD config get strict-ssl @NPMBASE) -eq 'true') "strict-ssl не true"
+  Need ((RunOne $NPMCMD config get ignore-scripts @NPMBASE) -eq 'true') "ignore-scripts не включён"
+  Need ((RunOne $NPMCMD config get registry @NPMBASE) -eq 'https://registry.npmjs.org/') "registry не npmjs"
+  Need ((RunOne $NPMCMD config get allow-git @NPMBASE) -eq 'none') "allow-git не none"
   # Состав node_modules зависит от версии npm: npm 10 ставит 59 пакетов, npm 11.16.0 (в Node 24.18.1) ставит 56
   # (проверено на настоящей Windows). Проверка ниже повторяет правила npm 11, поэтому нужен ровно 11.16.0.
-  $npmv = RunOne npm.cmd --version
+  $npmv = RunOne $NPMCMD --version @NPMBASE
   Need ($npmv -eq '11.16.0') "npm $npmv, проверка рассчитана на npm 11.16.0"
 
   # 6.1 Установка строго по package-lock.json; npm сверяет sha512 каждого архива; при расхождении
   #     package.json и lock npm ci останавливается и lock не меняет
-  Run npm.cmd ci --ignore-scripts --include=dev --include=optional --no-audit --no-fund --logs-dir .\npm-logs --registry=https://registry.npmjs.org/
+  Run $NPMCMD ci @NPMBASE --ignore-scripts --strict-ssl=true --include=dev --include=optional --no-audit --no-fund --logs-dir .\npm-logs --registry=https://registry.npmjs.org/
 
   # 6.2 Проверки
   $logs = @(Get-ChildItem -LiteralPath .\npm-logs -Filter *.log)
@@ -343,15 +558,15 @@
       --require=@next/swc-win32-x64-msvc --require=@next/safe-image-optimization-win32-x64-msvc `
       --require=@tailwindcss/oxide-win32-x64-msvc --require=lightningcss-win32-x64-msvc --require=@img/sharp-win32-x64
   Run $CHKPY -I -B verify_locks.py npm-scripts .
-  Run npm.cmd ls --all
-  Run npm.cmd ls next postcss               # next@16.5.2 со своим postcss@8.5.23; корневой postcss@8.5.34
+  Run $NPMCMD ls --all @NPMBASE
+  Run $NPMCMD ls next postcss @NPMBASE               # next@16.5.2 со своим postcss@8.5.23; корневой postcss@8.5.34
   $h = (Get-FileHash -Algorithm SHA256 -LiteralPath package-lock.json).Hash.ToLower()
   Need ($h -eq 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d') "package-lock.json изменился: $h"
   Ok 6
 }
 ```
 
-Без скриптов безопасно: ни у одного пакета дерева нет `preinstall`/`install`/`postinstall` и `binding.gyp` (проверено по registry в шаге 2 и по установленным файлам в 6.2). Нативные части приходят готовыми бинарниками в пяти пакетах `win32-x64`, наличие каждого проверяется явно.
+Что даёт и чего НЕ даёт `--ignore-scripts`. Флаг (и `ignore-scripts=true` в `.npmrc`) запрещает только запуск lifecycle-скриптов пакетов (`preinstall`/`install`/`postinstall` и т.п.) **во время установки**. Безопасность кода самих пакетов он не гарантирует: этот код выполнится позже, когда сервер или сборка Next.js его загрузят, и будет работать с правами пользователя. От подменённых архивов защищают `integrity` (sha512) в `package-lock.json` и сверка с registry в шаге 2, от известных уязвимостей частично помогает сверка с OSV; от вредоносной логики в честно опубликованной версии пакета не защищает ничто из этой инструкции. Отдельно: ни у одного пакета дерева нет `preinstall`/`install`/`postinstall` и `binding.gyp` (проверено по registry в шаге 2 и по установленным файлам в 6.2), поэтому отказ от скриптов ничего не ломает. Нативные части приходят готовыми бинарниками в пяти пакетах `win32-x64`, наличие каждого проверяется явно.
 
 ## Шаг 7. Снимок «после» и сравнение
 
@@ -363,11 +578,13 @@
   Run $CHKPY -I -B verify_locks.py snapshot snapshot_after.json @required @optArgs '--exclude=D:\crypto_paper\data'
   Run $CHKPY -I -B verify_locks.py diff snapshot_before.json snapshot_after.json      # любое отличие = СТОП
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
-  # npm с теми же настройками, что в шаге 3 (без временных переменных шага 6)
-  Remove-Item Env:npm_config_userconfig, Env:npm_config_cache, Env:npm_config_ignore_scripts, Env:npm_config_update_notifier -ErrorAction SilentlyContinue
-  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut npm.cmd ls -g --depth=0) $null $null 'глобальные npm-пакеты'
+  Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  # npm с теми же настройками, что в шаге 3
+  Clear-ToolEnv
+  $npmRO = @('--update-notifier=false', '--audit=false', '--fund=false')
+  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (RunOut $NPMCMD ls -g --depth=0 @npmRO) $null $null 'глобальные npm-пакеты'
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
-  Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut py -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
+  Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
   Ok 7
 }
 ```

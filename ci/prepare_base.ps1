@@ -1,4 +1,4 @@
-# Готовит VM похоже на ПК kaneki (админ-задание). НЕ часть проверяемой инструкции.
+﻿# Готовит VM похоже на ПК kaneki (админ-задание). НЕ часть проверяемой инструкции.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $global:R = 'C:\wt_results'

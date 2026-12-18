@@ -1,4 +1,4 @@
-# Общие функции CI (НЕ часть инструкции).
+﻿# Общие функции CI (НЕ часть инструкции).
 $global:U8 = New-Object System.Text.UTF8Encoding $false
 function global:S($m) { Write-Host $m; [IO.File]::AppendAllText("$global:R\summary.txt", "$m`r`n", $global:U8) }
 function global:IsAdmin { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
