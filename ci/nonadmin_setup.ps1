@@ -17,9 +17,11 @@ Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.12.10/pyt
 # 3. Пользователь
 $u = 'ciuser'
 $pw = 'Ci!' + [guid]::NewGuid().ToString('N').Substring(0, 16) + 'a9Z'
-net user $u $pw /add /passwordchg:no /expires:never | Out-Null
-$sid = (New-Object Security.Principal.NTAccount($u)).Translate([Security.Principal.SecurityIdentifier]).Value
-S "пользователь $u $sid; группы: $((net user $u | Select-String 'Local Group Memberships|Членство') -join ' ')"
+$lu = New-LocalUser -Name $u -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires -Description 'CI standard user'
+Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $u      # Users (обычные пользователи)
+$sid = $lu.SID.Value
+$grp = @(Get-LocalGroup | Where-Object { @(Get-LocalGroupMember -Group $_ -ErrorAction SilentlyContinue | Where-Object { $_.SID -eq $sid }).Count } | ForEach-Object { "$($_.Name) ($($_.SID))" })
+S "пользователь $u $sid; локальные группы: $($grp -join ', ')"
 # право «Вход в качестве пакетного задания» только этому пользователю (нужно задаче планировщика с паролем)
 secedit /export /cfg "$share\sec.inf" /areas USER_RIGHTS | Out-Null
 $inf = Get-Content "$share\sec.inf"

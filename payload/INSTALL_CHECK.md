@@ -262,7 +262,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     foreach ($n in 'python3.14.exe', 'python3.14t.exe', 'python3.14w.exe') {
       foreach ($c in @(Get-Command $n -CommandType Application -ErrorAction SilentlyContinue)) { $f.Add("PATH: $($c.Source)") }
     }
-    return ,$f.ToArray()
+    return $f.ToArray()    # по одному элементу: @(Find-Python314) = список находок
   }
 
   # Единственное ожидаемое изменение реестра от установщика 3.14 (PEP 514, только HKCU)
