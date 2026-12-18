@@ -1,0 +1,806 @@
+﻿MSI .NET for Android Templates (x64)
+MSI .NET MAUI SDK (x64)
+MSI .NET MAUI Templates (x64)
+MSI Application Verifier x64 External Package (DesktopEditions)
+MSI Application Verifier x64 External Package (OnecoreUAP)
+MSI AWS Command Line Interface v2
+MSI AWS SAM Command Line Interface
+MSI Azure Cosmos DB Emulator
+MSI ClickOnce Bootstrapper Package for Microsoft .NET Framework
+MSI CMake
+MSI DiagnosticsHub_CollectionService
+MSI Entity Framework 6.5.0 Tools  for Visual Studio 2022
+MSI GitHub CLI
+MSI Google Chrome
+MSI icecap_collection_neutral
+MSI icecap_collection_x64
+MSI IIS 10.0 Express
+MSI IntelliTraceProfilerProxy
+MSI Kits Configuration Installer
+MSI Microsoft .NET 10.0 Templates 10.0.405 x64
+MSI Microsoft .NET 11.0 Templates 11.0.101 x64
+MSI Microsoft .NET 8.0 Templates 8.0.428 (x64)
+MSI Microsoft .NET AppHost Pack - 10.0.16 (x64)
+MSI Microsoft .NET AppHost Pack - 10.0.16 (x64_arm64)
+MSI Microsoft .NET AppHost Pack - 10.0.16 (x64_x86)
+MSI Microsoft .NET AppHost Pack - 11.0.1 (x64)
+MSI Microsoft .NET AppHost Pack - 11.0.1 (x64_arm64)
+MSI Microsoft .NET AppHost Pack - 11.0.1 (x64_x86)
+MSI Microsoft .NET AppHost Pack - 8.0.34 (x64)
+MSI Microsoft .NET AppHost Pack - 8.0.34 (x64_arm64)
+MSI Microsoft .NET AppHost Pack - 8.0.34 (x64_x86)
+MSI Microsoft .NET CoreRuntime SDK
+MSI Microsoft .NET Framework 4.6.2 Targeting Pack
+MSI Microsoft .NET Framework 4.6.2 Targeting Pack (ENU)
+MSI Microsoft .NET Framework 4.7 Targeting Pack
+MSI Microsoft .NET Framework 4.7 Targeting Pack (ENU)
+MSI Microsoft .NET Framework 4.7.1 Doc Redirected Targeting Pack (ENU)
+MSI Microsoft .NET Framework 4.7.1 Targeting Pack
+MSI Microsoft .NET Framework 4.7.2 Targeting Pack
+MSI Microsoft .NET Framework 4.7.2 Targeting Pack (ENU)
+MSI Microsoft .NET Framework 4.8 SDK
+MSI Microsoft .NET Framework 4.8 Targeting Pack
+MSI Microsoft .NET Framework 4.8 Targeting Pack (ENU)
+MSI Microsoft .NET Framework 4.8.1 SDK
+MSI Microsoft .NET Framework 4.8.1 Targeting Pack
+MSI Microsoft .NET Framework 4.8.1 Targeting Pack (ENU)
+MSI Microsoft .NET Framework Cumulative Intellisense Pack for Visual Studio (ENU)
+MSI Microsoft .NET Host - 11.0.1 (x64)
+MSI Microsoft .NET Host - 11.0.1 (x86)
+MSI Microsoft .NET Host FX Resolver - 11.0.1 (x64)
+MSI Microsoft .NET Host FX Resolver - 11.0.1 (x86)
+MSI Microsoft .NET Native SDK
+MSI Microsoft .NET Runtime - 10.0.16 (x64)
+MSI Microsoft .NET Runtime - 10.0.16 (x86)
+MSI Microsoft .NET Runtime - 11.0.1 (x64)
+MSI Microsoft .NET Runtime - 11.0.1 (x86)
+MSI Microsoft .NET Runtime - 8.0.34 (x64)
+MSI Microsoft .NET Runtime - 8.0.34 (x86)
+MSI Microsoft .NET SDK 11.0.101 (x64) from Visual Studio
+MSI Microsoft .NET Standard Targeting Pack - 2.1.0 (x64)
+MSI Microsoft .NET Targeting Pack - 10.0.16 (x64)
+MSI Microsoft .NET Targeting Pack - 10.0.16 (x86)
+MSI Microsoft .NET Targeting Pack - 11.0.1 (x64)
+MSI Microsoft .NET Targeting Pack - 11.0.1 (x86)
+MSI Microsoft .NET Targeting Pack - 8.0.34 (x64)
+MSI Microsoft .NET Targeting Pack - 8.0.34 (x86)
+MSI Microsoft .NET Toolset 11.0.101 (x64)
+MSI Microsoft AS OLE DB Provider for SQL Server 2016
+MSI Microsoft ASP.NET Core 8.0.34 Shared Framework (x64)
+MSI Microsoft ASP.NET Core 8.0.34 Shared Framework (x86)
+MSI Microsoft ASP.NET Core 8.0.34 Targeting Pack (x64)
+MSI Microsoft ASP.NET Core 8.0.34 Targeting Pack (x86)
+MSI Microsoft ASP.NET Core Module for IIS Express
+MSI Microsoft ASP.NET Core Module V2 for IIS Express
+MSI Microsoft ASP.NET Core Runtime - 10.0.16 (x64)
+MSI Microsoft ASP.NET Core Runtime - 10.0.16 (x86)
+MSI Microsoft ASP.NET Core Runtime - 11.0.1 (x64)
+MSI Microsoft ASP.NET Core Runtime - 11.0.1 (x86)
+MSI Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x64)
+MSI Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x86)
+MSI Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x64)
+MSI Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x86)
+MSI Microsoft ASP.NET Diagnostic Pack for Visual Studio
+MSI Microsoft ASP.NET Web Tools Packages 18.0 - ENU
+MSI Microsoft Azure CLI (64-bit)
+MSI Microsoft Azure Service Fabric SDK
+MSI Microsoft Command Line Utilities 15 for SQL Server
+MSI Microsoft Edge
+MSI Microsoft HTML Help Workshop Package
+MSI Microsoft NetStandard SDK
+MSI Microsoft ODBC Driver 17 for SQL Server
+MSI Microsoft OLE DB Driver 19 for SQL Server
+MSI Microsoft OLE DB Driver for SQL Server
+MSI Microsoft Portable Library Multi-Targeting Pack
+MSI Microsoft Portable Library Multi-Targeting Pack Language Pack - enu
+MSI Microsoft SQL Server 2016 Analysis Management Objects 
+MSI Microsoft SQL Server 2016 Management Objects  (x64)
+MSI Microsoft SQL Server 2025 LocalDB 
+MSI Microsoft SQL Server Data-Tier Application Framework
+MSI Microsoft System CLR Types for SQL Server 2016
+MSI Microsoft System CLR Types for SQL Server 2019
+MSI Microsoft TestPlatform SDK Local Feed
+MSI Microsoft UniversalWindowsPlatform SDK
+MSI Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40660
+MSI Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40660
+MSI Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029
+MSI Microsoft Visual C++ 2022 X64 Debug Runtime - 14.52.37029
+MSI Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029
+MSI Microsoft Visual C++ 2022 X86 Additional Runtime - 14.52.37029
+MSI Microsoft Visual C++ 2022 X86 Debug Runtime - 14.52.37029
+MSI Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.52.37029
+MSI Microsoft Visual Studio Setup Configuration
+MSI Microsoft Visual Studio Setup WMI Provider
+MSI Microsoft Visual Studio Tools for Applications 2022 x64 Hosting Support
+MSI Microsoft Visual Studio Tools for Applications 2022 x86 Hosting Support
+MSI Microsoft Web Deploy 4.0
+MSI Microsoft Web Platform Installer 5.1
+MSI Microsoft Windows Communication Foundation Diagnostic Pack for x86
+MSI Microsoft Windows Desktop Runtime - 10.0.16 (x64)
+MSI Microsoft Windows Desktop Runtime - 10.0.16 (x86)
+MSI Microsoft Windows Desktop Runtime - 11.0.1 (x64)
+MSI Microsoft Windows Desktop Runtime - 11.0.1 (x86)
+MSI Microsoft Windows Desktop Runtime - 8.0.34 (x64)
+MSI Microsoft Windows Desktop Runtime - 8.0.34 (x86)
+MSI Microsoft Windows Desktop Targeting Pack - 10.0.16 (x64)
+MSI Microsoft Windows Desktop Targeting Pack - 10.0.16 (x86)
+MSI Microsoft Windows Desktop Targeting Pack - 11.0.1 (x64)
+MSI Microsoft Windows Desktop Targeting Pack - 11.0.1 (x86)
+MSI Microsoft Windows Desktop Targeting Pack - 8.0.34 (x64)
+MSI Microsoft Windows Desktop Targeting Pack - 8.0.34 (x86)
+MSI Microsoft Workflow Debugger v1.0 for amd64
+MSI Microsoft Workflow Debugger v1.0 for x86
+MSI Microsoft Workflow Diagnostic Pack for x64
+MSI Microsoft.Android.Ref.37 (x64)
+MSI Microsoft.Android.Runtime.37.android (x64)
+MSI Microsoft.Android.Runtime.CoreCLR.37.android-arm (x64)
+MSI Microsoft.Android.Runtime.CoreCLR.37.android-arm64 (x64)
+MSI Microsoft.Android.Runtime.CoreCLR.37.android-x64 (x64)
+MSI Microsoft.Android.Runtime.Mono.37.android-arm (x64)
+MSI Microsoft.Android.Runtime.Mono.37.android-arm64 (x64)
+MSI Microsoft.Android.Runtime.Mono.37.android-x64 (x64)
+MSI Microsoft.Android.Runtime.Mono.37.android-x86 (x64)
+MSI Microsoft.Android.Runtime.NativeAOT.37.android-arm (x64)
+MSI Microsoft.Android.Runtime.NativeAOT.37.android-arm64 (x64)
+MSI Microsoft.Android.Runtime.NativeAOT.37.android-x64 (x64)
+MSI Microsoft.Android.Sdk.Windows (x64)
+MSI Microsoft.AspNetCore.Components.WebView.Maui (x64)
+MSI Microsoft.iOS.Ref.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Runtime.ios.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Runtime.ios-arm64.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Runtime.iossimulator-arm64.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Runtime.iossimulator-x64.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Sdk.net10.0_26.0 (x64)
+MSI Microsoft.iOS.Sdk.net11.0_27.2 (x64)
+MSI Microsoft.iOS.Templates (x64)
+MSI Microsoft.iOS.Windows.Sdk.net10.0_26.0 (x64)
+MSI Microsoft.iOS.Windows.Sdk.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Ref.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Runtime.maccatalyst.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Runtime.maccatalyst-arm64.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Runtime.maccatalyst-x64.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Sdk.net10.0_26.0 (x64)
+MSI Microsoft.MacCatalyst.Sdk.net11.0_27.2 (x64)
+MSI Microsoft.MacCatalyst.Templates (x64)
+MSI Microsoft.Maui.Controls (x64)
+MSI Microsoft.Maui.Controls.Build.Tasks (x64)
+MSI Microsoft.Maui.Controls.Core (x64)
+MSI Microsoft.Maui.Controls.Xaml (x64)
+MSI Microsoft.Maui.Core (x64)
+MSI Microsoft.Maui.Essentials (x64)
+MSI Microsoft.Maui.Graphics (x64)
+MSI Microsoft.Maui.Graphics.Win2D.WinUI.Desktop (x64)
+MSI Microsoft.Maui.Resizetizer (x64)
+MSI Microsoft.NET.Runtime.Emscripten.Cache (x64)
+MSI Microsoft.NET.Runtime.Emscripten.Node (x64)
+MSI Microsoft.NET.Runtime.Emscripten.Python (x64)
+MSI Microsoft.NET.Runtime.Emscripten.Sdk (x64)
+MSI Microsoft.NET.Runtime.MonoAOTCompiler.Task (x64)
+MSI Microsoft.NET.Runtime.MonoTargets.Sdk (x64)
+MSI Microsoft.NET.Runtime.WebAssembly.Sdk (x64)
+MSI Microsoft.NET.Sdk.Android.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.iOS.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.MacCatalyst.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.macOS.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.Maui.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.tvOS.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Sdk.WebAssembly.Pack (x64)
+MSI Microsoft.NET.Workload.Emscripten.Current.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Emscripten.net10.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Emscripten.net6.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Emscripten.net7.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Emscripten.net8.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Emscripten.net9.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.Current.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.net10.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.net6.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.net7.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.net8.Manifest-11.0.100 (x64)
+MSI Microsoft.NET.Workload.Mono.Toolchain.net9.Manifest-11.0.100 (x64)
+MSI Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm (x64)
+MSI Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm64 (x64)
+MSI Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x64 (x64)
+MSI Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x86 (x64)
+MSI Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.browser-wasm (x64)
+MSI Microsoft.NETCore.App.Runtime.browser-wasm (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.android-arm (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.android-arm64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.android-x64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.browser-wasm (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.ios-arm64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.iossimulator-arm64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.iossimulator-x64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.maccatalyst-arm64 (x64)
+MSI Microsoft.NETCore.App.Runtime.Mono.maccatalyst-x64 (x64)
+MSI MongoDB 7.0.50 2008R2Plus SSL (64 bit)
+MSI MongoDB Shell
+MSI MSI Development Tools
+MSI MySQL Server 8.4
+MSI Node.js
+MSI PowerShell 7-x64
+MSI PowerShell Extensions for SQL Server 2016 
+MSI Python 3.11.9 Core Interpreter (64-bit)
+MSI Python 3.11.9 Development Libraries (64-bit)
+MSI Python 3.11.9 Documentation (64-bit)
+MSI Python 3.11.9 Executables (64-bit)
+MSI Python 3.11.9 pip Bootstrap (64-bit)
+MSI Python 3.11.9 Standard Library (64-bit)
+MSI Python 3.11.9 Tcl/Tk Support (64-bit)
+MSI Python 3.11.9 Test Suite (64-bit)
+MSI Python 3.11.9 Utility Scripts (64-bit)
+MSI Python 3.12.10 Core Interpreter (64-bit)
+MSI Python 3.12.10 Development Libraries (64-bit)
+MSI Python 3.12.10 Documentation (64-bit)
+MSI Python 3.12.10 Executables (64-bit)
+MSI Python 3.12.10 pip Bootstrap (64-bit)
+MSI Python 3.12.10 Standard Library (64-bit)
+MSI Python 3.12.10 Tcl/Tk Support (64-bit)
+MSI Python 3.13.17 Core Interpreter (64-bit)
+MSI Python 3.13.17 Development Libraries (64-bit)
+MSI Python 3.13.17 Documentation (64-bit)
+MSI Python 3.13.17 Executables (64-bit)
+MSI Python 3.13.17 pip Bootstrap (64-bit)
+MSI Python 3.13.17 Standard Library (64-bit)
+MSI Python 3.13.17 Tcl/Tk Support (64-bit)
+MSI Python 3.13.17 Test Suite (64-bit)
+MSI Python 3.15.3 Core Interpreter (64-bit)
+MSI Python 3.15.3 Development Libraries (64-bit)
+MSI Python 3.15.3 Documentation (64-bit)
+MSI Python 3.15.3 Executables (64-bit)
+MSI Python 3.15.3 pip Bootstrap (64-bit)
+MSI Python 3.15.3 Standard Library (64-bit)
+MSI Python 3.15.3 Tcl/Tk Support (64-bit)
+MSI Python 3.15.3 Test Suite (64-bit)
+MSI Python Launcher
+MSI Remoted iOS Simulator for Visual Studio
+MSI sbt 1.12.12
+MSI SDK ARM64 Additions
+MSI SDK ARM64 Redistributables
+MSI SDK Debuggers
+MSI Session Manager Plugin
+MSI sptools_Microsoft.VisualStudio.OfficeDeveloperTools.Msi
+MSI sptools_Microsoft.VisualStudio.Vsto.Msi
+MSI sptools_Microsoft.VisualStudio.Vsto.Msi.Resources
+MSI sptools_Microsoft.VisualStudio.Vsto.Msi.x64
+MSI SQL Server Integration Services 2016
+MSI SQL Server Integration Services Singleton
+MSI Strawberry Perl (64-bit)
+MSI Universal CRT Extension SDK
+MSI Universal CRT Headers Libraries and Sources
+MSI Universal CRT Redistributable
+MSI Universal CRT Tools x64
+MSI Universal CRT Tools x86
+MSI Universal General MIDI DLS Extension SDK
+MSI vcpp_crt.redist.clickonce
+MSI Visual C++ Library CRT Appx Package
+MSI Visual C++ Library CRT Appx Resource Package
+MSI Visual C++ Library CRT ARM64 Appx Package
+MSI Visual C++ Library CRT Desktop Appx Package
+MSI VS Immersive Activate Helper
+MSI VS JIT Debugger
+MSI VS Script Debugging Common
+MSI VS WCF Debugging
+MSI vs_BlendMsi
+MSI vs_clickoncebootstrappermsi
+MSI vs_clickoncebootstrappermsires
+MSI vs_clickoncesigntoolmsi
+MSI vs_codecoveragemsi
+MSI vs_communitymsires
+MSI vs_communitysharedmsi
+MSI vs_communityx64msi
+MSI vs_CoreEditorFonts
+MSI vs_devenvsharedmsi
+MSI vs_devenx64vmsi
+MSI vs_filehandler_amd64
+MSI vs_filehandler_x86
+MSI vs_FileTracker_Singleton
+MSI vs_githubprotocolhandlermsi
+MSI vs_Graphics_Singletonx64
+MSI vs_Graphics_Singletonx86
+MSI vs_minshellinteropsharedmsi
+MSI vs_minshellinteropx64msi
+MSI vs_minshellmsires
+MSI vs_minshellsharedmsi
+MSI vs_minshellx64msi
+MSI vs_SQLClickOnceBootstrappermsi
+MSI vs_tipsmsi
+MSI vs_vswebprotocolselectormsi
+MSI WinAppDeploy
+MSI Windows App Certification Kit Native Components
+MSI Windows App Certification Kit SupportedApiList x86
+MSI Windows App Certification Kit x64
+MSI Windows App Certification Kit x64 (OnecoreUAP)
+MSI Windows Application Driver
+MSI Windows Desktop Extension SDK
+MSI Windows Desktop Extension SDK Contracts
+MSI Windows IoT Extension SDK
+MSI Windows IoT Extension SDK Contracts
+MSI Windows Mobile Extension SDK
+MSI Windows Mobile Extension SDK Contracts
+MSI Windows SDK
+MSI Windows SDK AddOn
+MSI Windows SDK ARM64 Desktop Tools
+MSI Windows SDK Desktop Headers arm64
+MSI Windows SDK Desktop Headers x64
+MSI Windows SDK Desktop Headers x86
+MSI Windows SDK Desktop Libs arm64
+MSI Windows SDK Desktop Libs x64
+MSI Windows SDK Desktop Libs x86
+MSI Windows SDK Desktop Tools arm64
+MSI Windows SDK Desktop Tools x64
+MSI Windows SDK Desktop Tools x86
+MSI Windows SDK DirectX x64 Remote
+MSI Windows SDK DirectX x86 Remote
+MSI Windows SDK EULA
+MSI Windows SDK Facade Windows WinMD Versioned
+MSI Windows SDK for Windows Store Apps
+MSI Windows SDK for Windows Store Apps Contracts
+MSI Windows SDK for Windows Store Apps DirectX x86 Remote
+MSI Windows SDK for Windows Store Apps Headers
+MSI Windows SDK for Windows Store Apps Headers OnecoreUap
+MSI Windows SDK for Windows Store Apps Libs
+MSI Windows SDK for Windows Store Apps Metadata
+MSI Windows SDK for Windows Store Apps Tools
+MSI Windows SDK for Windows Store Managed Apps Libs
+MSI Windows SDK Modern Non-Versioned Developer Tools
+MSI Windows SDK Modern Versioned Developer Tools
+MSI Windows SDK OnecoreUap Headers arm64
+MSI Windows SDK OnecoreUap Headers x64
+MSI Windows SDK OnecoreUap Headers x86
+MSI Windows SDK Redistributables
+MSI Windows SDK Signing Tools
+MSI Windows Subsystem for Linux
+MSI Windows Team Extension SDK
+MSI Windows Team Extension SDK Contracts
+MSI windows_toolscorepkg
+MSI WinRT Intellisense Desktop - en-us
+MSI WinRT Intellisense Desktop - Other Languages
+MSI WinRT Intellisense IoT - en-us
+MSI WinRT Intellisense IoT - Other Languages
+MSI WinRT Intellisense Mobile - en-us
+MSI WinRT Intellisense PPI - en-us
+MSI WinRT Intellisense PPI - Other Languages
+MSI WinRT Intellisense UAP - en-us
+MSI WinRT Intellisense UAP - Other Languages
+MSI WiX Toolset v3.14 Core
+MSI WiX Toolset v3.14 Managed SDK
+MSI WiX Toolset v3.14 Native 2010 SDK
+MSI WiX Toolset v3.14 Native 2012 SDK
+MSI WiX Toolset v3.14 Native 2013 SDK
+MSI WiX Toolset v3.14 Native 2015 SDK
+MSI WiX Toolset v3.14 Native 2017 SDK
+MSI WiX Toolset v3.14 X64
+MSI Workflow Manager Client 1.0
+MSI Workflow Manager Tools 1.0 for Visual Studio
+MSI WPT Redistributables
+MSI WPTx64 (DesktopEditions)
+MSI WPTx64 (OnecoreUAP)
+UNINSTALL .NET for Android Templates (x64) | 37.2.31.0
+UNINSTALL .NET MAUI SDK (x64) | 10.0.110.0
+UNINSTALL .NET MAUI SDK (x64) | 11.0.0.0
+UNINSTALL .NET MAUI Templates (x64) | 10.0.110.0
+UNINSTALL .NET MAUI Templates (x64) | 11.0.0.0
+UNINSTALL 7-Zip 26.06 (x64) | 26.06
+UNINSTALL Application Verifier x64 External Package (DesktopEditions) | 10.1.26100.9457
+UNINSTALL Application Verifier x64 External Package (OnecoreUAP) | 10.1.26100.9457
+UNINSTALL AWS Command Line Interface v2 | 2.43.7.0
+UNINSTALL AWS SAM Command Line Interface | 1.175.0
+UNINSTALL Azure Cosmos DB Emulator | 2.14.29
+UNINSTALL ClickOnce Bootstrapper Package for Microsoft .NET Framework | 4.8.09256
+UNINSTALL CMake | 4.5.0
+UNINSTALL DiagnosticsHub_CollectionService | 18.5.37003
+UNINSTALL Entity Framework 6.5.0 Tools  for Visual Studio 2022 | 6.5.0.0
+UNINSTALL Git | 2.56.1.2
+UNINSTALL GitHub CLI | 2.107.0
+UNINSTALL Google Chrome | 159.0.8154.59
+UNINSTALL icecap_collection_neutral | 18.13.12501
+UNINSTALL icecap_collection_x64 | 18.13.12501
+UNINSTALL IIS 10.0 Express | 10.0.11304
+UNINSTALL IIS Express Application Compatibility Database for x64 | 
+UNINSTALL IIS Express Application Compatibility Database for x86 | 
+UNINSTALL ImageMagick 7.1.2-25 Q16-HDRI (64-bit) (2026-06-04) | 7.1.2.25
+UNINSTALL Inno Setup version 6.7.1 | 6.7.1
+UNINSTALL IntelliTraceProfilerProxy | 15.0.26282.03
+UNINSTALL Kits Configuration Installer | 10.1.26100.7705
+UNINSTALL LLVM | 20.1.8
+UNINSTALL Microsoft .NET 10.0 Templates 10.0.405 x64 | 40.11.52607
+UNINSTALL Microsoft .NET 11.0 Templates 11.0.101 x64 | 44.11.52492
+UNINSTALL Microsoft .NET 8.0 Templates 8.0.428 (x64) | 32.11.64674
+UNINSTALL Microsoft .NET AppHost Pack - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft .NET AppHost Pack - 10.0.16 (x64_arm64) | 80.64.63230
+UNINSTALL Microsoft .NET AppHost Pack - 10.0.16 (x64_x86) | 80.64.63230
+UNINSTALL Microsoft .NET AppHost Pack - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft .NET AppHost Pack - 11.0.1 (x64_arm64) | 88.4.63224
+UNINSTALL Microsoft .NET AppHost Pack - 11.0.1 (x64_x86) | 88.4.63224
+UNINSTALL Microsoft .NET AppHost Pack - 8.0.34 (x64) | 64.136.61665
+UNINSTALL Microsoft .NET AppHost Pack - 8.0.34 (x64_arm64) | 64.136.61665
+UNINSTALL Microsoft .NET AppHost Pack - 8.0.34 (x64_x86) | 64.136.61665
+UNINSTALL Microsoft .NET CoreRuntime SDK | 1.1.27004.0
+UNINSTALL Microsoft .NET Framework 4.6.2 Targeting Pack (ENU) | 4.6.01590
+UNINSTALL Microsoft .NET Framework 4.6.2 Targeting Pack | 4.6.01590
+UNINSTALL Microsoft .NET Framework 4.7 Targeting Pack (ENU) | 4.7.02053
+UNINSTALL Microsoft .NET Framework 4.7 Targeting Pack | 4.7.02053
+UNINSTALL Microsoft .NET Framework 4.7.1 Doc Redirected Targeting Pack (ENU) | 4.7.02558
+UNINSTALL Microsoft .NET Framework 4.7.1 Targeting Pack | 4.7.02558
+UNINSTALL Microsoft .NET Framework 4.7.2 Targeting Pack (ENU) | 4.7.03062
+UNINSTALL Microsoft .NET Framework 4.7.2 Targeting Pack | 4.7.03062
+UNINSTALL Microsoft .NET Framework 4.8 SDK | 4.8.03928
+UNINSTALL Microsoft .NET Framework 4.8 Targeting Pack (ENU) | 4.8.03761
+UNINSTALL Microsoft .NET Framework 4.8 Targeting Pack | 4.8.03761
+UNINSTALL Microsoft .NET Framework 4.8.1 SDK | 4.8.09037
+UNINSTALL Microsoft .NET Framework 4.8.1 Targeting Pack (ENU) | 4.8.09037
+UNINSTALL Microsoft .NET Framework 4.8.1 Targeting Pack | 4.8.09037
+UNINSTALL Microsoft .NET Framework Cumulative Intellisense Pack for Visual Studio (ENU) | 4.8.09037
+UNINSTALL Microsoft .NET Host - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft .NET Host - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft .NET Host FX Resolver - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft .NET Host FX Resolver - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft .NET Native SDK | 15.0.24211.07
+UNINSTALL Microsoft .NET Runtime - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft .NET Runtime - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft .NET Runtime - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft .NET Runtime - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft .NET Runtime - 8.0.34 (x64) | 64.136.61665
+UNINSTALL Microsoft .NET Runtime - 8.0.34 (x86) | 64.136.61665
+UNINSTALL Microsoft .NET SDK 11.0.101 (x64) from Visual Studio | 44.11.52492
+UNINSTALL Microsoft .NET Standard Targeting Pack - 2.1.0 (x64) | 24.0.28113
+UNINSTALL Microsoft .NET Targeting Pack - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft .NET Targeting Pack - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft .NET Targeting Pack - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft .NET Targeting Pack - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft .NET Targeting Pack - 8.0.34 (x64) | 64.136.61665
+UNINSTALL Microsoft .NET Targeting Pack - 8.0.34 (x86) | 64.136.61665
+UNINSTALL Microsoft .NET Toolset 11.0.101 (x64) | 44.11.52492
+UNINSTALL Microsoft AS OLE DB Provider for SQL Server 2016 | 13.1.4561.14
+UNINSTALL Microsoft ASP.NET Core 8.0.34 Shared Framework (x64) | 8.0.34.26523
+UNINSTALL Microsoft ASP.NET Core 8.0.34 Shared Framework (x86) | 8.0.34.26523
+UNINSTALL Microsoft ASP.NET Core 8.0.34 Targeting Pack (x64) | 8.0.34.26523
+UNINSTALL Microsoft ASP.NET Core 8.0.34 Targeting Pack (x86) | 8.0.34.26523
+UNINSTALL Microsoft ASP.NET Core Module for IIS Express | 12.2.18292.0
+UNINSTALL Microsoft ASP.NET Core Module V2 for IIS Express | 111.0.26323.0
+UNINSTALL Microsoft ASP.NET Core Runtime - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft ASP.NET Core Runtime - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft ASP.NET Core Runtime - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft ASP.NET Core Runtime - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft ASP.NET Diagnostic Pack for Visual Studio | 18.13.47.57116
+UNINSTALL Microsoft ASP.NET Web Tools Packages 18.0 - ENU | 18.0.60528.0
+UNINSTALL Microsoft Azure CLI (64-bit) | 2.94.1
+UNINSTALL Microsoft Azure Service Fabric | 11.7.157.1
+UNINSTALL Microsoft Azure Service Fabric SDK | 8.7.157.1
+UNINSTALL Microsoft Command Line Utilities 15 for SQL Server | 15.0.1300.359
+UNINSTALL Microsoft Edge | 159.0.4402.55
+UNINSTALL Microsoft Edge WebView2 Runtime | 158.0.4370.61
+UNINSTALL Microsoft HTML Help Workshop Package | 4.74.8702
+UNINSTALL Microsoft NetStandard SDK | 15.0.51105
+UNINSTALL Microsoft ODBC Driver 17 for SQL Server | 17.10.6.1
+UNINSTALL Microsoft OLE DB Driver 19 for SQL Server | 19.4.1.0
+UNINSTALL Microsoft OLE DB Driver for SQL Server | 18.7.5.0
+UNINSTALL Microsoft Portable Library Multi-Targeting Pack | 18.0.11915.0
+UNINSTALL Microsoft Portable Library Multi-Targeting Pack Language Pack - enu | 18.0.11915.0
+UNINSTALL Microsoft SQL Server 2016 Analysis Management Objects  | 13.1.4561.14
+UNINSTALL Microsoft SQL Server 2016 Management Objects  (x64) | 13.2.5026.0
+UNINSTALL Microsoft SQL Server 2025 LocalDB  | 17.0.4025.3
+UNINSTALL Microsoft SQL Server Data-Tier Application Framework | 170.6.60.2
+UNINSTALL Microsoft SQL Server Integration Services Projects | 17.0.1016.0
+UNINSTALL Microsoft System CLR Types for SQL Server 2016 | 13.2.5026.0
+UNINSTALL Microsoft System CLR Types for SQL Server 2019 | 15.0.2000.5
+UNINSTALL Microsoft TestPlatform SDK Local Feed | 17.10.0.9037153
+UNINSTALL Microsoft UniversalWindowsPlatform SDK | 15.9.16
+UNINSTALL Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40660 | 12.0.40660.0
+UNINSTALL Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40660 | 12.0.40660
+UNINSTALL Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40660 | 12.0.40660
+UNINSTALL Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ 2022 X64 Debug Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ 2022 X86 Additional Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ 2022 X86 Debug Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.52.37029 | 14.52.37029
+UNINSTALL Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029 | 14.52.37029.0
+UNINSTALL Microsoft Visual C++ v14 Redistributable (x86) - 14.52.37029 | 14.52.37029.0
+UNINSTALL Microsoft Visual Studio Installer | 4.13.39.59135
+UNINSTALL Microsoft Visual Studio Setup Configuration | 4.13.9.5698
+UNINSTALL Microsoft Visual Studio Setup WMI Provider | 4.13.9.5698
+UNINSTALL Microsoft Visual Studio Tools for Applications 2022 | 17.1.37110
+UNINSTALL Microsoft Visual Studio Tools for Applications 2022 x64 Hosting Support | 17.1.37110
+UNINSTALL Microsoft Visual Studio Tools for Applications 2022 x86 Hosting Support | 17.1.37110
+UNINSTALL Microsoft Web Deploy 4.0 | 10.0.9419
+UNINSTALL Microsoft Web Platform Installer 5.1 | 5.1.51515.0
+UNINSTALL Microsoft Windows Application Compatibility Fix Database | 
+UNINSTALL Microsoft Windows Communication Foundation Diagnostic Pack for x86 | 18.9.11915
+UNINSTALL Microsoft Windows Desktop Runtime - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft Windows Desktop Runtime - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft Windows Desktop Runtime - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft Windows Desktop Runtime - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft Windows Desktop Runtime - 8.0.34 (x64) | 64.136.61676
+UNINSTALL Microsoft Windows Desktop Runtime - 8.0.34 (x86) | 64.136.61676
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 10.0.16 (x64) | 80.64.63230
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 10.0.16 (x86) | 80.64.63230
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 11.0.1 (x64) | 88.4.63224
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 11.0.1 (x86) | 88.4.63224
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 8.0.34 (x64) | 64.136.61676
+UNINSTALL Microsoft Windows Desktop Targeting Pack - 8.0.34 (x86) | 64.136.61676
+UNINSTALL Microsoft Workflow Debugger v1.0 for amd64 | 18.0.12403
+UNINSTALL Microsoft Workflow Debugger v1.0 for x86 | 18.0.12403
+UNINSTALL Microsoft Workflow Diagnostic Pack for x64 | 18.9.11915
+UNINSTALL Microsoft.Android.Ref.37 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.37.android (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.CoreCLR.37.android-arm (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.CoreCLR.37.android-arm64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.CoreCLR.37.android-x64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.Mono.37.android-arm (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.Mono.37.android-arm64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.Mono.37.android-x64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.Mono.37.android-x86 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.NativeAOT.37.android-arm (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.NativeAOT.37.android-arm64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Runtime.NativeAOT.37.android-x64 (x64) | 37.2.31.0
+UNINSTALL Microsoft.Android.Sdk.Windows (x64) | 36.1.118.0
+UNINSTALL Microsoft.Android.Sdk.Windows (x64) | 37.2.31.0
+UNINSTALL Microsoft.AspNetCore.Components.WebView.Maui (x64) | 11.0.0.0
+UNINSTALL Microsoft.iOS.Ref.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Runtime.ios.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Runtime.ios-arm64.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Runtime.iossimulator-arm64.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Runtime.iossimulator-x64.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Sdk.net10.0_26.0 (x64) | 26.0.11017.0
+UNINSTALL Microsoft.iOS.Sdk.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Templates (x64) | 27.2.11039.0
+UNINSTALL Microsoft.iOS.Windows.Sdk.net10.0_26.0 (x64) | 26.0.11017.0
+UNINSTALL Microsoft.iOS.Windows.Sdk.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Ref.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Runtime.maccatalyst.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Runtime.maccatalyst-arm64.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Runtime.maccatalyst-x64.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Sdk.net10.0_26.0 (x64) | 26.0.11017.0
+UNINSTALL Microsoft.MacCatalyst.Sdk.net11.0_27.2 (x64) | 27.2.11039.0
+UNINSTALL Microsoft.MacCatalyst.Templates (x64) | 27.2.11039.0
+UNINSTALL Microsoft.Maui.Controls (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Controls.Build.Tasks (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Controls.Core (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Controls.Xaml (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Core (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Essentials (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Graphics (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Graphics.Win2D.WinUI.Desktop (x64) | 11.0.0.0
+UNINSTALL Microsoft.Maui.Resizetizer (x64) | 11.0.0.0
+UNINSTALL Microsoft.NET.Runtime.Emscripten.Cache (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.Emscripten.Node (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.Emscripten.Python (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.Emscripten.Sdk (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.MonoAOTCompiler.Task (x64) | 10.0.16.0
+UNINSTALL Microsoft.NET.Runtime.MonoAOTCompiler.Task (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.MonoTargets.Sdk (x64) | 10.0.16.0
+UNINSTALL Microsoft.NET.Runtime.MonoTargets.Sdk (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Runtime.WebAssembly.Sdk (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Sdk.Android.Manifest-11.0.100 (x64) | 137.2.31
+UNINSTALL Microsoft.NET.Sdk.iOS.Manifest-11.0.100 (x64) | 27.2.11039
+UNINSTALL Microsoft.NET.Sdk.MacCatalyst.Manifest-11.0.100 (x64) | 27.2.11039
+UNINSTALL Microsoft.NET.Sdk.macOS.Manifest-11.0.100 (x64) | 27.2.11039
+UNINSTALL Microsoft.NET.Sdk.Maui.Manifest-11.0.100 (x64) | 111.0.0
+UNINSTALL Microsoft.NET.Sdk.tvOS.Manifest-11.0.100 (x64) | 27.2.11039
+UNINSTALL Microsoft.NET.Sdk.WebAssembly.Pack (x64) | 11.0.1.0
+UNINSTALL Microsoft.NET.Workload.Emscripten.Current.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Emscripten.net10.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Emscripten.net6.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Emscripten.net7.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Emscripten.net8.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Emscripten.net9.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.Current.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.net10.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.net6.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.net7.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.net8.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NET.Workload.Mono.Toolchain.net9.Manifest-11.0.100 (x64) | 89.148.63224
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x86 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x86 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.browser-wasm (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.browser-wasm (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-arm (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-arm (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-arm64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-arm64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-x64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-x64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.browser-wasm (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.ios-arm64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.ios-arm64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.iossimulator-arm64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.iossimulator-arm64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.iossimulator-x64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.iossimulator-x64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.maccatalyst-arm64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.maccatalyst-arm64 (x64) | 11.0.1.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.maccatalyst-x64 (x64) | 10.0.16.0
+UNINSTALL Microsoft.NETCore.App.Runtime.Mono.maccatalyst-x64 (x64) | 11.0.1.0
+UNINSTALL Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit) | py314_26.10.0-0
+UNINSTALL MongoDB 7.0.50 2008R2Plus SSL (64 bit) | 7.0.50
+UNINSTALL MongoDB Shell | 2.14.4
+UNINSTALL Mozilla Firefox (x64 en-US) | 162.0
+UNINSTALL Mozilla Maintenance Service | 162.0
+UNINSTALL MSI Development Tools | 10.1.26100.9457
+UNINSTALL MySQL Server 8.4 | 8.4.13
+UNINSTALL Node.js | 22.24.0
+UNINSTALL OpenSSL 3.6.5 (64-bit) | 3.6.5
+UNINSTALL PostgreSQL 17  | 17.12-4
+UNINSTALL PowerShell 7-x64 | 7.6.11.0
+UNINSTALL PowerShell Extensions for SQL Server 2016  | 13.2.5026.0
+UNINSTALL Python 3.11.9 Core Interpreter (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Development Libraries (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Documentation (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Executables (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 pip Bootstrap (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Standard Library (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Tcl/Tk Support (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Test Suite (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.11.9 Utility Scripts (64-bit) | 3.11.9150.0
+UNINSTALL Python 3.12.10 (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Core Interpreter (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Development Libraries (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Documentation (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Executables (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 pip Bootstrap (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Standard Library (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Tcl/Tk Support (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.13.17 Core Interpreter (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Development Libraries (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Documentation (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Executables (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 pip Bootstrap (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Standard Library (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Tcl/Tk Support (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.13.17 Test Suite (64-bit) | 3.13.17150.0
+UNINSTALL Python 3.15.3 Core Interpreter (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Development Libraries (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Documentation (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Executables (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 pip Bootstrap (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Standard Library (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Tcl/Tk Support (64-bit) | 3.15.3150.0
+UNINSTALL Python 3.15.3 Test Suite (64-bit) | 3.15.3150.0
+UNINSTALL Python Launcher | 3.15.3150.0
+UNINSTALL R for Windows 4.6.2 | 4.6.2
+UNINSTALL Remoted iOS Simulator for Visual Studio | 18.0.0.626
+UNINSTALL Rtools 4.5 (6768-6492) | 4.5.6768
+UNINSTALL sbt 1.12.12 | 1.12.12
+UNINSTALL SDK ARM64 Additions | 10.1.26100.9457
+UNINSTALL SDK ARM64 Redistributables | 10.1.26100.9457
+UNINSTALL SDK Debuggers | 10.1.26100.9457
+UNINSTALL Session Manager Plugin | 1.2.896.0
+UNINSTALL sptools_Microsoft.VisualStudio.OfficeDeveloperTools.Msi | 18.3.37807
+UNINSTALL sptools_Microsoft.VisualStudio.Vsto.Msi | 18.3.37807
+UNINSTALL sptools_Microsoft.VisualStudio.Vsto.Msi.Resources | 18.3.37807
+UNINSTALL sptools_Microsoft.VisualStudio.Vsto.Msi.x64 | 18.3.37807
+UNINSTALL SQL Server Integration Services 2016 | 13.3.7030.0
+UNINSTALL SQL Server Integration Services Singleton | 14.0.3012.0
+UNINSTALL SQL Server Integration Services Singleton | 15.0.2007.0
+UNINSTALL SQL Server Integration Services Singleton | 16.0.6009.0
+UNINSTALL SQL Server Integration Services Singleton | 17.0.1016.0
+UNINSTALL Strawberry Perl (64-bit) | 5.42.1
+UNINSTALL Universal CRT Extension SDK | 10.1.26100.9457
+UNINSTALL Universal CRT Headers Libraries and Sources | 10.1.26100.9457
+UNINSTALL Universal CRT Redistributable | 10.0.26624
+UNINSTALL Universal CRT Redistributable | 10.1.26100.9457
+UNINSTALL Universal CRT Tools x64 | 10.1.26100.9457
+UNINSTALL Universal CRT Tools x86 | 10.1.26100.9457
+UNINSTALL Universal General MIDI DLS Extension SDK | 10.1.26100.9457
+UNINSTALL vcpp_crt.redist.clickonce | 14.52.37029
+UNINSTALL Visual C++ Library CRT Appx Package | 14.52.37029
+UNINSTALL Visual C++ Library CRT Appx Resource Package | 14.52.37029
+UNINSTALL Visual C++ Library CRT ARM64 Appx Package | 14.52.37029
+UNINSTALL Visual C++ Library CRT Desktop Appx Package | 14.52.37029
+UNINSTALL Visual Studio Enterprise 2026 | 18.13.0
+UNINSTALL VS Immersive Activate Helper | 17.0.157.0
+UNINSTALL VS JIT Debugger | 17.0.157.0
+UNINSTALL VS Script Debugging Common | 17.0.199.0
+UNINSTALL VS WCF Debugging | 17.0.157.0
+UNINSTALL vs_BlendMsi | 18.9.11915
+UNINSTALL vs_clickoncebootstrappermsi | 18.13.12501
+UNINSTALL vs_clickoncebootstrappermsires | 18.12.12403
+UNINSTALL vs_clickoncesigntoolmsi | 18.9.11915
+UNINSTALL vs_codecoveragemsi | 18.9.11915
+UNINSTALL vs_communitymsires | 18.13.12501
+UNINSTALL vs_communitysharedmsi | 18.13.12501
+UNINSTALL vs_communityx64msi | 18.13.12501
+UNINSTALL vs_CoreEditorFonts | 17.7.40001
+UNINSTALL vs_devenvsharedmsi | 18.9.11915
+UNINSTALL vs_devenx64vmsi | 18.9.11915
+UNINSTALL vs_filehandler_amd64 | 18.13.12501
+UNINSTALL vs_filehandler_x86 | 18.13.12501
+UNINSTALL vs_FileTracker_Singleton | 18.12.12403
+UNINSTALL vs_githubprotocolhandlermsi | 18.10.12106
+UNINSTALL vs_Graphics_Singletonx64 | 18.9.11915
+UNINSTALL vs_Graphics_Singletonx86 | 18.9.11915
+UNINSTALL vs_minshellinteropsharedmsi | 18.12.12403
+UNINSTALL vs_minshellinteropx64msi | 18.12.12403
+UNINSTALL vs_minshellmsires | 18.9.11915
+UNINSTALL vs_minshellsharedmsi | 18.13.12501
+UNINSTALL vs_minshellx64msi | 18.13.12501
+UNINSTALL vs_SQLClickOnceBootstrappermsi | 18.9.11915
+UNINSTALL vs_tipsmsi | 18.9.11915
+UNINSTALL vs_vswebprotocolselectormsi | 18.13.12501
+UNINSTALL WinAppDeploy | 10.1.26100.9457
+UNINSTALL Windows App Certification Kit Native Components | 10.1.26100.9457
+UNINSTALL Windows App Certification Kit SupportedApiList x86 | 10.1.26100.9457
+UNINSTALL Windows App Certification Kit x64 (OnecoreUAP) | 10.1.26100.9457
+UNINSTALL Windows App Certification Kit x64 | 10.1.26100.9457
+UNINSTALL Windows Application Driver | 1.2.1.0
+UNINSTALL Windows Desktop Extension SDK | 10.1.26100.9457
+UNINSTALL Windows Desktop Extension SDK Contracts | 10.1.26100.9457
+UNINSTALL Windows IoT Extension SDK | 10.1.26100.9457
+UNINSTALL Windows IoT Extension SDK Contracts | 10.1.26100.9457
+UNINSTALL Windows Mobile Extension SDK | 10.1.26100.9457
+UNINSTALL Windows Mobile Extension SDK Contracts | 10.1.26100.9457
+UNINSTALL Windows SDK | 10.1.26100.9457
+UNINSTALL Windows SDK AddOn | 10.1.0.0
+UNINSTALL Windows SDK ARM64 Desktop Tools | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Headers arm64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Headers x64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Headers x86 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Libs arm64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Libs x64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Libs x86 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Tools arm64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Tools x64 | 10.1.26100.9457
+UNINSTALL Windows SDK Desktop Tools x86 | 10.1.26100.9457
+UNINSTALL Windows SDK DirectX x64 Remote | 10.1.26100.9457
+UNINSTALL Windows SDK DirectX x86 Remote | 10.1.26100.9457
+UNINSTALL Windows SDK EULA | 10.1.26100.9457
+UNINSTALL Windows SDK Facade Windows WinMD Versioned | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Contracts | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps DirectX x86 Remote | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Headers | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Headers OnecoreUap | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Libs | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Metadata | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Apps Tools | 10.1.26100.9457
+UNINSTALL Windows SDK for Windows Store Managed Apps Libs | 10.1.26100.9457
+UNINSTALL Windows SDK Modern Non-Versioned Developer Tools | 10.1.26100.9457
+UNINSTALL Windows SDK Modern Versioned Developer Tools | 10.1.26100.9457
+UNINSTALL Windows SDK OnecoreUap Headers arm64 | 10.1.26100.9457
+UNINSTALL Windows SDK OnecoreUap Headers x64 | 10.1.26100.9457
+UNINSTALL Windows SDK OnecoreUap Headers x86 | 10.1.26100.9457
+UNINSTALL Windows SDK Redistributables | 10.1.26100.9457
+UNINSTALL Windows SDK Signing Tools | 10.1.26100.9457
+UNINSTALL Windows Software Development Kit - Windows 10.0.26100.7705 | 10.1.26100.7705
+UNINSTALL Windows Software Development Kit - Windows 10.0.26100.9457 | 10.1.26100.9457
+UNINSTALL Windows Subsystem for Linux | 3.0.5.0
+UNINSTALL Windows Team Extension SDK | 10.1.26100.9457
+UNINSTALL Windows Team Extension SDK Contracts | 10.1.26100.9457
+UNINSTALL windows_toolscorepkg | 18.10.12020
+UNINSTALL WinRT Intellisense Desktop - en-us | 10.1.26100.9457
+UNINSTALL WinRT Intellisense Desktop - Other Languages | 10.1.26100.9457
+UNINSTALL WinRT Intellisense IoT - en-us | 10.1.26100.9457
+UNINSTALL WinRT Intellisense IoT - Other Languages | 10.1.26100.9457
+UNINSTALL WinRT Intellisense Mobile - en-us | 10.1.26100.9457
+UNINSTALL WinRT Intellisense PPI - en-us | 10.1.26100.9457
+UNINSTALL WinRT Intellisense PPI - Other Languages | 10.1.26100.9457
+UNINSTALL WinRT Intellisense UAP - en-us | 10.1.26100.9457
+UNINSTALL WinRT Intellisense UAP - Other Languages | 10.1.26100.9457
+UNINSTALL WiX Toolset v3.14 Core | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Managed SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Native 2010 SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Native 2012 SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Native 2013 SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Native 2015 SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 Native 2017 SDK | 3.14.8722
+UNINSTALL WiX Toolset v3.14 X64 | 3.14.8722
+UNINSTALL WiX Toolset v3.14.1.8722 | 3.14.1.8722
+UNINSTALL Workflow Manager Client 1.0 | 2.1.10525.2
+UNINSTALL Workflow Manager Tools 1.0 for Visual Studio | 17.10.40808.0
+UNINSTALL WPT Redistributables | 10.1.26100.9457
+UNINSTALL WPTx64 (DesktopEditions) | 10.1.26100.9457
+UNINSTALL WPTx64 (OnecoreUAP) | 10.1.26100.9457
