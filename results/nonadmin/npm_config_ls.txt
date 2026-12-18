@@ -1,0 +1,22 @@
+﻿; "project" config from D:\crypto_platform\.npmrc
+
+allow-git = "none"
+audit = false
+fund = false
+ignore-scripts = true
+registry = "https://registry.npmjs.org/"
+strict-ssl = true
+update-notifier = false
+
+; "cli" config from command line options
+
+cache = "D:\\crypto_platform\\.npm-cache"
+userconfig = "D:\\crypto_platform\\isolated_user.npmrc"
+
+; node bin location = C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe
+; node version = v24.18.1
+; npm local prefix = D:\crypto_platform
+; npm version = 11.16.0
+; cwd = D:\crypto_platform
+; HOME = C:\Users\ciuser
+; Run `npm config ls -l` to show all defaults.
