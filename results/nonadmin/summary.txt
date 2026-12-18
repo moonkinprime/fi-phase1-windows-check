@@ -1,0 +1,204 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 14:14:55
+установщик 3.12.10 висит 5 мин: остановлен
+py3.12.10 (обычный пользователь) exit -1 14:19:55
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\ciuser; администратор: False
+блоков: 8
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100 (это Windows Server, НЕ Windows 11); PowerShell 5.1.26100.34029 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.34029: ошибок 0 | 
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 2 с
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 3 с
+блок 2: выполнен, строка 'ШАГ 2: OK' в логе: True, 20 с
+блок 3: выполнен, строка 'ШАГ 3: OK' в логе: True, 23 с
+блок 4: выполнен, строка 'ШАГ 4: OK' в логе: True, 11 с
+блок 5: выполнен, строка 'ШАГ 5: OK' в логе: True, 48 с
+блок 6: выполнен, строка 'ШАГ 6: OK' в логе: True, 35 с
+блок 7: выполнен, строка 'ШАГ 7: OK' в логе: True, 16 с
+ОСНОВНОЙ ПРОГОН: ВСЕ ШАГИ OK
+CI PASS | шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна | убрано 35: npm_config_before, npm_config_cache, npm_config_cafile, npm_config_globalconfig, Npm_Config_Https_Proxy, npm_config_ignore_scripts, npm_config_omit, npm_config_prefix, NPM_CONFIG_REGISTRY, npm_config_script_shell, npm_config_strict_ssl, npm_config_userconfig, PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER, NODE_ENV, PYTHONPATH, PYTHONSTARTUP, PYTHONUSERBASE, PIP_CONFIG_FILE; не убрано: 
+CI PASS | ни одна враждебная папка (target/prefix/root/cache) не создана | 
+CI PASS | в логах установки нет обращений к evil-адресам/путям | 
+CI PASS | пакеты легли в .venv проекта | D:\crypto_platform\.venv\Lib\site-packages
+CI PASS | node_modules в проекте (не в evil prefix) | 
+CI PASS | лог установки: чистый UTF-8, без NUL (нет UTF-16), кириллица читается | OK
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+    система +: UNINSTALL HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Core Interpreter (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Development Libraries (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Executables (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 pip Bootstrap (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Standard Library (64-bit)
+CI PASS | системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11 | добавлено 11, из них неожиданных 0; убрано 0
+---- Windows-тесты
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK | 
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK | 
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK | 
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK | 
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT PASS | основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался | ожидалось OK, получено OK | 
+  ['c:\\hostedtoolcache\\windows\\python\\3.12.10\\x64', 'd:\\crypto_paper', 'd:\\crypto_paper\\.venv', 'd:\\crypto_paper\\bot', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64'] ['c:\\users\\ciuser\\appdata\\roaming\\python', 'c:\\users\\ciuser\\appdata\\roaming\\pip', 'c:\\programdata\\pip', 'c:\\users\\ciuser\\appdata\\local\\pip', 'c:\\users\\ciuser\\.npmrc', 'c:\\windows\\py.exe', 'c:\\windows\\pyw.exe', 'c:\\users\\ciuser\\appdata\\local\\programs\\python\\launcher', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64', 'c:\\users\\ciuser\\appdata\\local\\npm-cache'] ['d:\\crypto_paper\\data']
+WT PASS | основной снимок: состав путей | ожидалось OK, получено OK | 
+WT PASS | junction вместо пакета в node_modules -> npm-tree СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1
+WT PASS | npm-tree после отката | ожидалось OK, получено OK | 
+WT PASS | то же дерево как linux/x64 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1
+    @next\swc-win32-x64-msvc : next-swc.win32-x64-msvc.node
+    @next\safe-image-optimization-win32-x64-msvc : safe-image-optimization-worker.win32-x64-msvc.exe
+    @tailwindcss\oxide-win32-x64-msvc : tailwindcss-oxide.win32-x64-msvc.node
+    lightningcss-win32-x64-msvc : lightningcss.win32-x64-msvc.node
+    @img\sharp-win32-x64 : libvips-42.dll
+WT PASS | Windows-бинарники реально лежат на диске | ожидалось OK, получено OK | 
+  venv: 3.14.11 C:\Users\ciuser\AppData\Local\Programs\Python\Python314
+  pyvenv.cfg: home = C:\Users\ciuser\AppData\Local\Programs\Python\Python314 | include-system-site-packages = false | version = 3.14.11 | executable = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | command = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -m venv D:\crypto_platform\.venv
+WT PASS | лишний файл в site-packages -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+WT PASS | удалён файл из RECORD -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+WT PASS | изменён файл пакета -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+WT PASS | venv-match с другим --base -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1
+WT PASS | реестр сейчас: только разрешённые изменения 3.14 | ожидалось OK, получено OK | 
+WT PASS | PATH пользователя изменён -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | чужая ветка PythonCore\3.13 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | ассоциация .py изменена -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | после отката снова только 3.14 | ожидалось OK, получено OK | 
+  строк RegState: 294; строк с PythonCore\3.14: 17
+  установщик: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | TS: CN=Microsoft Public RSA Time Stamping Authority, OU=nShield TSS ESN:7A00-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+    статус подменённого: HashMismatch
+WT PASS | подменённый байт в установщике -> подпись не Valid | ожидалось СТОП, получено СТОП | СТОП: подпись HashMismatch
+WT PASS | подменённый установщик -> хеш не совпал | ожидалось СТОП, получено СТОП | СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8
+  python.exe: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK | 
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK | 
+    лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK | 
+    Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK | 
+    node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK | 
+    python.exe 3.14.11: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6
+WT PASS | подпись Valid и SHA-256 в логе: python.exe 3.14.11 | ожидалось OK, получено OK | 
+    PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+    npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+WT PASS | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено OK | 
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4
+WINDOWS-ТЕСТЫ: PASS 42, FAIL 0
+---- Изоляция pip/npm
+    config list: global.extra-index-url='https://evil2.invalid/simple' ; global.index-url='https://evil.invalid/simple' ; global.no-binary=':all:' ; global.target='C:\\evil_ini_target' ; global.trusted-host='evil.invalid' ; install.user='true'
+ISO PASS | P1 rev5: PIP_CONFIG_FILE=NUL (верхний регистр) + --isolated: pip ВСЁ РАВНО читает глобальный pip.ini | ожидалось СТОП, получено СТОП | СТОП: pip видит настройки
+ISO PASS | P2 rev6: PIP_CONFIG_FILE=nul + --isolated: pip не видит ни одной настройки | ожидалось OK, получено OK | 
+    задано PIP_*: PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER
+ISO PASS | P3 враждебные PIP_TARGET/PREFIX/USER/ROOT/INDEX_URL/... + --isolated: пакет в venv, источник pypi | ожидалось OK, получено OK | 
+ISO PASS | P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не туда (ошибка/evil) | ожидалось СТОП, получено СТОП | СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1
+    P4 лог: 2026-12-18T14:23:56,385 WARNING: Location 'C:\evil_links' is ignored: it is either a non-existing path or lacks a specific scheme. || 2026-12-18T14:23:56,386 * https://evil.invalid/simple/pip/ || 2026-12-18T14:23:56,386 * https://evil2.invalid/simple/pip/ || 2026-12-18T14:23:56,387 Fetching project page and analyzing links: https://evil.invalid/simple/pip/
+ISO PASS | P5 --require-virtualenv: pip базового Python 3.14.11 вне venv отказывается ставить | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --requi
+ISO PASS | P5b базовый Python 3.14.11 остался без iniconfig | ожидалось OK, получено OK | 
+ISO PASS | N0 как в шаге 6: чистое окружение + $NPMBASE -> OK | ожидалось OK, получено OK | 
+ISO PASS | N0b strict-ssl = true прямо у npm | ожидалось OK, получено OK | 
+    npm config get strict-ssl = false
+ISO PASS | N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами | ожидалось СТОП, получено СТОП | СТОП: strict-ssl=false
+ISO PASS | N2 npm_config_strict_ssl=false -> npm-config СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N3 NPM_CONFIG_REGISTRY (верхний регистр) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N4 безобидная npm_config_loglevel -> всё равно СТОП (источник env) | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N5 npm_config_ignore_scripts=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N6 без --userconfig/--globalconfig (враждебные ~\.npmrc и глобальный) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N7 .npmrc проекта strict-ssl=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N8 .npmrc проекта с токеном -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+    INFO папка Node доступна обычному пользователю на запись: True
+ISO PASS | N9u обычный пользователь дописал registry во встроенный npmrc -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+ISO PASS | N11 после отката снова OK | ожидалось OK, получено OK | 
+---- Сбои на каждом шаге
+FT PASS | F1 шаг 1: изменён package.json (1 пробел) -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+FT PASS | F1b шаг 1: папка не чистая (node_modules) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: в папке уже есть node_modules (папка должна быть чистой)
+FT PASS | F2 шаг 2: в package-lock чужой адрес архива -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1
+FT PASS | F2b шаг 2: включён системный прокси Windows -> СТОП до запросов к PyPI/npm | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL=
+FT PASS | F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C
+FT PASS | F4 шаг 4: Python 3.14 уже стоит (после основного прогона) -> СТОП до установщика | ожидалось СТОП, получено СТОП | СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше
+FT PASS | F4b шаг 4: установщик не запускался (журналы установщика и python.exe не изменились) | ожидалось OK, получено OK | 
+FT PASS | F5 шаг 5: задан HTTPS_PROXY -> СТОП до создания venv | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY
+FT PASS | F5b шаг 5: .venv не создан | ожидалось OK, получено OK | 
+FT PASS | F5c шаг 5: задан REQUESTS_CA_BUNDLE -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE
+FT PASS | F6 шаг 6: задан NODE_OPTIONS -> СТОП до npm | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+FT PASS | F6b шаг 6: NODE_TLS_REJECT_UNAUTHORIZED=0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED
+FT PASS | F6c шаг 6: node_modules не создан | ожидалось OK, получено OK | 
+FT PASS | F7 шаг 7: новый файл в D:\crypto_paper\bot -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1
+FT PASS | F7b шаг 7: изменён PATH пользователя -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр/PATH изменилось (см. строки выше)
+FT PASS | F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+FT PASS | F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)
+FT PASS | F0c шаг 0: NODE_OPTIONS -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+---- Тесты редакции 7
+  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): 32 строк; шага 1 (prefix): 9 строк
+  npm.cmd на VM: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8
+  npm.ps1 на VM: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe
+R7 PASS | A1 шаг 0: npm.cmd и npm.ps1 официальные, по имени npm только папка node.exe -> OK | ожидалось OK, получено OK | 
+R7 PASS | A2 шаг 0: в npm.cmd дописана строка -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a4563
+R7 PASS | A3 шаг 0: изменён npm.ps1 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114
+R7 PASS | A4 шаг 0: функция npm в окне (как из профиля) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Function npm (псевдоним/функция)
+R7 PASS | A5 шаг 0: псевдоним npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Alias npm (псевдоним/функция)
+R7 PASS | A6 шаг 0: ВТОРОЙ npm.cmd (точная копия) в конце PATH -> СТОП (проверка не только первого и не только рядом с node.exe) | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)
+R7 SKIP A7: символическую ссылку обычному пользователю создать нельзя
+R7 PASS | A8 после откатов шаг 0 снова OK | ожидалось OK, получено OK | 
+    вывод: 11.16.0; чужой npm-cli.js отработал: True
+R7 PASS | B0 воспроизведение: npm.cmd при npm_config_prefix запускает ЧУЖОЙ npm-cli.js (редакция 6 запускала npm.cmd) | ожидалось OK, получено OK | 
+    вывод: 11.16.0
+R7 PASS | B0b то же окружение, запуск как в редакции 7 (node.exe + npm-cli.js) -> чужой npm не запускается | ожидалось OK, получено OK | 
+R7 PASS | B1 шаг 1: prefix из переменной npm_config_prefix ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+R7 PASS | B2 шаг 1: prefix из %USERPROFILE%\.npmrc ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+R7 PASS | B3 шаг 1 без подмены -> OK (prefix = папка node.exe или без npm) | ожидалось OK, получено OK | 
+    prefix npm: C:\hostedtoolcache\windows\node\24.18.1\x64 -> C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+    prefix npm: D:\wt\evilpfx -> D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js
+    prefix npm: D:\wt\evilpfx -> D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js
+    prefix npm: C:\hostedtoolcache\windows\node\24.18.1\x64 -> C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+    prefix npm: C:\npm\prefix -> C:\npm\prefix\node_modules\npm\bin\npm-cli.js
+R7 FAIL | B4 основной прогон: шаг 1 записал prefix-ы, включая prefix из враждебной переменной окна | ожидалось OK, получено СТОП | СТОП: строк 5
+R7 FAIL | C1 Assert-NodeNpm без изменений -> OK | ожидалось OK, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+R7 PASS | C2 изменён байт в файле npm после шага 1 -> СТОП перед запуском | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+R7 PASS | C3 изменён сам npm-cli.js -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+R7 PASS | C4 изменён node.exe после шага 0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe изменился с шага 0: SHA-256 a135fea7792fc4e26cc2711e6047317d5bb520a4468a32d549b98dc2aa19e53b
+R7 FAIL | C5 после откатов Assert-NodeNpm -> OK | ожидалось OK, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+R7 PASS | C6 в инструкции нет ни одного запуска npm.cmd/npm.ps1/npm по имени | ожидалось OK, получено OK | 
+R7 PASS | D1 snapshot: исключение = настоящий каталог -> OK | ожидалось OK, получено OK | 
+R7 PASS | D2 snapshot: исключение = junction (os.path.isdir = True) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1
+R7 PASS | D3 snapshot: исключение за junction-родителем -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1
+R7 FAIL | D4 venv-match исходный -> OK | ожидалось OK, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D5 venv-match: каталог пакета = junction на точную копию снаружи -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD 'C:\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD 'C:/Windows/win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD '..\..\..\..\wt\r7\outside\x.txt' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD '\\localhost\C$\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py:evil' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD 'idna\NUL' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py.' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D7 venv-match: путь к venv через junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Pytho
+R7 FAIL | D8 venv-match после откатов -> OK | ожидалось OK, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+R7 PASS | D9 npm-self на копии npm -> OK | ожидалось OK, получено OK | 
+R7 PASS | D10 npm-self: файл с запретом чтения (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+R7 PASS | D11 npm-self: каталог с запретом чтения списка (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+R7 PASS | D12 npm-self: junction внутри -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+R7 PASS | D13 npm-self после откатов -> OK | ожидалось OK, получено OK | 
+R7 FAIL | D14 npm-tree: обязательная зависимость отсутствует в package-lock -> СТОП | ожидалось СТОП, получено OK | 
+R7 PASS | D15 npm-tree: необязательная зависимость отсутствует -> OK | ожидалось OK, получено OK | 
+R7 PASS | D16 package-lock.json восстановлен (хеш) | ожидалось OK, получено OK | 
+R7 PASS | D17 npm-tree: сама node_modules = junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 --require=@next/swc-win32-x64-msvc -> код 1
+R7 PASS | D18 npm-tree после откатов -> OK | ожидалось OK, получено OK | 
+R7 PASS | E1 в логе нет Traceback (все ошибки verify_locks выданы текстом) | ожидалось OK, получено OK | 
+R7 SKIP F: MSI проверяется в админ-задании
+ТЕСТЫ РЕДАКЦИИ 7: PASS 38, FAIL 6
+ИТОГ ТЕСТОВ: PASS 124, FAIL 6

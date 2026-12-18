@@ -1,0 +1,1855 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218142001
+Username: runnervm8z2it\ciuser
+RunAs User: runnervm8z2it\ciuser
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\ci_share\ci\nonadmin_run.ps1 -NodeDir C:\hostedtoolcache\windows\node\24.18.1\x64
+Process ID: 8628
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\ciuser; администратор: False
+блоков: 8
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100 (это Windows Server, НЕ Windows 11); PowerShell 5.1.26100.34029 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.34029: ошибок 0 |
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+  удалена переменная окна: npm_config_before
+  удалена переменная окна: npm_config_cache
+  удалена переменная окна: npm_config_cafile
+  удалена переменная окна: npm_config_globalconfig
+  удалена переменная окна: Npm_Config_Https_Proxy
+  удалена переменная окна: npm_config_ignore_scripts
+  удалена переменная окна: npm_config_omit
+  удалена переменная окна: npm_config_prefix
+  удалена переменная окна: NPM_CONFIG_REGISTRY
+  удалена переменная окна: npm_config_script_shell
+  удалена переменная окна: npm_config_strict_ssl
+  удалена переменная окна: npm_config_userconfig
+  удалена переменная окна: PIP_BREAK_SYSTEM_PACKAGES
+  удалена переменная окна: PIP_CERT
+  удалена переменная окна: PIP_CONFIG_FILE
+  удалена переменная окна: PIP_CONSTRAINT
+  удалена переменная окна: PIP_EXTRA_INDEX_URL
+  удалена переменная окна: PIP_FIND_LINKS
+  удалена переменная окна: PIP_IGNORE_INSTALLED
+  удалена переменная окна: PIP_INDEX_URL
+  удалена переменная окна: PIP_NO_BINARY
+  удалена переменная окна: PIP_NO_DEPS
+  удалена переменная окна: PIP_PREFIX
+  удалена переменная окна: PIP_PROXY
+  удалена переменная окна: PIP_REQUIRE_VIRTUALENV
+  удалена переменная окна: PIP_ROOT
+  удалена переменная окна: PIP_SRC
+  удалена переменная окна: PIP_TARGET
+  удалена переменная окна: PIP_TRUSTED_HOST
+  удалена переменная окна: PIP_USER
+  удалена переменная окна: NODE_ENV
+  удалена переменная окна: PYTHONPATH
+  удалена переменная окна: PYTHONSTARTUP
+  удалена переменная окна: PYTHONUSERBASE
+  лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+  npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+  npm.ps1: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 | SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe (официальный)
+  по имени npm найдено: ExternalScript npm.ps1 C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1
+  по имени npm найдено: Application npm.cmd C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd
+  по имени npm найдено: Application npm C:\hostedtoolcache\windows\node\24.18.1\x64\npm
+PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+ШАГ 0: OK
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 2 с
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+OK  verify_locks.py  d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  prefix npm: C:\hostedtoolcache\windows\node\24.18.1\x64 -> C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+  prefix npm: C:\evil_npm_prefix -> C:\evil_npm_prefix\node_modules\npm\bin\npm-cli.js
+  prefix npm: C:\npm\prefix -> C:\npm\prefix\node_modules\npm\bin\npm-cli.js
+ШАГ 1: OK
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 3 с
+requirements-py314.lock: 34 пакетов, у всех ==версия и sha256; хешей на пакет: {1: 34}
+  по комментариям (справочно, не доказательство): {'any.whl': 27, 'win_amd64.whl': 7}
+package-lock.json: 114 скачиваемых записей, 6 inBundle (внутри архива родителя)
+хосты resolved: {'https://registry.npmjs.org/': 114}
+RESULT locks: OK
+ok  [опубликован] pypi alembic==1.20.1 sha256 9970712cfb81… = alembic-1.20.1-py3-none-any.whl
+ok  [совместим] alembic-1.20.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-doc==0.0.7 sha256 6bc31bbbec6d… = annotated_doc-0.0.7-py3-none-any.whl
+ok  [совместим] annotated_doc-0.0.7-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-types==0.8.0 sha256 f072f4d804ea… = annotated_types-0.8.0-py3-none-any.whl
+ok  [совместим] annotated_types-0.8.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi anyio==4.16.0 sha256 c66ae634e0b8… = anyio-4.16.0-py3-none-any.whl
+ok  [совместим] anyio-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi certifi==2026.11.20 sha256 7422df252437… = certifi-2026.11.20-py3-none-any.whl
+ok  [совместим] certifi-2026.11.20-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi click==8.5.1 sha256 8bb5376d2006… = click-8.5.1-py3-none-any.whl
+ok  [совместим] click-8.5.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi colorama==0.4.6 sha256 4f1d9991f5ac… = colorama-0.4.6-py2.py3-none-any.whl
+ok  [совместим] colorama-0.4.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi fastapi==0.167.0 sha256 22199e232db1… = fastapi-0.167.0-py3-none-any.whl
+ok  [совместим] fastapi-0.167.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi h11==0.16.0 sha256 63cf8bbe7522… = h11-0.16.0-py3-none-any.whl
+ok  [совместим] h11-0.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpcore==1.0.9 sha256 2d400746a406… = httpcore-1.0.9-py3-none-any.whl
+ok  [совместим] httpcore-1.0.9-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpx==0.29.0 sha256 6734dcf742ce… = httpx-0.29.0-py3-none-any.whl
+ok  [совместим] httpx-0.29.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi idna==3.22 sha256 31a31af1332d… = idna-3.22-py3-none-any.whl
+ok  [совместим] idna-3.22-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi iniconfig==2.3.1 sha256 9121e2c1fdb3… = iniconfig-2.3.1-py3-none-any.whl
+ok  [совместим] iniconfig-2.3.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi mako==1.4.3 sha256 723296007c87… = mako-1.4.3-py3-none-any.whl
+ok  [совместим] mako-1.4.3-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi markupsafe==3.0.4 sha256 c1bc67752d5f… = markupsafe-3.0.4-cp314-cp314-win_amd64.whl
+ok  [совместим] markupsafe-3.0.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi numpy==2.5.5 sha256 20145b11776d… = numpy-2.5.5-cp314-cp314-win_amd64.whl
+ok  [совместим] numpy-2.5.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi opentelemetry-api==1.46.1 sha256 d1250d198381… = opentelemetry_api-1.46.1-py3-none-any.whl
+ok  [совместим] opentelemetry_api-1.46.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi packaging==26.4 sha256 81383611a09c… = packaging-26.4-py3-none-any.whl
+ok  [совместим] packaging-26.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pandas==3.1.2 sha256 0849f0025cac… = pandas-3.1.2-cp314-cp314-win_amd64.whl
+ok  [совместим] pandas-3.1.2-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pluggy==1.7.0 sha256 7dd7b0d8832b… = pluggy-1.7.0-py3-none-any.whl
+ok  [совместим] pluggy-1.7.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg==3.3.10 sha256 a0c6910e905c… = psycopg-3.3.10-py3-none-any.whl
+ok  [совместим] psycopg-3.3.10-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg-binary==3.3.10 sha256 9440af15b23e… = psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl
+ok  [совместим] psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pydantic==2.14.4 sha256 653a2ad9f6d8… = pydantic-2.14.4-py3-none-any.whl
+ok  [совместим] pydantic-2.14.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pydantic-core==2.50.5 sha256 887424ba7c21… = pydantic_core-2.50.5-cp314-cp314-win_amd64.whl
+ok  [совместим] pydantic_core-2.50.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pygments==2.21.0 sha256 2363c69b61c4… = pygments-2.21.0-py3-none-any.whl
+ok  [совместим] pygments-2.21.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pytest==9.2.0 sha256 07acdcf88ec1… = pytest-9.2.0-py3-none-any.whl
+ok  [совместим] pytest-9.2.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi python-dateutil==4.0.0 sha256 a5e246f79eb8… = python_dateutil-4.0.0-py3-none-any.whl
+ok  [совместим] python_dateutil-4.0.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi sqlalchemy==2.1.10 sha256 0d02373b0353… = sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl
+ok  [совместим] sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi starlette==1.10.0 sha256 478c0ab3b4ce… = starlette-1.10.0-py3-none-any.whl
+ok  [совместим] starlette-1.10.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-extensions==4.16.0 sha256 481caa481374… = typing_extensions-4.16.0-py3-none-any.whl
+ok  [совместим] typing_extensions-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-inspection==0.4.5 sha256 bc210535442b… = typing_inspection-0.4.5-py3-none-any.whl
+ok  [совместим] typing_inspection-0.4.5-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi tzdata==2026.6 sha256 0a10eec6e13e… = tzdata-2026.6-py2.py3-none-any.whl
+ok  [совместим] tzdata-2026.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi uvicorn==0.56.0 sha256 978b4f27e795… = uvicorn-0.56.0-py3-none-any.whl
+ok  [совместим] uvicorn-0.56.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi websockets==17.4 sha256 70293c25d79d… = websockets-17.4-cp314-cp314-win_amd64.whl
+ok  [совместим] websockets-17.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  npm  @alloc/quick-lru@5.3.0
+ok  npm  @emnapi/runtime@1.11.3
+ok  npm  @img/colour@1.1.0
+ok  npm  @img/sharp-darwin-arm64@0.35.6
+ok  npm  @img/sharp-darwin-x64@0.35.6
+ok  npm  @img/sharp-freebsd-wasm32@0.35.6
+ok  npm  @img/sharp-libvips-darwin-arm64@1.3.5
+ok  npm  @img/sharp-libvips-darwin-x64@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linux-ppc64@1.3.5
+ok  npm  @img/sharp-libvips-linux-riscv64@1.3.5
+ok  npm  @img/sharp-libvips-linux-s390x@1.3.5
+ok  npm  @img/sharp-libvips-linux-x64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-x64@1.3.5
+ok  npm  @img/sharp-linux-arm@0.35.6
+ok  npm  @img/sharp-linux-arm64@0.35.6
+ok  npm  @img/sharp-linux-ppc64@0.35.6
+ok  npm  @img/sharp-linux-riscv64@0.35.6
+ok  npm  @img/sharp-linux-s390x@0.35.6
+ok  npm  @img/sharp-linux-x64@0.35.6
+ok  npm  @img/sharp-linuxmusl-arm64@0.35.6
+ok  npm  @img/sharp-linuxmusl-x64@0.35.6
+ok  npm  @img/sharp-wasm32@0.35.6
+ok  npm  @img/sharp-webcontainers-wasm32@0.35.6
+ok  npm  @img/sharp-win32-arm64@0.35.6
+ok  npm  @img/sharp-win32-ia32@0.35.6
+ok  npm  @img/sharp-win32-x64@0.35.6
+ok  npm  @jridgewell/gen-mapping@0.3.13
+ok  npm  @jridgewell/remapping@2.3.5
+ok  npm  @jridgewell/resolve-uri@3.1.3
+ok  npm  @jridgewell/sourcemap-codec@1.6.0
+ok  npm  @jridgewell/trace-mapping@0.3.31
+ok  npm  @next/env@16.5.2
+ok  npm  @next/safe-image-optimization@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-arm64@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-x64@0.0.5
+ok  npm  @next/safe-image-optimization-freebsd-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-webcontainers-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+ok  npm  @next/safe-image-optimization-win32-x64-msvc@0.0.5
+ok  npm  @next/swc-darwin-arm64@16.5.2
+ok  npm  @next/swc-darwin-x64@16.5.2
+ok  npm  @next/swc-linux-arm64-gnu@16.5.2
+ok  npm  @next/swc-linux-arm64-musl@16.5.2
+ok  npm  @next/swc-linux-x64-gnu@16.5.2
+ok  npm  @next/swc-linux-x64-musl@16.5.2
+ok  npm  @next/swc-win32-arm64-msvc@16.5.2
+ok  npm  @next/swc-win32-x64-msvc@16.5.2
+ok  npm  @swc/helpers@0.5.24
+ok  npm  @tailwindcss/node@4.3.5
+ok  npm  @tailwindcss/oxide@4.3.5
+ok  npm  @tailwindcss/oxide-android-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-x64@4.3.5
+ok  npm  @tailwindcss/oxide-freebsd-x64@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-wasm32-wasi@4.3.5
+ok  npm  @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+ok  npm  @tailwindcss/oxide-win32-x64-msvc@4.3.5
+ok  npm  @tailwindcss/postcss@4.3.5
+ok  npm  @types/node@24.19.4
+ok  npm  @types/react@19.3.3
+ok  npm  @types/react-dom@19.3.0
+ok  npm  baseline-browser-mapping@2.11.43
+ok  npm  caniuse-lite@1.0.30001832
+ok  npm  client-only@0.0.1
+ok  npm  csstype@3.2.4
+ok  npm  detect-libc@2.1.2
+ok  npm  enhanced-resolve@5.27.2
+ok  npm  fancy-canvas@2.1.0
+ok  npm  graceful-fs@4.2.12
+ok  npm  jiti@2.7.0
+ok  npm  lightningcss@1.33.0
+ok  npm  lightningcss-android-arm64@1.33.0
+ok  npm  lightningcss-darwin-arm64@1.33.0
+ok  npm  lightningcss-darwin-x64@1.33.0
+ok  npm  lightningcss-freebsd-x64@1.33.0
+ok  npm  lightningcss-linux-arm-gnueabihf@1.33.0
+ok  npm  lightningcss-linux-arm64-gnu@1.33.0
+ok  npm  lightningcss-linux-arm64-musl@1.33.0
+ok  npm  lightningcss-linux-x64-gnu@1.33.0
+ok  npm  lightningcss-linux-x64-musl@1.33.0
+ok  npm  lightningcss-win32-arm64-msvc@1.33.0
+ok  npm  lightningcss-win32-x64-msvc@1.33.0
+ok  npm  lightweight-charts@5.4.0
+ok  npm  magic-string@1.4.5
+ok  npm  nanoid@3.3.20
+ok  npm  next@16.5.2
+ok  npm  postcss@8.5.23
+ok  npm  picocolors@1.1.1
+ok  npm  postcss@8.5.34
+ok  npm  react@19.3.1
+ok  npm  react-dom@19.3.1
+ok  npm  scheduler@0.28.0
+ok  npm  semver@7.8.6
+ok  npm  sharp@0.35.6
+ok  npm  source-map-js@1.3.0
+ok  npm  styled-jsx@5.1.6
+ok  npm  tailwindcss@4.3.5
+ok  npm  tapable@2.3.6
+ok  npm  tslib@2.9.1
+ok  npm  typescript@6.0.3
+ok  npm  undici-types@7.24.6
+RESULT registry: OK
+ШАГ 2: OK
+блок 2: выполнен, строка 'ШАГ 2: OK' в логе: True, 20 с
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  обязательный путь: C:\hostedtoolcache\windows\Python\3.12.10\x64
+  обязательный путь: D:\crypto_paper
+  обязательный путь: D:\crypto_paper\.venv
+  обязательный путь: D:\crypto_paper\bot
+  обязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\Python
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\pip
+  необязательный путь: C:\ProgramData\pip
+  необязательный путь: C:\Users\ciuser\AppData\Local\pip
+  необязательный путь: C:\Users\ciuser\.npmrc
+  необязательный путь: C:\Windows\py.exe
+  необязательный путь: C:\Windows\pyw.exe
+  необязательный путь: C:\Users\ciuser\AppData\Local\Programs\Python\Launcher
+  необязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Local\npm-cache
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: нет (необязательный)
+снимок snapshot_before.json: 10212 записей {'DIR': 1201, 'F': 9004, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 4}
+RESULT snapshot: OK
+ШАГ 3: OK
+блок 3: выполнен, строка 'ШАГ 3: OK' в логе: True, 23 с
+установщик: 6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae; подписант CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US; отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5
+  python.exe 3.14.11: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6
+  3.14.11 | 64 | C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | C:\Users\ciuser\AppData\Local\Programs\Python\Python314
+  удалено: KEY HKCU:\Software\Python MISSING
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore [DisplayName] = Python Software Foundation
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore [SupportUrl] = https://www.python.org/
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [DisplayName] = Python 3.14 (64-bit)
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SupportUrl] = https://www.python.org/
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysArchitecture] = 64bit
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysVersion] = 3.14
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [Version] = 3.14.11
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [dev] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [exe] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [lib] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [pip] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [ExecutablePath] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [WindowedExecutablePath] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\pythonw.exe
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath [] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\Lib\;C:\Users\ciuser\AppData\Local\Programs\Python\Python314\DLLs\
+  добавлено: MSI Python 3.14.11 Core Interpreter (64-bit)
+  добавлено: MSI Python 3.14.11 Development Libraries (64-bit)
+  добавлено: MSI Python 3.14.11 Executables (64-bit)
+  добавлено: MSI Python 3.14.11 pip Bootstrap (64-bit)
+  добавлено: MSI Python 3.14.11 Standard Library (64-bit)
+  добавлено: UNINSTALL Python 3.14.11 (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Core Interpreter (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Development Libraries (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Executables (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 pip Bootstrap (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Standard Library (64-bit) | 3.14.11150.0
+ШАГ 4: OK
+блок 4: выполнен, строка 'ШАГ 4: OK' в логе: True, 11 с
+  существует C:\ProgramData\pip\pip.ini (не читается: PIP_CONFIG_FILE=nul)
+  существует C:\Users\ciuser\AppData\Roaming\pip\pip.ini (не читается: PIP_CONFIG_FILE=nul)
+  venv: 3.14.11 | C:\Users\ciuser\AppData\Local\Programs\Python\Python314 | D:\crypto_platform\.venv
+pip 26.3 from D:\crypto_platform\.venv\Lib\site-packages\pip (python 3.14)
+
+  pip config debug: env_var:
+  pip config debug:   PIP_CONFIG_FILE='nul'
+  pip config debug:   PIP_NO_INPUT='1'
+  pip config debug: env:
+  pip config debug:   nul, exists: True
+  pip config debug: global:
+  pip config debug:   C:\ProgramData\pip\pip.ini, exists: True
+  pip config debug: site:
+  pip config debug:   D:\crypto_platform\.venv\pip.ini, exists: False
+Collecting alembic==1.20.1 (from -r requirements-py314.lock (line 6))
+  Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+Collecting annotated-doc==0.0.7 (from -r requirements-py314.lock (line 9))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r requirements-py314.lock (line 12))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r requirements-py314.lock (line 15))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r requirements-py314.lock (line 18))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting click==8.5.1 (from -r requirements-py314.lock (line 21))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting colorama==0.4.6 (from -r requirements-py314.lock (line 24))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Collecting fastapi==0.167.0 (from -r requirements-py314.lock (line 27))
+  Downloading fastapi-0.167.0-py3-none-any.whl (161 kB)
+Collecting h11==0.16.0 (from -r requirements-py314.lock (line 30))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r requirements-py314.lock (line 33))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r requirements-py314.lock (line 36))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting idna==3.22 (from -r requirements-py314.lock (line 39))
+  Downloading idna-3.22-py3-none-any.whl (70 kB)
+Collecting iniconfig==2.3.1 (from -r requirements-py314.lock (line 42))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting mako==1.4.3 (from -r requirements-py314.lock (line 45))
+  Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+Collecting markupsafe==3.0.4 (from -r requirements-py314.lock (line 48))
+  Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+Collecting numpy==2.5.5 (from -r requirements-py314.lock (line 51))
+  Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Collecting opentelemetry-api==1.46.1 (from -r requirements-py314.lock (line 54))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Collecting packaging==26.4 (from -r requirements-py314.lock (line 57))
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pandas==3.1.2 (from -r requirements-py314.lock (line 60))
+  Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+Collecting pluggy==1.7.0 (from -r requirements-py314.lock (line 63))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting psycopg==3.3.10 (from -r requirements-py314.lock (line 66))
+  Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Collecting psycopg-binary==3.3.10 (from -r requirements-py314.lock (line 69))
+  Downloading psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl (3.0 MB)
+Collecting pydantic==2.14.4 (from -r requirements-py314.lock (line 72))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic_core==2.50.5 (from -r requirements-py314.lock (line 75))
+  Downloading pydantic_core-2.50.5-cp314-cp314-win_amd64.whl (2.3 MB)
+Collecting pygments==2.21.0 (from -r requirements-py314.lock (line 78))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting pytest==9.2.0 (from -r requirements-py314.lock (line 81))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting python-dateutil==4.0.0 (from -r requirements-py314.lock (line 84))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting sqlalchemy==2.1.10 (from -r requirements-py314.lock (line 87))
+  Downloading sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl (2.5 MB)
+Collecting starlette==1.10.0 (from -r requirements-py314.lock (line 90))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements-py314.lock (line 93))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements-py314.lock (line 96))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting tzdata==2026.6 (from -r requirements-py314.lock (line 99))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Collecting uvicorn==0.56.0 (from -r requirements-py314.lock (line 102))
+  Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Collecting websockets==17.4 (from -r requirements-py314.lock (line 105))
+  Downloading websockets-17.4-cp314-cp314-win_amd64.whl (219 kB)
+Would install Mako-1.4.3 MarkupSafe-3.0.4 Pygments-2.21.0 SQLAlchemy-2.1.10 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 colorama-0.4.6 fastapi-0.167.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 numpy-2.5.5 opentelemetry-api-1.46.1 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic_core-2.50.5 pytest-9.2.0 python-dateutil-4.0.0 starlette-1.10.0 typing-inspection-0.4.5 typing_extensions-4.16.0 tzdata-2026.6 uvicorn-0.56.0 websockets-17.4
+pip report: 34 пакетов, lock: 34, среда 3.14.11 win32
+RESULT pip-report: OK
+хосты в логе: {'pypi.org': 42422, 'files.pythonhosted.org': 42218}
+RESULT log-hosts: OK
+Collecting alembic==1.20.1 (from -r requirements-py314.lock (line 6))
+  Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+Collecting annotated-doc==0.0.7 (from -r requirements-py314.lock (line 9))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r requirements-py314.lock (line 12))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r requirements-py314.lock (line 15))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r requirements-py314.lock (line 18))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting click==8.5.1 (from -r requirements-py314.lock (line 21))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting colorama==0.4.6 (from -r requirements-py314.lock (line 24))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Collecting fastapi==0.167.0 (from -r requirements-py314.lock (line 27))
+  Downloading fastapi-0.167.0-py3-none-any.whl (161 kB)
+Collecting h11==0.16.0 (from -r requirements-py314.lock (line 30))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r requirements-py314.lock (line 33))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r requirements-py314.lock (line 36))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting idna==3.22 (from -r requirements-py314.lock (line 39))
+  Downloading idna-3.22-py3-none-any.whl (70 kB)
+Collecting iniconfig==2.3.1 (from -r requirements-py314.lock (line 42))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting mako==1.4.3 (from -r requirements-py314.lock (line 45))
+  Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+Collecting markupsafe==3.0.4 (from -r requirements-py314.lock (line 48))
+  Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+Collecting numpy==2.5.5 (from -r requirements-py314.lock (line 51))
+  Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Collecting opentelemetry-api==1.46.1 (from -r requirements-py314.lock (line 54))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Collecting packaging==26.4 (from -r requirements-py314.lock (line 57))
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pandas==3.1.2 (from -r requirements-py314.lock (line 60))
+  Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+Collecting pluggy==1.7.0 (from -r requirements-py314.lock (line 63))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting psycopg==3.3.10 (from -r requirements-py314.lock (line 66))
+  Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Collecting psycopg-binary==3.3.10 (from -r requirements-py314.lock (line 69))
+  Downloading psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl (3.0 MB)
+Collecting pydantic==2.14.4 (from -r requirements-py314.lock (line 72))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic_core==2.50.5 (from -r requirements-py314.lock (line 75))
+  Downloading pydantic_core-2.50.5-cp314-cp314-win_amd64.whl (2.3 MB)
+Collecting pygments==2.21.0 (from -r requirements-py314.lock (line 78))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting pytest==9.2.0 (from -r requirements-py314.lock (line 81))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting python-dateutil==4.0.0 (from -r requirements-py314.lock (line 84))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting sqlalchemy==2.1.10 (from -r requirements-py314.lock (line 87))
+  Downloading sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl (2.5 MB)
+Collecting starlette==1.10.0 (from -r requirements-py314.lock (line 90))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements-py314.lock (line 93))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements-py314.lock (line 96))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting tzdata==2026.6 (from -r requirements-py314.lock (line 99))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Collecting uvicorn==0.56.0 (from -r requirements-py314.lock (line 102))
+  Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Collecting websockets==17.4 (from -r requirements-py314.lock (line 105))
+  Downloading websockets-17.4-cp314-cp314-win_amd64.whl (219 kB)
+Installing collected packages: websockets, tzdata, typing_extensions, pygments, psycopg-binary, pluggy, packaging, numpy, markupsafe, iniconfig, idna, h11, colorama, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, python-dateutil, pytest, pydantic_core, psycopg, opentelemetry-api, mako, httpcore, anyio, starlette, pydantic, pandas, httpx, alembic, fastapi
+Successfully installed alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 colorama-0.4.6 fastapi-0.167.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 mako-1.4.3 markupsafe-3.0.4 numpy-2.5.5 opentelemetry-api-1.46.1 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic_core-2.50.5 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 sqlalchemy-2.1.10 starlette-1.10.0 typing-inspection-0.4.5 typing_extensions-4.16.0 tzdata-2026.6 uvicorn-0.56.0 websockets-17.4
+хосты в логе: {'pypi.org': 42422, 'files.pythonhosted.org': 42218}
+RESULT log-hosts: OK
+No broken requirements found.
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: OK
+imports ok
+ШАГ 5: OK
+блок 5: выполнен, строка 'ШАГ 5: OK' в логе: True, 48 с
+  удалена переменная окна: PIP_CONFIG_FILE
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  существует C:\Users\ciuser\.npmrc (не читается: --userconfig/--globalconfig на свои пустые файлы)
+  существует C:\hostedtoolcache\windows\node\24.18.1\x64\etc\npmrc (не читается: --userconfig/--globalconfig на свои пустые файлы)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: OK
+
+added 50 packages in 21s
+хосты в логе: {'registry.npmjs.org': 151}
+RESULT log-hosts: OK
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: OK
+проверено пакетов: 56
+RESULT npm-scripts: OK
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
++-- @tailwindcss/postcss@4.3.5
+| +-- @alloc/quick-lru@5.3.0
+| +-- @tailwindcss/node@4.3.5
+| | +-- @jridgewell/remapping@2.3.5
+| | | +-- @jridgewell/gen-mapping@0.3.13
+| | | | +-- @jridgewell/sourcemap-codec@1.6.0 deduped
+| | | | `-- @jridgewell/trace-mapping@0.3.31 deduped
+| | | `-- @jridgewell/trace-mapping@0.3.31
+| | |   +-- @jridgewell/resolve-uri@3.1.3
+| | |   `-- @jridgewell/sourcemap-codec@1.6.0 deduped
+| | +-- enhanced-resolve@5.27.2 overridden
+| | | +-- graceful-fs@4.2.12
+| | | `-- tapable@2.3.6
+| | +-- jiti@2.7.0
+| | +-- lightningcss@1.33.0
+| | | +-- detect-libc@2.1.2 deduped
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-android-arm64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-darwin-arm64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-darwin-x64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-freebsd-x64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm-gnueabihf@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-gnu@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-musl@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-gnu@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-musl@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-win32-arm64-msvc@1.33.0
+| | | `-- lightningcss-win32-x64-msvc@1.33.0
+| | +-- magic-string@1.4.5 overridden
+| | | `-- @jridgewell/sourcemap-codec@1.6.0
+| | +-- source-map-js@1.3.0 deduped
+| | `-- tailwindcss@4.3.5 deduped
+| +-- @tailwindcss/oxide@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-android-arm64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-darwin-arm64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-darwin-x64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-freebsd-x64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm64-musl@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-x64-gnu@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-x64-musl@4.3.5
+| | +-- @tailwindcss/oxide-wasm32-wasi@4.3.5
+| | | +-- @emnapi/core@1.11.3
+| | | | +-- @emnapi/wasi-threads@1.2.3 deduped
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @emnapi/runtime@1.11.3
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @emnapi/wasi-threads@1.2.3
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @napi-rs/wasm-runtime@1.2.2
+| | | | +-- @emnapi/core@1.11.3 deduped
+| | | | +-- @emnapi/runtime@1.11.3 deduped
+| | | | `-- @tybys/wasm-util@0.10.3 deduped
+| | | +-- @tybys/wasm-util@0.10.3
+| | | | `-- tslib@2.8.1 deduped
+| | | `-- tslib@2.8.1
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+| | `-- @tailwindcss/oxide-win32-x64-msvc@4.3.5
+| +-- postcss@8.5.34 deduped
+| `-- tailwindcss@4.3.5 deduped
++-- @types/node@24.19.4
+| `-- undici-types@7.24.6
++-- @types/react-dom@19.3.0
+| `-- @types/react@19.3.3 deduped
++-- @types/react@19.3.3
+| `-- csstype@3.2.4
++-- lightweight-charts@5.4.0
+| `-- fancy-canvas@2.1.0
++-- next@16.5.2
+| +-- @next/env@16.5.2
+| +-- @next/safe-image-optimization@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-arm64@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-x64@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-freebsd-wasm@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-musl@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-musl@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-wasm32@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-webcontainers-wasm@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+| | `-- @next/safe-image-optimization-win32-x64-msvc@0.0.5
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-darwin-arm64@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-darwin-x64@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-gnu@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-musl@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-gnu@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-musl@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-win32-arm64-msvc@16.5.2
+| +-- @next/swc-win32-x64-msvc@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @opentelemetry/api@^1.1.0
+| +-- UNMET OPTIONAL DEPENDENCY @playwright/test@^1.51.1
+| +-- @swc/helpers@0.5.24
+| +-- UNMET OPTIONAL DEPENDENCY babel-plugin-react-compiler@*
+| +-- baseline-browser-mapping@2.11.43 overridden
+| +-- caniuse-lite@1.0.30001832 overridden
+| +-- postcss@8.5.23
+| | +-- nanoid@3.3.20 deduped
+| | +-- picocolors@1.1.1 deduped
+| | `-- source-map-js@1.3.0 deduped
+| +-- react-dom@19.3.1 deduped
+| +-- react@19.3.1 deduped
+| +-- UNMET OPTIONAL DEPENDENCY sass@^1.3.0
+| +-- sharp@0.35.6
+| | +-- @img/colour@1.1.0
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-freebsd-wasm32@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-webcontainers-wasm32@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.35.6
+| | +-- @img/sharp-win32-x64@0.35.6
+| | +-- detect-libc@2.1.2
+| | `-- semver@7.8.6
+| `-- styled-jsx@5.1.6
+|   +-- client-only@0.0.1
+|   `-- react@19.3.1 deduped
++-- postcss@8.5.34
+| +-- nanoid@3.3.20
+| +-- picocolors@1.1.1
+| `-- source-map-js@1.3.0
++-- react-dom@19.3.1
+| +-- react@19.3.1 deduped
+| `-- scheduler@0.28.0
++-- react@19.3.1
++-- tailwindcss@4.3.5
+`-- typescript@6.0.3
+
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
++-- @tailwindcss/postcss@4.3.5
+| `-- postcss@8.5.34 deduped
++-- next@16.5.2
+| `-- postcss@8.5.23
+`-- postcss@8.5.34
+
+ШАГ 6: OK
+блок 6: выполнен, строка 'ШАГ 6: OK' в логе: True, 35 с
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: нет (необязательный)
+снимок snapshot_after.json: 10212 записей {'DIR': 1201, 'F': 9004, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 4}
+RESULT snapshot: OK
+сравнено 10212 / 10212 записей
+RESULT diff: OK
+  удалено: KEY HKCU:\Software\Python MISSING
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+  добавлено: KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore [DisplayName] = Python Software Foundation
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore [SupportUrl] = https://www.python.org/
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [DisplayName] = Python 3.14 (64-bit)
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SupportUrl] = https://www.python.org/
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysArchitecture] = 64bit
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysVersion] = 3.14
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [Version] = 3.14.11
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [dev] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [exe] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [lib] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [pip] = 3.14.11150.0
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [ExecutablePath] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [WindowedExecutablePath] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\pythonw.exe
+  добавлено: VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath [] = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\Lib\;C:\Users\ciuser\AppData\Local\Programs\Python\Python314\DLLs\
+  добавлено: MSI Python 3.14.11 Core Interpreter (64-bit)
+  добавлено: MSI Python 3.14.11 Development Libraries (64-bit)
+  добавлено: MSI Python 3.14.11 Executables (64-bit)
+  добавлено: MSI Python 3.14.11 pip Bootstrap (64-bit)
+  добавлено: MSI Python 3.14.11 Standard Library (64-bit)
+  добавлено: UNINSTALL Python 3.14.11 (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Core Interpreter (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Development Libraries (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Executables (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 pip Bootstrap (64-bit) | 3.14.11150.0
+  добавлено: UNINSTALL Python 3.14.11 Standard Library (64-bit) | 3.14.11150.0
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  добавлено: -V:3.14 C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe
+ШАГ 7: OK
+блок 7: выполнен, строка 'ШАГ 7: OK' в логе: True, 16 с
+ОСНОВНОЙ ПРОГОН: ВСЕ ШАГИ OK
+CI PASS | шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна | убрано 35: npm_config_before, npm_config_cache, npm_config_cafile, npm_config_globalconfig, Npm_Config_Https_Proxy, npm_config_ignore_scripts, npm_config_omit, npm_config_prefix, NPM_CONFIG_REGISTRY, npm_config_script_shell, npm_config_strict_ssl, npm_config_userconfig, PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER, NODE_ENV, PYTHONPATH, PYTHONSTARTUP, PYTHONUSERBASE, PIP_CONFIG_FILE; не убрано:
+CI PASS | ни одна враждебная папка (target/prefix/root/cache) не создана |
+CI PASS | в логах установки нет обращений к evil-адресам/путям |
+CI PASS | пакеты легли в .venv проекта | D:\crypto_platform\.venv\Lib\site-packages
+CI PASS | node_modules в проекте (не в evil prefix) |
+CI PASS | лог установки: чистый UTF-8, без NUL (нет UTF-16), кириллица читается | OK
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+    система +: UNINSTALL HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Core Interpreter (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Development Libraries (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Executables (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 pip Bootstrap (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Standard Library (64-bit)
+CI PASS | системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11 | добавлено 11, из них неожиданных 0; убрано 0
+---- Windows-тесты
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+warn
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK |
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+PS>TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+>> TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK |
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+  d:\wt\root: 4
+снимок D:\wt\snaps\s1.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK |
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s2.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+сравнено 4 / 4 записей
+RESULT diff: OK
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK |
+
+  d:\wt\root: 4
+снимок D:\wt\snaps\s3.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\j  [LINK \\?\D:\wt\outside -> LINK \\?\D:\wt\outside2]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+FAIL путь снимка сам является ссылкой/junction: d:\wt\root\j
+снимок D:\wt\snaps\s4.json: 1 записей {'LINK': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+FAIL обязательный путь не существует: d:\wt\no_such
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+  d:\wt\root: 4
+  d:\wt\no_such: нет (необязательный)
+снимок D:\wt\snaps\s6.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'MISSING': 1}
+RESULT snapshot: OK
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s7.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\sub\f.txt  [F 3 12862f6e181922c4b652768cf8d4128626b83631b1990e9b8df54be2b725bc5d -> F 6 b06266ec5be7fdae34ed7a2e671045bb4080d7236a5fd9c3ea2f533a83558af1]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 5
+снимок D:\wt\snaps\s8.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'UNREADABLE': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT PASS | основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался | ожидалось OK, получено OK |
+  ['c:\\hostedtoolcache\\windows\\python\\3.12.10\\x64', 'd:\\crypto_paper', 'd:\\crypto_paper\\.venv', 'd:\\crypto_paper\\bot', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64'] ['c:\\users\\ciuser\\appdata\\roaming\\python', 'c:\\users\\ciuser\\appdata\\roaming\\pip', 'c:\\programdata\\pip', 'c:\\users\\ciuser\\appdata\\local\\pip', 'c:\\users\\ciuser\\.npmrc', 'c:\\windows\\py.exe', 'c:\\windows\\pyw.exe', 'c:\\users\\ciuser\\appdata\\local\\programs\\python\\launcher', 'c:\\hostedtoolcache\\windows\\node\\24.18.1\\x64', 'c:\\users\\ciuser\\appdata\\local\\npm-cache'] ['d:\\crypto_paper\\data']
+WT PASS | основной снимок: состав путей | ожидалось OK, получено OK |
+FAIL ссылка/junction внутри node_modules: .\node_modules\react
+FAIL не установлен node_modules/react@19.3.1 (обязательный)
+FAIL лишний пакет на диске: node_modules/react_real (нет в package-lock.json)
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: FAIL (3)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1"
+WT PASS | junction вместо пакета в node_modules -> npm-tree СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 -> код 1
+
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: OK
+WT PASS | npm-tree после отката | ожидалось OK, получено OK |
+FAIL не установлен node_modules/@img/sharp-libvips-linux-x64@1.3.5 (optional)
+FAIL не установлен node_modules/@img/sharp-libvips-linuxmusl-x64@1.3.5 (optional)
+FAIL не установлен node_modules/@img/sharp-linux-x64@0.35.6 (optional)
+FAIL не установлен node_modules/@img/sharp-linuxmusl-x64@0.35.6 (optional)
+FAIL не установлен node_modules/@next/safe-image-optimization-linux-x64-gnu@0.0.5 (optional)
+FAIL не установлен node_modules/@next/safe-image-optimization-linux-x64-musl@0.0.5 (optional)
+FAIL не установлен node_modules/@next/swc-linux-x64-gnu@16.5.2 (optional)
+FAIL не установлен node_modules/@next/swc-linux-x64-musl@16.5.2 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-linux-x64-gnu@4.3.5 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-linux-x64-musl@4.3.5 (optional)
+FAIL не установлен node_modules/lightningcss-linux-x64-gnu@1.33.0 (optional)
+FAIL не установлен node_modules/lightningcss-linux-x64-musl@1.33.0 (optional)
+FAIL лишний пакет на диске: node_modules/@img/sharp-win32-x64 (другая платформа ['win32']/['x64'])
+FAIL лишний пакет на диске: node_modules/@next/safe-image-optimization-win32-x64-msvc (другая платформа ['win32']/['x64'])
+FAIL лишний пакет на диске: node_modules/@next/swc-win32-x64-msvc (другая платформа ['win32']/['x64'])
+FAIL лишний пакет на диске: node_modules/@tailwindcss/oxide-win32-x64-msvc (другая платформа ['win32']/['x64'])
+FAIL лишний пакет на диске: node_modules/lightningcss-win32-x64-msvc (другая платформа ['win32']/['x64'])
+FAIL .package-lock.json: 56 записей, ожидается 63
+платформа linux/x64, Node 24.18.1: ожидается 63, на диске 56, пропущено 57
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-libvips-linux-x64, @img/sharp-libvips-linuxmusl-x64, @img/sharp-linux-x64, @img/sharp-linuxmusl-x64, @next/safe-image-optimization-linux-x64-gnu, @next/safe-image-optimization-linux-x64-musl, @next/swc-linux-x64-gnu, @next/swc-linux-x64-musl, @tailwindcss/oxide-linux-x64-gnu, @tailwindcss/oxide-linux-x64-musl, lightningcss-linux-x64-gnu, lightningcss-linux-x64-musl
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: FAIL (18)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1"
+WT PASS | то же дерево как linux/x64 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.18.1 -> код 1
+    @next\swc-win32-x64-msvc : next-swc.win32-x64-msvc.node
+    @next\safe-image-optimization-win32-x64-msvc : safe-image-optimization-worker.win32-x64-msvc.exe
+    @tailwindcss\oxide-win32-x64-msvc : tailwindcss-oxide.win32-x64-msvc.node
+    lightningcss-win32-x64-msvc : lightningcss.win32-x64-msvc.node
+    @img\sharp-win32-x64 : libvips-42.dll
+WT PASS | Windows-бинарники реально лежат на диске | ожидалось OK, получено OK |
+  venv: 3.14.11 C:\Users\ciuser\AppData\Local\Programs\Python\Python314
+  pyvenv.cfg: home = C:\Users\ciuser\AppData\Local\Programs\Python\Python314 | include-system-site-packages = false | version = 3.14.11 | executable = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | command = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -m venv D:\crypto_platform\.venv
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\evil.py
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 1
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+WT PASS | лишний файл в site-packages -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл из RECORD отсутствует: idna/codec.py
+FAIL pyc не соответствует исходнику (нет исходного .py): d:\crypto_platform\.venv\lib\site-packages\idna\__pycache__\codec.cpython-314.pyc
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna\codec.py.bak
+venv: 35 дистрибутивов; файлов в RECORD: 9209
+  содержимое сверено по SHA-256 из RECORD: 5431
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3742
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 1
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (3)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+WT PASS | удалён файл из RECORD -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+WT PASS | изменён файл пакета -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL базовый интерпретатор C:\Users\ciuser\AppData\Local\Programs\Python\Python314, ожидается C:\Python312
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1"
+WT PASS | venv-match с другим --base -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1
+WT PASS | реестр сейчас: только разрешённые изменения 3.14 | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | PATH пользователя изменён -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | чужая ветка PythonCore\3.13 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+PS>TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр изменилось (см. строки выше)"
+WT PASS | ассоциация .py изменена -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | после отката снова только 3.14 | ожидалось OK, получено OK |
+  строк RegState: 294; строк с PythonCore\3.14: 17
+  установщик: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | TS: CN=Microsoft Public RSA Time Stamping Authority, OU=nShield TSS ESN:7A00-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+    статус подменённого: HashMismatch
+PS>TerminatingError(): "СТОП: подпись HashMismatch"
+>> TerminatingError(): "СТОП: подпись HashMismatch"
+WT PASS | подменённый байт в установщике -> подпись не Valid | ожидалось СТОП, получено СТОП | СТОП: подпись HashMismatch
+PS>TerminatingError(): "СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8"
+>> TerminatingError(): "СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8"
+WT PASS | подменённый установщик -> хеш не совпал | ожидалось СТОП, получено СТОП | СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8
+  python.exe: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK |
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK |
+    лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK |
+    Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK |
+    node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK |
+    python.exe 3.14.11: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6
+WT PASS | подпись Valid и SHA-256 в логе: python.exe 3.14.11 | ожидалось OK, получено OK |
+    PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+    npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+WT PASS | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4"
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4"
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = 238dda871657a98a55317187646a480ccc267d396f47957ca224cd5bbf973205, ожидается d4ea05c35460233fd5e2acaa5ed890cadb3bff314cfa0cc210b79ceb5b23eba4
+WINDOWS-ТЕСТЫ: PASS 42, FAIL 0
+---- Изоляция pip/npm
+    config list: global.extra-index-url='https://evil2.invalid/simple' ; global.index-url='https://evil.invalid/simple' ; global.no-binary=':all:' ; global.target='C:\\evil_ini_target' ; global.trusted-host='evil.invalid' ; install.user='true'
+PS>TerminatingError(): "СТОП: pip видит настройки"
+>> TerminatingError(): "СТОП: pip видит настройки"
+ISO PASS | P1 rev5: PIP_CONFIG_FILE=NUL (верхний регистр) + --isolated: pip ВСЁ РАВНО читает глобальный pip.ini | ожидалось СТОП, получено СТОП | СТОП: pip видит настройки
+ISO PASS | P2 rev6: PIP_CONFIG_FILE=nul + --isolated: pip не видит ни одной настройки | ожидалось OK, получено OK |
+    задано PIP_*: PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER
+Collecting iniconfig==2.3.1 (from -r D:\wt\iso\one.lock (line 1))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Installing collected packages: iniconfig
+Successfully installed iniconfig-2.3.1
+хосты в логе: {'pypi.org': 24, 'files.pythonhosted.org': 18}
+RESULT log-hosts: OK
+ISO PASS | P3 враждебные PIP_TARGET/PREFIX/USER/ROOT/INDEX_URL/... + --isolated: пакет в venv, источник pypi | ожидалось OK, получено OK |
+WARNING: Location 'C:\evil_links' is ignored: it is either a non-existing path or lacks a specific scheme.
+WARNING: There was an error checking the latest version of pip.
+ERROR: Can not combine '--user' and '--target'
+PS>TerminatingError(): "СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1"
+>> TerminatingError(): "СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1"
+>> TerminatingError(): "СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1"
+ISO PASS | P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не туда (ошибка/evil) | ожидалось СТОП, получено СТОП | СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1
+    P4 лог: 2026-12-18T14:23:56,385 WARNING: Location 'C:\evil_links' is ignored: it is either a non-existing path or lacks a specific scheme. || 2026-12-18T14:23:56,386 * https://evil.invalid/simple/pip/ || 2026-12-18T14:23:56,386 * https://evil2.invalid/simple/pip/ || 2026-12-18T14:23:56,387 Fetching project page and analyzing links: https://evil.invalid/simple/pip/
+ERROR: Could not find an activated virtualenv (required).
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r D:\wt\iso\one.lock -> код 3"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r D:\wt\iso\one.lock -> код 3"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r D:\wt\iso\one.lock -> код 3"
+ISO PASS | P5 --require-virtualenv: pip базового Python 3.14.11 вне venv отказывается ставить | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --requi
+ISO PASS | P5b базовый Python 3.14.11 остался без iniconfig | ожидалось OK, получено OK |
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: OK
+ISO PASS | N0 как в шаге 6: чистое окружение + $NPMBASE -> OK | ожидалось OK, получено OK |
+ISO PASS | N0b strict-ssl = true прямо у npm | ожидалось OK, получено OK |
+    npm config get strict-ssl = false
+PS>TerminatingError(): "СТОП: strict-ssl=false"
+>> TerminatingError(): "СТОП: strict-ssl=false"
+ISO PASS | N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами | ожидалось СТОП, получено СТОП | СТОП: strict-ssl=false
+FAIL npm config: strict-ssl = False, ожидается True
+FAIL npm берёт настройки из неподконтрольного источника: env (environment)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: env environment
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl False, ignore-scripts True
+RESULT npm-config: FAIL (2)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N2 npm_config_strict_ssl=false -> npm-config СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL npm config: registry = 'https://evil.invalid/', ожидается 'https://registry.npmjs.org/'
+FAIL npm берёт настройки из неподконтрольного источника: env (environment)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: env environment
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://evil.invalid/, strict-ssl True, ignore-scripts True
+RESULT npm-config: FAIL (2)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N3 NPM_CONFIG_REGISTRY (верхний регистр) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL npm берёт настройки из неподконтрольного источника: env (environment)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: env environment
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N4 безобидная npm_config_loglevel -> всё равно СТОП (источник env) | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL npm config: ignore-scripts = False, ожидается True
+FAIL npm берёт настройки из неподконтрольного источника: env (environment)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: env environment
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts False
+RESULT npm-config: FAIL (2)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N5 npm_config_ignore_scripts=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL npm config: script-shell = 'C:\\evil_shell.cmd', ожидается None
+FAIL npm config: omit = ['dev'], ожидается []
+FAIL npm config: userconfig = 'C:\\Users\\ciuser\\.npmrc', ожидается D:\crypto_platform\isolated_user.npmrc
+FAIL npm config: globalconfig = 'C:\\hostedtoolcache\\windows\\node\\24.18.1\\x64\\etc\\npmrc', ожидается D:\crypto_platform\isolated_global.npmrc
+FAIL npm config: cache = 'C:\\Users\\ciuser\\AppData\\Local\\npm-cache', ожидается D:\crypto_platform\.npm-cache
+FAIL npm берёт настройки из неподконтрольного источника: global (C:\hostedtoolcache\windows\node\24.18.1\x64\etc\npmrc)
+FAIL npm берёт настройки из неподконтрольного источника: user (C:\Users\ciuser\.npmrc)
+источник настроек npm: global C:\hostedtoolcache\windows\node\24.18.1\x64\etc\npmrc
+источник настроек npm: user C:\Users\ciuser\.npmrc
+источник настроек npm: project D:\crypto_platform\.npmrc
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: FAIL (7)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N6 без --userconfig/--globalconfig (враждебные ~\.npmrc и глобальный) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL npm config: strict-ssl = False, ожидается True
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl False, ignore-scripts True
+RESULT npm-config: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N7 .npmrc проекта strict-ssl=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+FAIL D:\crypto_platform\.npmrc: неожиданная строка '//registry.npmjs.org/:_authToken=x' (разрешены только allow-git, audit, fund, ignore-scripts, registry, strict-ssl, update-notifier)
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N8 .npmrc проекта с токеном -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+    INFO папка Node доступна обычному пользователю на запись: True
+FAIL встроенный npmrc C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc содержит не только prefix: registry=https://evil.invalid/
+источник настроек npm: builtin C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\crypto_platform\isolated_global.npmrc --project=D:\crypto_platform\.npmrc --cache=D:\crypto_platform\.npm-cache --builtin=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\npmrc -> код 1"
+ISO PASS | N9u обычный пользователь дописал registry во встроенный npmrc -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --globalconfig=D:\cr
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scripts True
+RESULT npm-config: OK
+ISO PASS | N11 после отката снова OK | ожидалось OK, получено OK |
+---- Сбои на каждом шаге
+PS>TerminatingError(): "СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2"
+PS>TerminatingError(): "СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2"
+>> TerminatingError(): "СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2"
+PS>TerminatingError(): "СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2"
+>> TerminatingError(): "СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2"
+FT PASS | F1 шаг 1: изменён package.json (1 пробел) -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+PS>TerminatingError(): "СТОП: в папке уже есть node_modules (папка должна быть чистой)"
+PS>TerminatingError(): "СТОП: в папке уже есть node_modules (папка должна быть чистой)"
+>> TerminatingError(): "СТОП: в папке уже есть node_modules (папка должна быть чистой)"
+PS>TerminatingError(): "СТОП: в папке уже есть node_modules (папка должна быть чистой)"
+>> TerminatingError(): "СТОП: в папке уже есть node_modules (папка должна быть чистой)"
+FT PASS | F1b шаг 1: папка не чистая (node_modules) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: в папке уже есть node_modules (папка должна быть чистой)
+requirements-py314.lock: 34 пакетов, у всех ==версия и sha256; хешей на пакет: {1: 34}
+  по комментариям (справочно, не доказательство): {'any.whl': 27, 'win_amd64.whl': 7}
+FAIL node_modules/react: resolved https://evil.invalid/react/-/react-19.3.1.tgz != https://registry.npmjs.org/react/-/react-19.3.1.tgz
+package-lock.json: 114 скачиваемых записей, 6 inBundle (внутри архива родителя)
+хосты resolved: {'https://registry.npmjs.org/': 113, 'https://evil.invalid/': 1}
+RESULT locks: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1"
+FT PASS | F2 шаг 2: в package-lock чужой адрес архива -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1
+PS>TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+>> TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+PS>TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+>> TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+PS>TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+>> TerminatingError(): "СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL="
+FT PASS | F2b шаг 2: включён системный прокси Windows -> СТОП до запросов к PyPI/npm | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows: ProxyEnable=1 ProxyServer=127.0.0.1:9 AutoConfigURL=
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+Traceback (most recent call last):
+  File "D:\wt\ft_3\verify_locks.py", line 1640, in <module>
+    main(sys.argv)
+  File "D:\wt\ft_3\verify_locks.py", line 1626, in main
+    {"locks": lambda: cmd_locks(pos[0]),
+  File "D:\wt\ft_3\verify_locks.py", line 1633, in <lambda>
+    "snapshot": lambda: cmd_snapshot(pos[0], pos[1:]),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\wt\ft_3\verify_locks.py", line 1386, in cmd_snapshot
+    with open(out, "x", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: 'snapshot_before.json'
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Roaming\Python --optional=C:\Users\ciuser\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\ciuser\AppData\Local\pip --optional=C:\Users\ciuser\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\ciuser\AppData\Local\Programs\Python\Launcher --optional=C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\ciuser\AppData\Local\npm-cache --exclude=D:\crypto_paper\data -> код 1"
+FT PASS | F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py snapshot snapshot_before.json C:\hostedtoolcache\windows\Python\3.12.10\x64 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C
+PS>TerminatingError(): "СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше"
+PS>TerminatingError(): "СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше"
+>> TerminatingError(): "СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше"
+PS>TerminatingError(): "СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше"
+>> TerminatingError(): "СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше"
+FT PASS | F4 шаг 4: Python 3.14 уже стоит (после основного прогона) -> СТОП до установщика | ожидалось СТОП, получено СТОП | СТОП: найдены следы Python 3.14 (25), см. строки «найдено» выше
+FT PASS | F4b шаг 4: установщик не запускался (журналы установщика и python.exe не изменились) | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY"
+FT PASS | F5 шаг 5: задан HTTPS_PROXY -> СТОП до создания venv | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY
+FT PASS | F5b шаг 5: .venv не создан | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE"
+FT PASS | F5c шаг 5: задан REQUESTS_CA_BUNDLE -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+FT PASS | F6 шаг 6: задан NODE_OPTIONS -> СТОП до npm | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED"
+FT PASS | F6b шаг 6: NODE_TLS_REJECT_UNAUTHORIZED=0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED
+FT PASS | F6c шаг 6: node_modules не создан | ожидалось OK, получено OK |
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  обязательный путь: C:\hostedtoolcache\windows\Python\3.12.10\x64
+  обязательный путь: D:\crypto_paper
+  обязательный путь: D:\crypto_paper\.venv
+  обязательный путь: D:\crypto_paper\bot
+  обязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\Python
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\pip
+  необязательный путь: C:\ProgramData\pip
+  необязательный путь: C:\Users\ciuser\AppData\Local\pip
+  необязательный путь: C:\Users\ciuser\.npmrc
+  необязательный путь: C:\Windows\py.exe
+  необязательный путь: C:\Windows\pyw.exe
+  необязательный путь: C:\Users\ciuser\AppData\Local\Programs\Python\Launcher
+  необязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Local\npm-cache
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: 5
+снимок snapshot_before.json: 10216 записей {'DIR': 1203, 'F': 9007, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 3}
+RESULT snapshot: OK
+ШАГ 3: OK
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 978
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: 5
+снимок snapshot_after.json: 10217 записей {'DIR': 1203, 'F': 9008, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 3}
+RESULT snapshot: OK
+FAIL добавлен: d:\crypto_paper\bot\injected.py  [None -> F 10 b1c407da3d760bc4390fd24b1c4d8a1ccb670effa303772e8cd25224340f4c29]
+сравнено 10216 / 10217 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1"
+FT PASS | F7 шаг 7: новый файл в D:\crypto_paper\bot -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+  обязательный путь: C:\hostedtoolcache\windows\Python\3.12.10\x64
+  обязательный путь: D:\crypto_paper
+  обязательный путь: D:\crypto_paper\.venv
+  обязательный путь: D:\crypto_paper\bot
+  обязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\Python
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\pip
+  необязательный путь: C:\ProgramData\pip
+  необязательный путь: C:\Users\ciuser\AppData\Local\pip
+  необязательный путь: C:\Users\ciuser\.npmrc
+  необязательный путь: C:\Windows\py.exe
+  необязательный путь: C:\Windows\pyw.exe
+  необязательный путь: C:\Users\ciuser\AppData\Local\Programs\Python\Launcher
+  необязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Local\npm-cache
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: 5
+снимок snapshot_before.json: 10216 записей {'DIR': 1203, 'F': 9007, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 3}
+RESULT snapshot: OK
+ШАГ 3: OK
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 0
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: 5
+снимок snapshot_after.json: 10216 записей {'DIR': 1203, 'F': 9007, 'LINK': 2, 'EXCLUDED': 1, 'MISSING': 3}
+RESULT snapshot: OK
+сравнено 10216 / 10216 записей
+RESULT diff: OK
+PS>TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+PS>TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+PS>TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+>> TerminatingError(): "СТОП: реестр/PATH изменилось (см. строки выше)"
+FT PASS | F7b шаг 7: изменён PATH пользователя -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр/PATH изменилось (см. строки выше)
+  лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+PS>TerminatingError(): "СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US"
+>> TerminatingError(): "СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US"
+PS>TerminatingError(): "СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US"
+>> TerminatingError(): "СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US"
+>> TerminatingError(): "СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US"
+FT PASS | F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid, CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+  лаунчер py: C:\Windows\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+PS>TerminatingError(): "СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+PS>TerminatingError(): "СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+>> TerminatingError(): "СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+>> TerminatingError(): "СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+FT PASS | F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+PS>TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+>> TerminatingError(): "СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS"
+FT PASS | F0c шаг 0: NODE_OPTIONS -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+---- Тесты редакции 7
+  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): 32 строк; шага 1 (prefix): 9 строк
+  npm.cmd на VM: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8
+  npm.ps1 на VM: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe
+R7 PASS | A1 шаг 0: npm.cmd и npm.ps1 официальные, по имени npm только папка node.exe -> OK | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8"
+R7 PASS | A2 шаг 0: в npm.cmd дописана строка -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd не из официального Node 24.18.1: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a4563
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe"
+R7 PASS | A3 шаг 0: изменён npm.ps1 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 не из официального Node 24.18.1: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114
+PS>TerminatingError(): "СТОП: npm переопределён: Function npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Function npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Function npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Function npm (псевдоним/функция)"
+R7 PASS | A4 шаг 0: функция npm в окне (как из профиля) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Function npm (псевдоним/функция)
+PS>TerminatingError(): "СТОП: npm переопределён: Alias npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Alias npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Alias npm (псевдоним/функция)"
+>> TerminatingError(): "СТОП: npm переопределён: Alias npm (псевдоним/функция)"
+R7 PASS | A5 шаг 0: псевдоним npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Alias npm (псевдоним/функция)
+PS>TerminatingError(): "СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+>> TerminatingError(): "СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+>> TerminatingError(): "СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+>> TerminatingError(): "СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)"
+R7 PASS | A6 шаг 0: ВТОРОЙ npm.cmd (точная копия) в конце PATH -> СТОП (проверка не только первого и не только рядом с node.exe) | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.18.1\x64)
+R7 SKIP A7: символическую ссылку обычному пользователю создать нельзя
+R7 PASS | A8 после откатов шаг 0 снова OK | ожидалось OK, получено OK |
+    вывод: 11.16.0; чужой npm-cli.js отработал: True
+R7 PASS | B0 воспроизведение: npm.cmd при npm_config_prefix запускает ЧУЖОЙ npm-cli.js (редакция 6 запускала npm.cmd) | ожидалось OK, получено OK |
+    вывод: 11.16.0
+R7 PASS | B0b то же окружение, запуск как в редакции 7 (node.exe + npm-cli.js) -> чужой npm не запускается | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+>> TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+PS>TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+>> TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+R7 PASS | B1 шаг 1: prefix из переменной npm_config_prefix ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+PS>TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+>> TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+PS>TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+>> TerminatingError(): "СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js"
+R7 PASS | B2 шаг 1: prefix из %USERPROFILE%\.npmrc ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+R7 PASS | B3 шаг 1 без подмены -> OK (prefix = папка node.exe или без npm) | ожидалось OK, получено OK |
+    prefix npm: C:\hostedtoolcache\windows\node\24.18.1\x64 -> C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+    prefix npm: D:\wt\evilpfx -> D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js
+    prefix npm: D:\wt\evilpfx -> D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js
+    prefix npm: C:\hostedtoolcache\windows\node\24.18.1\x64 -> C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js
+    prefix npm: C:\npm\prefix -> C:\npm\prefix\node_modules\npm\bin\npm-cli.js
+PS>TerminatingError(): "СТОП: строк 5"
+>> TerminatingError(): "СТОП: строк 5"
+R7 FAIL | B4 основной прогон: шаг 1 записал prefix-ы, включая prefix из враждебной переменной окна | ожидалось OK, получено СТОП | СТОП: строк 5
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\wt\\ft0\\verify_locks.py': [Errno 2] No such file or directory
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+R7 FAIL | C1 Assert-NodeNpm без изменений -> OK | ожидалось OK, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\wt\\ft0\\verify_locks.py': [Errno 2] No such file or directory
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+R7 PASS | C2 изменён байт в файле npm после шага 1 -> СТОП перед запуском | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\wt\\ft0\\verify_locks.py': [Errno 2] No such file or directory
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+R7 PASS | C3 изменён сам npm-cli.js -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+PS>TerminatingError(): "СТОП: node.exe изменился с шага 0: SHA-256 a135fea7792fc4e26cc2711e6047317d5bb520a4468a32d549b98dc2aa19e53b"
+>> TerminatingError(): "СТОП: node.exe изменился с шага 0: SHA-256 a135fea7792fc4e26cc2711e6047317d5bb520a4468a32d549b98dc2aa19e53b"
+>> TerminatingError(): "СТОП: node.exe изменился с шага 0: SHA-256 a135fea7792fc4e26cc2711e6047317d5bb520a4468a32d549b98dc2aa19e53b"
+R7 PASS | C4 изменён node.exe после шага 0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe изменился с шага 0: SHA-256 a135fea7792fc4e26cc2711e6047317d5bb520a4468a32d549b98dc2aa19e53b
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\wt\\ft0\\verify_locks.py': [Errno 2] No such file or directory
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 2"
+R7 FAIL | C5 после откатов Assert-NodeNpm -> OK | ожидалось OK, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4
+R7 PASS | C6 в инструкции нет ни одного запуска npm.cmd/npm.ps1/npm по имени | ожидалось OK, получено OK |
+  d:\wt\r7\root: 4
+снимок D:\wt\r7\snaps\1.json: 4 записей {'DIR': 2, 'F': 1, 'EXCLUDED': 1}
+RESULT snapshot: OK
+R7 PASS | D1 snapshot: исключение = настоящий каталог -> OK | ожидалось OK, получено OK |
+FAIL исключение d:\wt\r7\root\data является ссылкой/junction: исключать можно только настоящий каталог
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1"
+R7 PASS | D2 snapshot: исключение = junction (os.path.isdir = True) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1
+
+FAIL исключение d:\wt\r7\root\jp\data лежит за ссылкой/junction d:\wt\r7\root\jp
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1"
+R7 PASS | D3 snapshot: исключение за junction-родителем -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1
+
+FAIL idna: файл idna/core.py отличается от RECORD
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 FAIL | D4 venv-match исходный -> OK | ожидалось OK, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__init__.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__main__.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/__init__.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/__main__.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/cli.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/codec.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/compat.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/core.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/idnadata.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/intranges.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/package_data.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/__pycache__/uts46data.cpython-314.pyc
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/cli.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/codec.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/compat.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/core.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/idnadata.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/intranges.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/package_data.py
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/py.typed
+FAIL idna: файл из RECORD не проверен (ссылка/junction на пути: d:\crypto_platform\.venv\lib\site-packages\idna): idna/uts46data.py
+FAIL ссылка/junction в venv (не пройдена): d:\crypto_platform\.venv\lib\site-packages\idna
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\__init__.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\__main__.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\cli.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\codec.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\compat.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\core.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\idnadata.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\intranges.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\package_data.py
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\py.typed
+FAIL лишний файл в venv (нет ни в одном RECORD и не создан venv): d:\crypto_platform\.venv\lib\site-packages\idna_real\uts46data.py
+venv: 35 дистрибутивов; файлов в RECORD: 9189
+  содержимое сверено по SHA-256 из RECORD: 5421
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3733
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 10
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 11
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (33)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D5 venv-match: каталог пакета = junction на точную копию снаружи -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (абсолютный путь или путь с диском): C:\Windows\win.ini
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD 'C:\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (абсолютный путь или путь с диском): C:/Windows/win.ini
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD 'C:/Windows/win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (выход за пределы venv через '..'): ..\..\..\..\wt\r7\outside\x.txt
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD '..\..\..\..\wt\r7\outside\x.txt' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (абсолютный путь или путь с диском): \\localhost\C$\Windows\win.ini
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD '\\localhost\C$\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (':' или NUL в имени (диск, поток NTFS)): idna\core.py:evil
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py:evil' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (зарезервированное имя устройства Windows): idna\NUL
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD 'idna\NUL' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL idna: файл idna/core.py отличается от RECORD
+FAIL idna: путь из RECORD отклонён (точка или пробел в конце имени (Windows их отбрасывает)): idna\core.py.
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (2)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py.' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+FAIL на пути к venv есть ссылка/junction: d:\wt\r7\links\cp (файлы читались бы не из .venv)
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 PASS | D7 venv-match: путь к venv через junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Pytho
+
+FAIL idna: файл idna/core.py отличается от RECORD
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: FAIL (1)
+PS>TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+>> TerminatingError(): "СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1"
+R7 FAIL | D8 venv-match после откатов -> OK | ожидалось OK, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 -> код 1
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+R7 PASS | D9 npm-self на копии npm -> OK | ожидалось OK, получено OK |
+FAIL файл не прочитан: D:\wt\r7\npm\lib\cli.js: PermissionError: [Errno 13] Permission denied: 'D:\\wt\\r7\\npm\\lib\\cli.js'
+npm 11.16.0: файлов 1915, отпечаток 27610fa25b67f67f74230677fb1beea6fafcb3cb23fa330b82968ec33999075c
+FAIL отпечаток npm 27610fa25b67f67f74230677fb1beea6fafcb3cb23fa330b82968ec33999075c не равен ожидаемому 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 (файлы npm отличаются от опубликованного npm 11.16.0)
+RESULT npm-self: FAIL (2)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+R7 PASS | D10 npm-self: файл с запретом чтения (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+FAIL каталог не читается: D:\wt\r7\npm\lib\commands: PermissionError: [WinError 5] Access is denied: 'D:\\wt\\r7\\npm\\lib\\commands'
+npm 11.16.0: файлов 1834, отпечаток 509751033c0ac594b5162f3b8f9f2be8fd8cc17461ca2f0c76c4d025e34a9871
+FAIL отпечаток npm 509751033c0ac594b5162f3b8f9f2be8fd8cc17461ca2f0c76c4d025e34a9871 не равен ожидаемому 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 (файлы npm отличаются от опубликованного npm 11.16.0)
+RESULT npm-self: FAIL (2)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+R7 PASS | D11 npm-self: каталог с запретом чтения списка (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+FAIL ссылка/junction внутри дерева: D:\wt\r7\npm\lib\jx
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1"
+R7 PASS | D12 npm-self: junction внутри -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188 -> код 1
+
+npm 11.16.0: файлов 1916, отпечаток 26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188
+RESULT npm-self: OK
+R7 PASS | D13 npm-self после откатов -> OK | ожидалось OK, получено OK |
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: OK
+R7 FAIL | D14 npm-tree: обязательная зависимость отсутствует в package-lock -> СТОП | ожидалось СТОП, получено OK |
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 6
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+  node_modules/react-dom -> opt-missing (optionalDependencies)
+RESULT npm-tree: OK
+R7 PASS | D15 npm-tree: необязательная зависимость отсутствует -> OK | ожидалось OK, получено OK |
+R7 PASS | D16 package-lock.json восстановлен (хеш) | ожидалось OK, получено OK |
+FAIL ссылка/junction внутри node_modules: .\node_modules
+FAIL не установлен node_modules/@alloc/quick-lru@5.3.0 (обязательный)
+FAIL не установлен node_modules/@img/colour@1.1.0 (optional)
+FAIL не установлен node_modules/@img/sharp-win32-x64@0.35.6 (optional)
+FAIL не установлен node_modules/@jridgewell/gen-mapping@0.3.13 (обязательный)
+FAIL не установлен node_modules/@jridgewell/remapping@2.3.5 (обязательный)
+FAIL не установлен node_modules/@jridgewell/resolve-uri@3.1.3 (обязательный)
+FAIL не установлен node_modules/@jridgewell/sourcemap-codec@1.6.0 (обязательный)
+FAIL не установлен node_modules/@jridgewell/trace-mapping@0.3.31 (обязательный)
+FAIL не установлен node_modules/@next/env@16.5.2 (обязательный)
+FAIL не установлен node_modules/@next/safe-image-optimization@0.0.5 (обязательный)
+FAIL не установлен node_modules/@next/safe-image-optimization-win32-x64-msvc@0.0.5 (optional)
+FAIL не установлен node_modules/@next/swc-win32-x64-msvc@16.5.2 (optional)
+FAIL не установлен node_modules/@swc/helpers@0.5.24 (обязательный)
+FAIL не установлен node_modules/@tailwindcss/node@4.3.5 (обязательный)
+FAIL не установлен node_modules/@tailwindcss/oxide@4.3.5 (обязательный)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi@4.3.5 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-win32-x64-msvc@4.3.5 (optional)
+FAIL не установлен node_modules/@tailwindcss/postcss@4.3.5 (обязательный)
+FAIL не установлен node_modules/@types/node@24.19.4 (обязательный)
+FAIL не установлен node_modules/@types/react@19.3.3 (обязательный)
+FAIL не установлен node_modules/@types/react-dom@19.3.0 (обязательный)
+FAIL не установлен node_modules/baseline-browser-mapping@2.11.43 (обязательный)
+FAIL не установлен node_modules/caniuse-lite@1.0.30001832 (обязательный)
+FAIL не установлен node_modules/client-only@0.0.1 (обязательный)
+FAIL не установлен node_modules/csstype@3.2.4 (обязательный)
+FAIL не установлен node_modules/detect-libc@2.1.2 (обязательный)
+FAIL не установлен node_modules/enhanced-resolve@5.27.2 (обязательный)
+FAIL не установлен node_modules/fancy-canvas@2.1.0 (обязательный)
+FAIL не установлен node_modules/graceful-fs@4.2.12 (обязательный)
+FAIL не установлен node_modules/jiti@2.7.0 (обязательный)
+FAIL не установлен node_modules/lightningcss@1.33.0 (обязательный)
+FAIL не установлен node_modules/lightningcss-win32-x64-msvc@1.33.0 (optional)
+FAIL не установлен node_modules/lightweight-charts@5.4.0 (обязательный)
+FAIL не установлен node_modules/magic-string@1.4.5 (обязательный)
+FAIL не установлен node_modules/nanoid@3.3.20 (обязательный)
+FAIL не установлен node_modules/next@16.5.2 (обязательный)
+FAIL не установлен node_modules/picocolors@1.1.1 (обязательный)
+FAIL не установлен node_modules/postcss@8.5.34 (обязательный)
+FAIL не установлен node_modules/react@19.3.1 (обязательный)
+FAIL не установлен node_modules/react-dom@19.3.1 (обязательный)
+FAIL не установлен node_modules/scheduler@0.28.0 (обязательный)
+FAIL не установлен node_modules/semver@7.8.6 (optional)
+FAIL не установлен node_modules/sharp@0.35.6 (optional)
+FAIL не установлен node_modules/source-map-js@1.3.0 (обязательный)
+FAIL не установлен node_modules/styled-jsx@5.1.6 (обязательный)
+FAIL не установлен node_modules/tailwindcss@4.3.5 (обязательный)
+FAIL не установлен node_modules/tapable@2.3.6 (обязательный)
+FAIL не установлен node_modules/typescript@6.0.3 (обязательный)
+FAIL не установлен node_modules/undici-types@7.24.6 (обязательный)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/core@1.11.3 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime@1.11.3 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/wasi-threads@1.2.3 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@napi-rs/wasm-runtime@1.2.2 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util@0.10.3 (optional)
+FAIL не установлен node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib@2.8.1 (optional)
+FAIL не установлен node_modules/next/node_modules/postcss@8.5.23 (обязательный)
+FAIL нет обязательного пакета @next/swc-win32-x64-msvc
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 0, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: FAIL (58)
+PS>TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 --require=@next/swc-win32-x64-msvc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 --require=@next/swc-win32-x64-msvc -> код 1"
+>> TerminatingError(): "СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 --require=@next/swc-win32-x64-msvc -> код 1"
+R7 PASS | D17 npm-tree: сама node_modules = junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.18.1 --require=@next/swc-win32-x64-msvc -> код 1
+
+платформа win32/x64, Node 24.18.1: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-webcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-win32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-msvc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependencies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: OK
+R7 PASS | D18 npm-tree после откатов -> OK | ожидалось OK, получено OK |
+R7 PASS | E1 в логе нет Traceback (все ошибки verify_locks выданы текстом) | ожидалось OK, получено OK |
+R7 SKIP F: MSI проверяется в админ-задании
+ТЕСТЫ РЕДАКЦИИ 7: PASS 38, FAIL 6
+ИТОГ ТЕСТОВ: PASS 124, FAIL 6
+**********************
+Windows PowerShell transcript end
+End time: 20261218142843
+**********************
