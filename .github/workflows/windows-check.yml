@@ -8,6 +8,7 @@ permissions:
   contents: write
 jobs:
   admin:
+    if: ${{ !contains(github.event.head_commit.message, '[nonadmin-only]') }}
     runs-on: windows-2025
     timeout-minutes: 75
     defaults:

@@ -34,6 +34,14 @@ New-Item -ItemType Directory -Force D:\crypto_platform, D:\crypto_paper, D:\wt, 
 Copy-Item payload\requirements-py314.lock, payload\package.json, payload\package-lock.json, payload\verify_locks.py D:\crypto_platform\
 foreach ($d in 'D:\crypto_platform', 'D:\crypto_paper', 'D:\wt', 'C:\wt_results_user') { icacls $d /grant "${u}:(OI)(CI)M" | Out-Null }
 icacls $share /grant "${u}:(OI)(CI)RX" | Out-Null
+# 4b. Windows Server по умолчанию запрещает обычным пользователям ставить MSI «для себя» (журнал MSI:
+#     Machine policy value 'DisableMsi' is 1 -> установщик Python вернул 1625). На Windows 10/11 (клиент)
+#     по умолчанию это разрешено. Только на VM ставим клиентское значение политики DisableMSI=0.
+$ip = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
+S "политика DisableMSI до: $((Get-ItemProperty -LiteralPath $ip -ErrorAction SilentlyContinue).DisableMSI) (пусто = не задана, на Server действует 1)"
+New-Item -Force -Path $ip -ErrorAction SilentlyContinue | Out-Null
+New-ItemProperty -LiteralPath $ip -Name DisableMSI -PropertyType DWord -Value 0 -Force | Out-Null
+S "политика DisableMSI (только VM): $((Get-ItemProperty -LiteralPath $ip).DisableMSI) = как на Windows 10/11 по умолчанию"
 # 5. Враждебные файлы настроек машины (ProgramData\pip\pip.ini, глобальные npmrc, C:\evil_*)
 & "$PSScriptRoot\hostile.ps1"
 # 6. Запуск от имени пользователя. Сначала Start-Process -Credential (тот же интерактивный сеанс раннера:

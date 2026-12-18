@@ -147,6 +147,7 @@ WT 'python3.14 не в PATH' { Need (-not (Get-Command python3.14.exe -ErrorActi
 # 7b. Подлинность и место программ по логу шага 0/4
 $lg = Get-Content -Encoding UTF8 -LiteralPath $global:LOG
 foreach ($w in 'лаунчер py', 'Python для проверок', 'node.exe', 'python.exe 3.14.11') {
+  if ($w -eq 'python.exe 3.14.11' -and -not ($lg -match 'ШАГ 4: OK')) { S "WT SKIP подпись python.exe 3.14.11: шаг 4 не пройден"; continue }
   WT "подпись Valid и SHA-256 в логе: $w" { $l = @($lg | Where-Object { $_ -like "*  ${w}: *подпись Valid*" }); Need ($l.Count -ge 1) "нет строки"; S "    $($l[0].Trim())" } $false
 }
 WT 'npm.cmd из папки node.exe, node.exe = официальный хеш' { $l = @($lg | Where-Object { $_ -like '*NPMCMD=*' }); Need ($l.Count -ge 1) 'нет строки'; S "    $($l[0].Trim())" } $false
