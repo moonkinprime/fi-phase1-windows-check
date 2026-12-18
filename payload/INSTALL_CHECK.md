@@ -6,7 +6,7 @@
 
 Что изменилось в редакции 7.1 против редакции 7 (self-audit проверки npm, 18.12):
 
-1. **Окно PowerShell только без профиля: `powershell.exe -NoProfile`.** Найдено: в PowerShell псевдоним важнее функции и командлета. Псевдоним `Need` → `Out-Null` из профиля (или набранный в окне) отключил бы все проверки инструкции, псевдоним с именем полного пути к `node.exe` подменил бы запускаемую программу, функция `Get-Command` подменила бы поиск npm. Шаг 0 первым делом останавливается, если окно открыто без `-NoProfile` или установлен перехват поиска команд; затем `Assert-Commands` проверяет, что каждая команда, которой пользуются шаги 0–7, это функция этой инструкции или командлет из `$PSHOME`, а не псевдоним, чужая функция или командлет из другого модуля. `Invoke-Checked` запускает найденное приложение как объект команды (`& $cmd`), а не по строке пути.
+1. **Окно PowerShell только без профиля: `powershell.exe -NoProfile`.** Найдено: в PowerShell псевдоним важнее функции и командлета. Псевдоним `Need` → `Out-Null` из профиля (или набранный в окне) отключил бы все проверки инструкции, псевдоним с именем полного пути к `node.exe` подменил бы запускаемую программу, функция `Get-Command` подменила бы поиск npm. Шаг 0 первым делом останавливается, если окно открыто без `-NoProfile` или установлен перехват поиска команд; затем `Assert-Commands` проверяет, что каждая команда, которой пользуются шаги 0–7, это функция этой инструкции или команда модуля из `$PSHOME`, а не псевдоним, функция окна или команда модуля из другой папки (в PowerShell 5.1 часть таких команд, например `Get-FileHash`, сама сделана функцией модуля). `Invoke-Checked` запускает найденное приложение как объект команды (`& $cmd`), а не по строке пути.
 2. **Поиск по имени `npm` переписан (`Assert-NpmByName`).** Проверяются имя `npm`, `npm.ps1` и `npm` + каждое расширение из `PATHEXT` (как ищут PowerShell и cmd.exe), а также текущая папка. СТОП: псевдоним, функция, фильтр, командлет; любой найденный файл вне папки `node.exe`; файл в папке `node.exe`, которого нет в официальном Node 24.18.1 (допустимы только `npm`, `npm.cmd`, `npm.ps1`, каждый со своим SHA-256); ссылка; не нашлись `npm.cmd` и `npm.ps1` из папки `node.exe`; любая ошибка `Get-Command`, кроме «команда не найдена». Вызывается в шаге 0 и ещё раз в шаге 7.
 3. **`Assert-NodeNpm` стоит непосредственно перед каждым запуском npm.** Все запуски npm идут только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала проверяет команды окна, SHA-256 `node.exe` и отпечаток всех файлов npm, затем запускает `$NODEEXE $NPMCLI` (или `npm-prefix.js`). В редакции 7 проверка шла один раз в начале шага, а в шаге 6 за ней шло 11 запусков npm.
 
@@ -44,7 +44,7 @@
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
 9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.
 10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.18.1; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
-11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией или командлетом не из `$PSHOME`.
+11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией окна или командой модуля не из `$PSHOME`.
 
 Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`) и запускает именно найденный объект (`& $cmd`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. npm запускается только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала вызывает `Assert-NodeNpm`. Окно открывается с `-NoProfile`, а `Assert-Commands` (конец шага 0 и перед каждым npm) проверяет, что ни `Need`, ни `Run`, ни одна другая команда инструкции не перекрыта псевдонимом или чужой функцией. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
 
@@ -245,8 +245,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
     'Test-Path', 'Where-Object', 'Write-Host', 'Write-Output')
   function global:Assert-Commands {
-    # Каждое имя должно найтись именно тем, что задумано: функции инструкции = функции (не псевдоним),
-    # команды PowerShell = командлеты из $PSHOME (не псевдоним, не функция, не командлет из другого модуля).
+    # Каждое имя должно найтись именно тем, что задумано: функции инструкции = функции окна (не псевдоним,
+    # не функция модуля), команды PowerShell = команды модулей из $PSHOME (не псевдоним, не функция окна,
+    # не команда модуля из другой папки).
     # Поиск через $ExecutionContext.InvokeCommand.GetCommand: тот же порядок, что при запуске, перекрыть его нельзя.
     $ic = $ExecutionContext.InvokeCommand
     foreach ($hk in 'PreCommandLookupAction', 'PostCommandLookupAction', 'CommandNotFoundAction') {
@@ -255,17 +256,19 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $psh = [IO.Path]::GetFullPath($PSHOME).TrimEnd('\') + '\'
     foreach ($n in $OWNCMDS) {
       $c = $ic.GetCommand($n, [Management.Automation.CommandTypes]::All)
-      if ($null -eq $c -or "$($c.CommandType)" -cne 'Function') { throw "СТОП: команда инструкции $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Definition)" } else { 'не найдена' })" }
+      if ($null -eq $c -or "$($c.CommandType)" -cne 'Function' -or $null -ne $c.Module) { throw "СТОП: команда инструкции $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Name) $($c.ModuleName)" } else { 'не найдена' })" }
     }
     foreach ($n in $PSCMDS) {
       $c = $ic.GetCommand($n, [Management.Automation.CommandTypes]::All)
-      if ($null -eq $c -or "$($c.CommandType)" -cne 'Cmdlet') { throw "СТОП: команда PowerShell $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Definition)" } else { 'не найдена' })" }
+      # В Windows PowerShell 5.1 часть команд модулей из $PSHOME сделана функциями (например, Get-FileHash),
+      # поэтому допустим командлет или функцию, но только из модуля в $PSHOME (своя функция окна модуля не имеет)
+      if ($null -eq $c -or "$($c.CommandType)" -cnotin 'Cmdlet', 'Function') { throw "СТОП: команда PowerShell $n перекрыта: $(if ($c) { "$($c.CommandType) $($c.Name)" } else { 'не найдена' })" }
       $core = [bool]($c.PSSnapIn -and $c.PSSnapIn.Name -ceq 'Microsoft.PowerShell.Core')
       $inHome = $false
       if (-not $core -and $null -ne $c.Module -and "$($c.Module.ModuleBase)" -ne '') {
         $inHome = ([IO.Path]::GetFullPath($c.Module.ModuleBase).TrimEnd('\') + '\').StartsWith($psh, [StringComparison]::OrdinalIgnoreCase)
       }
-      if (-not ($core -or $inHome)) { throw "СТОП: командлет $n не из Windows PowerShell: модуль $($c.ModuleName) $(if ($c.Module) { $c.Module.ModuleBase })" }
+      if (-not ($core -or $inHome)) { throw "СТОП: команда PowerShell $n перекрыта: $($c.CommandType) не из модуля Windows PowerShell (модуль '$($c.ModuleName)' $(if ($c.Module) { $c.Module.ModuleBase }))" }
     }
   }
   function global:Assert-NodeNpm {
@@ -470,7 +473,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $global:REQ = 'requirements-py314.lock'
   "PYL=$PYL CHKPY=$CHKPY NODEEXE=$NODEEXE NPMCLI=$NPMCLI PYVER=$PYVER PYTARGET=$PYTARGET REQ=$REQ" | Log
   Assert-Commands      # все функции инструкции определены, ни одна команда не перекрыта
-  "  команды окна: $($OWNCMDS.Count) функций инструкции и $($PSCMDS.Count) командлетов из $PSHOME, перекрытий нет" | Log
+  "  команды окна: $($OWNCMDS.Count) функций инструкции и $($PSCMDS.Count) команд PowerShell из $PSHOME, перекрытий нет" | Log
   Ok 0
 }
 ```
