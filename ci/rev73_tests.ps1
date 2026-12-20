@@ -112,7 +112,7 @@ WT 'R16 все типы значений (REG_SZ, REG_EXPAND_SZ без раск�
   Need ($v.Count -eq $k73.GetValueNames().Count -and $bad.Count -eq 0) "расходятся: $($bad -join ', ')" } $false '' 'R73'
 $k73.Close()
 WT 'R17 RegTreeStrict даёт те же строки, что снимок 7.2 (Get-ChildItem -Recurse + GetValue) на тестовой ветке' {
-  $t73 = RegTreeStrict "HKCU:\$T73"; $a = @($t73 | Sort-Object)   # функция возвращает массив одним объектом (как его использует RegState)
+  $tree73 = RegTreeStrict "HKCU:\$T73"; $a = @($tree73 | Sort-Object)   # функция возвращает массив одним объектом (как его использует RegState)
   $b = New-Object System.Collections.Generic.List[string]
   foreach ($kk in @(Get-Item -LiteralPath "HKCU:\$T73") + @(Get-ChildItem -LiteralPath "HKCU:\$T73" -Recurse)) {
     $b.Add("KEY $($kk.Name)")
