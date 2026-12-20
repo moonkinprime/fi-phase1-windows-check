@@ -1,0 +1,3 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100; PowerShell 5.1.26100.34029; user runnervm8z2it\runneradmin; admin True
+D: есть
+  env раннера: npm_config_prefix=C:\npm\prefix
