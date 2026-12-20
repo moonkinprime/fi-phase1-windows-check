@@ -79,7 +79,7 @@ try {
   while (-not $pr.WaitForExit(30000)) {
     Show-UserProgress ([ref]$seen)
     $min = ((Get-Date) - $t0).TotalMinutes
-    if (($min -gt 4 -and -not (Test-Path $us)) -or $min -gt 40) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
+    if (($min -gt 4 -and -not (Test-Path $us)) -or $min -gt $(if ($env:FI_NONADMIN_CAP_MIN) { [int]$env:FI_NONADMIN_CAP_MIN } else { 40 })) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
   }
   Show-UserProgress ([ref]$seen)
   $global:USER_EXIT = $pr.ExitCode
