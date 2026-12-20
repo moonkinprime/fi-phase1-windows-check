@@ -1,0 +1,10 @@
+СТОП: netsh.exe (метка времени): цепочка сертификата не строится: NotTimeValid A required certificate is not within 
+its validity period when verifying against the current system clock or the timestamp in the signed file.
+At line:102 char:57
++ ... n global:Need($cond, $msg) { if (-not $cond) { throw "СТОП: $msg" } }
++                                                    ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (СТОП: netsh.exe...he signed file.:String) [], RuntimeException
+    + FullyQualifiedErrorId : СТОП: netsh.exe (метка времени): цепочка сертификата не строится: NotTimeValid A require 
+   d certificate is not within its validity period when verifying against the current system clock or the timestamp i  
+  n the signed file.
+ 
