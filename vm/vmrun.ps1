@@ -52,7 +52,21 @@ function Step([string]$name, [string]$cmd) {
   Note "step ${name}: exit $($p.ExitCode)"
   return $p.ExitCode
 }
+function Install-ImagePython314 {
+  # Образ GitHub windows-2025 содержит Python 3.14.11, установленный для всех официальным установщиком в
+  # C:\hostedtoolcache\windows\Python\3.14.11\x64 (сценарии PY314 S1/S2 и очистка Remove-Python314 рассчитаны на это).
+  # На чистой Windows 11 его нет: ставим так же, чтобы VM повторяла исходное состояние раннера. НЕ часть инструкции.
+  try {
+    $pe = 'D:\a\_temp\py31411.exe'
+    Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe -OutFile $pe
+    $sg = Get-AuthenticodeSignature $pe
+    if ($sg.Status -ne 'Valid' -or $sg.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw "подпись $($sg.Status) $($sg.SignerCertificate.Subject)" }
+    $lp = Start-Process $pe -Wait -PassThru -ArgumentList '/quiet', 'InstallAllUsers=1', 'TargetDir=C:\hostedtoolcache\windows\Python\3.14.11\x64', 'Include_launcher=0', 'Shortcuts=0', 'PrependPath=0', '/log', 'D:\a\_temp\image314.log'
+    Note "image-like Python 3.14.11 for all users: exit $($lp.ExitCode); python.exe $(Test-Path C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe); подпись $($sg.Status) $($sg.SignerCertificate.Subject); sha256 $((Get-FileHash $pe).Hash)"
+  } catch { Note "image-like Python 3.14.11 FAILED: $($_.Exception.Message)" }
+}
 $codes = [ordered]@{}
+Install-ImagePython314
 if ($kind -eq 'admin') {
   foreach ($s in @(@('prepare_base', ". '.\ci\prepare_base.ps1'"), @('py314', 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\py314_scenarios.ps1'),
                    @('hostile', ". '.\ci\hostile.ps1'"), @('all', '$PSVersionTable | Out-String | Write-Host; powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1'))) {
@@ -80,7 +94,7 @@ if ($kind -eq 'admin') {
   Get-ChildItem D:\crypto_platform\npm-logs -File -ErrorAction SilentlyContinue | Copy-Item -Destination $out
 }
 New-Item -ItemType Directory -Force "$out\_vm" | Out-Null
-Copy-Item D:\a\_temp\step_*.log*, D:\a\_temp\launcher*.log "$out\_vm\" -ErrorAction SilentlyContinue
+Copy-Item D:\a\_temp\step_*.log*, D:\a\_temp\launcher*.log, D:\a\_temp\image314*.log "$out\_vm\" -ErrorAction SilentlyContinue
 $codes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content -Encoding UTF8 "$out\_vm\step_codes.txt"
 Copy-Item C:\vmci\boot.txt "$out\_vm\" -ErrorAction SilentlyContinue
 Compress-Archive -Path "$out\*" -DestinationPath D:\a\_temp\results.zip -Force
