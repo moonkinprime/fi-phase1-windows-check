@@ -65,7 +65,9 @@ WT 'NODE-01 node.exe = SHA-256 48d18928… (официальный 24.24.0), nod
 WT 'NODE-02 подпись node.exe: OpenJS, цепочка до Microsoft Identity Verification Root CA 2020, метка времени до разрешённого корня' {
   $null = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe (NODE-02)' $ROOTS_OPENJS } $false '' 'R74'
 WT 'NODE-03 npm 11.21.3 и все 1927 файлов npm = отпечаток 1bf3a748… (Assert-NodeNpm)' {
-  Assert-NodeNpm; $v = NpmOne --version @NPMBASE; Need ($v -eq '11.21.3') $v } $false '' 'R74'
+  # Assert-NodeNpm вызывает verify_locks.py по относительному пути, как в шаге 3: рабочий каталог = D:\crypto_platform
+  Push-Location D:\crypto_platform
+  try { Assert-NodeNpm; $v = NpmOne --version @NPMBASE; Need ($v -eq '11.21.3') $v } finally { Pop-Location } } $false '' 'R74'
 WT 'NODE-04 npm.cmd, npm.ps1, npm рядом с node.exe = те же SHA-256, что в 24.18.1 (21b46c69…, e8aedc8c…, 13372aa9…)' {
   foreach ($w in 'npm.cmd', 'npm.ps1') { $h = (Get-FileHash -LiteralPath (Join-Path $NODEDIR $w)).Hash.ToLower(); Need ($h -eq $NPMWRAP[$w]) "$w $h" } } $false '' 'R74'
 WT 'NODE-05 ДОКАЗАТЕЛЬСТВО: пин 7.3 (24.18.1, ac51903c…) на этом node.exe -> СТОП' {
@@ -93,7 +95,7 @@ try {
     S "    32: $($a['x']) | 64: $(if ($null -eq $b) { 'нет ключа' } else { $b['x'] })"; Need ($a['x'] -eq 'v32' -and $null -eq $b) 'вид не тот' } $false '' 'R74'
   WT 'REG32-02 HKCU: один путь, разные значения в 32 и 64 -> каждый вид читает своё; снимок RegTreeStrict содержит оба с видом' {
     $a = (RegValuesStrict "HKCU:\$CL\both" @('x') 64)['x']; $b = (RegValuesStrict "HKCU:\$CL\both" @('x') 32)['x']
-    $t = @(RegTreeStrict "HKCU:\$CL" 64) + @(RegTreeStrict "HKCU:\$CL" 32)
+    $t = @((RegTreeStrict "HKCU:\$CL" 64)) + @((RegTreeStrict "HKCU:\$CL" 32))
     $l64 = @($t | Where-Object { $_ -like 'VAL|64|*\both|x|*' }); $l32 = @($t | Where-Object { $_ -like 'VAL|32|*\both|x|*' })
     S "    64=$a 32=$b | строк снимка: $($t.Count), both 64: $($l64.Count), both 32: $($l32.Count)"
     Need ($a -eq 'B64' -and $b -eq 'B32' -and $l64.Count -eq 1 -and $l32.Count -eq 1 -and $l64[0] -ne $l32[0]) 'виды смешаны' } $false '' 'R74'
@@ -134,13 +136,13 @@ if ($ADM) {
   $null = [WtReg74]::SetRaw('HKLM', $UE, 32, 'DisplayName', 1, (Str74 "Python 3.14.0 (32-bit)`0"))
   try {
     WT 'PY314-32 HKLM 32-бит: PEP 514 3.14-32 и запись Uninstall «Python 3.14.0 (32-bit)» -> Find-Python314 находит обе (вид 32), ProductList видит UNINSTALL|32' {
-      $f = @(Find-Python314); $p = @(ProductList)
+      $f = @(Find-Python314); $p = @((ProductList))
       $f1 = @($f | Where-Object { $_ -like 'PEP 514 (32-бит)*wt74vendor\3.14-32' }); $f2 = @($f | Where-Object { $_ -like 'Uninstall (32-бит)*wt74py32*' })
       $p1 = @($p | Where-Object { $_ -ceq 'UNINSTALL|32|Python 3.14.0 (32-bit)|' })
       S "    находки: $($f -join ' || ') | ProductList: $($p1 -join ',')"
       Need ($f1.Count -eq 1 -and $f2.Count -eq 1 -and $p1.Count -eq 1) 'не найдено' } $false '' 'R74'
     WT 'REGSNAP-32 RegState (администратор): 32-битная ветка HKLM\SOFTWARE\Python попадает в снимок строками KEY|32|…' {
-      $s = @(RegState); $k = @($s | Where-Object { $_ -ceq 'KEY|32|HKEY_LOCAL_MACHINE\SOFTWARE\Python\wt74vendor\3.14-32' })
+      $s = @((RegState)); $k = @($s | Where-Object { $_ -ceq 'KEY|32|HKEY_LOCAL_MACHINE\SOFTWARE\Python\wt74vendor\3.14-32' })
       Need ($k.Count -eq 1) "строк: $($k.Count)" } $false '' 'R74'
     WT 'P74-01 ДОКАЗАТЕЛЬСТВО: в 7.3 то же видно только через путь WOW6432Node; 7.4 этот путь запрещает и читает вид 32 (документация Microsoft: WOW6432Node зарезервирован)' {
       $m = Msg74 { [FiReg74]::Open('HKLM', 'SOFTWARE\WOW6432Node\Python', 64) }; Need ($m -like '*WOW6432Node*') $m } $false '' 'R74'
@@ -176,7 +178,7 @@ $vals = [ordered]@{
 }
 foreach ($n in $vals.Keys) { $c = [WtReg74]::SetRaw('HKCU', $TP, 64, $n, $vals[$n][0], [byte[]]$vals[$n][1]); if ($c -ne 0) { S "R74 FAIL | REGTYPE-00 запись [$n]: код $c" } }
 try {
-  $tree = @(RegTreeStrict "HKCU:\$TP" 64)
+  $tree = @((RegTreeStrict "HKCU:\$TP" 64))
   WT 'REGTYPE-01 снимок без потерь: для каждого значения тип, длина и байты в строке VAL совпадают с записанным (включая 1 МБ, 0 байт, нечётную длину, неизвестный тип, имя с | % и переводом строки)' {
     $bad = @()
     foreach ($n in $vals.Keys) {
@@ -215,21 +217,26 @@ $kr = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RP)
 for ($i = 0; $i -lt 1500; $i++) { $c = $kr.CreateSubKey("k$i"); $c.SetValue('v', "x$i"); $c.Close() }
 function Writer74([string]$mode, [int]$ms) {
   # отдельный поток PowerShell: всё время меняет ветку, пока основной поток её читает
+  # $global:SYNC74.n = число уже сделанных изменений: читатель ждёт, пока писатель реально начал (запуск потока бывает дольше 1 с)
+  $global:SYNC74 = [hashtable]::Synchronized(@{ n = 0 })
   $ps = [PowerShell]::Create()
-  [void]$ps.AddScript({ param($sub, $mode, $ms)
+  [void]$ps.AddScript({ param($sub, $mode, $ms, $sync)
     $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($sub, $true); $sw = [Diagnostics.Stopwatch]::StartNew(); $n = 0
-    while ($sw.ElapsedMilliseconds -lt $ms) {
+    while ($sw.ElapsedMilliseconds -lt $ms) { $sync.n = $n
       if ($mode -eq 'value') { $k.SetValue('tick', $n) } elseif ($mode -eq 'k9') { $c = $k.OpenSubKey('k9', $true); if ($n % 2) { $c.SetValue('w', "$n") } else { $c.DeleteValue('w', $false) }; $c.Close() } elseif ($mode -eq 'deep') { $c = $k.OpenSubKey('k1499', $true); $c.SetValue('tick', $n); $c.Close() } else { $c = $k.CreateSubKey("tmp$($n % 3)"); $c.Close(); $k.DeleteSubKey("tmp$($n % 3)", $false) }
       $n++
     }
-    $k.Close(); $n }).AddArgument($RP).AddArgument($mode).AddArgument($ms)
+    $k.Close(); $n }).AddArgument($RP).AddArgument($mode).AddArgument($ms).AddArgument($global:SYNC74)
   return @($ps, $ps.BeginInvoke())
 }
 function Race74([string]$mode, [scriptblock]$read) {
-  $w = Writer74 $mode 8000; Start-Sleep -Milliseconds 200
-  $msgs = @(); try { for ($t = 0; $t -lt 20 -and $msgs.Count -eq 0; $t++) { $m = Msg74 $read; if ($m) { $msgs += $m } } }
+  $w = Writer74 $mode 8000; $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ($global:SYNC74.n -lt 100 -and -not $w[1].IsCompleted -and $sw.ElapsedMilliseconds -lt 30000) { Start-Sleep -Milliseconds 20 }
+  $n0 = $global:SYNC74.n; $t = 0
+  # читаем, пока писатель работает (или до первого СТОП); каждая попытка идёт при живой записи
+  $msgs = @(); try { while ($msgs.Count -eq 0 -and -not $w[1].IsCompleted) { $t++; $m = Msg74 $read; if ($m) { $msgs += $m } } }
   finally { $n = $w[0].EndInvoke($w[1]); $w[0].Dispose() }
-  S "    запись: $mode, изменений $n; остановок $($msgs.Count): $(@($msgs | Select-Object -First 1) -join '')"
+  S "    запись: $mode, изменений $n (до первого чтения $n0); чтений $t; остановок $($msgs.Count): $(@($msgs | Select-Object -First 1) -join '')"
   if ($msgs.Count) { throw $msgs[0] }
 }
 try {
@@ -237,7 +244,7 @@ try {
   WT 'REGRACE-02 значение глубокого подключа меняется во время обхода -> СТОП «изменился во время чтения»' { Race74 'deep' { RegTreeStrict "HKCU:\$RP" 64 } } $true 'во время чтения' 'R74'
   WT 'REGRACE-03 подключи добавляются/удаляются, пока RegSubKeysStrict перечисляет -> СТОП (изменился/исчез во время чтения)' { Race74 'keys' { RegSubKeysStrict "HKCU:\$RP" @('v') 64 } } $true 'во время чтения' 'R74'
   WT 'REGRACE-04 контроль: та же ветка без записи -> RegTreeStrict и RegSubKeysStrict OK, строк 1+1500*2' {
-    $t = @(RegTreeStrict "HKCU:\$RP" 64); $s = @(RegSubKeysStrict "HKCU:\$RP" @('v') 64); S "    строк $($t.Count), подключей $($s.Count)"
+    $t = @((RegTreeStrict "HKCU:\$RP" 64)); $s = @((RegSubKeysStrict "HKCU:\$RP" @('v') 64)); S "    строк $($t.Count), подключей $($s.Count)"
     Need ($t.Count -ge 3001 -and $s.Count -eq 1500) 'не всё прочитано' } $false '' 'R74'
   # Детерминированные варианты гонки: удаление ровно между перечислением и открытием/чтением (без потока-писателя)
   WT 'REGRACE-05 подключ удалён между RegEnumKeyEx и RegOpenKeyEx -> OpenChild СТОП «исчез во время чтения» (не «ключа нет»)' {
@@ -254,14 +261,15 @@ try {
       Need ($null -eq $r -and $t2 -ne $t1 -and $b -eq 0) 'не обнаружено' } finally { [FiReg74]::Close($h, 'REGRACE-06') } } $false '' 'R74'
   WT 'REGRACE-07 то же удаление значения внутри RegValuesStrict (все значения) и RegTreeStrict на этом ключе -> СТОП, когда ключ меняется между двумя чтениями' {
     $k9 = $kr.OpenSubKey('k9', $true); $k9.SetValue('w', 'x'); $k9.Close()
-    $w = Writer74 'k9' 4000; Start-Sleep -Milliseconds 100
-    $m = @(); try { for ($i = 0; $i -lt 400 -and $m.Count -eq 0; $i++) { $x = Msg74 { $null = RegValuesStrict "HKCU:\$RP\k9" @() 64 }; if ($x) { $m += $x } } } finally { $null = $w[0].EndInvoke($w[1]); $w[0].Dispose() }
+    $w = Writer74 'k9' 4000; $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($global:SYNC74.n -lt 100 -and -not $w[1].IsCompleted -and $sw.ElapsedMilliseconds -lt 30000) { Start-Sleep -Milliseconds 20 }
+    $m = @(); try { for ($i = 0; -not $w[1].IsCompleted -and $m.Count -eq 0; $i++) { $x = Msg74 { $null = RegValuesStrict "HKCU:\$RP\k9" @() 64 }; if ($x) { $m += $x } } } finally { $null = $w[0].EndInvoke($w[1]); $w[0].Dispose() }
     S "    остановок $($m.Count): $(@($m | Select-Object -First 1) -join '')"; if ($m.Count) { throw $m[0] } } $true 'во время чтения' 'R74'
 } finally { $kr.Close(); DelTree74 'HKCU' 64 $RP }
 
 # ======== SNAPSHOT: RegState/Compare-Lines/ProductList ========
 WT 'SNAPSHOT-01 RegState: каждая строка в формате 7.4 (ENV|…, KEY|вид|…, VAL|вид|…|тип|длина|base64, MISSING|вид|…), два снимка подряд совпадают' {
-  $a = @(RegState); $b = @(RegState)
+  $a = @((RegState)); $b = @((RegState))
   $bad = @($a | Where-Object { $_ -notmatch '^(ENV\|(User|Machine)\|[^|]+\|(ABSENT|\d+\|\d+\|[A-Za-z0-9+/=]*)|KEY\|(64|32)\|[^|]+|MISSING\|(64|32)\|[^|]+|VAL\|(64|32)\|[^|]+\|[^|]*\|\d+\|\d+\|[A-Za-z0-9+/=]*)$' })
   $d = @(Compare-Object $a $b -CaseSensitive)
   S "    строк $($a.Count), неформатных $($bad.Count), различий между снимками $($d.Count); виды: 64=$(@($a | Where-Object { $_ -like '*|64|*' }).Count) 32=$(@($a | Where-Object { $_ -like '*|32|*' }).Count)"
@@ -269,24 +277,24 @@ WT 'SNAPSHOT-01 RegState: каждая строка в формате 7.4 (ENV|�
 $EV = 'PYTHONSTARTUP'
 $evb = [Environment]::GetEnvironmentVariable($EV, 'User')
 try {
-  [Environment]::SetEnvironmentVariable($EV, 'C:\wt74\start.py', 'User'); $s1 = @(RegState)
-  [Environment]::SetEnvironmentVariable($EV, 'C:\WT74\START.PY', 'User'); $s2 = @(RegState)
+  [Environment]::SetEnvironmentVariable($EV, 'C:\wt74\start.py', 'User'); $s1 = @((RegState))
+  [Environment]::SetEnvironmentVariable($EV, 'C:\WT74\START.PY', 'User'); $s2 = @((RegState))
   WT 'SNAPSHOT-02 изменение только регистра букв переменной (PYTHONSTARTUP пользователя) -> Compare-Lines 7.4 СТОП' { Compare-Lines $s1 $s2 $null $null 'тест SNAPSHOT-02' } $true 'изменилось' 'R74'
   WT 'P74-03 ДОКАЗАТЕЛЬСТВО: Compare-Lines 7.3 (-notcontains без учёта регистра) того же изменения не видит' {
     $t1 = @("ENV User $EV = C:\wt74\start.py"); $t2 = @("ENV User $EV = C:\WT74\START.PY"); Compare-Lines_r73 $t1 $t2 $null $null 'P74-03' } $false '' 'R74'
-  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true); $k.SetValue($EV, 'C:\WT74\START.PY', 'ExpandString'); $k.Close(); $s3 = @(RegState)
+  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true); $k.SetValue($EV, 'C:\WT74\START.PY', 'ExpandString'); $k.Close(); $s3 = @((RegState))
   WT 'SNAPSHOT-03 тот же текст, но тип REG_SZ -> REG_EXPAND_SZ -> Compare-Lines 7.4 СТОП (в 7.3 строка «ENV User X = текст» не менялась)' { Compare-Lines $s2 $s3 $null $null 'тест SNAPSHOT-03' } $true 'изменилось' 'R74'
 } finally { [Environment]::SetEnvironmentVariable($EV, $evb, 'User') }
 $null = [WtReg74]::SetRaw('HKCU', 'Software\Python\wt74ml', 64, 'v', 1, (Str74 "line1`r`nline2`0"))
 try {
   WT 'SNAPSHOT-04 значение с переводом строки в ветке Python: снимок 7.4 = одна строка, переживает Set-Content/Get-Content без изменений' {
-    $a = @(RegState); $f = Join-Path $env:TEMP 'wt74snap.txt'; $a | Set-Content -Encoding UTF8 $f; $b = @(Get-Content -Encoding UTF8 $f)
+    $a = @((RegState)); $f = Join-Path $env:TEMP 'wt74snap.txt'; $a | Set-Content -Encoding UTF8 $f; $b = @(Get-Content -Encoding UTF8 $f)
     $d = @(Compare-Object $a $b -CaseSensitive); S "    строк $($a.Count)/$($b.Count), различий $($d.Count)"; Need ($a.Count -eq $b.Count -and $d.Count -eq 0) 'снимок исказился' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Python\wt74ml' }
 $null = [WtReg74]::SetRaw('HKCU', 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj', 64, 'DisplayName', 1, (Str74 "Evil`r`nUNINSTALL|64|Python 3.14.11 (64-bit)|3.14.11`0"))
 try {
   WT 'SNAPSHOT-05 имя программы с переводом строки не может подделать разрешённую строку ProductList (экранирование %000D%000A)' {
-    $p = @(ProductList); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PROD_ADD_OK })
+    $p = @((ProductList)); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PROD_ADD_OK })
     S "    $($x -join ' || ') | строк под PROD_ADD_OK: $($y.Count)"; Need ($x.Count -ge 1 -and $x[0] -like '*%000D%000A*' -and $y.Count -eq 0) 'инъекция' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj' }
 
@@ -378,22 +386,22 @@ if ($ADM) {
 }
 $H = "Current WinHTTP advanced proxy settings:`n`n"
 $AP = [ordered]@{
-  'ADVPROXY-01 нормальный ответ (WPAD)' = @($false, $H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', '')
-  'ADVPROXY-02 ручной прокси машины' = @($false, $H + '{ "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false }', '')
-  'ADVPROXY-03 заголовок на другом языке' = @($false, "Текущие параметры прокси:`n" + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": true, "AutoconfigUrl": "http://x/p.pac", "AutoDetect": false, "PerUserProxySettings": true }', '')
+  'ADVPROXY-01 нормальный ответ (WPAD)' = @($false, ($H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), '')
+  'ADVPROXY-02 ручной прокси машины' = @($false, ($H + '{ "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false }'), '')
+  'ADVPROXY-03 заголовок на другом языке' = @($false, ("Текущие параметры прокси:`n" + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": true, "AutoconfigUrl": "http://x/p.pac", "AutoDetect": false, "PerUserProxySettings": true }'), '')
   'ADVPROXY-04 пустой вывод' = @($true, '', 'пустой вывод')
   'ADVPROXY-05 нет JSON' = @($true, 'Error: something', 'нет JSON')
-  'ADVPROXY-06 два объекта' = @($true, $H + '{ "ProxyIsEnabled": false } { "AutoDetect": true }', 'второй объект')
-  'ADVPROXY-07 вложенный объект' = @($true, $H + '{ "ProxyIsEnabled": false, "X": { "a": 1 }, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'вложенный')
-  'ADVPROXY-08 нет обязательного поля' = @($true, $H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true }', 'нет обязательного поля PerUserProxySettings')
-  'ADVPROXY-09 строка вместо true/false' = @($true, $H + '{ "ProxyIsEnabled": "false", "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'не true/false')
-  'ADVPROXY-10 число вместо true/false' = @($true, $H + '{ "ProxyIsEnabled": 0, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'не true/false')
-  'ADVPROXY-11 незнакомое поле' = @($true, $H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true, "ProxyScript": "x" }', 'незнакомое поле')
-  'ADVPROXY-12 поле дважды' = @($true, $H + '{ "ProxyIsEnabled": false, "ProxyIsEnabled": true, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'дважды')
-  'ADVPROXY-13 другой регистр имени поля' = @($true, $H + '{ "proxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'незнакомое поле')
-  'ADVPROXY-14 адрес прокси при выключенном прокси' = @($true, $H + '{ "ProxyIsEnabled": false, "Proxy": "1.2.3.4:8080", "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'при ProxyIsEnabled=false')
-  'ADVPROXY-15 испорченный JSON' = @($true, $H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": tru, "PerUserProxySettings": true }', 'не разбирается')
-  'ADVPROXY-16 адрес прокси числом' = @($true, $H + '{ "ProxyIsEnabled": true, "Proxy": 8080, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }', 'не строка')
+  'ADVPROXY-06 два объекта' = @($true, ($H + '{ "ProxyIsEnabled": false } { "AutoDetect": true }'), 'второй объект')
+  'ADVPROXY-07 вложенный объект' = @($true, ($H + '{ "ProxyIsEnabled": false, "X": { "a": 1 }, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'вложенный')
+  'ADVPROXY-08 нет обязательного поля' = @($true, ($H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true }'), 'нет обязательного поля PerUserProxySettings')
+  'ADVPROXY-09 строка вместо true/false' = @($true, ($H + '{ "ProxyIsEnabled": "false", "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'не true/false')
+  'ADVPROXY-10 число вместо true/false' = @($true, ($H + '{ "ProxyIsEnabled": 0, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'не true/false')
+  'ADVPROXY-11 незнакомое поле' = @($true, ($H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true, "ProxyScript": "x" }'), 'незнакомое поле')
+  'ADVPROXY-12 поле дважды' = @($true, ($H + '{ "ProxyIsEnabled": false, "ProxyIsEnabled": true, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'дважды')
+  'ADVPROXY-13 другой регистр имени поля' = @($true, ($H + '{ "proxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'незнакомое поле')
+  'ADVPROXY-14 адрес прокси при выключенном прокси (так отвечает настоящая Windows: адрес остаётся после выключения; не используется, только в лог)' = @($false, ($H + '{ "ProxyIsEnabled": false, "Proxy": "1.2.3.4:8080", "AutoConfigIsEnabled": false, "AutoconfigUrl": "http://127.0.0.1:9/wpad.dat", "AutoDetect": true, "PerUserProxySettings": true }'), '')
+  'ADVPROXY-15 испорченный JSON' = @($true, ($H + '{ "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": tru, "PerUserProxySettings": true }'), 'не разбирается')
+  'ADVPROXY-16 адрес прокси числом' = @($true, ($H + '{ "ProxyIsEnabled": true, "Proxy": 8080, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }'), 'не строка')
 }
 foreach ($k in $AP.Keys) { $c = $AP[$k]; WT "$k -> $(if ($c[0]) { 'СТОП' } else { 'разобран' })" { $null = Parse-AdvProxy $c[1] } $c[0] $c[2] 'R74' }
 WT 'ADVPROXY-17 настоящий netsh этого компьютера: вывод разбирается строго (4 обязательных поля true/false)' {
@@ -413,25 +421,26 @@ WT 'CERT-04 node.exe с чужим списком корней (только Dig
 WT 'CERT-05 netsh.exe с ожидаемым типом Authenticode (а подпись каталожная) -> СТОП «тип подписи»' { $null = Assert-Signed $NETSHEXE '^CN=Microsoft Windows,' 'netsh.exe (CERT-05)' $ROOTS_WINDOWS 'Authenticode' } $true 'тип подписи Catalog' 'R74'
 WT 'CERT-06 пустой список корней -> СТОП' { $null = Assert-Signed $NODEEXE '^CN=OpenJS' 'node.exe (CERT-06)' @() } $true 'не задан список' 'R74'
 WT 'CERT-07 CertState: два снимка подряд совпадают; строки CERT|…|SHA-1|SHA-256|субъект или CERTSTORE|…|MISSING' {
-  $a = @(CertState); $b = @(CertState); $d = @(Compare-Object $a $b -CaseSensitive)
+  $a = @((CertState)); $b = @((CertState)); $d = @(Compare-Object $a $b -CaseSensitive)
   $bad = @($a | Where-Object { $_ -notmatch '^(CERT\|(CurrentUser|LocalMachine)\|\w+\|[0-9A-F]{40}\|[0-9a-f]{64}\|[^|]*|CERTSTORE\|(CurrentUser|LocalMachine)\|\w+\|MISSING)$' })
   D74 "сертификаты: строк $($a.Count); по хранилищам: $(@($a | ForEach-Object { ($_ -split '\|')[1..2] -join '\' } | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ', ')"
   Need ($d.Count -eq 0 -and $bad.Count -eq 0 -and $a.Count -gt 10) "различий $($d.Count), неформатных $($bad.Count)" } $false '' 'R74'
 $cert = New-SelfSignedCertificate -Subject 'CN=wt74 test CA' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyUsage CertSign -NotAfter (Get-Date).AddDays(1)
-$c0 = @(CertState)
+$c0 = @((CertState))
 $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('CA', 'CurrentUser'); $st.Open('ReadWrite'); $st.Add($cert); $st.Close()
 try {
-  WT 'CERT-08 сертификат добавлен в CurrentUser\CA -> Compare-Lines хранилищ СТОП (так же, как в шагах 4 и 7)' { Compare-Lines $c0 @(CertState) $null $null 'хранилища сертификатов' } $true 'хранилища сертификатов изменилось' 'R74'
+  WT 'CERT-08 сертификат добавлен в CurrentUser\CA -> Compare-Lines хранилищ СТОП (так же, как в шагах 4 и 7)' { Compare-Lines $c0 @((CertState)) $null $null 'хранилища сертификатов' } $true 'хранилища сертификатов изменилось' 'R74'
 } finally { $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('CA', 'CurrentUser'); $st.Open('ReadWrite'); $st.Remove($cert); $st.Close() }
-WT 'CERT-09 после удаления сертификата -> хранилища как до теста (OK)' { Compare-Lines $c0 @(CertState) $null $null 'хранилища сертификатов' } $false '' 'R74'
+WT 'CERT-09 после удаления сертификата -> хранилища как до теста (OK)' { Compare-Lines $c0 @((CertState)) $null $null 'хранилища сертификатов' } $false '' 'R74'
 if ($ADM) {
   $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('Root', 'LocalMachine'); $st.Open('ReadWrite'); $st.Add($cert); $st.Close()
-  try { WT 'CERT-10 (администратор) сертификат добавлен в LocalMachine\Root -> СТОП' { Compare-Lines $c0 @(CertState) $null $null 'хранилища сертификатов' } $true 'хранилища сертификатов изменилось' 'R74' }
+  try { WT 'CERT-10 (администратор) сертификат добавлен в LocalMachine\Root -> СТОП' { Compare-Lines $c0 @((CertState)) $null $null 'хранилища сертификатов' } $true 'хранилища сертификатов изменилось' 'R74' }
   finally { $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('Root', 'LocalMachine'); $st.Open('ReadWrite'); $st.Remove($cert); $st.Close() }
 }
 Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
 WT 'CERT-11 основной прогон: сравнение хранилищ сертификатов в шагах 4 и 7 выполнено и изменений не было' {
-  $t = Get-Content -Raw -Encoding UTF8 -LiteralPath $global:MAIN_LOG; $n = ([regex]::Matches($t, 'сертификаты: \d+ строк в снимке')).Count
+  # Только основной прогон: до первой строки «ШАГ 7: OK». Повторные прогоны тестов отказов дописывают тот же журнал позже.
+  $t = Get-Content -Raw -Encoding UTF8 -LiteralPath $global:MAIN_LOG; $e = $t.IndexOf('ШАГ 7: OK'); Need ($e -ge 0) 'нет ШАГ 7: OK'; $t = $t.Substring(0, $e + 9); $n = ([regex]::Matches($t, 'сертификаты: \d+ строк в снимке')).Count
   Need ($n -eq 1 -and $t -like '*ШАГ 7: OK*' -and $t -notlike '*хранилища сертификатов изменилось*') "снимков $n" } $false '' 'R74'
 
 $n = @(Select-String -Path "$R\summary.txt" -Pattern '^R74 PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^R74 FAIL').Count

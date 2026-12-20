@@ -88,12 +88,16 @@ try {
 # Ошибка при чтении значения через строгие функции: REG_DWORD неправильной длины
 $c73 = [WtReg73]::SetRaw("$T73\a", 'bad_dword', 4, [byte[]](1, 2, 3)); S "  записан REG_DWORD длиной 3 байта: код $c73"
 WT 'R14 ошибка чтения значения: REG_DWORD длиной 3 байта -> RegValuesStrict СТОП (а не число из мусора)' { $null = RegValuesStrict "HKCU:\$T73\a" @('bad_dword') 64 } $true 'REG_DWORD длиной 3' 'R73'
-WT 'R15 то же значение при обходе ветки (RegTreeStrict) и в списке подключей (RegSubKeysStrict) -> СТОП' {
-  $a = Msg73 { RegTreeStrict "HKCU:\$T73\a" 64 }; $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') 64 }
+# rev7.4 (изменено намеренно, блокер 4 «снимки без потерь»): RegTreeStrict больше не разбирает значения, а пишет
+# тип, длину и сами байты (VAL|вид|путь|имя|тип|длина|base64), поэтому на REG_DWORD длиной 3 она не останавливается,
+# а записывает его точно. Разбор по имени (RegSubKeysStrict/RegValuesStrict) по-прежнему = СТОП.
+WT 'R15 то же значение: RegTreeStrict (7.4) записывает его без потерь VAL|64|…|bad_dword|4|3|AQID, RegSubKeysStrict (разбор по имени) -> СТОП' {
+  $t = @((RegTreeStrict "HKCU:\$T73\a" 64)); $l = @($t | Where-Object { $_ -clike 'VAL|64|*|bad_dword|*' })
   New-Item -Force "HKCU:\$T73\x_dw" | Out-Null; $null = [WtReg73]::SetRaw("$T73\x_dw", 'bad_dword', 4, [byte[]](1, 2, 3))
   $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') 64 }; Remove-Item -Recurse -Force "HKCU:\$T73\x_dw"
-  S "    RegTreeStrict: $a | RegSubKeysStrict: $b"
-  Need ($a -like '*REG_DWORD длиной 3*' -and $b -like '*REG_DWORD длиной 3*') 'нет СТОП'; throw "СТОП: $a" } $true 'REG_DWORD' 'R73'
+  S "    RegTreeStrict: $($l -join ' ; ') | RegSubKeysStrict: $b"
+  Need ($l.Count -eq 1 -and $l[0] -clike '*|bad_dword|4|3|AQID') "RegTreeStrict: $($l -join ' ; ')"
+  Need ($b -like '*REG_DWORD длиной 3*') 'RegSubKeysStrict: нет СТОП'; throw "СТОП: $b" } $true 'REG_DWORD' 'R73'
 Remove-ItemProperty -LiteralPath "HKCU:\$T73\a" -Name bad_dword
 # Все типы значений читаются так же, как .NET в 7.2 (GetValue с DoNotExpandEnvironmentNames)
 $k73 = $HKCU73.CreateSubKey("$T73\types")

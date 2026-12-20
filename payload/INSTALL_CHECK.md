@@ -9,8 +9,8 @@
 1. **Node 24.24.0 вместо 24.18.1** (npm 11.21.3 вместо 11.16.0). После 24.18.1 вышли три выпуска безопасности ветки 24 (24.22.1, 24.22.3, 24.24.0) с исправлениями TLS и HTTP/2 уровня High. Node 26.15.1 не выбран: `package.json` требует `engines` `>=24.18 <25`, переход на 26 означал бы правку `package.json` и `package-lock.json`. `package-lock.json` не менялся: `npm ci` с npm 11.16.0 и 11.21.3 дал одинаковое дерево (56 пакетов), lock-файл байт в байт тот же. Хеши `node.exe`, архивов zip и MSI, отпечаток файлов npm пересчитаны и сверены с `SHASUMS256.txt`, подписанным ключом выпускающего (gpgv, ключи из `nodejs/release-keys`). `npm.cmd`, `npm.ps1` и `npm` те же байты, что в 24.18.1.
 2. **Реестр читается с явным представлением: 64-бит (`KEY_WOW64_64KEY`) или 32-бит (`KEY_WOW64_32KEY`), тот же флаг для каждого подключа.** Путей с `WOW6432Node` больше нет (Microsoft: ключ зарезервирован, представление задаётся флагом). Каждая строка снимка несёт представление. Источники, которые Windows разделяет (`HKLM\SOFTWARE`, `HKCU\Software\Classes\CLSID` и др.), читаются в обоих представлениях; `RegCloseKey` тоже проверяется.
 3. **Один формат журнала: `D:\crypto_platform\install_log_<дата_время>.txt`**, и при ранней остановке тоже (в 7.3 был отдельный `install_log_<…>_STOP.txt`). В шаге 0 папка создаётся через .NET до первой записи и до `Set-Location` (в 7.3 `Set-Location` стоял раньше, и причина ранней остановки терялась). Во всех восьми блоках одинаковый `trap`; если журнал не записывается, на экран выводятся причина СТОП, путь журнала и причина ошибки записи.
-4. **Снимки реестра без потерь:** строка `VAL|представление|ключ|имя|тип|длина|base64 байтов`, имена с `|`, `%`, переводами строки экранируются. Строка нечётной длины, `NUL` внутри строки, DWORD/QWORD неверной длины = СТОП (7.3 молча отбрасывала нечётный байт). Сравнение «до/после» учитывает регистр (7.3 сравнивала без учёта регистра). Ключ, изменившийся во время обхода (время последней записи, число подключей и значений до и после, второй проход по всей ветке), = СТОП.
-5. **WinHTTP:** у `WinHttpGetIEProxyConfigForCurrentUser` код `ERROR_FILE_NOT_FOUND` = «настроек нет» (по документации Microsoft), остальные ошибки = СТОП. Тип доступа WinHTTP по умолчанию: только `NO_PROXY` без адреса = норма, `NAMED_PROXY` или неизвестный тип = СТОП. `GlobalFree` вызывается для каждой строки на всех путях, его результат проверяется. Вывод `netsh winhttp show advproxy` разбирается строго: ровно один JSON-объект, четыре обязательных поля `true/false`, неизвестное, повторённое или другое по регистру поле = СТОП.
+4. **Снимки реестра без потерь:** строка `VAL|представление|ключ|имя|тип|длина|base64 байтов`, имена с `|`, `%`, переводами строки экранируются. Снимок значения не разбирает, а хранит тип и байты как есть, поэтому в снимок любое значение попадает точно. Там, где значение читается по имени и разбирается (`RegValuesStrict`, `RegSubKeysStrict`), строка нечётной длины, `NUL` внутри строки, DWORD/QWORD неверной длины = СТОП (7.3 молча отбрасывала нечётный байт). Изменённые строки снимка (`VAL|`, `ENV|`) пишутся в лог и в читаемом виде. Сравнение «до/после» учитывает регистр (7.3 сравнивала без учёта регистра). Ключ, изменившийся во время обхода (время последней записи, число подключей и значений до и после, второй проход по всей ветке), = СТОП.
+5. **WinHTTP:** у `WinHttpGetIEProxyConfigForCurrentUser` код `ERROR_FILE_NOT_FOUND` = «настроек нет» (по документации Microsoft), остальные ошибки = СТОП. Тип доступа WinHTTP по умолчанию: только `NO_PROXY` без адреса = норма, `NAMED_PROXY` или неизвестный тип = СТОП. `GlobalFree` вызывается для каждой строки на всех путях, его результат проверяется. Вывод `netsh winhttp show advproxy` разбирается строго: ровно один JSON-объект, четыре обязательных поля `true/false`, неизвестное, повторённое или другое по регистру поле = СТОП. Адрес прокси или PAC при выключенном флаге не СТОП, а строка в логе «сохранён, выключен»: так отвечает настоящая Windows (Server 2025: адрес PAC остаётся после выключения), WinHTTP такой адрес не использует.
 6. **Сертификаты:** снимок хранилищ `Root`, `AuthRoot`, `CA`, `TrustedPublisher`, `TrustedPeople`, `Disallowed` пользователя и машины в шаге 3, сравнение в шагах 4 и 7 (любое изменение = СТОП). `Assert-Signed` строит цепочку подписи и требует, чтобы корень был из разрешённого списка (OpenJS и PSF: Microsoft Identity Verification Root CA 2020, для PSF ещё DigiCert Trusted Root G4; `netsh.exe`: Microsoft Root Certificate Authority 2010), и проверяет цепочку метки времени. Хеш `netsh.exe` не закрепляется (меняется с обновлениями Windows).
 7. **`Find-Python314`** читает PEP 514, «Программы и компоненты» и продукты Windows Installer в обоих представлениях; найденное помечается «(64-бит)» или «(32-бит)».
 
@@ -257,12 +257,12 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # ($null = никаких). Всё остальное = СТОП.
     # rev7.4: сравнение С УЧЁТОМ регистра (-cnotcontains). В 7.3 было -notcontains: base64 и значения, которые
     # отличаются только регистром букв (например, Path), считались одинаковыми, и такое изменение не замечалось.
-    # Строки реестра в лог пишутся и в читаемом виде ([FiReg74]::Preview).
+    # Строки реестра и переменных окружения (VAL|, ENV|) в лог пишутся и в читаемом виде ([FiReg74]::Preview).
     $before = @($before); $after = @($after)
     $removed = @($before | Where-Object { $after -cnotcontains $_ })
     $added = @($after | Where-Object { $before -cnotcontains $_ })
-    foreach ($l in $removed) { "  удалено: $l" | Log; if ("$l".StartsWith('VAL|')) { "    = $([FiReg74]::Preview($l))" | Log } }
-    foreach ($l in $added) { "  добавлено: $l" | Log; if ("$l".StartsWith('VAL|')) { "    = $([FiReg74]::Preview($l))" | Log } }
+    foreach ($l in $removed) { "  удалено: $l" | Log; if ("$l" -cmatch '^(VAL|ENV)\|') { "    = $([FiReg74]::Preview($l))" | Log } }
+    foreach ($l in $added) { "  добавлено: $l" | Log; if ("$l" -cmatch '^(VAL|ENV)\|') { "    = $([FiReg74]::Preview($l))" | Log } }
     $badA = @($added | Where-Object { -not $allowAdded -or $_ -notmatch $allowAdded })
     $badR = @($removed | Where-Object { -not $allowRemoved -or $_ -notmatch $allowRemoved })
     Need ($badA.Count -eq 0 -and $badR.Count -eq 0) "$what изменилось (см. строки выше)"
@@ -333,9 +333,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
       $r[$n] = $v
     }
     foreach ($n in 'ProxyIsEnabled', 'AutoConfigIsEnabled', 'AutoDetect', 'PerUserProxySettings') { if (-not $r.ContainsKey($n)) { throw "СТОП: advproxy: нет обязательного поля $n" } }
-    # Противоречия = СТОП: адрес прокси/PAC при выключенном флаге (так netsh не отвечает; значит, ответ не понят)
-    if (-not $r['ProxyIsEnabled'] -and "$($r['Proxy'])" -ne '') { throw "СТОП: advproxy: прокси $($r['Proxy']) при ProxyIsEnabled=false" }
-    if (-not $r['AutoConfigIsEnabled'] -and "$($r['AutoconfigUrl'])" -ne '') { throw "СТОП: advproxy: PAC $($r['AutoconfigUrl']) при AutoConfigIsEnabled=false" }
+    # Адрес прокси/PAC при выключенном флаге: так netsh отвечает на настоящей Windows (проверено на Server 2025:
+    # адрес PAC остаётся в блобе Connections после того, как его выключили). WinHTTP его не использует, поэтому
+    # это не СТОП, но адрес сохраняется в результате и попадает в лог шага («сохранён, выключен»).
     return $r
   }
   function global:Assert-NetEnv {
@@ -417,6 +417,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
       if ($aj['ProxyIsEnabled']) { $px.Add("advproxy (${sc}): включён прокси $($aj['Proxy'])") }
       if ($aj['AutoConfigIsEnabled']) { $px.Add("advproxy (${sc}): включён PAC $($aj['AutoconfigUrl'])") }
       if ($aj['AutoDetect']) { $wpad.Add('advproxy: автообнаружение') }
+      if (-not $aj['ProxyIsEnabled'] -and "$($aj['Proxy'])" -ne '') { "  advproxy: адрес прокси $($aj['Proxy']) сохранён, выключен (ProxyIsEnabled=false, не используется)" | Log }
+      if (-not $aj['AutoConfigIsEnabled'] -and "$($aj['AutoconfigUrl'])" -ne '') { "  advproxy: адрес PAC $($aj['AutoconfigUrl']) сохранён, выключен (AutoConfigIsEnabled=false, не используется)" | Log }
     } catch { $px.Add("netsh winhttp show advproxy: проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     # Итог так, как его видит .NET (им пользуется Invoke-WebRequest шага 4): системный прокси с учётом PAC и
     # автообнаружения WPAD (оно включено в Windows по умолчанию, поэтому само по себе не СТОП) и прокси по
@@ -893,6 +895,11 @@ public static class FiReg74 {
   public static string Preview(string line) {
     try {
       string[] f = line.Split('|');
+      if (f.Length == 6 && f[0] == "ENV") {
+        // ENV|область|имя|тип|длина|base64 (переменная окружения из реестра)
+        object ev = Decode(new FiRegRaw(Int32.Parse(f[3]), Convert.FromBase64String(f[5])), f[2], "ENV " + f[1]);
+        return "переменная " + f[2] + " (" + f[1] + ", тип " + f[3] + ") = " + Convert.ToString(ev);
+      }
       if (f.Length != 7 || f[0] != "VAL") return line;
       FiRegRaw r = new FiRegRaw(Int32.Parse(f[4]), Convert.FromBase64String(f[6]));
       object v = Decode(r, Unesc(f[3]), Unesc(f[2]));

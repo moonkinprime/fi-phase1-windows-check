@@ -445,7 +445,7 @@
    "id": "ADVPROXY-14",
    "group": "ADVPROXY",
    "mode": "all",
-   "expect": "STOP"
+   "expect": "OK"
   },
   {
    "id": "ADVPROXY-15",

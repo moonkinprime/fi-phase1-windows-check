@@ -29,9 +29,10 @@ WT 'A0 в шаге 0 до проверки окна нет ни одной ко�
   $ast = [System.Management.Automation.Language.Parser]::ParseInput($guard + "  }`n}", [ref]$tk, [ref]$pe)
   $cmds = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.Extent.Text.Split("`n")[0] })
   $b0 = $b72[0]; $g = $b0.IndexOf('GetCommandLineArgs')
+  # rev7.4: имя времени лога берётся через .NET ([DateTime]::Now), Get-Date в шаге 0 больше нет: -1 = «нет вовсе», это не «раньше проверки»
   $first = @('Set-Location -LiteralPath', 'Get-Date -Format', 'LogW "ШАГ 0', 'function global:LogW', 'trap {') | ForEach-Object { $b0.IndexOf($_) }
   S "    команд до проверки: $($cmds.Count) ($($cmds -join ' | ')); позиция проверки $g, первые Set-Location/Get-Date/LogW/trap: $($first -join ', ')"
-  Need ($pe.Count -eq 0 -and $g -gt 0 -and @($cmds | Where-Object { $_ -notlike '& {*' }).Count -eq 0 -and @($first | Where-Object { $_ -lt $g }).Count -eq 0) 'порядок или команды до проверки' } $false '' 'R72'
+  Need ($pe.Count -eq 0 -and $g -gt 0 -and @($cmds | Where-Object { $_ -notlike '& {*' }).Count -eq 0 -and @($first | Where-Object { $_ -ge 0 -and $_ -lt $g }).Count -eq 0) 'порядок или команды до проверки' } $false '' 'R72'
 WT 'B1 пункт 3: в файле нет обратных косых у -like CommandNotFoundException* и в разборе аргументов (точное сравнение байтов текста)' {
   $raw = [IO.File]::ReadAllBytes("$PAYLOAD\INSTALL_CHECK.md"); $txt = (New-Object System.Text.UTF8Encoding $false).GetString($raw)
   $like = @([regex]::Matches(($b72 -join "`n"), [regex]::Escape("-like 'CommandNotFoundException*'"))).Count   # в коде (в тексте описания он тоже упомянут)
@@ -278,7 +279,7 @@ if ($ADM) {
   $LPOL = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
   $CPOL = 'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
   try { New-ItemProperty -LiteralPath $LIS -Name ProxyEnable -PropertyType DWord -Value 1 -Force | Out-Null; New-ItemProperty -LiteralPath $LIS -Name ProxyServer -Value '127.0.0.1:9' -Force | Out-Null
-    WT 'X9 ProxyEnable=1 в HKLM (машина, администратор) -> СТОП' { Assert-NetEnv } $true 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings ProxyEnable' 'R72'
+    WT 'X9 ProxyEnable=1 в HKLM (машина, администратор) -> СТОП' { Assert-NetEnv } $true 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable' 'R72'   # rev7.4: в сообщении указано представление реестра
   } finally { Remove-ItemProperty -LiteralPath $LIS -Name ProxyEnable, ProxyServer -ErrorAction SilentlyContinue }
   $lpolNew = -not (Test-Path $LPOL)
   try { if ($lpolNew) { New-Item -Force $LPOL | Out-Null }; New-ItemProperty -LiteralPath $LPOL -Name AutoConfigURL -Value 'http://127.0.0.1:9/p.pac' -Force | Out-Null
