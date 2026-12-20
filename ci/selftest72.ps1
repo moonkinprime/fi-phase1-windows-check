@@ -27,7 +27,7 @@ switch ($Case) {
     $global:MAIN_OK = $true; $global:blocks = @()
     $global:TESTFILES = @('rev71_tests.ps1')
     Invoke-Expression $loop
-    Assert-Required -SummaryPath "$R\summary.txt" -Mode admin -Req72 @() -Req73 @() -Min @{}
+    Assert-Required -SummaryPath "$R\summary.txt" -Mode admin -Req72 @() -Req73 @() -Req74 @() -Min @{}
     exit (Finish-Run -SummaryPath "$R\summary.txt" -MainOk $true)
   }
   'skip71' {
@@ -35,18 +35,18 @@ switch ($Case) {
     $global:MAIN_OK = $false
     $global:TESTFILES = @('rev71_tests.ps1')
     Invoke-Expression $loop
-    Assert-Required -SummaryPath "$R\summary.txt" -Mode admin -Req72 @() -Req73 @() -Min @{}
+    Assert-Required -SummaryPath "$R\summary.txt" -Mode admin -Req72 @() -Req73 @() -Req74 @() -Min @{}
     exit (Finish-Run -SummaryPath "$R\summary.txt" -MainOk $true)   # даже при «основной прогон OK» итог FAIL
   }
   'allpass' {
     # контроль: всё обязательное есть, FAIL нет -> код 0
     S 'R71 PASS | X1 контроль'; S 'R72 PASS | X2 контроль'
-    Assert-Required -SummaryPath "$R\summary.txt" -Mode selftest -Req71 @('X1') -Req72 @('X2') -Req73 @() -Min @{ R71 = 1 }
+    Assert-Required -SummaryPath "$R\summary.txt" -Mode selftest -Req71 @('X1') -Req72 @('X2') -Req73 @() -Req74 @() -Min @{ R71 = 1 }
     exit (Finish-Run -SummaryPath "$R\summary.txt" -MainOk $true)
   }
   'onefail' {
     S 'R71 PASS | X1 контроль'; S 'R72 FAIL | X2 один провал'
-    Assert-Required -SummaryPath "$R\summary.txt" -Mode selftest -Req71 @('X1') -Req72 @('X2') -Req73 @() -Min @{}
+    Assert-Required -SummaryPath "$R\summary.txt" -Mode selftest -Req71 @('X1') -Req72 @('X2') -Req73 @() -Req74 @() -Min @{}
     exit (Finish-Run -SummaryPath "$R\summary.txt" -MainOk $true)
   }
   's6' {

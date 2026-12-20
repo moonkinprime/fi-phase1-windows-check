@@ -30,18 +30,18 @@ $env:FI_NONADMIN_CAP_MIN = '150'
 $env:RUNNER_TEMP = 'D:\a\_temp'; $env:GITHUB_WORKSPACE = $ws; $env:CI = 'true'
 $env:GITHUB_PATH = 'D:\a\_temp\_runner_file_commands\add_path.txt'; New-Item -ItemType File -Force $env:GITHUB_PATH | Out-Null
 $global:EXTRA = @()
-# actions/setup-node: официальный zip Node 24.18.1 в C:\hostedtoolcache\windows\node\24.18.1\x64 (тот же путь, что у раннера)
+# actions/setup-node: официальный zip Node 24.24.0 в C:\hostedtoolcache\windows\node\24.24.0\x64 (тот же путь, что у раннера)
 try {
   $z = 'D:\a\_temp\node.zip'
-  Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/node-v24.18.1-win-x64.zip -OutFile $z
-  $sums = (Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/SHASUMS256.txt).Content
-  $want = ([regex]::Match($sums, '([0-9a-f]{64})\s+node-v24\.18\.1-win-x64\.zip')).Groups[1].Value
+  Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip -OutFile $z
+  $sums = (Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.24.0/SHASUMS256.txt).Content
+  $want = ([regex]::Match($sums, '([0-9a-f]{64})\s+node-v24\.24\.0-win-x64\.zip')).Groups[1].Value
   $got = (Get-FileHash -Algorithm SHA256 $z).Hash.ToLower()
-  if ($got -ne $want) { throw "node zip sha256 $got != $want" }
-  Expand-Archive $z 'C:\hostedtoolcache\windows\node\24.18.1' -Force
-  Rename-Item 'C:\hostedtoolcache\windows\node\24.18.1\node-v24.18.1-win-x64' 'x64'
-  $global:EXTRA += 'C:\hostedtoolcache\windows\node\24.18.1\x64'
-  Note "node: $(& C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe --version) zip sha256 $got"
+  if ($got -ne $want -or $got -ne '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc') { throw "node zip sha256 $got != $want / pinned 97cde0e6…" }
+  Expand-Archive $z 'C:\hostedtoolcache\windows\node\24.24.0' -Force
+  Rename-Item 'C:\hostedtoolcache\windows\node\24.24.0\node-v24.24.0-win-x64' 'x64'
+  $global:EXTRA += 'C:\hostedtoolcache\windows\node\24.24.0\x64'
+  Note "node: $(& C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe --version) zip sha256 $got"
 } catch { Note "setup-node FAILED: $($_.Exception.Message)" }
 function Step([string]$name, [string]$cmd) {
   # как шаг «shell: powershell» в GitHub Actions: новый процесс, PATH = добавленное через GITHUB_PATH + системный

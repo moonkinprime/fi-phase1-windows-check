@@ -76,10 +76,10 @@ if (Test-Path D:\crypto_platform\node_modules\react) {
   try {
     Rename-Item node_modules\react react_real
     cmd /c mklink /J node_modules\react D:\crypto_platform\node_modules\react_real | Out-Null
-    WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.18.1 } $true 'ссылка'
+    WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.24.0 } $true 'ссылка'
     cmd /c rmdir node_modules\react; Rename-Item node_modules\react_real react
-    WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.18.1 '--require=@next/swc-win32-x64-msvc' } $false
-    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 --node=24.18.1 } $true
+    WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.24.0 '--require=@next/swc-win32-x64-msvc' } $false
+    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 --node=24.24.0 } $true
     WT 'Windows-бинарники реально лежат на диске' {
       foreach ($p in '@next\swc-win32-x64-msvc', '@next\safe-image-optimization-win32-x64-msvc', '@tailwindcss\oxide-win32-x64-msvc', 'lightningcss-win32-x64-msvc', '@img\sharp-win32-x64') {
         $f = @(Get-ChildItem -Recurse -File "node_modules\$p" -Include *.node, *.dll, *.exe)

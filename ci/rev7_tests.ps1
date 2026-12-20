@@ -57,7 +57,7 @@ WT 'A8 после откатов шаг 0 снова OK' { RunWrap } $false '' '
 $EP = 'D:\wt\evilpfx'
 New-Item -ItemType Directory -Force "$EP\node_modules\npm\bin" | Out-Null
 $mark = "$EP\RAN.txt"
-[IO.File]::WriteAllText("$EP\node_modules\npm\bin\npm-cli.js", "require('fs').writeFileSync(String.raw``$mark``, process.argv.join(' '));console.log('11.16.0')`n")
+[IO.File]::WriteAllText("$EP\node_modules\npm\bin\npm-cli.js", "require('fs').writeFileSync(String.raw``$mark``, process.argv.join(' '));console.log('11.21.3')`n")
 Remove-Item $mark -ErrorAction SilentlyContinue
 $env:npm_config_prefix = $EP
 $o = @(& $NCMD --version 2>&1) -join ' '
@@ -65,7 +65,7 @@ $ran = Test-Path $mark
 WT 'B0 воспроизведение: npm.cmd при npm_config_prefix запускает ЧУЖОЙ npm-cli.js (редакция 6 запускала npm.cmd)' { S "    вывод: $o; чужой npm-cli.js отработал: $ran"; Need $ran 'не воспроизвелось' } $false '' 'R7'
 Remove-Item $mark -ErrorAction SilentlyContinue
 $o2 = @(& $NODEEXE $NPMCLI --version 2>&1) -join ' '
-WT 'B0b то же окружение, запуск как в редакции 7 (node.exe + npm-cli.js) -> чужой npm не запускается' { S "    вывод: $o2"; Need (-not (Test-Path $mark) -and $o2 -eq '11.16.0') "запустился чужой или версия '$o2'" } $false '' 'R7'
+WT 'B0b то же окружение, запуск как в редакции 7 (node.exe + npm-cli.js) -> чужой npm не запускается' { S "    вывод: $o2"; Need (-not (Test-Path $mark) -and $o2 -eq '11.21.3') "запустился чужой или версия '$o2'" } $false '' 'R7'
 Remove-Item Env:npm_config_prefix
 $saveEnv = $global:NPM_ENV_PFX
 $global:NPM_ENV_PFX = @($EP)
@@ -155,7 +155,7 @@ try {
   WT 'D13 npm-self после откатов -> OK' { Run $CHKPY -I -B $VL npm-self D:\wt\r7\npm "--expect=$NPMSELF" } $false '' 'R7'
 
   # npm-tree: обязательная зависимость, которой нет в lock; node_modules = junction
-  $nt = @('npm-tree', '.', '--os=win32', '--cpu=x64', '--node=24.18.1', '--require=@next/swc-win32-x64-msvc')
+  $nt = @('npm-tree', '.', '--os=win32', '--cpu=x64', '--node=24.24.0', '--require=@next/swc-win32-x64-msvc')
   $lb = Bytes D:\crypto_platform\package-lock.json
   try {
     $j = [IO.File]::ReadAllText('D:\crypto_platform\package-lock.json')
@@ -183,19 +183,19 @@ WT 'E1 во всех логах инструкции (основной прог�
 # ---- F. npm.cmd/npm.ps1 и файлы npm в официальном MSI (только админ-задание)
 if ($ADM) {
   try {
-    $msi = "$env:RUNNER_TEMP\node-v24.18.1-x64.msi"
-    Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/node-v24.18.1-x64.msi -OutFile $msi
+    $msi = "$env:RUNNER_TEMP\node-v24.24.0-x64.msi"
+    Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.24.0/node-v24.24.0-x64.msi -OutFile $msi
     $mh = (Get-FileHash $msi).Hash.ToLower()
-    WT 'F1 MSI: SHA-256 = af4a0651…b836 из подписанного SHASUMS256.txt' { Need ($mh -eq 'af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836') $mh } $false '' 'R7'
+    WT 'F1 MSI: SHA-256 = 50f26ad6…622c6 из подписанного SHASUMS256.txt' { Need ($mh -eq '50f26ad6f4edf20c2e85800d344addc9c8173b174c2920cb926d4514282622c6') $mh } $false '' 'R7'
     Remove-Item -Recurse -Force D:\wt\nodemsi -ErrorAction SilentlyContinue
     $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/a `"$msi`" /qn TARGETDIR=D:\wt\nodemsi /l*v D:\wt\nodemsi.log"
     S "    msiexec /a: код $($p.ExitCode)"
     $mn = @(Get-ChildItem D:\wt\nodemsi -Recurse -Filter node.exe | Select-Object -First 1)[0].DirectoryName
-    foreach ($w in @(@('npm.cmd', '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'), @('npm.ps1', 'e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe'), @('node.exe', 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582'))) {
+    foreach ($w in @(@('npm.cmd', '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'), @('npm.ps1', 'e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe'), @('node.exe', '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e'))) {
       $h = (Get-FileHash (Join-Path $mn $w[0])).Hash.ToLower()
       WT "F2 MSI: $($w[0]) = тот же SHA-256, что в zip ($h)" { Need ($h -eq $w[1]) $h } $false '' 'R7'
     }
-    WT 'F3 MSI: файлы npm = отпечаток 26d423cd… (npm-self)' { Run $CHKPY -I -B $VL npm-self (Join-Path $mn 'node_modules\npm') "--expect=$NPMSELF" } $false '' 'R7'
+    WT 'F3 MSI: файлы npm = отпечаток 1bf3a748… (npm-self)' { Run $CHKPY -I -B $VL npm-self (Join-Path $mn 'node_modules\npm') "--expect=$NPMSELF" } $false '' 'R7'
   } catch { S "R7 FAIL | F MSI | $_" }
 } else { S 'R7 SKIP F: MSI проверяется в админ-задании' }
 $n = @(Select-String -Path "$R\summary.txt" -Pattern '^R7 PASS').Count; $f = @(Select-String -Path "$R\summary.txt" -Pattern '^R7 FAIL').Count

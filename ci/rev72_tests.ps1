@@ -45,7 +45,7 @@ function Guard72([string[]]$a, [string]$pre = '') {
   [IO.File]::WriteAllText("$d\g.ps1", $pre + "`r`n" + $guard + "    'GUARD PASSED'`r`n  }`r`n}`r`n", $U8B)
   $a = @($a | ForEach-Object { $_.Replace('@G', "$d\g.ps1") })
   $o = Quiet72 { @(& "$PSHOME\powershell.exe" @a 2>&1 | ForEach-Object { "$_" }) }
-  $sf = @(Get-ChildItem $d -Filter 'install_log_*_STOP.txt')
+  $sf = @(Get-ChildItem $d -Filter 'install_log_*.txt')
   $st = if ($sf.Count) { [IO.File]::ReadAllText($sf[0].FullName).Trim() } else { '' }
   $passed = @($o | Where-Object { $_ -eq 'GUARD PASSED' }).Count -gt 0
   S "    powershell.exe $($a -join ' ') -> $(if ($passed) { 'проверка пройдена' } else { 'не пройдена' }) $st"
@@ -209,8 +209,8 @@ if ($ADM) {
 }
 WT 'F15 строгие функции: нет папки/ключа = $false/$null; есть = $true/список; неверный путь и файл вместо папки = СТОП' {
   Need ((PathStrict 'D:\wt\no_such_72') -eq $false -and (PathStrict 'D:\wt') -eq $true -and (DirStrict 'D:\wt\no_such_72') -eq $false) 'нет/есть'
-  Need ($null -eq (RegSubKeysStrict 'HKCU:\Software\no_such_wt72') -and $null -ne (RegSubKeysStrict 'HKCU:\Software')) 'реестр нет/есть'
-  Need ($null -eq (RegValuesStrict 'HKCU:\Software\no_such_wt72' @('x'))) 'значения нет'
+  Need ($null -eq (RegSubKeysStrict 'HKCU:\Software\no_such_wt72' @() 64) -and $null -ne (RegSubKeysStrict 'HKCU:\Software' @() 64)) 'реестр нет/есть'
+  Need ($null -eq (RegValuesStrict 'HKCU:\Software\no_such_wt72' @('x') 64)) 'значения нет'
   $e1 = ''; try { $null = PathStrict 'D:\wt\a<b>' } catch { $e1 = "$_" }
   Set-Content D:\wt\file72.txt 'x'; $e2 = ''; try { $null = DirStrict 'D:\wt\file72.txt' } catch { $e2 = "$_" }
   Remove-Item D:\wt\file72.txt

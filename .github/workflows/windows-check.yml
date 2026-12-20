@@ -2,7 +2,7 @@ name: windows-check
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, rev74]
     paths: ['payload/**', 'ci/**']
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.18.1'
+          node-version: '24.24.0'
       - name: Base like kaneki's PC (NOT part of the instruction)
         run: .\ci\prepare_base.ps1
       - name: Python 3.14 detection scenarios + VM-only cleanup
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.18.1'
+          node-version: '24.24.0'
       - name: Run everything as a standard (non-admin) local user
         run: .\ci\nonadmin_setup.ps1
       - name: Push results

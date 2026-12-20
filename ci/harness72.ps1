@@ -51,21 +51,25 @@ $global:REQ72_ADMIN = @('F14', 'X9', 'X10', 'X11', 'X12')   # запись в HK
 $global:REQ73_ALL = @('R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11','R12','R13','P1','R14','R15','R16','R17','R18','R19','R20','R21','R22','R23','R26',
   'L1','L2','L3','L4','L5','P2','P3','L6','W1','W2','W3','W4','W10','N1','N2','N3','N4','N5','N6','N7','N8','N9')
 $global:REQ73_ADMIN = @('R24', 'R25', 'L4b', 'W5', 'W6', 'W7', 'W8', 'W9')   # L4b: файл в корне D: (обычному пользователю нельзя)
-$global:MIN_TAG = @{ admin = @{ CI = 8; WT = 42; ISO = 19; FT = 18; R7 = 50; PY314 = 10 }; nonadmin = @{ CI = 8; WT = 42; ISO = 18; FT = 18; R7 = 44 } }
+# rev7.4: обязательные тесты R74 (ci/rev74_tests.ps1); только администратор: запись в HKLM, LocalMachine\Root, netsh winhttp set proxy
+$global:REQ74_ALL = @('NODE-01','NODE-02','NODE-03','NODE-04','NODE-05','NODE-06','REG64-01','REG32-01','REG32-02','REG64-02','REGACCESS-01','REGVIEW-01','PY314-33','REGTYPE-01','REGTYPE-02','REGTYPE-08','REGTYPE-09','P74-02','REGCLOSE-01','REGRACE-01','REGRACE-02','REGRACE-03','REGRACE-04','SNAPSHOT-01','SNAPSHOT-02','P74-03','SNAPSHOT-03','SNAPSHOT-04','SNAPSHOT-05','LOGCOLD-01','LOGSTOP-02','LOGSTOP-03','P74-04','LOGFAIL-01','LOGFAIL-02','LOGCONS-04','WINHTTP-01','WINHTTP-02','ADVPROXY-17','ADVPROXY-18','CERT-01','CERT-02','CERT-03','CERT-04','CERT-05','CERT-06','CERT-07','CERT-08','CERT-09','CERT-11','ADVPROXY-01','ADVPROXY-02','ADVPROXY-03','ADVPROXY-04','ADVPROXY-05','ADVPROXY-06','ADVPROXY-07','ADVPROXY-08','ADVPROXY-09','ADVPROXY-10','ADVPROXY-11','ADVPROXY-12','ADVPROXY-13','ADVPROXY-14','ADVPROXY-15','ADVPROXY-16','REGTYPE-03','REGTYPE-04','REGTYPE-05','REGTYPE-06','REGTYPE-07')
+$global:REQ74_ADMIN = @('REG64-03','REG32-03','REG32-04','PY314-32','REGSNAP-32','P74-01','WINHTTP-03','WINHTTP-04','CERT-10')
+$global:MIN_TAG = @{ admin = @{ CI = 8; WT = 42; ISO = 19; FT = 18; R7 = 50; PY314 = 10; R74 = 80 }; nonadmin = @{ CI = 8; WT = 42; ISO = 18; FT = 18; R7 = 44; R74 = 71 } }
 
 function global:Assert-Required {
   # $Req71/$Req72 = обязательные ID (по умолчанию по режиму); $Min = минимальное число тестов по тегам
-  param([string]$SummaryPath, [string]$Mode, [string[]]$Req71 = $null, [string[]]$Req72 = $null, [hashtable]$Min = $null, [string[]]$Req73 = $null)
+  param([string]$SummaryPath, [string]$Mode, [string[]]$Req71 = $null, [string[]]$Req72 = $null, [hashtable]$Min = $null, [string[]]$Req73 = $null, [string[]]$Req74 = $null)
   if ($null -eq $Req71) { $Req71 = @($REQ71_ALL) + $(if ($Mode -eq 'admin') { @($REQ71_ADMIN) } else { @() }) }
   if ($null -eq $Req72) { $Req72 = @($REQ72_ALL) + $(if ($Mode -eq 'admin') { @($REQ72_ADMIN) } else { @() }) }
   if ($null -eq $Req73) { $Req73 = $(if ($REQ73_ALL) { @($REQ73_ALL) + $(if ($Mode -eq 'admin') { @($REQ73_ADMIN) } else { @() }) } else { @() }) }
+  if ($null -eq $Req74) { $Req74 = $(if ($REQ74_ALL) { @($REQ74_ALL) + $(if ($Mode -eq 'admin') { @($REQ74_ADMIN) } else { @() }) } else { @() }) }
   if ($null -eq $Min) { $Min = $MIN_TAG[$Mode]; if ($null -eq $Min) { $Min = @{} } }
   $t = @(Get-Content -Encoding UTF8 -LiteralPath $SummaryPath)
   $ids = @{}
-  foreach ($l in $t) { if ($l -match '^(R71|R72|R73) (PASS|FAIL) \| (\S+) ') { $ids["$($Matches[1]) $($Matches[3])"] = $Matches[2] } }
-  $req = @($Req71 | ForEach-Object { "R71 $_" }) + @($Req72 | ForEach-Object { "R72 $_" }) + @($Req73 | ForEach-Object { "R73 $_" })
+  foreach ($l in $t) { if ($l -match '^(R71|R72|R73|R74) (PASS|FAIL) \| (\S+) ') { $ids["$($Matches[1]) $($Matches[3])"] = $Matches[2] } }
+  $req = @($Req71 | ForEach-Object { "R71 $_" }) + @($Req72 | ForEach-Object { "R72 $_" }) + @($Req73 | ForEach-Object { "R73 $_" }) + @($Req74 | ForEach-Object { "R74 $_" })
   $missing = @($req | Where-Object { -not $ids.ContainsKey($_) })
-  S ("REQ {0} | обязательные тесты R71/R72/R73 ({1}): выполнено {2} из {3} | не выполнены (пропуск = FAIL): {4}" -f $(if ($missing.Count -eq 0) { 'PASS' } else { 'FAIL' }), $Mode, ($req.Count - $missing.Count), $req.Count, ($missing -join ', '))
+  S ("REQ {0} | обязательные тесты R71/R72/R73/R74 ({1}): выполнено {2} из {3} | не выполнены (пропуск = FAIL): {4}" -f $(if ($missing.Count -eq 0) { 'PASS' } else { 'FAIL' }), $Mode, ($req.Count - $missing.Count), $req.Count, ($missing -join ', '))
   foreach ($tag in @($Min.Keys | Sort-Object)) {
     $n = @($t | Where-Object { $_ -match "^$tag (PASS|FAIL) " }).Count
     S ("REQ {0} | тестов {1}: {2} (не меньше {3})" -f $(if ($n -ge $Min[$tag]) { 'PASS' } else { 'FAIL' }), $tag, $n, $Min[$tag])
@@ -76,9 +80,9 @@ function global:Finish-Run {
   # Итог: PASS/FAIL/SKIP по всем тегам; код 1 при любом FAIL (включая CRASH и REQ) или если основной прогон не дошёл до конца
   param([string]$SummaryPath, [bool]$MainOk)
   $t = @(Get-Content -Encoding UTF8 -LiteralPath $SummaryPath)
-  $p = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|PY314|REQ|H72) PASS' }).Count
-  $f = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|PY314|REQ|H72|CRASH) FAIL' }).Count
-  $s = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|PY314) SKIP' }).Count
+  $p = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|R74|PY314|REQ|H72) PASS' }).Count
+  $f = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|R74|PY314|REQ|H72|CRASH) FAIL' }).Count
+  $s = @($t | Where-Object { $_ -match '^(WT|CI|ISO|FT|R7|R71|R72|R73|R74|PY314) SKIP' }).Count
   S "ИТОГ ТЕСТОВ: PASS $p, FAIL $f, SKIP $s"
   $ok = ($f -eq 0 -and $MainOk -and $p -gt 0)
   S "ИТОГ CI: $(if ($ok) { 'OK' } else { 'FAIL' }) (основной прогон: $(if ($MainOk) { 'все шаги OK' } else { 'НЕ ДОШЁЛ ДО КОНЦА' }))"

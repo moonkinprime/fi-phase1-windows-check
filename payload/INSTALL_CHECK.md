@@ -1,8 +1,18 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.3, 20.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.4, 20.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
-Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.18.1 (официальный, с npm 11.16.0), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.24.0 (официальный, с npm 11.21.3; в редакции 7.4 вместо 24.18.1), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+
+Что изменилось в редакции 7.4 против редакции 7.3 (независимый аудит 20.12, 17:06):
+
+1. **Node 24.24.0 вместо 24.18.1** (npm 11.21.3 вместо 11.16.0). После 24.18.1 вышли три выпуска безопасности ветки 24 (24.22.1, 24.22.3, 24.24.0) с исправлениями TLS и HTTP/2 уровня High. Node 26.15.1 не выбран: `package.json` требует `engines` `>=24.18 <25`, переход на 26 означал бы правку `package.json` и `package-lock.json`. `package-lock.json` не менялся: `npm ci` с npm 11.16.0 и 11.21.3 дал одинаковое дерево (56 пакетов), lock-файл байт в байт тот же. Хеши `node.exe`, архивов zip и MSI, отпечаток файлов npm пересчитаны и сверены с `SHASUMS256.txt`, подписанным ключом выпускающего (gpgv, ключи из `nodejs/release-keys`). `npm.cmd`, `npm.ps1` и `npm` те же байты, что в 24.18.1.
+2. **Реестр читается с явным представлением: 64-бит (`KEY_WOW64_64KEY`) или 32-бит (`KEY_WOW64_32KEY`), тот же флаг для каждого подключа.** Путей с `WOW6432Node` больше нет (Microsoft: ключ зарезервирован, представление задаётся флагом). Каждая строка снимка несёт представление. Источники, которые Windows разделяет (`HKLM\SOFTWARE`, `HKCU\Software\Classes\CLSID` и др.), читаются в обоих представлениях; `RegCloseKey` тоже проверяется.
+3. **Один формат журнала: `D:\crypto_platform\install_log_<дата_время>.txt`**, и при ранней остановке тоже (в 7.3 был отдельный `install_log_<…>_STOP.txt`). В шаге 0 папка создаётся через .NET до первой записи и до `Set-Location` (в 7.3 `Set-Location` стоял раньше, и причина ранней остановки терялась). Во всех восьми блоках одинаковый `trap`; если журнал не записывается, на экран выводятся причина СТОП, путь журнала и причина ошибки записи.
+4. **Снимки реестра без потерь:** строка `VAL|представление|ключ|имя|тип|длина|base64 байтов`, имена с `|`, `%`, переводами строки экранируются. Строка нечётной длины, `NUL` внутри строки, DWORD/QWORD неверной длины = СТОП (7.3 молча отбрасывала нечётный байт). Сравнение «до/после» учитывает регистр (7.3 сравнивала без учёта регистра). Ключ, изменившийся во время обхода (время последней записи, число подключей и значений до и после, второй проход по всей ветке), = СТОП.
+5. **WinHTTP:** у `WinHttpGetIEProxyConfigForCurrentUser` код `ERROR_FILE_NOT_FOUND` = «настроек нет» (по документации Microsoft), остальные ошибки = СТОП. Тип доступа WinHTTP по умолчанию: только `NO_PROXY` без адреса = норма, `NAMED_PROXY` или неизвестный тип = СТОП. `GlobalFree` вызывается для каждой строки на всех путях, его результат проверяется. Вывод `netsh winhttp show advproxy` разбирается строго: ровно один JSON-объект, четыре обязательных поля `true/false`, неизвестное, повторённое или другое по регистру поле = СТОП.
+6. **Сертификаты:** снимок хранилищ `Root`, `AuthRoot`, `CA`, `TrustedPublisher`, `TrustedPeople`, `Disallowed` пользователя и машины в шаге 3, сравнение в шагах 4 и 7 (любое изменение = СТОП). `Assert-Signed` строит цепочку подписи и требует, чтобы корень был из разрешённого списка (OpenJS и PSF: Microsoft Identity Verification Root CA 2020, для PSF ещё DigiCert Trusted Root G4; `netsh.exe`: Microsoft Root Certificate Authority 2010), и проверяет цепочку метки времени. Хеш `netsh.exe` не закрепляется (меняется с обновлениями Windows).
+7. **`Find-Python314`** читает PEP 514, «Программы и компоненты» и продукты Windows Installer в обоих представлениях; найденное помечается «(64-бит)» или «(32-бит)».
 
 Что изменилось в редакции 7.3 против редакции 7.2 (независимый аудит 18.12, 21:45):
 
@@ -57,12 +67,15 @@
 7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось (нет доступа к ключу реестра или папке, ключ удалён во время чтения, ошибка перечисления или чтения, любой код ошибки реестра, кроме «ключа нет»).
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
 9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.; включён системный прокси Windows в любом источнике (пользователь, машина, политики, PAC, WinHTTP, WinHTTP Advanced Proxy для user и machine, итоговый прокси .NET) или его не удалось проверить.
-10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.18.1; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
+10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.24.0; цепочка подписи не строится или её корень не из разрешённого списка; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
 11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией окна или командой модуля не из `$PSHOME`.
+12. Ключ реестра изменился во время чтения (время последней записи или число подключей и значений не совпали, ключ исчез), значение не разбирается без потерь (строка нечётной длины, `NUL` внутри, DWORD/QWORD неверной длины), путь реестра указывает на `WOW6432Node` или представление не 32/64.
+13. Изменилось любое из хранилищ сертификатов `Root`, `AuthRoot`, `CA`, `TrustedPublisher`, `TrustedPeople`, `Disallowed` (пользователь или машина) между шагом 3 и шагами 4/7, или хранилище не удалось прочитать.
+14. WinHTTP или `netsh winhttp show advproxy` вернули то, что инструкция не умеет однозначно разобрать (неизвестный тип доступа, неизвестное или повторённое поле, не тот тип значения).
 
 Как это сделано: каждый шаг это один блок `& { ... }`. Внешние программы запускаются только через `Invoke-Checked` (и короткие `Run`, `RunOut`, `RunOne` поверх неё). Она находит программу как приложение (`Get-Command -CommandType Application`) и запускает именно найденный объект (`& $cmd`), перед запуском ставит `$LASTEXITCODE` в заведомо невозможное значение, после запуска бросает исключение, если код не 0 или программа кода не вернула. `Need` бросает исключение при ложном условии. npm запускается только через `NpmRun`, `NpmOut`, `NpmOne`, `NpmPrefix`: каждая сначала вызывает `Assert-NodeNpm`. Окно открывается с `-NoProfile`, а `Assert-Commands` (конец шага 0 и перед каждым npm) проверяет, что ни `Need`, ни `Run`, ни одна другая команда инструкции не перекрыта псевдонимом или чужой функцией. Исключение обрывает весь блок, строка `ШАГ N: OK` печатается только последней строкой блока. **Следующий блок вставлять только после строки `ШАГ N: OK` от предыдущего.**
 
-Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU/HKLM/WOW6432Node; записи «Программы и компоненты» `Python 3.14*` в трёх ветках; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Каждый источник читается строго (редакция 7.2): нет ключа или папки = норма, ошибка доступа, перечисления или чтения = находка «проверить не удалось» = СТОП. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
+Что проверяется перед установщиком Python и чего проверка НЕ гарантирует. `Find-Python314` (шаг 0) ищет: ветки PEP 514 с тегом 3.14* у любого поставщика в HKCU и HKLM, каждую в 64- и 32-битном представлении реестра; записи «Программы и компоненты» `Python 3.14*` в HKCU и HKLM в обоих представлениях; продукты Windows Installer `Python 3.14*` через официальный COM-интерфейс (продукты машины и текущего пользователя; `Win32_Product` не используется, он запускает проверку MSI); то же по реестру Windows Installer; папки кеша установщиков `Package Cache` с `python-3.14*.exe` или MSI Python версии 3.14; папки по умолчанию (`%LOCALAPPDATA%\Programs\Python\Python314*`, `Program Files`, `C:\Python314*`, менеджер установки Python); пакеты Microsoft Store `PythonSoftwareFoundation.Python.3.14`; строки `-V:3.14` в `py -0p` и `python3.14*.exe` в PATH. Каждый источник читается строго (редакция 7.2): нет ключа или папки = норма, ошибка доступа, перечисления или чтения = находка «проверить не удалось» = СТОП. Ограничения: не находятся файлы Python, скопированные в нестандартную папку без какой-либо регистрации (проверено на VM: такие файлы не мешают установщику); не видны установки «только для себя» других пользователей Windows; Python внутри других программ (Anaconda, Visual Studio, IDE) находится, только если он зарегистрирован по PEP 514. Утверждать, что найдены абсолютно все остатки, нельзя; при любом сомнении шаг 4 останавливается.
 
 Если случилась остановка: ничего не удалять за пределами `D:\crypto_platform`, ничего не переустанавливать, прислать `install_log_*.txt` и все `*.log`, `*.json`, `*.txt` из `D:\crypto_platform`.
 
@@ -90,9 +103,9 @@
 | 114 npm-архивов | sha512 `integrity` в `package-lock.json` | npm ci в шаге 6 + сверка с registry в шаге 2 | npm registry |
 | Установщик Python 3.14.11 | `6151191b…dabae` + подпись PSF | инструкция, шаг 4 | python.org (ты подтвердил независимо) |
 | `python.exe` 3.14.11 после установки | `fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6` + подпись PSF | инструкция, шаг 4 | **только из прогонов на Windows VM** (тот же установщик); третьей стороной не публикуется |
-| `node.exe` 24.18.1 | `ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582` + подпись OpenJS | инструкция, шаг 0 и повторно в шагах 1, 3, 6, 7 | из официальных `node-v24.18.1-win-x64.zip` и `node-v24.18.1-x64.msi`; их SHA-256 сверены с `SHASUMS256.txt` с подписью ключа выпуска Node.js `DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7` |
-| файлы npm 11.16.0 в Node | отпечаток `26d423cd…d9188` (1916 файлов, включая `bin\npm-cli.js`, который запускается) | инструкция, шаги 1, 3, 6, 7 (`npm-self`) | из тех же zip и MSI (совпадают); отличие от `npm-11.16.0.tgz` разобрано пофайлово в отчёте |
-| `npm.cmd`, `npm.ps1` рядом с `node.exe` | `21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8`, `e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe` | инструкция, шаг 0 (не запускаются) | из официального `node-v24.18.1-win-x64.zip` (SHA-256 архива сверен с подписанным `SHASUMS256.txt`); из MSI: см. отчёт редакции 7 |
+| `node.exe` 24.24.0 | `48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e` + подпись OpenJS (цепочка до корня Microsoft Identity Verification Root CA 2020) | инструкция, шаг 0 и повторно в шагах 1, 3, 6, 7 | из официальных `node-v24.24.0-win-x64.zip` (`97cde0e6…561fc`) и `node-v24.24.0-x64.msi` (`50f26ad6…622c6`); их SHA-256 сверены с `SHASUMS256.txt`, подпись которого проверена ключом выпуска Node.js `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` (Antoine du Hamel, есть в nodejs/release-keys) |
+| файлы npm 11.21.3 в Node | отпечаток `1bf3a748…6174c` (1927 файлов, включая `bin\npm-cli.js`, который запускается) | инструкция, шаги 1, 3, 6, 7 (`npm-self`) | из тех же zip и MSI (совпадают); отличие от `npm-11.21.3.tgz` разобрано пофайлово в отчёте 7.4 |
+| `npm.cmd`, `npm.ps1` рядом с `node.exe` | `21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8`, `e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe` | инструкция, шаг 0 (не запускаются) | не изменились с 24.18.1; из официального `node-v24.24.0-win-x64.zip` (SHA-256 архива сверен с подписанным `SHASUMS256.txt`); из MSI: см. отчёт редакции 7 |
 | `npm` (без расширения) рядом с `node.exe`, если есть | `13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb` | инструкция, шаги 0 и 7, `Assert-NpmByName` (не запускается) | из того же официального zip |
 | `py.exe`, Python 3.12.10 | только подпись PSF (хеш пишется в лог) | инструкция, шаг 0 | уже стоят на ПК |
 | Состав `node_modules`, RECORD в venv, снимки, реестр | — | инструкция, шаги 5–7 | вычисляется на месте |
@@ -100,7 +113,7 @@
 
 Установщик Python: `https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe`, официальный SHA-256 `6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae` (ты подтвердил его независимо), подпись Authenticode «Python Software Foundation».
 
-Node.js (если ещё не стоит; это отдельный пункт списка установок и отдельное «да»): официальный `node-v24.18.1-x64.msi` с nodejs.org, SHA-256 `af4a0651a26f04ac240f00fec872f305547ca2aa56301c41dfd63a29eb2ab836`. Инструкция проверяет уже установленный Node и не ставит его.
+Node.js (если ещё не стоит; это отдельный пункт списка установок и отдельное «да»): официальный `node-v24.24.0-x64.msi` с nodejs.org, SHA-256 `50f26ad6f4edf20c2e85800d344addc9c8173b174c2920cb926d4514282622c6`. Если на ПК уже стоит другой Node (например, 24.18.1), шаг 0 остановится: нужен ровно 24.24.0. Инструкция проверяет уже установленный Node и не ставит его.
 
 ---
 
@@ -146,13 +159,14 @@ Node.js (если ещё не стоит; это отдельный пункт �
     }
   } catch { $stop72 = 'СТОП: проверить окно PowerShell не удалось: ' + $_.Exception.Message }
   if ($null -ne $stop72) {
-    # rev7.3: причина остановки пишется в КОРЕНЬ D:\crypto_platform (подкаталогов нет). Если папки ещё нет, её создаёт
-    # .NET. Не удалось записать = причина ошибки записи добавляется к тексту остановки и показывается на экране:
-    # ошибка журнала не скрывается. На экран через [Console] (.NET), а не командами PowerShell: их мог подменить профиль.
-    $f72 = 'D:\crypto_platform\install_log_' + [System.DateTime]::Now.ToString('yyyy-MM-dd_HHmmss') + '_STOP.txt'
+    # rev7.4: ОДНА схема журнала для всех шагов и всех остановок: файл D:\crypto_platform\install_log_<дата_время>.txt
+    # (в корне папки, подкаталогов нет), UTF-8 без BOM, CRLF, пишется только .NET (File.AppendAllText). Папку создаёт
+    # .NET (Directory.CreateDirectory) ДО первой записи. Не удалось записать = текст остановки и причина ошибки записи
+    # показываются на экране через [Console] (.NET, не командами PowerShell: их мог подменить профиль).
+    $f72 = 'D:\crypto_platform\install_log_' + [System.DateTime]::Now.ToString('yyyy-MM-dd_HHmmss') + '.txt'
     try {
       $null = [System.IO.Directory]::CreateDirectory('D:\crypto_platform')
-      [System.IO.File]::AppendAllText($f72, $stop72 + "`r`n", [System.Text.UTF8Encoding]::new($false))
+      [System.IO.File]::AppendAllText($f72, 'ШАГ 0: остановлен до начала проверок' + "`r`n" + $stop72 + "`r`n", [System.Text.UTF8Encoding]::new($false))
       $stop72 = $stop72 + ' [записано в ' + $f72 + ']'
     } catch {
       $stop72 = $stop72 + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $f72 + ': ' + $_.Exception.Message + ']'
@@ -163,20 +177,24 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # Проверка окна пройдена. Дальше шаг 0 как раньше (вложенный блок, отступ тела сохранён).
   & {
   $global:ErrorActionPreference = 'Stop'
-  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  # Любая остановка (СТОП или ошибка PowerShell) пишется в журнал, затем блок прерывается. rev7.4: в trap только .NET
+  # (работает, даже если функции инструкции ещё не определены); журнал не записался = причина видна на экране.
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  # rev7.4: журнал задаётся и его папка создаётся ПЕРВЫМИ (в 7.3 сначала шёл Set-Location в D:\crypto_platform:
+  # если папки не было, остановка не попадала ни в какой журнал).
+  $global:LOG = 'D:\crypto_platform\install_log_' + [System.DateTime]::Now.ToString('yyyy-MM-dd_HHmmss') + '.txt'
+  $global:UTF8NB = New-Object System.Text.UTF8Encoding $false
+  $null = [System.IO.Directory]::CreateDirectory('D:\crypto_platform')
+  # Все строки журнала пишутся одним способом (.NET): UTF-8 без BOM, концы строк CRLF (Tee-Object в 5.1 пишет UTF-16)
+  function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
+  LogW "ШАГ 0: начало $([System.DateTime]::Now.ToString('s')); журнал $global:LOG"
   $global:ProgressPreference = 'SilentlyContinue'
   Set-Location -LiteralPath 'D:\crypto_platform'
-  $global:LOG = "D:\crypto_platform\install_log_$(Get-Date -Format yyyy-MM-dd_HHmmss).txt"
   # Вывод программ читаем как UTF-8 (только это окно PowerShell; системные настройки не меняются).
   # Без этого Windows PowerShell 5.1 искажает не-ASCII вывод программ.
   [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
-  # Строка на экран и в лог, лог всегда UTF-8 (Tee-Object в 5.1 пишет UTF-16 и портит лог)
-  # Все строки лога пишутся одним способом (.NET): UTF-8 без BOM, концы строк CRLF.
-  $global:UTF8NB = New-Object System.Text.UTF8Encoding $false
-  function global:LogW([string[]]$lines) { [IO.File]::AppendAllText($global:LOG, (($lines -join "`r`n") + "`r`n"), $global:UTF8NB) }
   function global:Log { process { Write-Output "$_"; LogW "$_" } }
-  LogW "ШАГ 0: начало $(Get-Date -Format s); PowerShell $($PSVersionTable.PSVersion); пользователь $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
+  LogW "ШАГ 0: PowerShell $($PSVersionTable.PSVersion); пользователь $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
   # (rev7.2: проверка -NoProfile и перехватов поиска команд перенесена в самое начало блока, до Set-Location/Get-Date/LogW)
 
   function global:Invoke-Checked {
@@ -208,14 +226,17 @@ Node.js (если ещё не стоит; это отдельный пункт �
   function global:Need($cond, $msg) { if (-not $cond) { throw "СТОП: $msg" } }
   function global:Ok($n) { "ШАГ ${n}: OK" | Log }
   function global:RegState {
-    # PATH и связанные переменные пользователя/машины + ветки реестра Python и ассоциаций .py
+    # PATH и связанные переменные пользователя/машины + ветки реестра Python и ассоциаций .py.
+    # rev7.4: снимок без потерь (тип, длина, байты) и в ОБОИХ представлениях реестра (64 и 32 бит)
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($scope in 'User', 'Machine') {
       foreach ($v in 'Path', 'PATHEXT', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PIP_CONFIG_FILE', 'NODE_OPTIONS', 'NODE_PATH') {
-        $lines.Add("ENV $scope $v = " + (EnvRegStrict $v $scope))   # rev7.3: строго, без раскрытия %VAR%
+        $lines.Add((EnvRawLine $v $scope))
       }
     }
-    $roots = @('HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python')
+    # rev7.4: HKLM:\SOFTWARE\WOW6432Node\Python больше не читается по этому пути: та же ветка = HKLM:\SOFTWARE\Python
+    # в 32-битном представлении (Microsoft: WOW6432Node зарезервирован, читать через KEY_WOW64_32KEY)
+    $roots = @('HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python')
     foreach ($h in 'HKCU:\Software\Classes', 'HKLM:\SOFTWARE\Classes') {
       foreach ($c in '.py', '.pyw', '.pyz', '.pyzw', '.pyc', 'Python.File', 'Python.NoConFile', 'Python.ArchiveFile', 'Python.NoConArchiveFile', 'Python.CompiledFile') { $roots += "$h\$c" }
     }
@@ -223,40 +244,48 @@ Node.js (если ещё не стоит; это отдельный пункт �
       foreach ($c in 'python.exe', 'pythonw.exe', 'py.exe', 'node.exe') { $roots += "$h\$c" }
     }
     foreach ($root in $roots) {
-      $t = RegTreeStrict $root      # rev7.3: вся ветка через Win32 API; нет ключа = MISSING, любая ошибка = СТОП
-      if ($null -eq $t) { $lines.Add("KEY $root MISSING"); continue }
-      foreach ($l in $t) { $lines.Add($l) }
+      foreach ($view in $REGVIEWS) {
+        $t = RegTreeStrict $root $view      # нет ключа = MISSING, любая ошибка или изменение во время чтения = СТОП
+        if ($null -eq $t) { $rs = RegSplit $root; $lines.Add("MISSING|$view|" + [FiReg74]::Esc([FiReg74]::RootName($rs[0]) + '\' + $rs[1])); continue }
+        foreach ($l in $t) { $lines.Add($l) }
+      }
     }
-    return ,@($lines | Sort-Object)
+    return ,@($lines | Sort-Object -CaseSensitive)
   }
   function global:Compare-Lines($before, $after, $allowAdded, $allowRemoved, $what) {
     # Разрешены только изменения, подходящие под регулярные выражения $allowAdded / $allowRemoved
     # ($null = никаких). Всё остальное = СТОП.
+    # rev7.4: сравнение С УЧЁТОМ регистра (-cnotcontains). В 7.3 было -notcontains: base64 и значения, которые
+    # отличаются только регистром букв (например, Path), считались одинаковыми, и такое изменение не замечалось.
+    # Строки реестра в лог пишутся и в читаемом виде ([FiReg74]::Preview).
     $before = @($before); $after = @($after)
-    $removed = @($before | Where-Object { $after -notcontains $_ })
-    $added = @($after | Where-Object { $before -notcontains $_ })
-    foreach ($l in $removed) { "  удалено: $l" | Log }
-    foreach ($l in $added) { "  добавлено: $l" | Log }
+    $removed = @($before | Where-Object { $after -cnotcontains $_ })
+    $added = @($after | Where-Object { $before -cnotcontains $_ })
+    foreach ($l in $removed) { "  удалено: $l" | Log; if ("$l".StartsWith('VAL|')) { "    = $([FiReg74]::Preview($l))" | Log } }
+    foreach ($l in $added) { "  добавлено: $l" | Log; if ("$l".StartsWith('VAL|')) { "    = $([FiReg74]::Preview($l))" | Log } }
     $badA = @($added | Where-Object { -not $allowAdded -or $_ -notmatch $allowAdded })
     $badR = @($removed | Where-Object { -not $allowRemoved -or $_ -notmatch $allowRemoved })
     Need ($badA.Count -eq 0 -and $badR.Count -eq 0) "$what изменилось (см. строки выше)"
   }
 
   function global:ProductList {
-    # Установленные программы: видимые записи «Программы и компоненты» + зарегистрированные MSI-продукты
+    # Установленные программы: видимые записи «Программы и компоненты» + зарегистрированные MSI-продукты.
+    # rev7.4: оба представления реестра (раньше 32-битная половина читалась по пути WOW6432Node), строки с видом,
+    # текст экранирован (перевод строки в имени программы не может подделать отдельную строку списка)
     $lines = New-Object System.Collections.Generic.List[string]
-    # rev7.2: строгое чтение (ветки нет = пусто; нет доступа = СТОП, а не пустой список)
-    foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-      $es = RegSubKeysStrict $u 'DisplayName', 'DisplayVersion'
-      if ($null -ne $es) { foreach ($e in $es) { if ($e.DisplayName) { $lines.Add("UNINSTALL $($e.DisplayName) | $($e.DisplayVersion)") } } }
+    foreach ($view in $REGVIEWS) {
+      foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
+        $es = RegSubKeysStrict $u @('DisplayName', 'DisplayVersion') $view
+        if ($null -ne $es) { foreach ($e in $es) { if ("$($e.DisplayName)" -ne '') { $lines.Add("UNINSTALL|$view|$([FiReg74]::Esc("$($e.DisplayName)"))|$([FiReg74]::Esc("$($e.DisplayVersion)"))") } } }
+      }
+      foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
+        $es = RegSubKeysStrict $pr @('ProductName') $view
+        if ($null -ne $es) { foreach ($e in $es) { if ("$($e.ProductName)" -ne '') { $lines.Add("MSI|$view|$([FiReg74]::Esc("$($e.ProductName)"))") } } }
+      }
     }
-    foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
-      $es = RegSubKeysStrict $pr 'ProductName'
-      if ($null -ne $es) { foreach ($e in $es) { if ($e.ProductName) { $lines.Add("MSI $($e.ProductName)") } } }
-    }
-    return ,@($lines | Sort-Object -Unique)
+    return ,@($lines | Sort-Object -Unique -CaseSensitive)
   }
-  $global:PROD_ADD_OK = '^(UNINSTALL|MSI) Python 3\.14\.11 '
+  $global:PROD_ADD_OK = '^(UNINSTALL|MSI)\|(64|32)\|Python 3\.14\.11 '
 
   function global:Clear-ToolEnv {
     # Все унаследованные переменные pip (PIP_*) и npm (npm_config_*, без учёта регистра) удаляются
@@ -271,6 +300,44 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $left = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_)' })
     Need ($left.Count -eq 0) "не удалось убрать переменные: $(@($left | ForEach-Object Name) -join ', ')"
   }
+  function global:Parse-AdvProxy([string]$text) {
+    # rev7.4: строгий разбор вывода «netsh winhttp show advproxy». Возвращает Hashtable с полями или бросает
+    # «СТОП: ...». Ровно один объект JSON (одна пара { }), каждое имя поля не больше одного раза, только известные
+    # поля нужного типа: ProxyIsEnabled/AutoConfigIsEnabled/AutoDetect/PerUserProxySettings = true/false (обязательны),
+    # Proxy/ProxyBypass/AutoconfigUrl = строка (необязательны). Незнакомое поле = СТОП (новый способ задать прокси).
+    # Текст вне JSON (заголовок, на русской Windows он русский) не проверяется, но в нём не может быть { или }.
+    if ("$text".Trim() -eq '') { throw 'СТОП: advproxy: пустой вывод' }
+    $i = $text.IndexOf('{'); $j = $text.LastIndexOf('}')
+    if ($i -lt 0 -or $j -le $i) { throw "СТОП: advproxy: в выводе нет JSON: $text" }
+    if ($text.IndexOf('{', $i + 1) -ge 0 -and $text.IndexOf('{', $i + 1) -lt $j) { throw "СТОП: advproxy: вложенный или второй объект JSON: $text" }
+    if ($text.IndexOf('}') -ne $j) { throw "СТОП: advproxy: больше одного объекта JSON: $text" }
+    $body = $text.Substring($i, $j - $i + 1)
+    $known = @{ 'ProxyIsEnabled' = 'bool'; 'AutoConfigIsEnabled' = 'bool'; 'AutoDetect' = 'bool'; 'PerUserProxySettings' = 'bool'
+                'Proxy' = 'string'; 'ProxyBypass' = 'string'; 'AutoconfigUrl' = 'string' }
+    $names = @([regex]::Matches($body, '"((?:[^"\\]|\\.)*)"\s*:') | ForEach-Object { $_.Groups[1].Value })
+    $seen = @{}
+    foreach ($n in $names) {
+      if ($seen.ContainsKey($n)) { throw "СТОП: advproxy: поле $n встречается дважды" }
+      $seen[$n] = $true
+      if (-not ($known.Keys -ccontains $n)) { throw "СТОП: advproxy: незнакомое поле $n (проверить нельзя)" }
+    }
+    try { $o = $body | ConvertFrom-Json } catch { throw "СТОП: advproxy: JSON не разбирается: $($_.Exception.Message)" }
+    if ($o -isnot [System.Management.Automation.PSCustomObject]) { throw 'СТОП: advproxy: JSON не объект' }
+    $props = @($o.PSObject.Properties | ForEach-Object { $_.Name })
+    if ($props.Count -ne $names.Count) { throw "СТОП: advproxy: поля разобраны неоднозначно ($($props -join ',') / $($names -join ','))" }
+    $r = @{}
+    foreach ($n in $props) {
+      $v = $o.$n
+      if ($known[$n] -eq 'bool' -and $v -isnot [bool]) { throw "СТОП: advproxy: поле $n не true/false: $v" }
+      if ($known[$n] -eq 'string' -and $v -isnot [string]) { throw "СТОП: advproxy: поле $n не строка: $v" }
+      $r[$n] = $v
+    }
+    foreach ($n in 'ProxyIsEnabled', 'AutoConfigIsEnabled', 'AutoDetect', 'PerUserProxySettings') { if (-not $r.ContainsKey($n)) { throw "СТОП: advproxy: нет обязательного поля $n" } }
+    # Противоречия = СТОП: адрес прокси/PAC при выключенном флаге (так netsh не отвечает; значит, ответ не понят)
+    if (-not $r['ProxyIsEnabled'] -and "$($r['Proxy'])" -ne '') { throw "СТОП: advproxy: прокси $($r['Proxy']) при ProxyIsEnabled=false" }
+    if (-not $r['AutoConfigIsEnabled'] -and "$($r['AutoconfigUrl'])" -ne '') { throw "СТОП: advproxy: PAC $($r['AutoconfigUrl']) при AutoConfigIsEnabled=false" }
+    return $r
+  }
   function global:Assert-NetEnv {
     # Переменные, которые меняют, откуда и как идут загрузки (прокси, корневые сертификаты, код Node).
     # Их не убираем молча: их кто-то задал в системе или профиле, это нужно понять. СТОП.
@@ -280,64 +347,76 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # Python/pip (ProxyEnable/ProxyServer пользователя), Invoke-WebRequest шага 4 (.NET: настройки WinINET,
     # файл PAC, автообнаружение WPAD, defaultProxy из .config) и службы на WinHTTP. Включён любой = СТОП.
     # Не удалось прочитать любой источник = СТОП, а не «прокси нет». Только чтение.
+    # rev7.4: каждый ключ в обоих представлениях реестра (64 и 32 бит; 32-битная половина HKLM\SOFTWARE раньше
+    # читалась по пути WOW6432Node). Ключи политик Windows не делит, они читаются дважды одинаково.
     $px = New-Object System.Collections.Generic.List[string]
     $wpad = New-Object System.Collections.Generic.List[string]
     $nRead = 0
-    foreach ($r in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings',
-                   'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings',
-                   'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings') {
-      $v = RegValuesStrict $r @('ProxyEnable', 'ProxyServer', 'AutoConfigURL', 'AutoDetect')
-      if ($null -ne $v) {
-        $nRead++
-        foreach ($n in 'ProxyEnable', 'AutoDetect') {
-          # включено = значение есть и не 0 (DWORD; если вдруг двоичное, хоть один ненулевой байт)
-          $x = $v[$n]
-          $on = if ($x -is [byte[]]) { @($x | Where-Object { $_ -ne 0 }).Count -gt 0 } else { "$x" -ne '' -and "$x" -ne '0' }
-          if ($on -and $n -eq 'ProxyEnable') { $px.Add("$r ProxyEnable=$x ProxyServer=$($v['ProxyServer'])") }
-          if ($on -and $n -eq 'AutoDetect') { $wpad.Add("$r AutoDetect=$x") }
+    foreach ($view in $REGVIEWS) {
+      foreach ($r in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings',
+                     'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings') {
+        $rv = "$r ($view-бит)"
+        $v = RegValuesStrict $r @('ProxyEnable', 'ProxyServer', 'AutoConfigURL', 'AutoDetect') $view
+        if ($null -ne $v) {
+          $nRead++
+          foreach ($n in 'ProxyEnable', 'AutoDetect') {
+            # включено = значение есть и не 0 (DWORD; если вдруг двоичное, хоть один ненулевой байт)
+            $x = $v[$n]
+            $on = if ($x -is [byte[]]) { @($x | Where-Object { $_ -ne 0 }).Count -gt 0 } else { "$x" -ne '' -and "$x" -ne '0' }
+            if ($on -and $n -eq 'ProxyEnable') { $px.Add("$rv ProxyEnable=$x ProxyServer=$($v['ProxyServer'])") }
+            if ($on -and $n -eq 'AutoDetect') { $wpad.Add("$rv AutoDetect=$x") }
+          }
+          if ("$($v['AutoConfigURL'])" -ne '') { $px.Add("$rv AutoConfigURL=$($v['AutoConfigURL'])") }
         }
-        if ("$($v['AutoConfigURL'])" -ne '') { $px.Add("$r AutoConfigURL=$($v['AutoConfigURL'])") }
-      }
-      # Настройки подключений: DefaultConnectionSettings, SavedLegacySettings, подключения VPN/модема (флаги в байте 8:
-      # 0x02 прокси, 0x04 адрес PAC, 0x08 автообнаружение) и WinHttpSettings (байт 8: 1 = напрямую)
-      $cv = RegValuesStrict "$r\Connections" @()
-      if ($null -ne $cv) {
-        $nRead++
-        foreach ($n in @($cv.Keys)) {
-          $b = $cv[$n]
-          if ($b -isnot [byte[]] -or $b.Length -lt 12) { $px.Add("$r\Connections [$n]: формат не распознан (проверить нельзя)"); continue }
-          if ($n -eq 'WinHttpSettings') { if ($b[8] -ne 1 -or $b[9] -ne 0 -or $b[10] -ne 0 -or $b[11] -ne 0) { $px.Add("WinHTTP: $r\Connections [WinHttpSettings] флаги $($b[8]) (1 = напрямую)") } ; continue }
-          if ($b[8] -band 0x02) { $px.Add("$r\Connections [$n]: включён прокси-сервер") }
-          if ($b[8] -band 0x04) { $px.Add("$r\Connections [$n]: включён адрес автонастройки (PAC)") }
-          if ($b[8] -band 0x08) { $wpad.Add("$r\Connections [$n]") }
+        # Настройки подключений: DefaultConnectionSettings, SavedLegacySettings, подключения VPN/модема (флаги в байте 8:
+        # 0x02 прокси, 0x04 адрес PAC, 0x08 автообнаружение) и WinHttpSettings (байт 8: 1 = напрямую)
+        $cv = RegValuesStrict "$r\Connections" @() $view
+        if ($null -ne $cv) {
+          $nRead++
+          foreach ($n in @($cv.Keys)) {
+            $b = $cv[$n]
+            if ($b -isnot [byte[]] -or $b.Length -lt 12) { $px.Add("$rv\Connections [$n]: формат не распознан (проверить нельзя)"); continue }
+            if ($n -eq 'WinHttpSettings') { if ($b[8] -ne 1 -or $b[9] -ne 0 -or $b[10] -ne 0 -or $b[11] -ne 0) { $px.Add("WinHTTP: $rv\Connections [WinHttpSettings] флаги $($b[8]) (1 = напрямую)") } ; continue }
+            if ($b[8] -band 0x02) { $px.Add("$rv\Connections [$n]: включён прокси-сервер") }
+            if ($b[8] -band 0x04) { $px.Add("$rv\Connections [$n]: включён адрес автонастройки (PAC)") }
+            if ($b[8] -band 0x08) { $wpad.Add("$rv\Connections [$n]") }
+          }
         }
       }
     }
-    # rev7.3: те же настройки ещё двумя независимыми путями (на VM проверено, где их хранит netsh winhttp set advproxy:
-    # setting-scope=user пишет ProxyEnable/ProxyServer/AutoConfigURL и блобы Connections в HKCU, setting-scope=machine
-    # то же в HKLM и HKLM\WOW6432Node плюс политику ProxySettingsPerUser=0 в HKLM\SOFTWARE\Policies; всё это читается выше).
-    # (а) API WinHTTP с кодом ошибки: настройки пользователя (их показывает advproxy) и прокси WinHTTP по умолчанию.
+    # rev7.3: те же настройки ещё двумя независимыми путями (на VM проверено, где их хранит netsh winhttp set advproxy).
+    # (а) API WinHTTP с кодом ошибки. rev7.4 по документации Microsoft:
+    #   - WinHttpGetIEProxyConfigForCurrentUser: ERROR_FILE_NOT_FOUND (2) = «настроек прокси нет» (это не ошибка,
+    #     пишется в лог); любой другой код = СТОП;
+    #   - WinHttpGetDefaultProxyConfiguration возвращает только WINHTTP_ACCESS_TYPE_NO_PROXY (1) или NAMED_PROXY (3).
+    #     Напрямую = ровно тип 1 и пустой адрес прокси. Тип 3 = прокси; тип 1 с адресом = противоречие; любой другой
+    #     тип (0 DEFAULT_PROXY, 4 AUTOMATIC_PROXY, неизвестный) = «не понят» = СТОП;
+    #   - строки освобождаются GlobalFree всегда (и при ошибке), код GlobalFree проверяется (класс FiReg74).
+    $wu = $null; $wd = $null
     try {
-      $wu = [FiReg73]::WinHttpUser()
-      if ($wu[2] -ne '') { $px.Add("WinHTTP API, настройки пользователя: прокси $($wu[2])") }
-      if ($wu[1] -ne '') { $px.Add("WinHTTP API, настройки пользователя: адрес PAC $($wu[1])") }
-      if ($wu[0] -eq '1') { $wpad.Add('WinHTTP API: автообнаружение') }
-      $wd = [FiReg73]::WinHttpDefault()
-      if ($wd[0] -ne '1') { $px.Add("WinHTTP API, прокси по умолчанию: тип доступа $($wd[0]) (1 = напрямую) $($wd[1])") }
+      $wu = [FiReg74]::WinHttpUser()
+      if ($wu[0] -eq 'none') { '  WinHTTP API, настройки пользователя: нет (ERROR_FILE_NOT_FOUND, по документации это «настроек нет»)' | Log }
+      elseif ($wu[0] -ne 'ok') { $px.Add("WinHTTP API, настройки пользователя: неизвестный ответ $($wu[0])") }
+      else {
+        if ($wu[3] -ne '') { $px.Add("WinHTTP API, настройки пользователя: прокси $($wu[3])") }
+        if ($wu[2] -ne '') { $px.Add("WinHTTP API, настройки пользователя: адрес PAC $($wu[2])") }
+        if ($wu[1] -eq '1') { $wpad.Add('WinHTTP API: автообнаружение') }
+      }
+      $wd = [FiReg74]::WinHttpDefault()
+      if ($wd[0] -eq '3') { $px.Add("WinHTTP API, прокси по умолчанию: тип 3 (NAMED_PROXY) $($wd[1])") }
+      elseif ($wd[0] -ne '1') { $px.Add("WinHTTP API, прокси по умолчанию: тип доступа $($wd[0]) не понят (ожидается 1 = напрямую или 3 = прокси)") }
+      elseif ($wd[1] -ne '') { $px.Add("WinHTTP API, прокси по умолчанию: тип 1 (напрямую), но задан адрес прокси $($wd[1])") }
     } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; $px.Add("WinHTTP API: проверить не удалось: $($x.Message)") }
-    # (б) netsh winhttp show advproxy (как советует Microsoft). Сам по себе он НЕ fail-closed: на VM, когда этому
-    # пользователю закрыто чтение Internet Settings, netsh всё равно отвечает с кодом 0 и о проблеме не сообщает
-    # (берёт данные не из того, что можем прочитать мы). Поэтому он только дополняет проверки выше: код не 0,
-    # нет JSON или нет полей true/false = СТОП «проверить нельзя»; включённый прокси или PAC = СТОП.
+    # (б) netsh winhttp show advproxy (как советует Microsoft). Сам по себе он НЕ fail-closed (на VM при закрытом
+    # Internet Settings он всё равно отвечал кодом 0), поэтому только дополняет проверки выше. rev7.4: разбор строгий
+    # (Parse-AdvProxy): код не 0, нет JSON, лишнее/повторное/незнакомое поле, неверный тип = СТОП «проверить нельзя».
+    $aj = $null
     try {
-      $ao = @(RunOut $NETSHEXE winhttp show advproxy) -join "`n"
-      $i = $ao.IndexOf('{'); $j = $ao.LastIndexOf('}')
-      if ($i -lt 0 -or $j -le $i) { throw "в выводе нет JSON: $ao" }
-      $aj = $ao.Substring($i, $j - $i + 1) | ConvertFrom-Json
-      foreach ($fl in 'ProxyIsEnabled', 'AutoConfigIsEnabled', 'AutoDetect', 'PerUserProxySettings') { if ($aj.$fl -isnot [bool]) { throw "в выводе нет поля $fl со значением true/false: $ao" } }
-      if ($aj.ProxyIsEnabled) { $px.Add("advproxy ($(if ($aj.PerUserProxySettings) { 'пользователь' } else { 'машина' })): включён прокси $($aj.Proxy)") }
-      if ($aj.AutoConfigIsEnabled) { $px.Add("advproxy ($(if ($aj.PerUserProxySettings) { 'пользователь' } else { 'машина' })): включён PAC $($aj.AutoconfigUrl)") }
-      if ($aj.AutoDetect) { $wpad.Add('advproxy: автообнаружение') }
+      $aj = Parse-AdvProxy (@(RunOut $NETSHEXE winhttp show advproxy) -join "`n")
+      $sc = if ($aj['PerUserProxySettings']) { 'пользователь' } else { 'машина' }
+      if ($aj['ProxyIsEnabled']) { $px.Add("advproxy (${sc}): включён прокси $($aj['Proxy'])") }
+      if ($aj['AutoConfigIsEnabled']) { $px.Add("advproxy (${sc}): включён PAC $($aj['AutoconfigUrl'])") }
+      if ($aj['AutoDetect']) { $wpad.Add('advproxy: автообнаружение') }
     } catch { $px.Add("netsh winhttp show advproxy: проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
     # Итог так, как его видит .NET (им пользуется Invoke-WebRequest шага 4): системный прокси с учётом PAC и
     # автообнаружения WPAD (оно включено в Windows по умолчанию, поэтому само по себе не СТОП) и прокси по
@@ -351,23 +430,92 @@ Node.js (если ещё не стоит; это отдельный пункт �
       }
     } catch { $px.Add("итоговый прокси .NET проверить не удалось: $($_.Exception.Message)") }
     Need ($px.Count -eq 0) "включён системный прокси Windows или его нельзя проверить: $($px -join '; ')"
-    # rev7.3: в лог и то, что ответили API WinHTTP и advproxy (доказательство, что источники прочитаны)
-    "  прокси: прочитано ключей $nRead, прокси нет; WinHTTP API: автообнаружение пользователя $($wu[0]), прокси по умолчанию: тип доступа $($wd[0]); advproxy: ProxyIsEnabled $($aj.ProxyIsEnabled), AutoConfigIsEnabled $($aj.AutoConfigIsEnabled), AutoDetect $($aj.AutoDetect), PerUserProxySettings $($aj.PerUserProxySettings); автообнаружение WPAD: $(if ($wpad.Count) { 'включено (' + ($wpad -join '; ') + '; итог .NET: напрямую)' } else { 'выключено' })" | Log
+    # В лог и то, что ответили API WinHTTP и advproxy (доказательство, что источники прочитаны)
+    "  прокси: прочитано ключей $nRead (64 и 32 бит), прокси нет; WinHTTP API: пользователь $($wu[0]) автообнаружение $($wu[1]), исключения '$($wu[4])'; по умолчанию тип доступа $($wd[0]), исключения '$($wd[2])'; advproxy: ProxyIsEnabled $($aj['ProxyIsEnabled']), AutoConfigIsEnabled $($aj['AutoConfigIsEnabled']), AutoDetect $($aj['AutoDetect']), PerUserProxySettings $($aj['PerUserProxySettings']); автообнаружение WPAD: $(if ($wpad.Count) { 'включено (' + ($wpad -join '; ') + '; итог .NET: напрямую)' } else { 'выключено' })" | Log
   }
-  function global:Assert-Signed($path, $subjectRe, $what) {
+  # rev7.4: корни цепочек подписи (SHA-1 отпечатки сертификатов корневых ЦС). Проверено: node.exe 24.24.0 и
+  # python.exe 3.14.11 (официальный пакет NuGet python 3.14.11, тот же SHA-256 fc50e7da…, что у установщика) подписаны
+  # через Microsoft Trusted Signing: подписант -> Microsoft ID Verified CS EOC CA 03/04 -> Microsoft ID Verified Code
+  # Signing PCA 2021 -> Microsoft Identity Verification Root Certificate Authority 2020 (F40042E2…BFA2, корень вложен в
+  # подпись). DigiCert Trusted Root G4 (DDFB16CD…05E4) сверен с набором корней Mozilla/Ubuntu: им подписаны прежние
+  # выпуски PSF (Python 3.12.10 и лаунчер py). Microsoft Root Certificate Authority 2010 (3B1EFD3A…5BD5) = корень
+  # каталожных подписей Windows (netsh.exe); его отпечаток подтверждается только прогоном на Windows (см. отчёт 7.4).
+  $global:ROOT_MSIDV2020 = 'F40042E2E5F7E8EF8189FED15519AECE42C3BFA2'
+  $global:ROOT_DIGICERTG4 = 'DDFB16CD4931C973A2037D3FC83A4D7D775D05E4'
+  $global:ROOT_MS2010 = '3B1EFD3A66EA28B16697394703A72CA340A05BD5'
+  $global:ROOTS_PSF = @($ROOT_MSIDV2020, $ROOT_DIGICERTG4)
+  $global:ROOTS_OPENJS = @($ROOT_MSIDV2020)
+  $global:ROOTS_WINDOWS = @($ROOT_MS2010)
+  $global:ROOTS_TSA = @($ROOT_MSIDV2020, $ROOT_MS2010, $ROOT_DIGICERTG4)
+  function global:ChainStrict($cert, [string[]]$roots, [bool]$allowExpired, [string]$what) {
+    # Цепочка сертификата по хранилищу Windows: строится без ошибок (кроме истёкшего срока, если подпись имеет
+    # метку времени: короткоживущие сертификаты Trusted Signing действуют 3 дня, подпись остаётся верной),
+    # корень = один из разрешённых. Отзыв не проверяется (нет сети = не повод для ложного СТОП; WinVerifyTrust
+    # уже дал Status Valid). Возвращает строку цепочки для журнала.
+    $ch = New-Object System.Security.Cryptography.X509Certificates.X509Chain
+    $ch.ChainPolicy.RevocationMode = [System.Security.Cryptography.X509Certificates.X509RevocationMode]::NoCheck
+    if ($allowExpired) { $ch.ChainPolicy.VerificationFlags = [System.Security.Cryptography.X509Certificates.X509VerificationFlags]::IgnoreNotTimeValid }
+    $ok = $ch.Build($cert)
+    $st = @($ch.ChainStatus | Where-Object { $_.Status -ne 'NoError' -and -not ($allowExpired -and $_.Status -eq 'NotTimeValid') })
+    Need ($ok -and $st.Count -eq 0) "${what}: цепочка сертификата не строится: $(@($ch.ChainStatus | ForEach-Object { "$($_.Status) $($_.StatusInformation)".Trim() }) -join '; ')"
+    $els = @($ch.ChainElements | ForEach-Object { $_.Certificate })
+    Need ($els.Count -ge 2) "${what}: в цепочке $($els.Count) сертификат(ов)"
+    $root = $els[$els.Count - 1]
+    Need ($root.Subject -ceq $root.Issuer) "${what}: последний сертификат цепочки не корневой: $($root.Subject)"
+    Need ($roots -ccontains $root.Thumbprint.ToUpperInvariant()) "${what}: корень цепочки $($root.Subject) ($($root.Thumbprint)) не из разрешённых: $($roots -join ', ')"
+    return (@($els | ForEach-Object { "$($_.Subject -replace ',.*$', '') [$($_.Thumbprint)]" }) -join ' <- ')
+  }
+  function global:Assert-Signed($path, $subjectRe, $what, [string[]]$roots, [string]$kind = 'Authenticode') {
+    # rev7.4: кроме Status Valid и имени подписанта: тип подписи (Authenticode = в самом файле, Catalog = каталог
+    # Windows), цепочка подписанта до разрешённого корня, цепочка метки времени до разрешённого корня. Нет метки
+    # времени = сертификат подписанта должен действовать сейчас. Возвращает ровно одну строку: SHA-256 файла.
+    Need ($null -ne $roots -and @($roots).Count -gt 0) "${what}: не задан список разрешённых корней"
     $s = Get-AuthenticodeSignature -LiteralPath $path
-    Need ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match $subjectRe) "$what ${path}: подпись $($s.Status), $($s.SignerCertificate.Subject)"
+    Need ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match $subjectRe) "$what ${path}: подпись $($s.Status) $($s.StatusMessage), $($s.SignerCertificate.Subject)"
+    Need ("$($s.SignatureType)" -ceq $kind) "$what ${path}: тип подписи $($s.SignatureType), ожидается $kind"
+    $ts = $s.TimeStamperCertificate
+    # Срок действия сертификата подписанта не проверяется, если есть метка времени (её цепочка проверяется ниже)
+    # или подпись каталожная (файлы Windows: Status Valid даёт сама Windows по каталогу; сертификаты сборки Windows
+    # действуют около года, а файлы остаются верными годами). Цепочка и корень проверяются всегда.
+    $sc = ChainStrict $s.SignerCertificate $roots (($null -ne $ts) -or ($kind -ceq 'Catalog')) "$what (подписант)"
+    $tc = 'нет'
+    if ($null -ne $ts) { $tc = ChainStrict $ts $ROOTS_TSA $false "$what (метка времени)" }
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
     # строка только на экран и в лог (не в вывод функции): функция возвращает ровно одну строку, хеш
-    $line = "  ${what}: $path | подпись Valid | $($s.SignerCertificate.Subject) | отпечаток $($s.SignerCertificate.Thumbprint) | SHA-256 $h"
+    $line = "  ${what}: $path | подпись Valid $kind | цепочка $sc | метка времени $tc | SHA-256 $h"
     Write-Host $line; LogW $line
     return $h
+  }
+  function global:CertState {
+    # rev7.4: снимок хранилищ сертификатов (корневые, промежуточные, доверенные издатели, запрещённые) текущего
+    # пользователя и машины: строка на сертификат CERT|расположение|хранилище|SHA-1|SHA-256 содержимого|субъект.
+    # Хранилища нет = CERTSTORE|...|MISSING; любая другая ошибка открытия = СТОП. Только чтение (ReadOnly, OpenExistingOnly).
+    $lines = New-Object System.Collections.Generic.List[string]
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    foreach ($loc in 'CurrentUser', 'LocalMachine') {
+      foreach ($name in 'Root', 'AuthRoot', 'CA', 'TrustedPublisher', 'TrustedPeople', 'Disallowed') {
+        $st = New-Object System.Security.Cryptography.X509Certificates.X509Store($name, $loc)
+        try { $st.Open([System.Security.Cryptography.X509Certificates.OpenFlags]'ReadOnly, OpenExistingOnly') }
+        catch {
+          $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }
+          if ($x.HResult -eq -2147024894) { $lines.Add("CERTSTORE|$loc|$name|MISSING"); continue }   # 0x80070002
+          throw "СТОП: хранилище сертификатов $loc\$name не открывается: $($x.Message) (0x$('{0:X8}' -f $x.HResult))"
+        }
+        try {
+          foreach ($c in $st.Certificates) {
+            $d = -join @($sha.ComputeHash($c.RawData) | ForEach-Object { $_.ToString('x2') })
+            $lines.Add("CERT|$loc|$name|$($c.Thumbprint.ToUpperInvariant())|$d|$([FiReg74]::Esc($c.Subject))")
+          }
+        } finally { $st.Close() }
+      }
+    }
+    return ,@($lines | Sort-Object -CaseSensitive)
   }
   # Все команды, которыми пользуются шаги 0–7 (полноту списка проверяет тест по разбору всех блоков)
   $global:OWNCMDS = @('LogW', 'Log', 'Invoke-Checked', 'Run', 'RunOut', 'RunOne', 'Need', 'Ok', 'RegState', 'Compare-Lines',
     'ProductList', 'Clear-ToolEnv', 'Assert-NetEnv', 'Assert-Signed', 'Assert-Commands', 'Assert-NodeNpm', 'Assert-NpmByName',
     'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314', 'RegSubKeysStrict', 'RegValuesStrict', 'PathStrict', 'DirStrict', 'ListStrict',
-    'RegTreeStrict', 'EnvRegStrict')
+    'RegTreeStrict', 'EnvRegStrict', 'RegSplit', 'RegNames', 'RegFail', 'EnvRawLine', 'Parse-AdvProxy', 'ChainStrict', 'CertState')
   $global:PSCMDS = @('Add-Type', 'ConvertFrom-Json', 'ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
     'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
@@ -426,10 +574,21 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # OpenSubKey на ошибке 1018 (ключ удалён) возвращает $null, как будто ключа нет, а GetValue на любой ошибке молча
   # возвращает «значения нет». «Ключа нет» = только коды 2 и 3; «значения нет» = только код 2; конец списка = только
   # код 259; всё остальное (5, 1018, 1009/1015/1016, 87, неизвестные коды) = СТОП с номером кода.
+  # ---- rev7.4 (класс FiReg74 вместо FiReg73):
+  #  * Представление реестра задаётся ЯВНО при каждом открытии: 64 = KEY_WOW64_64KEY (0x0100), 32 = KEY_WOW64_32KEY
+  #    (0x0200), тот же флаг и для подключей. Пути с WOW6432Node запрещены (Microsoft: ключ зарезервирован, обе
+  #    половины читаются двумя проходами с разными флагами). Ветки, которые Windows разделяет на 32/64, читаются в обоих.
+  #  * Код RegCloseKey проверяется; если ключ закрывается из-за другой ошибки, её текст сохраняется в сообщении.
+  #  * Буфер значения ровно по размеру; значение выросло между вызовами = читается заново (до 5 раз), потом СТОП.
+  #    Строки нечётной длины или с нулём внутри, DWORD не 4 байта, QWORD не 8 = СТОП (раньше лишний байт отбрасывался).
+  #  * Снимки «до/после» без потерь: тип числом, длина и сами байты (base64), имена с экранированием (%XXXX).
+  #  * Изменение во время чтения: у каждого ключа RegQueryInfoKey до и после (время записи, число подключей и
+  #    значений), в конце снимка все ключи проверяются ещё раз. Любое расхождение = СТОП «изменился во время чтения».
   # Тот же класс читает настройки прокси WinHTTP через API (для Assert-NetEnv). Компилирует его сам Windows
   # PowerShell (Add-Type, без загрузок); если такой тип в окне уже есть с другим текстом, Add-Type остановится ошибкой.
   Add-Type -TypeDefinition @'
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -437,54 +596,99 @@ public class FiRegError : Exception {
   public readonly int Code;
   public FiRegError(int code, string message) : base(message) { Code = code; }
 }
-public static class FiReg73 {
+public sealed class FiRegRaw {
+  public readonly int Type; public readonly byte[] Data;
+  public FiRegRaw(int type, byte[] data) { Type = type; Data = data; }
+}
+public static class FiReg74 {
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegOpenKeyExW(IntPtr hKey, string subKey, int options, int sam, out IntPtr result);
   [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr hKey);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumKeyExW(IntPtr hKey, int index, StringBuilder name, ref int nameLen, IntPtr reserved, IntPtr cls, IntPtr clsLen, IntPtr lastWrite);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumValueW(IntPtr hKey, int index, StringBuilder name, ref int nameLen, IntPtr reserved, IntPtr type, IntPtr data, IntPtr dataLen);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryValueExW(IntPtr hKey, string name, IntPtr reserved, out int type, byte[] data, ref int dataLen);
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryInfoKeyW(IntPtr hKey, IntPtr cls, IntPtr clsLen, IntPtr reserved, out int subKeys, out int maxSubKeyLen, out int maxClassLen, out int values, out int maxValueNameLen, out int maxValueLen, out int secDescLen, out long lastWrite);
   [StructLayout(LayoutKind.Sequential)] struct WINHTTP_PROXY_INFO { public int dwAccessType; public IntPtr lpszProxy; public IntPtr lpszProxyBypass; }
   [StructLayout(LayoutKind.Sequential)] struct WINHTTP_CURRENT_USER_IE_PROXY_CONFIG { public bool fAutoDetect; public IntPtr lpszAutoConfigUrl; public IntPtr lpszProxy; public IntPtr lpszProxyBypass; }
   [DllImport("winhttp.dll", SetLastError = true)] static extern bool WinHttpGetDefaultProxyConfiguration(ref WINHTTP_PROXY_INFO info);
   [DllImport("winhttp.dll", SetLastError = true)] static extern bool WinHttpGetIEProxyConfigForCurrentUser(ref WINHTTP_CURRENT_USER_IE_PROXY_CONFIG config);
-  [DllImport("kernel32.dll")] static extern IntPtr GlobalFree(IntPtr mem);
-  const int KEY_READ = 0x20019, KEY_WOW64_64KEY = 0x0100;
-  const int ERROR_FILE_NOT_FOUND = 2, ERROR_PATH_NOT_FOUND = 3, ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
-  static string Text(int code) { return new System.ComponentModel.Win32Exception(code).Message; }
+  [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr GlobalFree(IntPtr mem);
+  const int KEY_READ = 0x20019, KEY_WOW64_64KEY = 0x0100, KEY_WOW64_32KEY = 0x0200;
+  const int ERROR_FILE_NOT_FOUND = 2, ERROR_PATH_NOT_FOUND = 3, ERROR_INVALID_DATA = 13, ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
+  public const int CHANGED = -2;   // ключ или значение изменились во время чтения (не код Windows)
+  static string Text(int code) { return code < 0 ? "не код Windows" : new System.ComponentModel.Win32Exception(code).Message; }
   static FiRegError Err(string what, string where, int code) { return new FiRegError(code, what + " " + where + ": код " + code + " (" + Text(code) + ")"); }
+  static FiRegError Changed(string what, string where) { return new FiRegError(CHANGED, where + ": " + what + " во время чтения (проверить нельзя)"); }
+  // Представление реестра: 64 = KEY_WOW64_64KEY, 32 = KEY_WOW64_32KEY. Другого нет: без явного флага процесс
+  // видел бы своё представление по умолчанию, и 32-битный PowerShell прочитал бы не то, что 64-битный.
+  public static int Sam(int view) {
+    if (view == 64) return KEY_READ | KEY_WOW64_64KEY;
+    if (view == 32) return KEY_READ | KEY_WOW64_32KEY;
+    throw new FiRegError(-1, "неизвестное представление реестра " + view);
+  }
   static IntPtr Root(string root) {
     if (root == "HKCU") return new IntPtr(unchecked((int)0x80000001));
     if (root == "HKLM") return new IntPtr(unchecked((int)0x80000002));
     throw new FiRegError(-1, "неизвестный раздел реестра " + root);
   }
-  // Открыть ключ. IntPtr.Zero = ключа нет: ТОЛЬКО коды 2 (ERROR_FILE_NOT_FOUND) и 3 (ERROR_PATH_NOT_FOUND).
-  // Любой другой код (5 нет доступа, 1018 ключ удалён, 1009/1015/1016 ошибки реестра, 87, неизвестный) = исключение.
-  public static IntPtr Open(string root, string sub) {
-    IntPtr h; int c = RegOpenKeyExW(Root(root), sub, 0, KEY_READ | KEY_WOW64_64KEY, out h);
+  public static string RootName(string root) {
+    if (root == "HKCU") return "HKEY_CURRENT_USER";
+    if (root == "HKLM") return "HKEY_LOCAL_MACHINE";
+    throw new FiRegError(-1, "неизвестный раздел реестра " + root);
+  }
+  // Путь не должен сам указывать на WOW6432Node: представление выбирается только флагом (Microsoft: ключ зарезервирован)
+  static void CheckSub(string sub) {
+    if (sub == null || sub.Length == 0) throw new FiRegError(-1, "пустой путь реестра");
+    foreach (string part in sub.Split('\\'))
+      if (part.Length == 0 || String.Equals(part, "WOW6432Node", StringComparison.OrdinalIgnoreCase) || String.Equals(part, "WowAA32Node", StringComparison.OrdinalIgnoreCase))
+        throw new FiRegError(-1, "недопустимый путь реестра " + sub + " (пустая часть или WOW6432Node; представление задаётся флагом 32/64)");
+  }
+  // Открыть ключ. IntPtr.Zero = ключа нет: ТОЛЬКО коды 2 и 3. Любой другой код = исключение.
+  public static IntPtr Open(string root, string sub, int view) {
+    CheckSub(sub);
+    IntPtr h; int c = RegOpenKeyExW(Root(root), sub, 0, Sam(view), out h);
     if (c == 0) return h;
     if (c == ERROR_FILE_NOT_FOUND || c == ERROR_PATH_NOT_FOUND) return IntPtr.Zero;
-    throw Err("открытие ключа", root + "\\" + sub, c);
+    throw Err("открытие ключа (" + view + "-бит)", RootName(root) + "\\" + sub, c);
   }
-  // Открыть подключ, который только что вернуло перечисление: любой код, кроме 0, = исключение (и «исчез во время чтения»).
-  public static IntPtr OpenChild(IntPtr parent, string name, string where) {
-    IntPtr h; int c = RegOpenKeyExW(parent, name, 0, KEY_READ | KEY_WOW64_64KEY, out h);
+  // Подключ, который только что вернуло перечисление: любой код, кроме 0, = исключение (2 = исчез во время чтения).
+  // Тот же флаг представления, что у родителя (Microsoft: все дочерние операции с тем же флагом).
+  public static IntPtr OpenChild(IntPtr parent, string name, string where, int view) {
+    IntPtr h; int c = RegOpenKeyExW(parent, name, 0, Sam(view), out h);
     if (c == 0) return h;
-    throw Err("открытие подключа", where + "\\" + name, c);
+    if (c == ERROR_FILE_NOT_FOUND) throw Changed("подключ [" + name + "] исчез", where);
+    throw Err("открытие подключа (" + view + "-бит)", where + "\\" + name, c);
   }
-  public static void Close(IntPtr h) { if (h != IntPtr.Zero) RegCloseKey(h); }
-  // Имена подключей: конец списка только по коду 259; любой другой код = исключение.
+  // Закрыть ключ с проверкой кода. prior = исключение, из-за которого закрываем (его текст не теряется).
+  public static void Close(IntPtr h, string where, Exception prior) {
+    if (h == IntPtr.Zero) return;
+    int c = RegCloseKey(h);
+    if (c == 0) return;
+    if (prior == null) throw Err("закрытие ключа", where, c);
+    throw new FiRegError(c, prior.Message + "; кроме того, закрытие ключа " + where + ": код " + c + " (" + Text(c) + ")");
+  }
+  public static void Close(IntPtr h, string where) { Close(h, where, null); }
+  // Число подключей, число значений и время последней записи ключа (RegQueryInfoKey)
+  public static long Stamp(IntPtr h, string where, out int subKeys, out int values) {
+    int msk, mcl, mvn, mvl, sd; long lw;
+    int c = RegQueryInfoKeyW(h, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out subKeys, out msk, out mcl, out values, out mvn, out mvl, out sd, out lw);
+    if (c != 0) throw Err("RegQueryInfoKey", where, c);
+    return lw;
+  }
+  // Имена подключей: конец только по коду 259. Буфер 256 знаков = предел имени ключа 255 + 0;
+  // ERROR_MORE_DATA (имя длиннее) или любой другой код = исключение.
   public static string[] SubKeyNames(IntPtr h, string where) {
     List<string> r = new List<string>();
     for (int i = 0; ; i++) {
-      StringBuilder sb = new StringBuilder(260); int n = 260;
+      StringBuilder sb = new StringBuilder(256); int n = 256;
       int c = RegEnumKeyExW(h, i, sb, ref n, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
       if (c == ERROR_NO_MORE_ITEMS) break;
       if (c != 0) throw Err("перечисление подключей", where, c);
+      if (n < 0 || n > 255) throw Err("перечисление подключей: длина имени " + n, where, ERROR_INVALID_DATA);
       r.Add(sb.ToString(0, n));
     }
     return r.ToArray();
   }
-  // Имена значений: так же строго.
+  // Имена значений: буфер 16384 = предел имени значения 16383 + 0. Так же строго.
   public static string[] ValueNames(IntPtr h, string where) {
     List<string> r = new List<string>();
     for (int i = 0; ; i++) {
@@ -492,32 +696,57 @@ public static class FiReg73 {
       int c = RegEnumValueW(h, i, sb, ref n, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
       if (c == ERROR_NO_MORE_ITEMS) break;
       if (c != 0) throw Err("перечисление значений", where, c);
+      if (n < 0 || n > 16383) throw Err("перечисление значений: длина имени " + n, where, ERROR_INVALID_DATA);
       r.Add(sb.ToString(0, n));
     }
     return r.ToArray();
   }
-  // Значение: null = значения нет (ТОЛЬКО код 2); любой другой код = исключение. Строки без раскрытия %VAR%.
-  public static object Value(IntPtr h, string name, string where) {
+  // Сырое значение: тип и ровно те байты, что лежат в реестре. null = значения нет (ТОЛЬКО код 2).
+  // Буфер ровно по размеру; значение выросло между вызовами (234) = прочитать ещё раз, до 5 раз, потом СТОП.
+  public static FiRegRaw Raw(IntPtr h, string name, string where) {
     for (int attempt = 0; attempt < 5; attempt++) {
       int type; int len = 0;
       int c = RegQueryValueExW(h, name, IntPtr.Zero, out type, null, ref len);
       if (c == ERROR_FILE_NOT_FOUND) return null;
-      if (c != 0 && c != ERROR_MORE_DATA) throw Err("чтение значения [" + name + "]", where, c);
-      byte[] d = new byte[len + 2]; int len2 = len;
+      if (c != 0 && c != ERROR_MORE_DATA) throw Err("чтение размера значения [" + name + "]", where, c);
+      if (len < 0) throw Err("значение [" + name + "]: размер " + len, where, ERROR_INVALID_DATA);
+      byte[] d = new byte[len]; int len2 = len;
       c = RegQueryValueExW(h, name, IntPtr.Zero, out type, d, ref len2);
-      if (c == ERROR_MORE_DATA) continue;   // значение выросло между вызовами: прочитать ещё раз
+      if (c == ERROR_MORE_DATA) continue;
+      if (c == ERROR_FILE_NOT_FOUND) throw Changed("значение [" + name + "] исчезло", where);
       if (c != 0) throw Err("чтение значения [" + name + "]", where, c);
-      switch (type) {
-        case 1: case 2: { string t = Encoding.Unicode.GetString(d, 0, len2 - (len2 % 2)); return (t.Length > 0 && t[t.Length - 1] == '\0') ? t.Substring(0, t.Length - 1) : t; }
-        case 7: return Multi(Encoding.Unicode.GetString(d, 0, len2 - (len2 % 2)));
-        case 4: if (len2 != 4) throw Err("REG_DWORD длиной " + len2 + " байт, значение [" + name + "]", where, 13); return BitConverter.ToInt32(d, 0);
-        case 11: if (len2 != 8) throw Err("REG_QWORD длиной " + len2 + " байт, значение [" + name + "]", where, 13); return BitConverter.ToInt64(d, 0);
-        default: byte[] b = new byte[len2]; Array.Copy(d, b, len2); return b;
-      }
+      if (len2 < 0 || len2 > len) throw Err("значение [" + name + "]: длина " + len2 + " больше буфера " + len, where, ERROR_INVALID_DATA);
+      if (len2 == len) return new FiRegRaw(type, d);
+      byte[] b = new byte[len2]; Array.Copy(d, b, len2); return new FiRegRaw(type, b);
     }
-    throw Err("чтение значения [" + name + "] (размер всё время меняется)", where, ERROR_MORE_DATA);
+    throw Changed("размер значения [" + name + "] всё время меняется", where);
   }
-  // REG_MULTI_SZ разбирается так же, как в .NET RegistryKey.GetValue (пустые строки в середине сохраняются, завершающий 0 нет)
+  // Значение для логики проверок (строго). Строки: нечётная длина или 0 внутри строки = исключение;
+  // завершающие нули отбрасываются. DWORD ровно 4 байта, QWORD ровно 8. Прочие типы = байты как есть.
+  public static object Decode(FiRegRaw r, string name, string where) {
+    byte[] d = r.Data; int n = d.Length;
+    switch (r.Type) {
+      case 1: case 2: {
+        if (n % 2 != 0) throw Err("строка нечётной длины " + n + " байт, значение [" + name + "]", where, ERROR_INVALID_DATA);
+        string t = Encoding.Unicode.GetString(d, 0, n);
+        int e = t.Length; while (e > 0 && t[e - 1] == '\0') e--;
+        if (t.IndexOf('\0') >= 0 && t.IndexOf('\0') < e) throw Err("строка с нулевым символом внутри, значение [" + name + "]", where, ERROR_INVALID_DATA);
+        return t.Substring(0, e);
+      }
+      case 7:
+        if (n % 2 != 0) throw Err("REG_MULTI_SZ нечётной длины " + n + " байт, значение [" + name + "]", where, ERROR_INVALID_DATA);
+        return Multi(Encoding.Unicode.GetString(d, 0, n));
+      case 4: if (n != 4) throw Err("REG_DWORD длиной " + n + " байт, значение [" + name + "]", where, ERROR_INVALID_DATA); return BitConverter.ToInt32(d, 0);
+      case 5: if (n != 4) throw Err("REG_DWORD_BIG_ENDIAN длиной " + n + " байт, значение [" + name + "]", where, ERROR_INVALID_DATA); return (d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3];
+      case 11: if (n != 8) throw Err("REG_QWORD длиной " + n + " байт, значение [" + name + "]", where, ERROR_INVALID_DATA); return BitConverter.ToInt64(d, 0);
+      default: { byte[] b = new byte[n]; Array.Copy(d, b, n); return b; }
+    }
+  }
+  public static object Value(IntPtr h, string name, string where) {
+    FiRegRaw r = Raw(h, name, where);
+    return r == null ? null : Decode(r, name, where);
+  }
+  // REG_MULTI_SZ: как .NET RegistryKey.GetValue (пустые строки в середине сохраняются, завершающий 0 нет)
   static string[] Multi(string t) {
     List<string> r = new List<string>(); int cur = 0, len = t.Length;
     while (cur < len) {
@@ -528,113 +757,242 @@ public static class FiReg73 {
     }
     return r.ToArray();
   }
-  static string Str(IntPtr p) { if (p == IntPtr.Zero) return ""; string s = Marshal.PtrToStringUni(p); GlobalFree(p); return s; }
-  // WinHTTP: прокси по умолчанию (netsh winhttp set proxy). [0] тип доступа (1 = напрямую), [1] прокси. Ошибка = исключение.
+  // Экранирование для строк снимка: %, |, управляющие знаки и половинки суррогатных пар -> %XXXX.
+  // Обратимо и однозначно (разделитель полей | внутри имён не встречается).
+  public static string Esc(string s) {
+    StringBuilder b = new StringBuilder(s.Length);
+    foreach (char ch in s) {
+      if (ch == '%' || ch == '|' || ch < (char)0x20 || ch == (char)0x7F || (ch >= (char)0xD800 && ch <= (char)0xDFFF)) b.Append('%').Append(((int)ch).ToString("X4"));
+      else b.Append(ch);
+    }
+    return b.ToString();
+  }
+  public static string Unesc(string s) {
+    StringBuilder b = new StringBuilder(s.Length);
+    for (int i = 0; i < s.Length; i++) {
+      if (s[i] != '%') { b.Append(s[i]); continue; }
+      if (i + 4 >= s.Length) throw new FiRegError(-1, "испорченная строка снимка: " + s);
+      string hx = s.Substring(i + 1, 4);
+      foreach (char q in hx) if (Uri.IsHexDigit(q) == false || Char.IsLower(q)) throw new FiRegError(-1, "испорченная строка снимка: " + s);
+      b.Append((char)Convert.ToInt32(hx, 16)); i += 4;
+    }
+    return b.ToString();
+  }
+  // Снимок ветки без потерь. Строки:
+  //   KEY|<вид>|<путь>
+  //   VAL|<вид>|<путь>|<имя>|<тип числом>|<длина в байтах>|<байты base64>
+  // null = ключа нет. Каждый ключ: RegQueryInfoKey до и после чтения (время записи, число подключей и значений
+  // совпадают с прочитанным), в конце все ключи проверяются ещё раз. Любое расхождение = исключение.
+  public static string[] Tree(string root, string sub, int view) {
+    string pre = RootName(root); Sam(view); CheckSub(sub);
+    List<string> outp = new List<string>();
+    List<string> seenSub = new List<string>(); List<long> seenStamp = new List<long>();
+    Stack<string> todo = new Stack<string>(); todo.Push(sub);
+    bool first = true;
+    while (todo.Count > 0) {
+      string s = todo.Pop(); string full = pre + "\\" + s;
+      IntPtr h = Open(root, s, view);
+      if (h == IntPtr.Zero) { if (first) return null; throw Changed("подключ исчез", full); }
+      first = false;
+      Exception prim = null;
+      try {
+        int sk1, vc1, sk2, vc2;
+        long t1 = Stamp(h, full, out sk1, out vc1);
+        outp.Add("KEY|" + view + "|" + Esc(full));
+        string[] vn = ValueNames(h, full);
+        foreach (string n in vn) {
+          FiRegRaw r = Raw(h, n, full);
+          if (r == null) throw Changed("значение [" + n + "] исчезло", full);
+          outp.Add("VAL|" + view + "|" + Esc(full) + "|" + Esc(n) + "|" + r.Type + "|" + r.Data.Length + "|" + Convert.ToBase64String(r.Data));
+        }
+        string[] kn = SubKeyNames(h, full);
+        long t2 = Stamp(h, full, out sk2, out vc2);
+        if (t1 != t2 || sk1 != sk2 || vc1 != vc2 || vn.Length != vc1 || kn.Length != sk1)
+          throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + "/" + kn.Length + ", значений " + vc1 + "/" + vc2 + "/" + vn.Length + ")", full);
+        seenSub.Add(s); seenStamp.Add(t2);
+        for (int i = kn.Length - 1; i >= 0; i--) todo.Push(s + "\\" + kn[i]);
+      } catch (Exception e) { prim = e; throw; }
+      finally { Close(h, full, prim); }
+    }
+    // Второй проход: ни один уже прочитанный ключ не менялся, пока читались остальные
+    for (int i = 0; i < seenSub.Count; i++) {
+      string full = pre + "\\" + seenSub[i];
+      IntPtr h = Open(root, seenSub[i], view);
+      if (h == IntPtr.Zero) throw Changed("ключ исчез", full);
+      Exception prim = null;
+      try {
+        int sk, vc; long t = Stamp(h, full, out sk, out vc);
+        if (t != seenStamp[i]) throw Changed("ключ изменился (время записи " + seenStamp[i] + " -> " + t + ")", full);
+      } catch (Exception e) { prim = e; throw; }
+      finally { Close(h, full, prim); }
+    }
+    return outp.ToArray();
+  }
+  // Подключи ключа с выбранными значениями: null = ключа нет; иначе массив Hashtable
+  // { Name = полный путь; Child = имя; View = 32/64; <имя значения> = значение или null }.
+  public static Hashtable[] SubKeys(string root, string sub, int view, string[] values) {
+    string full = RootName(root) + "\\" + sub;
+    IntPtr h = Open(root, sub, view);
+    if (h == IntPtr.Zero) return null;
+    List<Hashtable> o = new List<Hashtable>(); Exception prim = null;
+    try {
+      int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
+      string[] kn = SubKeyNames(h, full);
+      foreach (string n in kn) {
+        string cf = full + "\\" + n;
+        IntPtr c = OpenChild(h, n, full, view); Exception cp = null;
+        try {
+          Hashtable e = new Hashtable(StringComparer.OrdinalIgnoreCase);
+          e["Name"] = cf; e["Child"] = n; e["View"] = view;
+          foreach (string v in values) e[v] = Value(c, v, cf);
+          o.Add(e);
+        } catch (Exception x) { cp = x; throw; }
+        finally { Close(c, cf, cp); }
+      }
+      long t2 = Stamp(h, full, out sk2, out vc2);
+      if (t1 != t2 || sk1 != sk2 || kn.Length != sk1) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + "/" + kn.Length + ")", full);
+    } catch (Exception e) { prim = e; throw; }
+    finally { Close(h, full, prim); }
+    return o.ToArray();
+  }
+  // Значения одного ключа: null = ключа нет; иначе Hashtable имя -> значение (null = значения нет).
+  // Пустой список имён = все значения ключа (с проверкой, что ключ не менялся во время чтения).
+  public static Hashtable Values(string root, string sub, int view, string[] names) {
+    string full = RootName(root) + "\\" + sub;
+    IntPtr h = Open(root, sub, view);
+    if (h == IntPtr.Zero) return null;
+    Hashtable r = new Hashtable(StringComparer.OrdinalIgnoreCase); Exception prim = null;
+    try {
+      int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
+      string[] list = (names != null && names.Length > 0) ? names : ValueNames(h, full);
+      if ((names == null || names.Length == 0) && list.Length != vc1) throw Changed("число значений " + vc1 + "/" + list.Length, full);
+      foreach (string v in list) {
+        object x = Value(h, v, full);
+        if (x == null && (names == null || names.Length == 0)) throw Changed("значение [" + v + "] исчезло", full);
+        r[v] = x;
+      }
+      long t2 = Stamp(h, full, out sk2, out vc2);
+      if (t1 != t2 || vc1 != vc2) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ")", full);
+    } catch (Exception e) { prim = e; throw; }
+    finally { Close(h, full, prim); }
+    return r;
+  }
+  // Сырые значения одного ключа (для снимка переменных окружения): null = ключа нет
+  public static FiRegRaw RawOne(string root, string sub, int view, string name) {
+    string full = RootName(root) + "\\" + sub;
+    IntPtr h = Open(root, sub, view);
+    if (h == IntPtr.Zero) return null;
+    Exception prim = null;
+    try { return Raw(h, name, full); }
+    catch (Exception e) { prim = e; throw; }
+    finally { Close(h, full, prim); }
+  }
+  // Строка снимка в читаемом виде (только для лога различий)
+  public static string Preview(string line) {
+    try {
+      string[] f = line.Split('|');
+      if (f.Length != 7 || f[0] != "VAL") return line;
+      FiRegRaw r = new FiRegRaw(Int32.Parse(f[4]), Convert.FromBase64String(f[6]));
+      object v = Decode(r, Unesc(f[3]), Unesc(f[2]));
+      string t = (v is string[]) ? String.Join(" ; ", (string[])v) : (v is byte[]) ? BitConverter.ToString((byte[])v).Replace("-", "") : Convert.ToString(v);
+      return Unesc(f[2]) + " [" + Unesc(f[3]) + "] (" + f[1] + "-бит, тип " + f[4] + ") = " + t;
+    } catch (Exception e) { return line + " (не разобрать: " + e.Message + ")"; }
+  }
+  // ---- WinHTTP. Память под строки освобождается GlobalFree всегда (и при ошибке), код GlobalFree проверяется.
+  static string Ptr(IntPtr p) { return p == IntPtr.Zero ? "" : Marshal.PtrToStringUni(p); }
+  static void FreeAll(IntPtr[] ps, string what, Exception prior) {
+    List<string> bad = new List<string>();
+    foreach (IntPtr p in ps) {
+      if (p == IntPtr.Zero) continue;
+      if (GlobalFree(p) != IntPtr.Zero) { int c = Marshal.GetLastWin32Error(); bad.Add("код " + c + " (" + Text(c) + ")"); }
+    }
+    if (bad.Count == 0) return;
+    string m = "GlobalFree после " + what + ": " + String.Join(", ", bad.ToArray());
+    if (prior != null) m = prior.Message + "; кроме того, " + m;
+    throw new FiRegError(-3, m);
+  }
+  // Прокси WinHTTP по умолчанию: [0] тип доступа числом, [1] прокси, [2] исключения. Ошибка API = исключение.
   public static string[] WinHttpDefault() {
     WINHTTP_PROXY_INFO p = new WINHTTP_PROXY_INFO();
     if (!WinHttpGetDefaultProxyConfiguration(ref p)) { int c = Marshal.GetLastWin32Error(); throw Err("WinHttpGetDefaultProxyConfiguration", "", c); }
-    string proxy = Str(p.lpszProxy); Str(p.lpszProxyBypass);
-    return new string[] { p.dwAccessType.ToString(), proxy };
+    string proxy = null, bypass = null; Exception prim = null;
+    try { proxy = Ptr(p.lpszProxy); bypass = Ptr(p.lpszProxyBypass); }
+    catch (Exception e) { prim = e; throw; }
+    finally { FreeAll(new IntPtr[] { p.lpszProxy, p.lpszProxyBypass }, "WinHttpGetDefaultProxyConfiguration", prim); }
+    return new string[] { p.dwAccessType.ToString(), proxy, bypass };
   }
-  // WinHTTP: настройки прокси текущего пользователя (их же пишет netsh winhttp set advproxy setting-scope=user).
-  // [0] автообнаружение 1/0, [1] адрес PAC, [2] прокси. Ошибка = исключение.
+  // Настройки прокси текущего пользователя: [0] "ok" или "none" (ERROR_FILE_NOT_FOUND: настроек нет, по документации
+  // Microsoft это не ошибка), [1] автообнаружение 1/0, [2] адрес PAC, [3] прокси, [4] исключения. Любой другой код = исключение.
   public static string[] WinHttpUser() {
     WINHTTP_CURRENT_USER_IE_PROXY_CONFIG p = new WINHTTP_CURRENT_USER_IE_PROXY_CONFIG();
-    if (!WinHttpGetIEProxyConfigForCurrentUser(ref p)) { int c = Marshal.GetLastWin32Error(); throw Err("WinHttpGetIEProxyConfigForCurrentUser", "", c); }
-    string pac = Str(p.lpszAutoConfigUrl); string proxy = Str(p.lpszProxy); Str(p.lpszProxyBypass);
-    return new string[] { p.fAutoDetect ? "1" : "0", pac, proxy };
+    if (!WinHttpGetIEProxyConfigForCurrentUser(ref p)) {
+      int c = Marshal.GetLastWin32Error();
+      if (c == ERROR_FILE_NOT_FOUND) return new string[] { "none", "0", "", "", "" };
+      throw Err("WinHttpGetIEProxyConfigForCurrentUser", "", c);
+    }
+    string pac = null, proxy = null, bypass = null; Exception prim = null;
+    try { pac = Ptr(p.lpszAutoConfigUrl); proxy = Ptr(p.lpszProxy); bypass = Ptr(p.lpszProxyBypass); }
+    catch (Exception e) { prim = e; throw; }
+    finally { FreeAll(new IntPtr[] { p.lpszAutoConfigUrl, p.lpszProxy, p.lpszProxyBypass }, "WinHttpGetIEProxyConfigForCurrentUser", prim); }
+    return new string[] { "ok", p.fAutoDetect ? "1" : "0", pac, proxy, bypass };
   }
 }
 '@
-  function global:RegSubKeysStrict([string]$path, [string[]]$values = @()) {
-    # Подключи ключа HKCU:\... или HKLM:\...: $null = ключа нет; иначе массив объектов
-    # { Name = полный путь подключа; Child = имя подключа; <имя значения> = значение или $null (значения нет) }
+  $global:REGVIEWS = @(64, 32)   # оба представления реестра; порядок фиксирован
+  function global:RegSplit([string]$path) {
+    # 'HKCU:\...' / 'HKLM:\...' -> @(раздел, путь). Другое = СТОП
     if ($path -notmatch '^(HKCU|HKLM):\\(.+)$') { throw "СТОП: неизвестный раздел реестра $path" }
-    $root = $Matches[1]; $sub = $Matches[2]
-    $full = $(if ($root -eq 'HKCU') { 'HKEY_CURRENT_USER' } else { 'HKEY_LOCAL_MACHINE' }) + '\' + $sub
-    try {
-      $h = [FiReg73]::Open($root, $sub)
-      if ($h -eq [IntPtr]::Zero) { return $null }      # только коды 2/3
-      $o = New-Object System.Collections.Generic.List[object]
-      try {
-        foreach ($n in [FiReg73]::SubKeyNames($h, $full)) {
-          $c = [FiReg73]::OpenChild($h, $n, $full)       # любой код, кроме 0 (и 2: подключ исчез во время чтения) = СТОП
-          try {
-            $e = [ordered]@{ Name = "$full\$n"; Child = $n }
-            foreach ($v in $values) { $e[$v] = [FiReg73]::Value($c, $v, "$full\$n") }
-            $o.Add([pscustomobject]$e)
-          } finally { [FiReg73]::Close($c) }
-        }
-      } finally { [FiReg73]::Close($h) }
-      return ,$o.ToArray()
-    } catch {
-      $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }
-      throw "СТОП: реестр $path не читается: $($x.Message -replace '^СТОП: ', '')"
-    }
+    return @($Matches[1], $Matches[2])
   }
-  function global:RegValuesStrict([string]$path, [string[]]$values) {
-    # Значения одного ключа: $null = ключа нет; иначе hashtable имя -> значение ($null = значения нет).
-    # Пустой список имён = все значения ключа. Любая другая ошибка = СТОП
-    if ($path -notmatch '^(HKCU|HKLM):\\(.+)$') { throw "СТОП: неизвестный раздел реестра $path" }
-    $root = $Matches[1]; $sub = $Matches[2]
-    $full = $(if ($root -eq 'HKCU') { 'HKEY_CURRENT_USER' } else { 'HKEY_LOCAL_MACHINE' }) + '\' + $sub
-    try {
-      $h = [FiReg73]::Open($root, $sub)
-      if ($h -eq [IntPtr]::Zero) { return $null }
-      try {
-        $r = @{}
-        $names = if ($values.Count) { $values } else { [FiReg73]::ValueNames($h, $full) }
-        foreach ($v in $names) { $r[$v] = [FiReg73]::Value($h, $v, $full) }
-        return $r
-      } finally { [FiReg73]::Close($h) }
-    } catch {
-      $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }
-      throw "СТОП: реестр $path не читается: $($x.Message -replace '^СТОП: ', '')"
-    }
+  function global:RegNames($values) {
+    # Список имён значений строго как [string[]]: не передан = пустой список (а не один $null = значение по умолчанию)
+    if ($null -eq $values) { return ,([string[]]@()) }
+    return ,([string[]]@($values))
   }
-  function global:RegTreeStrict([string]$path) {
-    # Вся ветка (ключ и все подключи, все значения) строками «KEY <путь>» и «VAL <путь> [имя] = значение»
-    # для снимков «до/после». $null = ключа нет. Обход без вложенных функций (их имя мог бы перекрыть псевдоним)
-    if ($path -notmatch '^(HKCU|HKLM):\\(.+)$') { throw "СТОП: неизвестный раздел реестра $path" }
-    $root = $Matches[1]
-    $pre = $(if ($root -eq 'HKCU') { 'HKEY_CURRENT_USER' } else { 'HKEY_LOCAL_MACHINE' })
-    $out = New-Object System.Collections.Generic.List[string]
-    $todo = New-Object System.Collections.Generic.Stack[string]
-    $todo.Push($Matches[2])
-    try {
-      $first = $true
-      while ($todo.Count -gt 0) {
-        $sub = $todo.Pop(); $full = "$pre\$sub"
-        $h = [FiReg73]::Open($root, $sub)
-        if ($h -eq [IntPtr]::Zero) {
-          if ($first) { return $null }
-          throw "подключ $full исчез во время чтения"
-        }
-        $first = $false
-        try {
-          $out.Add("KEY $full")
-          foreach ($n in [FiReg73]::ValueNames($h, $full)) {
-            $v = [FiReg73]::Value($h, $n, $full)
-            if ($null -eq $v) { throw "значение [$n] ключа $full исчезло во время чтения" }
-            $out.Add("VAL $full [$n] = $v")
-          }
-          foreach ($n in [FiReg73]::SubKeyNames($h, $full)) { $todo.Push("$sub\$n") }
-        } finally { [FiReg73]::Close($h) }
-      }
-      return ,$out.ToArray()
-    } catch {
-      $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }
-      throw "СТОП: реестр $path не читается: $($x.Message -replace '^СТОП: ', '')"
-    }
+  function global:RegFail([string]$path, [int]$view, $err) {
+    $x = $err.Exception; if ($x.InnerException) { $x = $x.InnerException }
+    return "СТОП: реестр $path ($view-бит) не читается: $($x.Message -replace '^СТОП: ', '')"
+  }
+  function global:RegSubKeysStrict([string]$path, [string[]]$values, [int]$view) {
+    # Подключи ключа в представлении $view (64/32): $null = ключа нет; иначе массив Hashtable
+    # { Name = полный путь; Child = имя; View = 64/32; <имя значения> = значение или $null }. Любая ошибка = СТОП
+    $rs = RegSplit $path
+    try { $r = [FiReg74]::SubKeys($rs[0], $rs[1], $view, (RegNames $values)) } catch { throw (RegFail $path $view $_) }
+    if ($null -eq $r) { return $null }
+    return ,$r
+  }
+  function global:RegValuesStrict([string]$path, [string[]]$values, [int]$view) {
+    # Значения одного ключа в представлении $view: $null = ключа нет; иначе Hashtable имя -> значение
+    # ($null = значения нет). Пустой список имён = все значения ключа. Любая другая ошибка = СТОП
+    $rs = RegSplit $path
+    try { return [FiReg74]::Values($rs[0], $rs[1], $view, (RegNames $values)) } catch { throw (RegFail $path $view $_) }
+  }
+  function global:RegTreeStrict([string]$path, [int]$view) {
+    # Вся ветка без потерь (строки KEY|вид|путь и VAL|вид|путь|имя|тип|длина|base64). $null = ключа нет
+    $rs = RegSplit $path
+    try { $r = [FiReg74]::Tree($rs[0], $rs[1], $view) } catch { throw (RegFail $path $view $_) }
+    if ($null -eq $r) { return $null }
+    return ,$r
   }
   function global:EnvRegStrict([string]$name, [string]$scope) {
     # Постоянная переменная окружения пользователя (HKCU\Environment) или машины (Session Manager\Environment),
-    # как она записана (без раскрытия %VAR%). $null = не задана. Ошибка чтения = СТОП с кодом (вместо [Environment]::GetEnvironmentVariable:
-    # везде одно строгое чтение реестра; ключа Environment нет = тоже СТОП, он есть всегда)
+    # как она записана (без раскрытия %VAR%). $null = не задана. Ключи общие для 32/64 (не перенаправляются),
+    # читаются в 64-битном представлении. Ключа Environment нет = тоже СТОП (он есть всегда)
     $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
-    $v = RegValuesStrict $k @($name)
+    $v = RegValuesStrict $k @($name) 64
     if ($null -eq $v) { throw "СТОП: ключ $k не найден" }
     return $v[$name]
+  }
+  function global:EnvRawLine([string]$name, [string]$scope) {
+    # Та же переменная для снимка без потерь: ENV|область|имя|тип|длина|base64 или ENV|область|имя|ABSENT
+    $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
+    $rs = RegSplit $k
+    try {
+      $null = [FiReg74]::Values($rs[0], $rs[1], 64, [string[]]@())   # ключ есть и читается целиком (иначе исключение/$null)
+      $r = [FiReg74]::RawOne($rs[0], $rs[1], 64, $name)
+    } catch { throw (RegFail $k 64 $_) }
+    if ($null -eq $r) { return "ENV|$scope|$name|ABSENT" }
+    return "ENV|$scope|$name|$($r.Type)|$($r.Data.Length)|$([Convert]::ToBase64String($r.Data))"
   }
   function global:PathStrict([string]$path) {
     # $false = файла/папки нет; $true = есть (файл или папка); нет доступа, неверный путь, любая ошибка = СТОП
@@ -680,25 +1038,31 @@ public static class FiReg73 {
     # rev7.2: каждый источник читается строго (RegSubKeysStrict/DirStrict/ListStrict): ключа или папки нет =
     # норма; ошибка доступа, перечисления или чтения = находка «проверить не удалось» (тоже СТОП), а не «нет».
     $f = New-Object System.Collections.Generic.List[string]
-    # 1. PEP 514: любой поставщик (PythonCore, ContinuumAnalytics, ...) с тегом 3.14*
-    foreach ($root in 'HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python', 'HKLM:\SOFTWARE\WOW6432Node\Python') {
-      try {
-        $cos = RegSubKeysStrict $root
-        if ($null -ne $cos) {
-          foreach ($co in $cos) {
-            $tags = RegSubKeysStrict "$root\$($co.Child)"
-            if ($null -eq $tags) { throw "ключ $($co.Name) исчез во время чтения" }
-            foreach ($tag in $tags) { if ($tag.Child -match '^3\.14') { $f.Add("PEP 514: $($tag.Name)") } }
+    # rev7.4: ветки реестра 1, 2 и 4 читаются в ОБОИХ представлениях (64 и 32 бит, явный флаг), а не по пути
+    # WOW6432Node; так видны и 32-битные установки (PEP 514 тег 3.14-32 в HKLM\SOFTWARE 32-бит и в HKCU).
+    # 1. PEP 514: любой поставщик (PythonCore, ContinuumAnalytics, ...) с тегом 3.14* (включая 3.14-32, 3.14t)
+    foreach ($view in $REGVIEWS) {
+      foreach ($root in 'HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python') {
+        try {
+          $cos = RegSubKeysStrict $root @() $view
+          if ($null -ne $cos) {
+            foreach ($co in $cos) {
+              $tags = RegSubKeysStrict "$root\$($co.Child)" @() $view
+              if ($null -eq $tags) { throw "ключ $($co.Name) исчез во время чтения" }
+              foreach ($tag in $tags) { if ($tag.Child -match '^3\.14') { $f.Add("PEP 514 ($view-бит): $($tag.Name)") } }
+            }
           }
-        }
-      } catch { $f.Add("PEP 514: $root проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+        } catch { $f.Add("PEP 514: $root ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+      }
     }
-    # 2. Видимые записи «Программы и компоненты» (3 ветки)
-    foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-      try {
-        $es = RegSubKeysStrict $u 'DisplayName'     # массив целиком (не через конвейер); $null = ветки нет
-        if ($null -ne $es) { foreach ($e in $es) { if ($e.DisplayName -match '^Python 3\.14') { $f.Add("Uninstall: $($e.Name) = $($e.DisplayName)") } } }
-      } catch { $f.Add("Uninstall: $u проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+    # 2. Видимые записи «Программы и компоненты» (HKCU и HKLM, 64 и 32 бит)
+    foreach ($view in $REGVIEWS) {
+      foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
+        try {
+          $es = RegSubKeysStrict $u @('DisplayName') $view     # массив целиком (не через конвейер); $null = ветки нет
+          if ($null -ne $es) { foreach ($e in $es) { if ("$($e.DisplayName)" -match '^Python 3\.14') { $f.Add("Uninstall ($view-бит): $($e.Name) = $($e.DisplayName)") } } }
+        } catch { $f.Add("Uninstall: $u ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+      }
     }
     # 3. Windows Installer API (COM, только чтение): все продукты машины и текущего пользователя.
     #    Win32_Product НЕ используется: он запускает проверку/«восстановление» каждого MSI.
@@ -715,11 +1079,13 @@ public static class FiReg73 {
       if ($nAll -eq 0) { $f.Add('Windows Installer: список продуктов пуст (так не бывает, проверка не сработала)') }
     } catch { $f.Add("Windows Installer: проверить не удалось: $($_.Exception.Message)") }
     # 4. То же через реестр Windows Installer (продукты машины и текущего пользователя)
-    foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
-      try {
-        $es = RegSubKeysStrict $pr 'ProductName'
-        if ($null -ne $es) { foreach ($e in $es) { if ($e.ProductName -match '^Python 3\.14') { $f.Add("Installer\Products: $($e.Name) = $($e.ProductName)") } } }
-      } catch { $f.Add("Installer\Products: $pr проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+    foreach ($view in $REGVIEWS) {
+      foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
+        try {
+          $es = RegSubKeysStrict $pr @('ProductName') $view
+          if ($null -ne $es) { foreach ($e in $es) { if ("$($e.ProductName)" -match '^Python 3\.14') { $f.Add("Installer\Products ($view-бит): $($e.Name) = $($e.ProductName)") } } }
+        } catch { $f.Add("Installer\Products: $pr ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
+      }
     }
     # 5. Кеш установщиков (Package Cache): папки v3.14.* с пакетами Python или сам установщик 3.14.
     #    Каждая папка кеша перечисляется строго: папка, которую прочитать не дали, = «проверить не удалось».
@@ -766,8 +1132,10 @@ public static class FiReg73 {
   }
 
   # Единственное ожидаемое изменение реестра от установщика 3.14 (PEP 514, только HKCU)
-  $global:REG_ADD_OK = '^KEY HKEY_CURRENT_USER\\Software\\Python$|^(KEY|VAL) HKEY_CURRENT_USER\\Software\\Python\\PythonCore( |$)|^(KEY|VAL) HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14( |\\|$)'
-  $global:REG_DEL_OK = '^KEY HKCU:\\Software\\Python MISSING$'
+  # rev7.4: формат строк снимка KEY|вид|путь, VAL|вид|путь|имя|тип|длина|base64, MISSING|вид|путь. HKCU\Software
+  # Windows не делит на 32/64 (общий ключ), поэтому та же ветка видна в обоих представлениях и разрешена в обоих.
+  $global:REG_ADD_OK = '^KEY\|(64|32)\|HKEY_CURRENT_USER\\Software\\Python$|^(KEY|VAL)\|(64|32)\|HKEY_CURRENT_USER\\Software\\Python\\PythonCore(\||$)|^(KEY|VAL)\|(64|32)\|HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14(\||\\|$)'
+  $global:REG_DEL_OK = '^MISSING\|(64|32)\|HKEY_CURRENT_USER\\Software\\Python$'
 
   # prefix npm из окружения запоминается ДО очистки: npm.cmd в обычном окне использовал бы его (шаг 1)
   $global:NPM_ENV_PFX = @(@(Get-ChildItem Env: | Where-Object { $_.Name -match '^npm_config_prefix$' } | ForEach-Object { $_.Value }) +
@@ -775,7 +1143,7 @@ public static class FiReg73 {
                           Where-Object { "$_".Trim() -ne '' })
   # rev7.3: netsh.exe для проверки WinHTTP Advanced Proxy: путь из API Windows (не из переменных окружения), подпись Microsoft
   $global:NETSHEXE = [System.IO.Path]::Combine([Environment]::GetFolderPath('System'), 'netsh.exe')
-  $null = Assert-Signed $NETSHEXE '^CN=Microsoft Windows,' 'netsh.exe'
+  $null = Assert-Signed $NETSHEXE '^CN=Microsoft Windows,' 'netsh.exe' $ROOTS_WINDOWS 'Catalog'
   # Окружение этого окна: убрать унаследованные PIP_* и npm_config_*, остановиться на прокси/сертификатах
   Clear-ToolEnv
   Assert-NetEnv
@@ -784,31 +1152,31 @@ public static class FiReg73 {
   # Дальше все программы вызываются по полному пути, найденному и проверенному здесь,
   # а не по имени: подложенный позже в PATH файл с тем же именем не будет запущен.
   $global:PYL = (Get-Command py.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-  $null = Assert-Signed $PYL '^CN=Python Software Foundation,' 'лаунчер py'
+  $null = Assert-Signed $PYL '^CN=Python Software Foundation,' 'лаунчер py' $ROOTS_PSF
   $global:CHKPY = RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)"
   Need (Test-Path -LiteralPath $CHKPY -PathType Leaf) "не найден $CHKPY"
   $v = RunOne $CHKPY -I -B -c "import platform, struct; print(platform.python_version(), struct.calcsize('P')*8)"
   Need ($v -eq '3.12.10 64') "Python для проверок: '$v', ожидается '3.12.10 64'"
-  $null = Assert-Signed $CHKPY '^CN=Python Software Foundation,' 'Python для проверок'
+  $null = Assert-Signed $CHKPY '^CN=Python Software Foundation,' 'Python для проверок' $ROOTS_PSF
 
   # Node и npm: какие именно файлы будут запускаться
   $n = Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
   $global:NODEEXE = $n.Source
   $global:NODEDIR = Split-Path -Parent $NODEEXE
-  $nodeh = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe'
-  # node.exe из официального node-v24.18.1-win-x64.zip (= из node-v24.18.1-x64.msi, проверено на VM);
-  # SHA-256 архивов сверены с SHASUMS256.txt, подписанным ключом выпуска Node.js DD792F59…0DDBF2B7
-  Need ($nodeh -eq 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') "node.exe не из официального Node 24.18.1 win-x64: SHA-256 $nodeh"
+  $nodeh = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe' $ROOTS_OPENJS
+  # rev7.4: node.exe из официального node-v24.24.0-win-x64.zip (= из node-v24.24.0-x64.msi, сверено пофайлово);
+  # SHA-256 архивов сверены с SHASUMS256.txt, подписанным ключом выпуска Node.js 5BE8A3F6…B168D356
+  Need ($nodeh -eq '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e') "node.exe не из официального Node 24.24.0 win-x64: SHA-256 $nodeh"
   Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
-  $global:NODESHA = 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582'   # = $nodeh, проверено строкой выше
+  $global:NODESHA = '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e'   # = $nodeh, проверено строкой выше
   # npm запускается ТОЛЬКО через NpmRun/NpmOut/NpmOne/NpmPrefix (Assert-NodeNpm, затем $NODEEXE $NPMCLI).
   # npm.cmd и npm.ps1 не запускаются никогда:
   # они сами выбирают npm-cli.js (если в <prefix>\node_modules\npm есть другой npm, запускают его).
   $global:NPMDIR = Join-Path $NODEDIR 'node_modules\npm'
   $global:NPMCLI = Join-Path $NPMDIR 'bin\npm-cli.js'
   $global:NPMPFX = Join-Path $NPMDIR 'bin\npm-prefix.js'
-  $global:NPMSELF = '26d423cde0e46ba9fb9888877da107f08f54723254d74e444a06d5d4f43d9188'
-  # npm.cmd и npm.ps1 рядом с node.exe: обычные файлы (не ссылки) и SHA-256 = официальный Node 24.18.1 win-x64
+  $global:NPMSELF = '1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174c'   # rev7.4: npm 11.21.3 из Node 24.24.0, 1927 файлов
+  # npm.cmd и npm.ps1 рядом с node.exe: обычные файлы (не ссылки) и SHA-256 = официальный Node 24.24.0 win-x64 (те же, что в 24.18.1)
   $global:NPMCMD = Join-Path $NODEDIR 'npm.cmd'
   $wrappers = [ordered]@{
     'npm.cmd' = '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'
@@ -819,7 +1187,7 @@ public static class FiReg73 {
     $wi = Get-Item -LiteralPath $wp -Force -ErrorAction Stop
     Need (-not $wi.PSIsContainer -and -not ($wi.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$wp не обычный файл (ссылка/каталог)"
     $wh = (Get-FileHash -Algorithm SHA256 -LiteralPath $wp).Hash.ToLower()
-    Need ($wh -eq $wrappers[$w]) "$wp не из официального Node 24.18.1: SHA-256 $wh, ожидается $($wrappers[$w])"
+    Need ($wh -eq $wrappers[$w]) "$wp не из официального Node 24.24.0: SHA-256 $wh, ожидается $($wrappers[$w])"
     "  ${w}: $wp | SHA-256 $wh (официальный)" | Log
   }
   # Что PowerShell и cmd.exe найдут по имени npm (см. Assert-NpmByName): только официальные npm, npm.cmd,
@@ -860,11 +1228,11 @@ public static class FiReg73 {
       $full = [IO.Path]::GetFullPath($src)
       Need ([IO.Path]::GetDirectoryName($full).TrimEnd('\') -ieq $NODEDIR.TrimEnd('\')) "по имени npm находится $src не из папки node.exe ($NODEDIR)"
       $leaf = [IO.Path]::GetFileName($full).ToLowerInvariant()
-      Need ($NPMWRAP.ContainsKey($leaf)) "по имени npm находится ${full}: такого файла нет в официальном Node 24.18.1 (допустимы только npm, npm.cmd, npm.ps1)"
+      Need ($NPMWRAP.ContainsKey($leaf)) "по имени npm находится ${full}: такого файла нет в официальном Node 24.24.0 (допустимы только npm, npm.cmd, npm.ps1)"
       $fi = Get-Item -LiteralPath $full -Force -ErrorAction Stop
       Need (-not $fi.PSIsContainer -and -not ($fi.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$full не обычный файл (ссылка/каталог)"
       $fh = (Get-FileHash -Algorithm SHA256 -LiteralPath $full).Hash.ToLower()
-      Need ($fh -eq $NPMWRAP[$leaf]) "$full не из официального Node 24.18.1: SHA-256 $fh"
+      Need ($fh -eq $NPMWRAP[$leaf]) "$full не из официального Node 24.24.0: SHA-256 $fh"
       $seen[$leaf] = $true
     }
     Need ($seen.ContainsKey('npm.cmd') -and $seen.ContainsKey('npm.ps1')) "по имени npm не нашлись npm.cmd и npm.ps1 из папки node.exe ($NODEDIR); найдено: $($found.Count)"
@@ -897,7 +1265,7 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $expected = [ordered]@{
     'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
@@ -921,9 +1289,9 @@ public static class FiReg73 {
   foreach ($x in $found) { "  найдено: $x" | Log }
   Need ($found.Count -eq 0) "найдены следы Python 3.14 ($($found.Count)), см. строки «найдено» выше"
 
-  # npm, который будет работать: все 1916 файлов совпадают с npm из официального Node 24.18.1 win-x64
-  # (сам этот npm = npm-11.16.0.tgz с точностью до концов строк CRLF, пробелов в конце строк, 18 удалённых
-  # тестовых файлов и пустого .npmrc; сверено пофайлово). Файл npmrc в корне npm (его кладёт установщик MSI)
+  # npm, который будет работать: все 1927 файлов совпадают с npm из официального Node 24.24.0 win-x64
+  # (сам этот npm = npm-11.21.3.tgz с точностью до концов строк CRLF, пробелов и пустой строки в конце, 18 удалённых
+  # тестовых файлов и пустого .npmrc; сверено пофайлово, rev7.4). Файл npmrc в корне npm (его кладёт установщик MSI)
   # в отпечаток не входит, его содержимое проверяет шаг 6. Плюс повторная сверка SHA-256 node.exe.
   Assert-NodeNpm
   # Какой npm-cli.js выбрал бы npm.cmd/npm.ps1 на этом ПК. Они берут prefix у npm-prefix.js (настройки
@@ -950,7 +1318,7 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # 2.1 Офлайн: только 'имя==версия' + sha256; в package-lock 114 скачиваемых записей строго
   #     https://registry.npmjs.org/<имя>/-/<имя>-<версия>.tgz + sha512; 6 inBundle без своих URL;
@@ -969,7 +1337,7 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
   # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
@@ -995,6 +1363,8 @@ public static class FiReg73 {
   (NpmOut ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
   (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
   (ProductList) | Set-Content -Encoding UTF8 products_before.txt
+  (CertState) | Set-Content -Encoding UTF8 certs_before.txt   # rev7.4: хранилища сертификатов до установки
+  "  сертификаты: $(@(Get-Content -Encoding UTF8 certs_before.txt).Count) строк в снимке" | Log
   Ok 3
 }
 ```
@@ -1007,17 +1377,14 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $exe = 'python-3.14.11-amd64.exe'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
   Invoke-WebRequest -UseBasicParsing -Uri "https://www.python.org/ftp/python/3.14.11/$exe" -OutFile $exe
   $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower()
   Need ($h -eq '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') "хеш установщика $h"
-  $sig = Get-AuthenticodeSignature -LiteralPath $exe
-  Need ($sig.Status -eq 'Valid') "подпись установщика: $($sig.Status) $($sig.StatusMessage)"
-  Need ($sig.SignerCertificate.Subject -match '^CN=Python Software Foundation,') "подписант: $($sig.SignerCertificate.Subject)"
-  "установщик: $h; подписант $($sig.SignerCertificate.Subject); отпечаток $($sig.SignerCertificate.Thumbprint)" | Log
+  $null = Assert-Signed (Resolve-Path -LiteralPath $exe).Path '^CN=Python Software Foundation,' 'установщик Python 3.14.11' $ROOTS_PSF   # rev7.4: + цепочка и корень
 
   # До запуска: никакого Python 3.14 на ПК быть не должно. Проверено на Windows VM: если 3.14.x уже
   # установлен (любой областью), официальный установщик 3.14.11 его УДАЛЯЕТ/переустанавливает.
@@ -1037,7 +1404,7 @@ public static class FiReg73 {
 
   # Где и что поставилось
   Need (Test-Path -LiteralPath $PYEXE -PathType Leaf) "нет $PYEXE"
-  $pyh = Assert-Signed $PYEXE '^CN=Python Software Foundation,' 'python.exe 3.14.11'
+  $pyh = Assert-Signed $PYEXE '^CN=Python Software Foundation,' 'python.exe 3.14.11' $ROOTS_PSF
   # SHA-256 python.exe из установщика 3.14.11 (взят из двух прогонов на Windows VM, см. отчёт rev6)
   Need ($pyh -eq 'fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6') "SHA-256 $PYEXE = $pyh, ожидается fc50e7da…d0da6"
   $info = @(RunOut $PYEXE -I -B -c "import sys, platform, struct; print(platform.python_version()); print(struct.calcsize('P')*8); print(sys.executable); print(sys.base_prefix)")
@@ -1050,6 +1417,7 @@ public static class FiReg73 {
   # Ничего лишнего: PATH, ассоциации, лаунчер и старый Python
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
   Need ((RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
   foreach ($pp in @("$env:Path" -split ';')) {   # rev7.2: каждая существующая папка PATH читается строго
     $q = $pp.Trim().Trim('"')
@@ -1065,7 +1433,7 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # Окружение pip. Унаследованные PIP_* (PIP_TARGET, PIP_PREFIX, PIP_USER, PIP_ROOT, PIP_INDEX_URL, ...)
   # уже убраны в шаге 0 и в начале этого шага.
@@ -1123,11 +1491,11 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   Assert-NodeNpm                   # node.exe и все файлы npm те же, что проверены (запускается именно npm-cli.js)
   $nv = RunOne $NODEEXE --version
-  Need ($nv -eq 'v24.18.1') "Node $nv, нужен v24.18.1"
+  Need ($nv -eq 'v24.24.0') "Node $nv, нужен v24.24.0"
   $plat = RunOne $NODEEXE -p "process.platform + ' ' + process.arch"
   Need ($plat -eq 'win32 x64') "платформа Node: $plat"
   # Окружение: унаследованные npm_config_* (любой регистр) убраны в начале шага; прокси/сертификаты/NODE_OPTIONS = СТОП
@@ -1151,10 +1519,11 @@ public static class FiReg73 {
   Need ((NpmOne config get ignore-scripts @NPMBASE) -eq 'true') "ignore-scripts не включён"
   Need ((NpmOne config get registry @NPMBASE) -eq 'https://registry.npmjs.org/') "registry не npmjs"
   Need ((NpmOne config get allow-git @NPMBASE) -eq 'none') "allow-git не none"
-  # Состав node_modules зависит от версии npm: npm 10 ставит 59 пакетов, npm 11.16.0 (в Node 24.18.1) ставит 56
-  # (проверено на настоящей Windows). Проверка ниже повторяет правила npm 11, поэтому нужен ровно 11.16.0.
+  # Состав node_modules зависит от версии npm: npm 10 ставит 59 пакетов, npm 11.16.0 и 11.21.3 ставят те же 56
+  # (rev7.4: сверено npm ci по тому же lock, дерево и содержимое совпали). Проверка ниже повторяет правила npm 11,
+  # поэтому нужен ровно 11.21.3 (npm из Node 24.24.0).
   $npmv = NpmOne --version @NPMBASE
-  Need ($npmv -eq '11.16.0') "npm $npmv, проверка рассчитана на npm 11.16.0"
+  Need ($npmv -eq '11.21.3') "npm $npmv, проверка рассчитана на npm 11.21.3"
 
   # 6.1 Установка строго по package-lock.json; npm сверяет sha512 каждого архива; при расхождении
   #     package.json и lock npm ci останавливается и lock не меняет
@@ -1184,7 +1553,7 @@ public static class FiReg73 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { try { LogW ('СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', '')) } catch {}; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $required = @(Get-Content -Encoding UTF8 snapshot_required.txt)
   $optArgs = @(Get-Content -Encoding UTF8 snapshot_optional.txt | ForEach-Object { "--optional=$_" })
@@ -1192,6 +1561,7 @@ public static class FiReg73 {
   Run $CHKPY -I -B verify_locks.py diff snapshot_before.json snapshot_after.json      # любое отличие = СТОП
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
   # npm с теми же настройками, что в шаге 3
   Assert-NodeNpm
   Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (NpmOut ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'

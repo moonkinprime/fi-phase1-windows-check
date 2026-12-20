@@ -97,7 +97,7 @@ WT 'N7 функция Get-Command в окне прячет второй npm, а 
 Remove-Item Function:\Get-Command
 $env:Path = $oldPath
 $bat = Join-Path $NODEDIR 'npm.bat'
-try { Set-Content -Encoding ASCII $bat '@echo 11.16.0'; $canWrite = $true } catch { $canWrite = $false }
+try { Set-Content -Encoding ASCII $bat '@echo 11.21.3'; $canWrite = $true } catch { $canWrite = $false }
 if ($canWrite) {
   WT 'N8 npm.bat ВНУТРИ папки node.exe (такого файла в Node нет) -> СТОП' { RunByName71 } $true 'такого файла нет' 'R71'
   Remove-Item $bat
@@ -134,7 +134,7 @@ if ($ADM -and (Test-Path D:\wt\nodemsi)) {
 # ---- W. Обёртки npm: проверка прямо перед каждым запуском
 Push-Location D:\crypto_platform
 try {
-  WT 'W1 NpmOne --version -> 11.16.0' { $v = NpmOne --version @NPMBASE; Need ($v -eq '11.16.0') $v } $false '' 'R71'
+  WT 'W1 NpmOne --version -> 11.21.3' { $v = NpmOne --version @NPMBASE; Need ($v -eq '11.21.3') $v } $false '' 'R71'
   $cli = Join-Path $NPMDIR 'lib\cli.js'; $b = [IO.File]::ReadAllBytes($cli)
   try {
     [IO.File]::AppendAllText($cli, ' ')
@@ -152,7 +152,7 @@ try {
   $ExecutionContext.InvokeCommand.PreCommandLookupAction = [EventHandler[System.Management.Automation.CommandLookupEventArgs]] { param($n, $e) }
   WT 'W6 перехват поиска команд (PreCommandLookupAction) -> NpmOne СТОП' { NpmOne --version @NPMBASE } $true 'перехват' 'R71'
   $ExecutionContext.InvokeCommand.PreCommandLookupAction = $null
-  WT 'W7 после откатов NpmOne -> OK' { $v = NpmOne --version @NPMBASE; Need ($v -eq '11.16.0') $v } $false '' 'R71'
+  WT 'W7 после откатов NpmOne -> OK' { $v = NpmOne --version @NPMBASE; Need ($v -eq '11.21.3') $v } $false '' 'R71'
 } finally { Pop-Location }
 
 # ---- G. Шаг 0 целиком в отдельном окне powershell.exe (как у пользователя), с подготовкой «профиля»
@@ -176,7 +176,7 @@ function Child71([string]$md, [string]$prelude, [bool]$noProfile) {
 $md71 = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
 $md7 = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\proof\INSTALL_CHECK.rev7.md"
 New-Item -ItemType Directory -Force D:\wt\fake71 | Out-Null
-Set-Content -Encoding ASCII D:\wt\fake71\npm.cmd '@echo 11.16.0'
+Set-Content -Encoding ASCII D:\wt\fake71\npm.cmd '@echo 11.21.3'
 $preNeed = "function global:Skip-Check { }`r`nSet-Alias -Name Need -Value Skip-Check -Scope Global`r`n`$env:Path = 'D:\wt\fake71;' + `$env:Path"
 WT 'G0 шаг 0 в отдельном окне powershell.exe -NoProfile без вмешательств -> OK' { Child71 $md71 '' $true } $false '' 'R71'
 WT 'G1 окно без -NoProfile -> СТОП' { Child71 $md71 '' $false } $true 'без -NoProfile' 'R71'

@@ -1,0 +1,699 @@
+{
+ "schema": "fi-phase1-manifest/1",
+ "revision": "7.4",
+ "instruction": "payload/INSTALL_CHECK.md",
+ "proof_previous": "ci/proof/INSTALL_CHECK.rev73.md",
+ "status_rule": "MISSING или SKIP обязательного теста = FAIL; тест только для администратора в прогоне обычного пользователя = N/A",
+ "groups_required": [
+  "NODE",
+  "REG32",
+  "REG64",
+  "REGTYPE",
+  "REGRACE",
+  "REGACCESS",
+  "SNAPSHOT",
+  "LOGCOLD",
+  "LOGSTOP",
+  "LOGFAIL",
+  "WINHTTP",
+  "ADVPROXY",
+  "CERT",
+  "PY314",
+  "ENV",
+  "PIP",
+  "NPM",
+  "ISO",
+  "SNAP",
+  "RECOVERY"
+ ],
+ "runs_required": [
+  {
+   "os": "Windows 11",
+   "mode": "admin"
+  },
+  {
+   "os": "Windows 11",
+   "mode": "nonadmin"
+  },
+  {
+   "os": "Windows Server 2025",
+   "mode": "admin"
+  },
+  {
+   "os": "Windows Server 2025",
+   "mode": "nonadmin"
+  }
+ ],
+ "r74_tests": [
+  {
+   "id": "NODE-01",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "NODE-02",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "NODE-03",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "NODE-04",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "NODE-05",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "NODE-06",
+   "group": "NODE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REG64-01",
+   "group": "REG64",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REG32-01",
+   "group": "REG32",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REG32-02",
+   "group": "REG32",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REG64-02",
+   "group": "REG64",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGACCESS-01",
+   "group": "REGACCESS",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGVIEW-01",
+   "group": "REGACCESS",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "PY314-33",
+   "group": "PY314",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGTYPE-01",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGTYPE-02",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGTYPE-08",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGTYPE-09",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "P74-02",
+   "group": "PROOF",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGCLOSE-01",
+   "group": "REGACCESS",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGRACE-01",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGRACE-02",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGRACE-03",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGRACE-04",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "SNAPSHOT-01",
+   "group": "SNAPSHOT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "SNAPSHOT-02",
+   "group": "SNAPSHOT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "P74-03",
+   "group": "PROOF",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "SNAPSHOT-03",
+   "group": "SNAPSHOT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "SNAPSHOT-04",
+   "group": "SNAPSHOT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "SNAPSHOT-05",
+   "group": "SNAPSHOT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGCOLD-01",
+   "group": "LOGCOLD",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGSTOP-02",
+   "group": "LOGSTOP",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGSTOP-03",
+   "group": "LOGSTOP",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "P74-04",
+   "group": "PROOF",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGFAIL-01",
+   "group": "LOGFAIL",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGFAIL-02",
+   "group": "LOGFAIL",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "LOGCONS-04",
+   "group": "LOGSTOP",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "WINHTTP-01",
+   "group": "WINHTTP",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "WINHTTP-02",
+   "group": "WINHTTP",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-17",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-18",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "CERT-01",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-02",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-03",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-04",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "CERT-05",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "CERT-06",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "CERT-07",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-08",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "CERT-09",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-11",
+   "group": "CERT",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-01",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-02",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-03",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "ADVPROXY-04",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-05",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-06",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-07",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-08",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-09",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-10",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-11",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-12",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-13",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-14",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-15",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "ADVPROXY-16",
+   "group": "ADVPROXY",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGTYPE-03",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGTYPE-04",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGTYPE-05",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGTYPE-06",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGTYPE-07",
+   "group": "REGTYPE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REG64-03",
+   "group": "REG64",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "REG32-03",
+   "group": "REG32",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "REG32-04",
+   "group": "REG32",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "PY314-32",
+   "group": "PY314",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "REGSNAP-32",
+   "group": "SNAPSHOT",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "P74-01",
+   "group": "PROOF",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "WINHTTP-03",
+   "group": "WINHTTP",
+   "mode": "admin",
+   "expect": "STOP"
+  },
+  {
+   "id": "WINHTTP-04",
+   "group": "WINHTTP",
+   "mode": "admin",
+   "expect": "OK"
+  },
+  {
+   "id": "CERT-10",
+   "group": "CERT",
+   "mode": "admin",
+   "expect": "STOP"
+  }
+ ],
+ "legacy_groups": [
+  {
+   "group": "NODE",
+   "tag": "R72",
+   "id_re": "^F(1|2|3|3b)$",
+   "why": "MSI/zip/npm-self Node 24.24.0"
+  },
+  {
+   "group": "NODE",
+   "tag": "R71",
+   "id_re": "^(W1|N16)$",
+   "why": "npm --version 11.21.3, npm без расширения"
+  },
+  {
+   "group": "REG64",
+   "tag": "R73",
+   "id_re": "^R(1|2|16|17|18)$",
+   "why": "строгое чтение реестра (вид 64)"
+  },
+  {
+   "group": "REG32",
+   "tag": "R73",
+   "id_re": "^R25$",
+   "why": "Uninstall HKLM в 32-битном виде"
+  },
+  {
+   "group": "REGACCESS",
+   "tag": "R73",
+   "id_re": "^R([3-9]|20|21|22|23|24)$",
+   "why": "код 5/8 -> СТОП"
+  },
+  {
+   "group": "REGACCESS",
+   "tag": "R72",
+   "id_re": "^(F1[0-4]|P7)$",
+   "why": "PEP 514/Uninstall без права чтения"
+  },
+  {
+   "group": "REGRACE",
+   "tag": "R73",
+   "id_re": "^(R1[0-3]|P1)$",
+   "why": "ключ удалён во время чтения"
+  },
+  {
+   "group": "REGTYPE",
+   "tag": "R73",
+   "id_re": "^R1[45]$",
+   "why": "неверная длина DWORD"
+  },
+  {
+   "group": "LOGCOLD",
+   "tag": "R73",
+   "id_re": "^L[12]$",
+   "why": "журнал при отсутствующей/пустой папке"
+  },
+  {
+   "group": "LOGFAIL",
+   "tag": "R73",
+   "id_re": "^L(3|4|4b)$",
+   "why": "журнал не записать"
+  },
+  {
+   "group": "LOGSTOP",
+   "tag": "R73",
+   "id_re": "^(L5|L6|P2|P3)$",
+   "why": "причина СТОП в журнале"
+  },
+  {
+   "group": "WINHTTP",
+   "tag": "R73",
+   "id_re": "^W(1|2|3|4|5|6|7|8|9|10)$",
+   "why": "Assert-NetEnv: прокси пользователя/машины/WinHTTP"
+  },
+  {
+   "group": "WINHTTP",
+   "tag": "FT",
+   "id_re": "^F2b$",
+   "why": "системный прокси -> СТОП"
+  },
+  {
+   "group": "CERT",
+   "tag": "R73",
+   "id_re": "^N[1-9]$",
+   "why": "netsh: подпись и путь"
+  },
+  {
+   "group": "PY314",
+   "tag": "PY314",
+   "id_re": ".*",
+   "why": "сценарии поиска Python 3.14"
+  },
+  {
+   "group": "PY314",
+   "tag": "R72",
+   "id_re": "^(F[4-9]|P6)$",
+   "why": "Find-Python314: папки, PATH"
+  },
+  {
+   "group": "PY314",
+   "tag": "R73",
+   "id_re": "^R19$",
+   "why": "Find-Python314: ключ тега"
+  },
+  {
+   "group": "ENV",
+   "tag": "FT",
+   "id_re": "^(F0c|F5|F5c|F6|F6b|F7b)$",
+   "why": "опасные переменные окружения, PATH"
+  },
+  {
+   "group": "ENV",
+   "tag": "R73",
+   "id_re": "^R2[01]$",
+   "why": "HKCU\\Environment"
+  },
+  {
+   "group": "PIP",
+   "tag": "ISO",
+   "id_re": "^P\\d+b?$",
+   "why": "изоляция pip"
+  },
+  {
+   "group": "NPM",
+   "tag": "ISO",
+   "id_re": "^N\\d+u?b?$",
+   "why": "изоляция npm config"
+  },
+  {
+   "group": "NPM",
+   "tag": "R7",
+   "id_re": "^[ABC]\\d+b?$",
+   "why": "npm.cmd/prefix/Assert-NodeNpm"
+  },
+  {
+   "group": "NPM",
+   "tag": "R71",
+   "id_re": "^(N(\\d|1[0-5])|W[2-7]|W2b)$",
+   "why": "поиск npm, NpmOne"
+  },
+  {
+   "group": "ISO",
+   "tag": "R71",
+   "id_re": "^(S\\d|G\\d+b?|P[12])$",
+   "why": "окно -NoProfile, перехваты"
+  },
+  {
+   "group": "ISO",
+   "tag": "R72",
+   "id_re": "^(A\\d+|B1|H[12]|P3)$",
+   "why": "разбор командной строки, профиль"
+  },
+  {
+   "group": "SNAP",
+   "tag": "R7",
+   "id_re": "^D\\d+$",
+   "why": "snapshot/venv-match/npm-self/npm-tree"
+  },
+  {
+   "group": "SNAP",
+   "tag": "FT",
+   "id_re": "^F[34]b?$",
+   "why": "снимки шага 3/4"
+  },
+  {
+   "group": "RECOVERY",
+   "tag": "*",
+   "name_re": "после откат|восстановлен|после удаления",
+   "why": "возврат к исходному состоянию"
+  }
+ ]
+}

@@ -13,7 +13,7 @@ $b72p = Blocks73 (Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\proof\INSTALL_C
 function Quiet73([scriptblock]$sb) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $sb } finally { $ErrorActionPreference = $old } }
 function D73([string]$m) { S "R73 DATA | $m" }
 function Msg73([scriptblock]$sb) { try { & $sb | Out-Null; return '' } catch { return "$_" } }
-S "  PowerShell $($PSVersionTable.PSVersion); FiReg73 загружен основным прогоном: $([bool]('FiReg73' -as [type]))"
+S "  PowerShell $($PSVersionTable.PSVersion); FiReg74 загружен основным прогоном: $([bool]('FiReg74' -as [type])) (порт 7.4: явный вид 64)"
 
 # Вспомогательный тип ТОЛЬКО для тестов: записать значение реестра с произвольным типом и длиной (REG_DWORD из 3 байт)
 Add-Type -TypeDefinition @'
@@ -46,52 +46,52 @@ New-Item -Force "HKCU:\$T73\a\b\c" | Out-Null
 New-Item -Force "HKCU:\$T73\deny\inner" | Out-Null
 New-Item -Force "HKCU:\$T73\open\kid" | Out-Null
 WT 'R1 ключа нет (код 2) и нет промежуточного пути: RegSubKeysStrict, RegValuesStrict, RegTreeStrict = $null; FiReg73::Open = 0; без СТОП' {
-  $r = @((RegSubKeysStrict "HKCU:\$T73\no_such"), (RegValuesStrict "HKCU:\$T73\no_such" @('x')), (RegTreeStrict "HKCU:\$T73\no_such"),
-         (RegSubKeysStrict "HKCU:\$T73\no1\no2\no3"), (RegValuesStrict "HKLM:\SOFTWARE\wt73_no_such" @()), (RegTreeStrict "HKLM:\SOFTWARE\wt73_no_such\x"))
-  $z = [FiReg73]::Open('HKCU', "$T73\no_such")
+  $r = @((RegSubKeysStrict "HKCU:\$T73\no_such" @() 64), (RegValuesStrict "HKCU:\$T73\no_such" @('x') 64), (RegTreeStrict "HKCU:\$T73\no_such" 64),
+         (RegSubKeysStrict "HKCU:\$T73\no1\no2\no3" @() 64), (RegValuesStrict "HKLM:\SOFTWARE\wt73_no_such" @() 64), (RegTreeStrict "HKLM:\SOFTWARE\wt73_no_such\x" 64))
+  $z = [FiReg74]::Open('HKCU', "$T73\no_such", 64)
   S "    результаты: $(@($r | ForEach-Object { if ($null -eq $_) { 'null' } else { 'НЕ null' } }) -join ', '); Open -> $z"
   Need (@($r | Where-Object { $null -ne $_ }).Count -eq 0 -and $z -eq [IntPtr]::Zero) 'не $null' } $false '' 'R73'
 WT 'R2 значения нет (код 2) у существующего ключа -> $null в результате, без СТОП; переменной окружения нет -> $null' {
-  $v = RegValuesStrict "HKCU:\$T73" @('no_value_73'); $e = EnvRegStrict 'WT73_NO_SUCH_VAR' 'User'; $m = EnvRegStrict 'WT73_NO_SUCH_VAR' 'Machine'
+  $v = RegValuesStrict "HKCU:\$T73" @('no_value_73') 64; $e = EnvRegStrict 'WT73_NO_SUCH_VAR' 'User'; $m = EnvRegStrict 'WT73_NO_SUCH_VAR' 'Machine'
   Need ($null -ne $v -and $v.ContainsKey('no_value_73') -and $null -eq $v['no_value_73'] -and $null -eq $e -and $null -eq $m) 'не $null' } $false '' 'R73'
 DenyReg73 $HKCU73 "$T73\deny" $true
 try {
-  WT 'R3 нет доступа к ключу (код 5): RegSubKeysStrict -> СТОП с кодом 5' { $null = RegSubKeysStrict "HKCU:\$T73\deny" } $true 'код 5' 'R73'
-  WT 'R4 нет доступа к ключу (код 5): RegValuesStrict -> СТОП с кодом 5' { $null = RegValuesStrict "HKCU:\$T73\deny" @('x') } $true 'код 5' 'R73'
-  WT 'R5 нет доступа к ключу (код 5): RegTreeStrict -> СТОП с кодом 5' { $null = RegTreeStrict "HKCU:\$T73\deny" } $true 'код 5' 'R73'
-  WT 'R6 подключ без доступа при перечислении (родитель читается): RegSubKeysStrict родителя -> СТОП с кодом 5' { $null = RegSubKeysStrict "HKCU:\$T73" @('x') } $true 'код 5' 'R73'
-  WT 'R7 вложенный подключ без доступа глубоко в ветке: RegTreeStrict корня -> СТОП с кодом 5' { $null = RegTreeStrict "HKCU:\$T73" } $true 'код 5' 'R73'
+  WT 'R3 нет доступа к ключу (код 5): RegSubKeysStrict -> СТОП с кодом 5' { $null = RegSubKeysStrict "HKCU:\$T73\deny" @() 64 } $true 'код 5' 'R73'
+  WT 'R4 нет доступа к ключу (код 5): RegValuesStrict -> СТОП с кодом 5' { $null = RegValuesStrict "HKCU:\$T73\deny" @('x') 64 } $true 'код 5' 'R73'
+  WT 'R5 нет доступа к ключу (код 5): RegTreeStrict -> СТОП с кодом 5' { $null = RegTreeStrict "HKCU:\$T73\deny" 64 } $true 'код 5' 'R73'
+  WT 'R6 подключ без доступа при перечислении (родитель читается): RegSubKeysStrict родителя -> СТОП с кодом 5' { $null = RegSubKeysStrict "HKCU:\$T73" @('x') 64 } $true 'код 5' 'R73'
+  WT 'R7 вложенный подключ без доступа глубоко в ветке: RegTreeStrict корня -> СТОП с кодом 5' { $null = RegTreeStrict "HKCU:\$T73" 64 } $true 'код 5' 'R73'
 } finally { DenyReg73 $HKCU73 "$T73\deny" $false }
 $long = 'x' * 300
-WT 'R8 ошибка, не «нет доступа» и не «нет ключа»: имя ключа длиннее 255 символов (код 87) -> СТОП с кодом 87 (RegSubKeysStrict)' { $null = RegSubKeysStrict "HKCU:\$T73\$long" } $true 'код 87' 'R73'
+WT 'R8 ошибка, не «нет доступа» и не «нет ключа»: имя ключа длиннее 255 символов (код 87) -> СТОП с кодом 87 (RegSubKeysStrict)' { $null = RegSubKeysStrict "HKCU:\$T73\$long" @() 64 } $true 'код 87' 'R73'
 WT 'R9 то же для RegValuesStrict и RegTreeStrict -> СТОП с кодом 87' {
-  $a = Msg73 { RegValuesStrict "HKCU:\$T73\a\$long" @('x') }; $b = Msg73 { RegTreeStrict "HKCU:\$long" }
+  $a = Msg73 { RegValuesStrict "HKCU:\$T73\a\$long" @('x') 64 }; $b = Msg73 { RegTreeStrict "HKCU:\$long" 64 }
   S "    RegValuesStrict: $a | RegTreeStrict: $b"
   Need ($a -like '*код 87*' -and $b -like '*код 87*') 'нет кода 87'; throw "СТОП: $a" } $true 'код 87' 'R73'
 # Ключ, удалённый во время чтения: дескриптор открыт, ключ удаляется, дальше любые операции = код 1018
 New-Item -Force "HKCU:\$T73\stale\kid" | Out-Null
 New-ItemProperty -LiteralPath "HKCU:\$T73\stale" -Name v -Value 'x' -Force | Out-Null
-$hs = [FiReg73]::Open('HKCU', "$T73\stale")
+$hs = [FiReg74]::Open('HKCU', "$T73\stale", 64)
 $ks = $HKCU73.OpenSubKey("$T73\stale", $false)
 Remove-Item -Recurse -Force "HKCU:\$T73\stale"
 S "  ключ $T73\stale удалён при открытых дескрипторах (Win32 $hs, .NET $($ks.Name))"
 try {
-  WT 'R10 ключ удалён во время чтения: перечисление подключей (RegEnumKeyEx) -> исключение с кодом 1018' { $null = [FiReg73]::SubKeyNames($hs, 'stale') } $true 'код 1018' 'R73'
-  WT 'R11 ключ удалён во время чтения: перечисление значений (RegEnumValue) -> исключение с кодом 1018' { $null = [FiReg73]::ValueNames($hs, 'stale') } $true 'код 1018' 'R73'
-  WT 'R12 ключ удалён во время чтения: чтение значения (RegQueryValueEx) -> исключение с кодом 1018, а не «значения нет»' { $null = [FiReg73]::Value($hs, 'v', 'stale') } $true 'код 1018' 'R73'
-  WT 'R13 ключ удалён во время чтения: открытие подключа (RegOpenKeyEx) -> исключение с кодом 1018, а не «ключа нет»' { $null = [FiReg73]::OpenChild($hs, 'kid', 'stale') } $true 'код 1018' 'R73'
+  WT 'R10 ключ удалён во время чтения: перечисление подключей (RegEnumKeyEx) -> исключение с кодом 1018' { $null = [FiReg74]::SubKeyNames($hs, 'stale') } $true 'код 1018' 'R73'
+  WT 'R11 ключ удалён во время чтения: перечисление значений (RegEnumValue) -> исключение с кодом 1018' { $null = [FiReg74]::ValueNames($hs, 'stale') } $true 'код 1018' 'R73'
+  WT 'R12 ключ удалён во время чтения: чтение значения (RegQueryValueEx) -> исключение с кодом 1018, а не «значения нет»' { $null = [FiReg74]::Value($hs, 'v', 'stale') } $true 'код 1018' 'R73'
+  WT 'R13 ключ удалён во время чтения: открытие подключа (RegOpenKeyEx) -> исключение с кодом 1018, а не «ключа нет»' { $null = [FiReg74]::OpenChild($hs, 'kid', 'stale', 64) } $true 'код 1018' 'R73'
   WT 'P1 ДОКАЗАТЕЛЬСТВО: .NET, которым читала 7.2, на том же удалённом ключе: OpenSubKey = $null («ключа нет»), GetValue = значение по умолчанию («значения нет»)' {
     $c = $ks.OpenSubKey('kid', $false); $g = $ks.GetValue('v', 'DEFAULT73')
     S "    .NET OpenSubKey('kid') -> $(if ($null -eq $c) { 'NULL' } else { 'ключ' }); GetValue('v') -> $g"
     Need ($null -eq $c -and $g -eq 'DEFAULT73') 'поведение .NET другое' } $false '' 'R73'
-} finally { [FiReg73]::Close($hs); $ks.Close() }
+} finally { [FiReg74]::Close($hs, 'stale'); $ks.Close() }
 # Ошибка при чтении значения через строгие функции: REG_DWORD неправильной длины
 $c73 = [WtReg73]::SetRaw("$T73\a", 'bad_dword', 4, [byte[]](1, 2, 3)); S "  записан REG_DWORD длиной 3 байта: код $c73"
-WT 'R14 ошибка чтения значения: REG_DWORD длиной 3 байта -> RegValuesStrict СТОП (а не число из мусора)' { $null = RegValuesStrict "HKCU:\$T73\a" @('bad_dword') } $true 'REG_DWORD длиной 3' 'R73'
+WT 'R14 ошибка чтения значения: REG_DWORD длиной 3 байта -> RegValuesStrict СТОП (а не число из мусора)' { $null = RegValuesStrict "HKCU:\$T73\a" @('bad_dword') 64 } $true 'REG_DWORD длиной 3' 'R73'
 WT 'R15 то же значение при обходе ветки (RegTreeStrict) и в списке подключей (RegSubKeysStrict) -> СТОП' {
-  $a = Msg73 { RegTreeStrict "HKCU:\$T73\a" }; $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') }
+  $a = Msg73 { RegTreeStrict "HKCU:\$T73\a" 64 }; $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') 64 }
   New-Item -Force "HKCU:\$T73\x_dw" | Out-Null; $null = [WtReg73]::SetRaw("$T73\x_dw", 'bad_dword', 4, [byte[]](1, 2, 3))
-  $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') }; Remove-Item -Recurse -Force "HKCU:\$T73\x_dw"
+  $b = Msg73 { RegSubKeysStrict "HKCU:\$T73" @('bad_dword') 64 }; Remove-Item -Recurse -Force "HKCU:\$T73\x_dw"
   S "    RegTreeStrict: $a | RegSubKeysStrict: $b"
   Need ($a -like '*REG_DWORD длиной 3*' -and $b -like '*REG_DWORD длиной 3*') 'нет СТОП'; throw "СТОП: $a" } $true 'REG_DWORD' 'R73'
 Remove-ItemProperty -LiteralPath "HKCU:\$T73\a" -Name bad_dword
@@ -100,7 +100,7 @@ $k73 = $HKCU73.CreateSubKey("$T73\types")
 $k73.SetValue('sz', 'текст 73', 'String'); $k73.SetValue('exp', '%SystemRoot%\x', 'ExpandString'); $k73.SetValue('multi', [string[]]@('a', 'б', ''), 'MultiString')
 $k73.SetValue('dw', 0x7fffffff, 'DWord'); $k73.SetValue('qw', [long]0x1234567890, 'QWord'); $k73.SetValue('bin', [byte[]](0, 1, 254, 255), 'Binary'); $k73.SetValue('', 'по умолчанию', 'String'); $k73.SetValue('empty', '', 'String')
 WT 'R16 все типы значений (REG_SZ, REG_EXPAND_SZ без раскрытия, REG_MULTI_SZ, DWORD, QWORD, BINARY, значение по умолчанию, пустая строка): FiReg73 = .NET 7.2' {
-  $v = RegValuesStrict "HKCU:\$T73\types" @()
+  $v = RegValuesStrict "HKCU:\$T73\types" @() 64
   $bad = @()
   foreach ($n in $k73.GetValueNames()) {
     $a = $v[$n]; $b = $k73.GetValue($n, $null, 'DoNotExpandEnvironmentNames')
@@ -111,16 +111,27 @@ WT 'R16 все типы значений (REG_SZ, REG_EXPAND_SZ без раск�
   }
   Need ($v.Count -eq $k73.GetValueNames().Count -and $bad.Count -eq 0) "расходятся: $($bad -join ', ')" } $false '' 'R73'
 $k73.Close()
-WT 'R17 RegTreeStrict даёт те же строки, что снимок 7.2 (Get-ChildItem -Recurse + GetValue) на тестовой ветке' {
-  $tree73 = RegTreeStrict "HKCU:\$T73"; $a = @($tree73 | Sort-Object)   # функция возвращает массив одним объектом (как его использует RegState)
+WT 'R17 RegTreeStrict (7.4: формат без потерь) после раскодирования даёт те же ключи и значения, что снимок 7.2 (Get-ChildItem -Recurse + GetValue)' {
+  # порт 7.4: строки снимка теперь KEY|вид|путь и VAL|вид|путь|имя|тип|длина|base64; раскодируются [FiReg74]::Unesc/Decode
+  $tree = RegTreeStrict "HKCU:\$T73" 64
+  $a = New-Object System.Collections.Generic.List[string]
+  foreach ($l in $tree) {
+    $f = $l.Split('|')
+    if ($f[0] -eq 'KEY') { $a.Add("KEY $([FiReg74]::Unesc($f[2]))"); continue }
+    $raw = New-Object FiRegRaw ([int]$f[4]), ([Convert]::FromBase64String($f[6]))
+    Need ($raw.Data.Length -eq [int]$f[5]) "длина в строке $l"
+    $v = [FiReg74]::Decode($raw, [FiReg74]::Unesc($f[3]), 'R17')
+    $a.Add("VAL $([FiReg74]::Unesc($f[2])) [$([FiReg74]::Unesc($f[3]))] = $(if ($v -is [array]) { $v -join ' ' } else { $v })")
+  }
+  $a = @($a | Sort-Object)
   $b = New-Object System.Collections.Generic.List[string]
   foreach ($kk in @(Get-Item -LiteralPath "HKCU:\$T73") + @(Get-ChildItem -LiteralPath "HKCU:\$T73" -Recurse)) {
     $b.Add("KEY $($kk.Name)")
     foreach ($n in $kk.GetValueNames()) { $b.Add("VAL $($kk.Name) [$n] = $($kk.GetValue($n, $null, 'DoNotExpandEnvironmentNames'))") }
   }
   $b = @($b | Sort-Object)
-  $d = @(Compare-Object $a $b)
-  S "    строк: FiReg73 $($a.Count), 7.2 $($b.Count), различий $($d.Count) $(@($d | Select-Object -First 3 | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }) -join ' || ')"
+  $d = @(Compare-Object $a $b -CaseSensitive)
+  S "    строк: FiReg74 $($a.Count), 7.2 $($b.Count), различий $($d.Count) $(@($d | Select-Object -First 3 | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }) -join ' || ')"
   Need ($a.Count -gt 5 -and $d.Count -eq 0) 'снимки различаются' } $false '' 'R73'
 # Функции инструкции, которые читают реестр
 $py73 = 'Software\Python\wt73vendor\3.99'
@@ -194,7 +205,7 @@ function Early73([string]$script) {
   finally { try { [Console]::OutputEncoding = $oe } catch { } }
   $files = @(); $dirs = @()
   if (Test-Path -LiteralPath $CP -PathType Container) {
-    $files = @(Quiet73 { Get-ChildItem -LiteralPath $CP -File -ErrorAction SilentlyContinue } | Where-Object { $_.Name -like 'install_log_*_STOP.txt' })
+    $files = @(Quiet73 { Get-ChildItem -LiteralPath $CP -File -ErrorAction SilentlyContinue } | Where-Object { $_.Name -like 'install_log_*.txt' })
     $dirs = @(Quiet73 { Get-ChildItem -LiteralPath $CP -Directory -ErrorAction SilentlyContinue })
   }
   $screen = ($o -join "`n")
@@ -211,23 +222,23 @@ else {
   try {
     WT 'L1 D:\crypto_platform нет совсем: .NET создаёт папку, причина в install_log_*_STOP.txt в корне, на экране «записано в»' {
       Clear73; $r = Early73 "$GD\g73.ps1"
-      Need (-not $r.Passed -and $r.Files -eq 1 -and $r.Dirs -eq 0 -and $r.Text -like 'СТОП:*без -NoProfile*' -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+_STOP\.txt\]') "файлов $($r.Files), экран: $($r.Screen)" } $false '' 'R73'
+      Need (-not $r.Passed -and $r.Files -eq 1 -and $r.Dirs -eq 0 -and $r.Text -like '*СТОП:*без -NoProfile*' -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+\.txt\]') "файлов $($r.Files), экран: $($r.Screen)" } $false '' 'R73'
     WT 'L2 D:\crypto_platform полностью пустой: файл появляется в корне, подкаталогов нет' {
       Clear73; New-Item -ItemType Directory -Force $CP | Out-Null; $r = Early73 "$GD\g73.ps1"
-      Need (-not $r.Passed -and $r.Files -eq 1 -and $r.Dirs -eq 0 -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+_STOP\.txt\]') "файлов $($r.Files), подкаталогов $($r.Dirs)" } $false '' 'R73'
+      Need (-not $r.Passed -and $r.Files -eq 1 -and $r.Dirs -eq 0 -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+\.txt\]') "файлов $($r.Files), подкаталогов $($r.Dirs)" } $false '' 'R73'
     WT 'L3 D:\crypto_platform без права записи: остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с путём и причиной ошибки' {
       Clear73; New-Item -ItemType Directory -Force $CP | Out-Null
       icacls $CP /deny "${me}:(WD,AD)" | Out-Null; if ($LASTEXITCODE -ne 0) { throw "icacls -> $LASTEXITCODE" }
       $r = Early73 "$GD\g73.ps1"
-      Need (-not $r.Passed -and $r.Files -eq 0 -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: [^\]]*denied') "экран: $($r.Screen)" } $false '' 'R73'
+      Need (-not $r.Passed -and $r.Files -eq 0 -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+\.txt: [^\]]*denied') "экран: $($r.Screen)" } $false '' 'R73'
     WT 'L4 D:\crypto_platform = ссылка (junction) на несуществующую папку: создать нельзя, остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной' {
       Clear73; cmd.exe /c mklink /J "$CP" 'D:\wt\no_such_target_73' | Out-Null; if (-not (Quiet73 { Get-Item -LiteralPath $CP -Force -ErrorAction SilentlyContinue })) { throw 'junction не создан' }
       $r = Early73 "$GD\g73.ps1"
-      Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
+      Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
     if ($ADM) {   # на корне диска D: обычный пользователь может создавать папки, но не файлы
       WT 'L4b вместо папки D:\crypto_platform файл (администратор): остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной' {
       Clear73; [IO.File]::WriteAllText($CP, 'x'); $r = Early73 "$GD\g73.ps1"
-      Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
+      Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
     }
     # профиль, который глушит вывод PowerShell (Out-Default, Write-Host): причина всё равно на экране, потому что идёт через [Console]
     $profPath = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'
@@ -237,7 +248,7 @@ else {
       [IO.File]::WriteAllText($profPath, "function global:Out-Default { }`r`nfunction global:Write-Host { }`r`nSet-Alias -Name Write-Error -Value Out-Null -Scope Global -Force`r`n", $U8B)
       WT 'L5 журнал не записан + профиль глушит Out-Default/Write-Host: причина ошибки записи всё равно на экране' {
         Clear73; cmd.exe /c mklink /J "$CP" 'D:\wt\no_such_target_73' | Out-Null; $r = Early73 "$GD\g73.ps1"
-        Need (-not $r.Passed -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
+        Need (-not $r.Passed -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
     } finally { if ($hadProf) { [IO.File]::WriteAllBytes($profPath, $profBak) } else { Remove-Item -LiteralPath $profPath -Force -ErrorAction SilentlyContinue } }
     WT 'P2 ДОКАЗАТЕЛЬСТВО: 7.2 при отсутствующей D:\crypto_platform: журнала нет, а об ошибке записи на экране ни слова' {
       Clear73; $r = Early73 "$GD\g72.ps1"
@@ -325,8 +336,8 @@ function AdvCase73([string]$scope, [string]$case) {
   $after = @($allW | ForEach-Object { ,(Snap73 $_) })
   Delta73 "$scope/$case" $before $after $allW
   D73 "$scope/$case | netsh winhttp show advproxy: $(ShowAdv73)"
-  $wu = [FiReg73]::WinHttpUser(); $wd = [FiReg73]::WinHttpDefault()
-  D73 "$scope/$case | WinHTTP API: пользователь автообнаружение $($wu[0]), PAC '$($wu[1])', прокси '$($wu[2])'; по умолчанию тип доступа $($wd[0]) '$($wd[1])'"
+  $wu = [FiReg74]::WinHttpUser(); $wd = [FiReg74]::WinHttpDefault()
+  D73 "$scope/$case | WinHTTP API: пользователь $($wu[0]) автообнаружение $($wu[1]), PAC '$($wu[2])', прокси '$($wu[3])'; по умолчанию тип доступа $($wd[0]) '$($wd[1])'"
 }
 function NetStop73([string[]]$must) {
   # Assert-NetEnv должна остановиться, и КАЖДЫЙ из независимых источников должен сам увидеть настройку
@@ -341,31 +352,31 @@ $M73 = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings'
 try {
   WT 'W1 advproxy пользователя (setting-scope=user), ручной прокси -> СТОП; видят реестр HKCU, блобы Connections, API WinHTTP, advproxy и итог .NET' {
     AdvCase73 'user' 'manual'
-    NetStop73 @("$U73 ProxyEnable=1 ProxyServer=127.0.0.1:9", "$U73\Connections [DefaultConnectionSettings]: включён прокси-сервер", 'WinHTTP API, настройки пользователя: прокси 127.0.0.1:9', 'advproxy (пользователь): включён прокси 127.0.0.1:9', 'системный прокси для https://pypi.org/simple/') } $true 'advproxy (пользователь)' 'R73'
+    NetStop73 @("$U73 (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9", "$U73 (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер", 'WinHTTP API, настройки пользователя: прокси 127.0.0.1:9', 'advproxy (пользователь): включён прокси 127.0.0.1:9', 'системный прокси для https://pypi.org/simple/') } $true 'advproxy (пользователь)' 'R73'
   WT 'W2 advproxy пользователя, PAC -> СТОП; видят AutoConfigURL HKCU, блоб Connections (флаг PAC), API WinHTTP, advproxy' {
     AdvCase73 'user' 'pac'
-    NetStop73 @("$U73 AutoConfigURL=http://127.0.0.1:9/p.pac", "$U73\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)", 'WinHTTP API, настройки пользователя: адрес PAC http://127.0.0.1:9/p.pac', 'advproxy (пользователь): включён PAC http://127.0.0.1:9/p.pac') } $true 'advproxy (пользователь)' 'R73'
+    NetStop73 @("$U73 (64-бит) AutoConfigURL=http://127.0.0.1:9/p.pac", "$U73 (64-бит)\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)", 'WinHTTP API, настройки пользователя: адрес PAC http://127.0.0.1:9/p.pac', 'advproxy (пользователь): включён PAC http://127.0.0.1:9/p.pac') } $true 'advproxy (пользователь)' 'R73'
   WT 'W3 advproxy пользователя, только AutoDetect -> OK (как WPAD Windows по умолчанию), автообнаружение видят блоб, API и advproxy, итог .NET напрямую' {
     AdvCase73 'user' 'autodetect'
     Assert-NetEnv
     $l = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Where-Object { $_ -like '*прокси: прочитано ключей*' })[-1]
     S "    лог: $l"
-    Need ($l -like '*WinHTTP API: автообнаружение пользователя 1*' -and $l -like '*AutoDetect True*' -and $l -like '*advproxy: автообнаружение*' -and $l -like '*\Connections*' -and $l -like '*итог .NET: напрямую*') 'не все источники' } $false '' 'R73'
+    Need ($l -like '*WinHTTP API: пользователь ok автообнаружение 1*' -and $l -like '*AutoDetect True*' -and $l -like '*advproxy: автообнаружение*' -and $l -like '*\Connections*' -and $l -like '*итог .NET: напрямую*') 'не все источники' } $false '' 'R73'
   WT 'W4 advproxy пользователя, напрямую (всё выключено) -> OK, автообнаружение выключено во всех источниках' {
     AdvCase73 'user' 'direct'
     Assert-NetEnv
     $l = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Where-Object { $_ -like '*прокси: прочитано ключей*' })[-1]
     S "    лог: $l"
-    Need ($l -like '*ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect False, PerUserProxySettings True*' -and $l -like '*автообнаружение пользователя 0*') 'не напрямую' } $false '' 'R73'
+    Need ($l -like '*ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect False, PerUserProxySettings True*' -and $l -like '*пользователь ok автообнаружение 0*') 'не напрямую' } $false '' 'R73'
   # вернуть настройки пользователя как было (до машинных случаев)
   for ($i = 0; $i -lt $watch.Count; $i++) { Restore73 $watch[$i] $snap0[$i] }
   if ($ADM) {
     WT 'W5 advproxy машины (setting-scope=machine), ручной прокси -> СТОП; видят HKLM и WOW6432Node, блобы Connections, advproxy (машина), итог .NET (ответ API WinHTTP в строке DATA)' {
       AdvCase73 'machine' 'manual'
-      NetStop73 @("$M73 ProxyEnable=1 ProxyServer=127.0.0.1:9", "$M73\Connections [DefaultConnectionSettings]: включён прокси-сервер", 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings ProxyEnable=1', 'advproxy (машина): включён прокси 127.0.0.1:9', 'системный прокси для https://pypi.org/simple/') } $true 'advproxy (машина)' 'R73'
+      NetStop73 @("$M73 (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9", "$M73 (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер", "$M73 (32-бит) ProxyEnable=1", 'advproxy (машина): включён прокси 127.0.0.1:9', 'системный прокси для https://pypi.org/simple/') } $true 'advproxy (машина)' 'R73'
     WT 'W6 advproxy машины, PAC -> СТОП; видят AutoConfigURL HKLM и WOW6432Node, блобы, advproxy (машина)' {
       AdvCase73 'machine' 'pac'
-      NetStop73 @("$M73 AutoConfigURL=http://127.0.0.1:9/p.pac", "$M73\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)", 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings AutoConfigURL', 'advproxy (машина): включён PAC') } $true 'advproxy (машина)' 'R73'
+      NetStop73 @("$M73 (64-бит) AutoConfigURL=http://127.0.0.1:9/p.pac", "$M73 (64-бит)\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)", "$M73 (32-бит) AutoConfigURL", 'advproxy (машина): включён PAC') } $true 'advproxy (машина)' 'R73'
     WT 'W7 advproxy машины, только AutoDetect -> OK, автообнаружение видит advproxy (машина), итог .NET напрямую' {
       AdvCase73 'machine' 'autodetect'
       Assert-NetEnv
@@ -392,7 +403,7 @@ try {
     DenyReg73 $HKCU73 $ISK $true
     try {
       D73 "user/manual + HKCU Internet Settings закрыт | netsh winhttp show advproxy: $(ShowAdv73)"
-      $wm = Msg73 { [FiReg73]::WinHttpUser() }; D73 "user/manual + HKCU Internet Settings закрыт | WinHTTP API: $(if ($wm) { $wm } else { 'ответил без ошибки' })"
+      $wm = Msg73 { [FiReg74]::WinHttpUser() }; D73 "user/manual + HKCU Internet Settings закрыт | WinHTTP API: $(if ($wm) { $wm } else { 'ответил без ошибки' })"
       $null = Assert-NetEnv
     } finally { DenyReg73 $HKCU73 $ISK $false } } $true 'код 5' 'R73'
 } finally {
@@ -421,7 +432,7 @@ try {
   $global:NETSHEXE = Stub73 'onjson' "echo { `"ProxyIsEnabled`": true, `"Proxy`": `"10.9.9.9:8080`", `"AutoConfigIsEnabled`": false, `"AutoDetect`": false, `"PerUserProxySettings`": false }`r`nexit /b 0"
   WT 'N7 advproxy сообщает прокси, которого нет в реестре (только этот источник) -> СТОП' { Assert-NetEnv } $true 'advproxy (машина): включён прокси 10.9.9.9:8080' 'R73'
 } finally { $global:NETSHEXE = $ns0; Remove-Item -Recurse -Force $SD -ErrorAction SilentlyContinue }
-WT 'N8 шаг 0 проверяет подпись netsh.exe: файл не от Microsoft -> СТОП' { $null = Assert-Signed $CHKPY '^CN=Microsoft Windows,' 'netsh.exe' } $true 'netsh.exe' 'R73'
+WT 'N8 шаг 0 проверяет подпись netsh.exe: файл не от Microsoft -> СТОП' { $null = Assert-Signed $CHKPY '^CN=Microsoft Windows,' 'netsh.exe' $ROOTS_WINDOWS 'Catalog' } $true 'netsh.exe' 'R73'
 WT 'N9 после всех откатов: Assert-NetEnv OK, $NETSHEXE = системный netsh.exe' {
   Need ($global:NETSHEXE -eq $NS) "NETSHEXE = $global:NETSHEXE"; Assert-NetEnv } $false '' 'R73'
 

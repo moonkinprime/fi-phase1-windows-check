@@ -62,7 +62,7 @@ $oldPath = $env:Path
 Copy-Item $CHKPY D:\wt\fakenode\node.exe
 $env:Path = "D:\wt\fakenode;$oldPath"
 WT 'F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП' { Invoke-Expression $b0 } $true 'node.exe' 'FT'
-Set-Content -Encoding ASCII D:\wt\fakenpm\npm.cmd '@echo 11.16.0'
+Set-Content -Encoding ASCII D:\wt\fakenpm\npm.cmd '@echo 11.21.3'
 $env:Path = "D:\wt\fakenpm;$oldPath"
 WT 'F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП' { Invoke-Expression $b0 } $true 'npm.cmd' 'FT'
 $env:Path = $oldPath; $env:NODE_OPTIONS = '--inspect'
