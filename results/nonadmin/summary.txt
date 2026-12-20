@@ -1,0 +1,11 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+пользователь ciuser S-1-5-21-1890474488-1770948455-2953922416-1002; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 4092 09:15:34
+процесс пользователя завершён: код , 2 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 1
+  CRASH FAIL | nonadmin_run упал | The term 'py.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again. | at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 20

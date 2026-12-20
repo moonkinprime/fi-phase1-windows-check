@@ -1,0 +1,5 @@
+пользователь: win11ci\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 09:15:45
+py3.12.10 (обычный пользователь) exit 0 09:17:32
+CRASH FAIL | nonadmin_run упал | The term 'py.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again. | at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 20
