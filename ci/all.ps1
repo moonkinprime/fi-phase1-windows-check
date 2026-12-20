@@ -12,7 +12,8 @@ $global:PAYLOAD = (Resolve-Path "$PSScriptRoot\..\payload").Path
 $md = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
 $global:blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
 S "блоков: $($blocks.Count)"
-S "ОС: $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version) (это Windows Server, НЕ Windows 11); PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
+$os = Get-CimInstance Win32_OperatingSystem
+S "ОС: $($os.Caption) $($os.Version) сборка $($os.BuildNumber), ProductType $($os.ProductType) ($(if ($os.ProductType -eq 1) { 'клиентская Windows' } else { 'Windows Server, НЕ Windows 11' })); PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
 # Разбор КАЖДОГО блока парсером именно этого Windows PowerShell 5.1 (до выполнения)
 $perr = @()
 for ($k = 0; $k -lt $blocks.Count; $k++) {
