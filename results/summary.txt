@@ -1,0 +1,842 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300; PowerShell 5.1.26100.9444; user win11ci\runneradmin; admin True
+D: есть
+py3.12.10 install exit 0
+py.exe: C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher
+heartbeat бота: True
+node: v24.24.0 C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.24.0\x64; убраны из PATH процесса папки с другим npm: 
+---- Python 3.14: сценарии Find-Python314
+PY314 PASS | S1 образ раннера как есть (3.14.11 для всех + 3.15/3.13/3.11) | находок 45 (PEP 514 (64-бит)=1, Uninstall (64-бит)=9, Uninstall (32-бит)=1, Windows Installer=8, Installer\Products (64-бит)=8, Installer\Products (32-бит)=8, Package Cache=9, py -0p=1)
+    PEP 514 (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Windows Installer: {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Windows Installer: {5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Windows Installer: {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Package Cache: C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{d1f21dba-55b1-4fea-9050-3934c955fe10}
+    py -0p: -V:3.14 *        C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+PY314 PASS | S2 удалены только записи «Программы и компоненты» (остатки MSI/PEP 514/кеш) | находок 37 (PEP 514 (64-бит)=1, Uninstall (64-бит)=1, Uninstall (32-бит)=1, Windows Installer=8, Installer\Products (64-бит)=8, Installer\Products (32-бит)=8, Package Cache=9, py -0p=1)
+    PEP 514 (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Windows Installer: {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Windows Installer: {5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Windows Installer: {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Package Cache: C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{d1f21dba-55b1-4fea-9050-3934c955fe10}
+    py -0p: -V:3.14 *        C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+PY314 PASS | S3 после очистки образа | находок 0 ()
+  файлы образа C:\hostedtoolcache\windows\Python\3.14.11 остались: False (НЕ находятся: папка не стандартная и нигде не зарегистрирована = ограничение)
+PY314 PASS | S4 пустая папка Python314 у пользователя | находок 1 (папка=1)
+    папка: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314
+PY314 PASS | S5 осталась ветка HKCU PythonCore\3.14 | находок 2 (PEP 514 (64-бит)=1, PEP 514 (32-бит)=1)
+    PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+    PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+PY314 PASS | S6 3.14 другого поставщика (PEP 514, не PythonCore) | находок 2 (PEP 514 (64-бит)=1, PEP 514 (32-бит)=1)
+    PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\ContinuumAnalytics\3.14.2
+    PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\ContinuumAnalytics\3.14.2
+PY314 PASS | S7 остаток в Package Cache пользователя | находок 1 (Package Cache=1)
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{00000000-0000-0000-0000-000000000314}v3.14.9150.0
+PY314 PASS | S8 запись «Программы и компоненты» без файлов | находок 2 (Uninstall (64-бит)=1, Uninstall (32-бит)=1)
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{00000000-0000-0000-0000-000000000314} = Python 3.14.9 (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{00000000-0000-0000-0000-000000000314} = Python 3.14.9 (64-bit)
+PY314 PASS | S9 python3.14.exe в PATH | находок 1 (PATH=1)
+    PATH: C:\fakepath314\python3.14.exe
+PY314 PASS | S10 итог: чисто перед основным прогоном | находок 0 ()
+PowerShell 5.1.26100.9444 Desktop; пользователь win11ci\runneradmin; администратор: True
+блоков: 8
+ОС: Microsoft Windows 11 Enterprise Evaluation 10.0.26300 сборка 26300, ProductType 1 (клиентская Windows); PowerShell 5.1.26100.9444 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.9444: ошибок 0 | 
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.24.0\x64; убраны из PATH процесса папки с другим npm: 
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+  лог основного прогона: D:\crypto_platform\install_log_2026-12-20_220443.txt
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 5 с
+блок 1: выполнен, строка 'ШАГ 1: OK' в логе: True, 8 с
+блок 2: выполнен, строка 'ШАГ 2: OK' в логе: True, 19 с
+блок 3: выполнен, строка 'ШАГ 3: OK' в логе: True, 60 с
+блок 4: выполнен, строка 'ШАГ 4: OK' в логе: True, 36 с
+блок 5: выполнен, строка 'ШАГ 5: OK' в логе: True, 171 с
+блок 6: выполнен, строка 'ШАГ 6: OK' в логе: True, 159 с
+блок 7: выполнен, строка 'ШАГ 7: OK' в логе: True, 40 с
+ОСНОВНОЙ ПРОГОН: ВСЕ ШАГИ OK
+CI PASS | шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна | убрано 35: npm_config_before, npm_config_cache, npm_config_cafile, npm_config_globalconfig, Npm_Config_Https_Proxy, npm_config_ignore_scripts, npm_config_omit, npm_config_prefix, NPM_CONFIG_REGISTRY, npm_config_script_shell, npm_config_strict_ssl, npm_config_userconfig, PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER, NODE_ENV, PYTHONPATH, PYTHONSTARTUP, PYTHONUSERBASE, PIP_CONFIG_FILE; не убрано: 
+CI PASS | ни одна враждебная папка (target/prefix/root/cache) не создана | 
+CI PASS | в логах установки нет обращений к evil-адресам/путям | 
+CI PASS | пакеты легли в .venv проекта | D:\crypto_platform\.venv\Lib\site-packages
+CI PASS | node_modules в проекте (не в evil prefix) | 
+CI PASS | лог установки: чистый UTF-8, без NUL (нет UTF-16), кириллица читается | OK
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+    система +: PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+    система +: UNINSTALL HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Core Interpreter (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Development Libraries (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Executables (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 pip Bootstrap (64-bit)
+    система +: UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.14.11 Standard Library (64-bit)
+CI PASS | системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11 | добавлено 10, из них неожиданных 0; убрано 0
+---- Windows-тесты
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK | 
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; dsym: SymbolicLink; fsym: SymbolicLink
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK | 
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK | 
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK | 
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT PASS | основной снимок: junction в D:\crypto_paper = LINK, data = EXCLUDED, .venv и bot внутри, C:\outside_target не читался | ожидалось OK, получено OK | 
+  ['c:\\users\\runneradmin\\appdata\\local\\programs\\python\\python312', 'd:\\crypto_paper', 'd:\\crypto_paper\\.venv', 'd:\\crypto_paper\\bot', 'c:\\hostedtoolcache\\windows\\node\\24.24.0\\x64'] ['c:\\users\\runneradmin\\appdata\\roaming\\python', 'c:\\users\\runneradmin\\appdata\\roaming\\pip', 'c:\\programdata\\pip', 'c:\\users\\runneradmin\\appdata\\local\\pip', 'c:\\users\\runneradmin\\.npmrc', 'c:\\windows\\py.exe', 'c:\\windows\\pyw.exe', 'c:\\users\\runneradmin\\appdata\\local\\programs\\python\\launcher', 'c:\\hostedtoolcache\\windows\\node\\24.24.0\\x64', 'c:\\users\\runneradmin\\appdata\\local\\npm-cache'] ['d:\\crypto_paper\\data']
+WT PASS | основной снимок: состав путей | ожидалось OK, получено OK | 
+WT PASS | junction вместо пакета в node_modules -> npm-tree СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.24.0 -> код 1
+WT PASS | npm-tree после отката | ожидалось OK, получено OK | 
+WT PASS | то же дерево как linux/x64 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=linux --cpu=x64 --node=24.24.0 -> код 1
+    @next\swc-win32-x64-msvc : next-swc.win32-x64-msvc.node
+    @next\safe-image-optimization-win32-x64-msvc : safe-image-optimization-worker.win32-x64-msvc.exe
+    @tailwindcss\oxide-win32-x64-msvc : tailwindcss-oxide.win32-x64-msvc.node
+    lightningcss-win32-x64-msvc : lightningcss.win32-x64-msvc.node
+    @img\sharp-win32-x64 : libvips-42.dll
+WT PASS | Windows-бинарники реально лежат на диске | ожидалось OK, получено OK | 
+  venv: 3.14.11 C:\Users\runneradmin\AppData\Local\Programs\Python\Python314
+  pyvenv.cfg: home = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 | include-system-site-packages = false | version = 3.14.11 | executable = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe | command = C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe -m venv D:\crypto_platform\.venv
+WT PASS | лишний файл в site-packages -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | удалён файл из RECORD -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | изменён файл пакета -> venv-match СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+WT PASS | venv-match с другим --base -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Python312 -> код 1
+WT PASS | реестр сейчас: только разрешённые изменения 3.14 | ожидалось OK, получено OK | 
+WT PASS | PATH пользователя изменён -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | чужая ветка PythonCore\3.13 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | ассоциация .py изменена -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+WT PASS | после отката снова только 3.14 | ожидалось OK, получено OK | 
+  строк RegState: 331; строк с PythonCore\3.14: 34
+  установщик: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | 08A33A287CA01E05C03351222BA1A5DDCC7B6AD5 | TS: CN=Microsoft Public RSA Time Stamping Authority, OU=nShield TSS ESN:7A00-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+    статус подменённого: HashMismatch
+WT PASS | подменённый байт в установщике -> подпись не Valid | ожидалось СТОП, получено СТОП | СТОП: подпись HashMismatch
+WT PASS | подменённый установщик -> хеш не совпал | ожидалось СТОП, получено СТОП | СТОП: хеш e0c0ca5ec39b3b1c0f0c7d703261883ffcc0acf0e204c2b4cba1ea000eb1eea8
+  python.exe: Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK | 
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK | 
+    лаунчер py: C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [C4325D21BD33B6756B1FA04AE20B042E173B95F7] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 eb1422b91b5413f6725cf89bdd5d06ea483b8266f05dda195324d1216b012c22
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK | 
+    Python для проверок: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [AC3199ABB3D05D51499E1A5342738297D8110FA9] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK | 
+    node.exe: C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe | подпись Valid Authenticode | цепочка CN=OpenJS Foundation [7FFDDEF0E34EFEB05B7E98960EE4DC27AAAF4070] <- CN=Microsoft ID Verified CS EOC CA 03 [C1E16A2011AA98EAA598F759A13BDA2E742D8881] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [71093ADEF0BCBB98CBAF0088F2534BEE86F2EC6F] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK | 
+    python.exe 3.14.11: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [DEAE1DD9B03C7C70D88D763F0BE6AE36F1FFE805] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6
+WT PASS | подпись Valid и SHA-256 в логе: python.exe 3.14.11 | ожидалось OK, получено OK | 
+    PYL=C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe CHKPY=C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+    npm.cmd: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+WT PASS | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено OK | 
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+WINDOWS-ТЕСТЫ: PASS 42, FAIL 0
+---- Изоляция pip/npm
+    config list: global.extra-index-url='https://evil2.invalid/simple' ; global.index-url='https://evil.invalid/simple' ; global.no-binary=':all:' ; global.target='C:\\evil_ini_target' ; global.trusted-host='evil.invalid' ; install.user='true'
+ISO PASS | P1 rev5: PIP_CONFIG_FILE=NUL (верхний регистр) + --isolated: pip ВСЁ РАВНО читает глобальный pip.ini | ожидалось СТОП, получено СТОП | СТОП: pip видит настройки
+ISO PASS | P2 rev6: PIP_CONFIG_FILE=nul + --isolated: pip не видит ни одной настройки | ожидалось OK, получено OK | 
+    задано PIP_*: PIP_BREAK_SYSTEM_PACKAGES, PIP_CERT, PIP_CONFIG_FILE, PIP_CONSTRAINT, PIP_EXTRA_INDEX_URL, PIP_FIND_LINKS, PIP_IGNORE_INSTALLED, PIP_INDEX_URL, PIP_NO_BINARY, PIP_NO_DEPS, PIP_PREFIX, PIP_PROXY, PIP_REQUIRE_VIRTUALENV, PIP_ROOT, PIP_SRC, PIP_TARGET, PIP_TRUSTED_HOST, PIP_USER
+ISO PASS | P3 враждебные PIP_TARGET/PREFIX/USER/ROOT/INDEX_URL/... + --isolated: пакет в venv, источник pypi | ожидалось OK, получено OK | 
+ISO PASS | P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не туда (ошибка/evil) | ожидалось СТОП, получено СТОП | СТОП: D:\wt\iso\v\Scripts\python.exe -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log -> код 1
+    P4 лог: 2026-12-20T22:16:53,873 WARNING: Location 'C:\evil_links' is ignored: it is either a non-existing path or lacks a specific scheme. || 2026-12-20T22:16:53,875 * https://evil.invalid/simple/pip/ || 2026-12-20T22:16:53,875 * https://evil2.invalid/simple/pip/ || 2026-12-20T22:16:53,875 Fetching project page and analyzing links: https://evil.invalid/simple/pip/
+ISO PASS | P5 --require-virtualenv: pip базового Python 3.14.11 вне venv отказывается ставить | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe -I -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --index-url https://pypi.org/simple --
+ISO PASS | P5b базовый Python 3.14.11 остался без iniconfig | ожидалось OK, получено OK | 
+ISO PASS | N0 как в шаге 6: чистое окружение + $NPMBASE -> OK | ожидалось OK, получено OK | 
+ISO PASS | N0b strict-ssl = true прямо у npm | ожидалось OK, получено OK | 
+    npm config get strict-ssl = false
+ISO PASS | N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами | ожидалось СТОП, получено СТОП | СТОП: strict-ssl=false
+ISO PASS | N2 npm_config_strict_ssl=false -> npm-config СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N3 NPM_CONFIG_REGISTRY (верхний регистр) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N4 безобидная npm_config_loglevel -> всё равно СТОП (источник env) | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N5 npm_config_ignore_scripts=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N6 без --userconfig/--globalconfig (враждебные ~\.npmrc и глобальный) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N7 .npmrc проекта strict-ssl=false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N8 .npmrc проекта с токеном -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N9 встроенный npmrc npm с registry -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-config D:\wt\iso\c.json D:\wt\iso\c.txt --userconfig=D:\crypto_platform\isolated_user.npmrc --glo
+ISO PASS | N10 встроенный npmrc только с prefix (как ставит MSI) -> OK | ожидалось OK, получено OK | 
+ISO PASS | N11 после отката снова OK | ожидалось OK, получено OK | 
+---- Сбои на каждом шаге
+FT PASS | F1 шаг 1: изменён package.json (1 пробел) -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш package.json = 3196703d8c4b1192d20ac474863889240d26e1f15c632f1a8aba12b6273d6d0f, ожидается 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+FT PASS | F1b шаг 1: папка не чистая (node_modules) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: в папке уже есть node_modules (папка должна быть чистой)
+FT PASS | F2 шаг 2: в package-lock чужой адрес архива -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py locks . --req=requirements-py314.lock -> код 1
+FT PASS | F2b шаг 2: включён системный прокси Windows -> СТОП до запросов к PyPI/npm | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9; HKCU:\Software\Microsoft\Windows\CurrentV
+FT PASS | F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер; HKCU:\Software\M
+FT PASS | F4 шаг 4: Python 3.14 уже стоит (после основного прогона) -> СТОП до установщика | ожидалось СТОП, получено СТОП | СТОП: найдены следы Python 3.14 (32), см. строки «найдено» выше
+FT PASS | F4b шаг 4: установщик не запускался (журналы установщика и python.exe не изменились) | ожидалось OK, получено OK | 
+FT PASS | F5 шаг 5: задан HTTPS_PROXY -> СТОП до создания venv | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: HTTPS_PROXY
+FT PASS | F5b шаг 5: .venv не создан | ожидалось OK, получено OK | 
+FT PASS | F5c шаг 5: задан REQUESTS_CA_BUNDLE -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: REQUESTS_CA_BUNDLE
+FT PASS | F6 шаг 6: задан NODE_OPTIONS -> СТОП до npm | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+FT PASS | F6b шаг 6: NODE_TLS_REJECT_UNAUTHORIZED=0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_TLS_REJECT_UNAUTHORIZED
+FT PASS | F6c шаг 6: node_modules не создан | ожидалось OK, получено OK | 
+FT PASS | F7 шаг 7: новый файл в D:\crypto_paper\bot -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py diff snapshot_before.json snapshot_after.json -> код 1
+FT PASS | F7b шаг 7: изменён PATH пользователя -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр/PATH изменилось (см. строки выше)
+FT PASS | F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe D:\wt\fakenode\node.exe: подпись Valid Signature verified., CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+FT PASS | F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\fakenpm\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+FT PASS | F0c шаг 0: NODE_OPTIONS -> СТОП | ожидалось СТОП, получено СТОП | СТОП: заданы переменные окружения, влияющие на загрузку: NODE_OPTIONS
+---- Тесты редакции 7
+  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): 72 строк; шага 1 (prefix): 9 строк
+  npm.cmd на VM: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.cmd SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8
+  npm.ps1 на VM: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.ps1 SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe
+R7 PASS | A1 шаг 0: npm.cmd и npm.ps1 официальные, по имени npm только папка node.exe -> OK | ожидалось OK, получено OK | 
+R7 PASS | A2 шаг 0: в npm.cmd дописана строка -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.cmd не из официального Node 24.24.0: SHA-256 83add2041c4eb07ea64c4d96b388047ec61a643588ba9043be826f872efc0196, ожидается 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a4563
+R7 PASS | A3 шаг 0: изменён npm.ps1 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.ps1 не из официального Node 24.24.0: SHA-256 79db19972107408725c2bc5b03f964f40f4477921c1065766d9032401808642d, ожидается e8aedc8c76d6cb9423b70ede071228f7cb1644094c114
+R7 PASS | A4 шаг 0: функция npm в окне (как из профиля) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Function npm (псевдоним/функция/командлет)
+R7 PASS | A5 шаг 0: псевдоним npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Alias npm (псевдоним/функция/командлет)
+R7 PASS | A6 шаг 0: ВТОРОЙ npm.cmd (точная копия) в конце PATH -> СТОП (проверка не только первого и не только рядом с node.exe) | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\npm_later\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+R7 PASS | A7 шаг 0: npm.cmd = символическая ссылка на точную копию -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.24.0\x64\npm.cmd не обычный файл (ссылка/каталог)
+R7 PASS | A8 после откатов шаг 0 снова OK | ожидалось OK, получено OK | 
+    вывод: 11.21.3; чужой npm-cli.js отработал: True
+R7 PASS | B0 воспроизведение: npm.cmd при npm_config_prefix запускает ЧУЖОЙ npm-cli.js (редакция 6 запускала npm.cmd) | ожидалось OK, получено OK | 
+    вывод: 11.21.3
+R7 PASS | B0b то же окружение, запуск как в редакции 7 (node.exe + npm-cli.js) -> чужой npm не запускается | ожидалось OK, получено OK | 
+R7 PASS | B1 шаг 1: prefix из переменной npm_config_prefix ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\bin\npm-cli.js
+R7 PASS | B2 шаг 1: prefix из %USERPROFILE%\.npmrc ведёт к другому npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd на этом ПК запустил бы другой npm: D:\wt\evilpfx\node_modules\npm\bin\npm-cli.js (prefix D:\wt\evilpfx), а не проверенный C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\bin\npm-cli.js
+R7 PASS | B3 шаг 1 без подмены -> OK (prefix = папка node.exe или без npm) | ожидалось OK, получено OK | 
+    prefix npm: C:\hostedtoolcache\windows\node\24.24.0\x64 -> C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\bin\npm-cli.js
+    prefix npm: C:\evil_npm_prefix -> C:\evil_npm_prefix\node_modules\npm\bin\npm-cli.js
+R7 PASS | B4 основной прогон: шаг 1 записал prefix-ы, включая prefix из враждебной переменной окна | ожидалось OK, получено OK | 
+R7 PASS | C1 Assert-NodeNpm без изменений -> OK | ожидалось OK, получено OK | 
+R7 PASS | C2 изменён байт в файле npm после шага 1 -> СТОП перед запуском | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2c
+R7 PASS | C3 изменён сам npm-cli.js -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2c
+R7 PASS | C4 изменён node.exe после шага 0 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe изменился с шага 0: SHA-256 f926d209bc6e812ad169ada21cb335e336f877656c64c5af5e074dd64406ec6a
+R7 PASS | C5 после откатов Assert-NodeNpm -> OK | ожидалось OK, получено OK | 
+R7 PASS | C6 в инструкции нет ни одного запуска npm.cmd/npm.ps1/npm по имени | ожидалось OK, получено OK | 
+R7 PASS | D1 snapshot: исключение = настоящий каталог -> OK | ожидалось OK, получено OK | 
+R7 PASS | D2 snapshot: исключение = junction (os.path.isdir = True) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\2.json D:\wt\r7\root --exclude=D:\wt\r7\root\data -> код 1
+R7 PASS | D3 snapshot: исключение за junction-родителем -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\r7\snaps\3.json D:\wt\r7\root --exclude=D:\wt\r7\root\jp\data -> код 1
+R7 PASS | D4 venv-match исходный -> OK | ожидалось OK, получено OK | 
+R7 PASS | D5 venv-match: каталог пакета = junction на точную копию снаружи -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD 'C:\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD 'C:/Windows/win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD '..\..\..\..\wt\r7\outside\x.txt' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD '\\localhost\C$\Windows\win.ini' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py:evil' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD 'idna\NUL' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D6 venv-match: строка RECORD 'idna\core.py.' -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\crypto_platform\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 -> ко
+R7 PASS | D7 venv-match: путь к venv через junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: D:\wt\r7\links\cp\.venv\Scripts\python.exe -I -B D:\crypto_platform\verify_locks.py venv-match D:\wt\r7\links\cp --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\runneradmin\AppData\Local\Programs\Python\
+R7 PASS | D8 venv-match после откатов -> OK | ожидалось OK, получено OK | 
+R7 PASS | D9 npm-self на копии npm -> OK | ожидалось OK, получено OK | 
+R7 PASS | D10 npm-self: файл с запретом чтения (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174c -> ко
+R7 PASS | D11 npm-self: каталог с запретом чтения списка (ACL deny) -> СТОП с текстом | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174c -> ко
+R7 PASS | D12 npm-self: junction внутри -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-self D:\wt\r7\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174c -> ко
+R7 PASS | D13 npm-self после откатов -> OK | ожидалось OK, получено OK | 
+R7 PASS | D14 npm-tree: обязательная зависимость отсутствует в package-lock -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.24.0 --require=@next/swc-win32-x64-msvc -> код 1
+R7 PASS | D15 npm-tree: необязательная зависимость отсутствует -> OK (и перечислена) | ожидалось OK, получено OK | 
+R7 PASS | D16 package-lock.json восстановлен (хеш) | ожидалось OK, получено OK | 
+R7 PASS | D17 npm-tree: сама node_modules = junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.24.0 --require=@next/swc-win32-x64-msvc -> код 1
+R7 PASS | D18 npm-tree после откатов -> OK | ожидалось OK, получено OK | 
+    логов проверено: 4
+R7 PASS | E1 во всех логах инструкции (основной прогон и тесты) нет Traceback: все ошибки verify_locks выданы текстом | ожидалось OK, получено OK | 
+R7 PASS | F1 MSI: SHA-256 = 50f26ad6…622c6 из подписанного SHASUMS256.txt | ожидалось OK, получено OK | 
+    msiexec /a: код 0
+R7 PASS | F2 MSI: npm.cmd = тот же SHA-256, что в zip (21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8) | ожидалось OK, получено OK | 
+R7 PASS | F2 MSI: npm.ps1 = тот же SHA-256, что в zip (e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe) | ожидалось OK, получено OK | 
+R7 PASS | F2 MSI: node.exe = тот же SHA-256, что в zip (48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e) | ожидалось OK, получено OK | 
+R7 PASS | F3 MSI: файлы npm = отпечаток 1bf3a748… (npm-self) | ожидалось OK, получено OK | 
+ТЕСТЫ РЕДАКЦИИ 7: PASS 50, FAIL 0
+---- Тесты редакции 7.1 (поиск npm по имени, -NoProfile, перекрытие команд, проверка перед каждым npm)
+  PATHEXT: .COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+  NODEDIR: C:\hostedtoolcache\windows\node\24.24.0\x64
+    функций инструкции 36, командлетов 28; вызовов по переменной: $cmd, $norm
+R71 PASS | S1 список команд Assert-Commands полный: каждая команда в шагах 0–7 = функция инструкции или проверяемый командлет | ожидалось OK, получено OK | 
+    запусков внутри обёрток: 4
+R71 PASS | S2 $NPMCLI и $NPMPFX передаются программе ТОЛЬКО внутри NpmRun/NpmOut/NpmOne/NpmPrefix | ожидалось OK, получено OK | 
+R71 PASS | S3 первая команда каждой обёртки npm = Assert-NodeNpm | ожидалось OK, получено OK | 
+R71 PASS | S4 нигде нет запуска по строке пути (& $x.Source); Invoke-Checked запускает объект команды (& $cmd) | ожидалось OK, получено OK | 
+R71 PASS | S5 шаг 0: проверка -NoProfile и перехватов стоит до определения первой функции-проверки | ожидалось OK, получено OK | 
+    лог текущего основного прогона: D:\crypto_platform\install_log_2026-12-20_220443.txt (2026-12-20T22:04:43, старт CI 2026-12-20T22:04:42)
+    запусков npm в основном прогоне: 15, без проверки прямо перед ним: 0
+R71 PASS | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено OK | 
+R71 PASS | S7 основной прогон: шаг 0 записал проверку команд окна и поиск по имени npm (имена из PATHEXT) | ожидалось OK, получено OK | 
+R71 PASS | N0 фрагмент без изменений -> OK | ожидалось OK, получено OK | 
+R71 PASS | N1 псевдоним npm.cmd -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Alias npm.cmd (псевдоним/функция/командлет)
+R71 PASS | N2 функция npm.ps1 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Function npm.ps1 (псевдоним/функция/командлет)
+R71 PASS | N3 фильтр npm -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm переопределён: Filter npm (псевдоним/функция/командлет)
+R71 PASS | N4 второй npm (точная копия npm.cmd) ПЕРВЫМ в PATH -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\n71a\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+R71 PASS | N5 npm.js (расширение из PATHEXT) в другой папке в конце PATH -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\n71b\npm.js не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+R71 PASS | N6 npm.exe в другой папке в конце PATH -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\n71b\npm.exe не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+R71 PASS | N7 функция Get-Command в окне прячет второй npm, а он в PATH -> всё равно СТОП (поиск идёт по модульному имени) | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится D:\wt\n71b\npm.cmd не из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64)
+R71 PASS | N8 npm.bat ВНУТРИ папки node.exe (такого файла в Node нет) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: по имени npm находится C:\hostedtoolcache\windows\node\24.24.0\x64\npm.bat: такого файла нет в официальном Node 24.24.0 (допустимы только npm, npm.cmd, npm.ps1)
+R71 PASS | N9 изменён npm без расширения в папке node.exe -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\node\24.24.0\x64\npm не из официального Node 24.24.0: SHA-256 1ebb22da5055924c5713b0a6fa0458ce116e1096f201d20a3ba1739ff7043138
+R71 PASS | N10 npm.cmd в текущей папке (cmd.exe ищет там первым) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: в текущей папке есть D:\wt\n71cur\npm.cmd (cmd.exe запустил бы его вместо npm из папки node.exe)
+R71 PASS | N11 Get-Command сообщил ошибку (не «не найдено») -> СТОП, а не тихий пропуск | ожидалось СТОП, получено СТОП | СТОП: поиск npm по имени npm.cmd не удался: PathAccessDenied,FakeGC71err: доступ к папке из PATH запрещён (имитация)
+R71 PASS | N12 Get-Command упал с исключением -> СТОП | ожидалось СТОП, получено СТОП | сбой поиска команд (имитация)
+R71 PASS | N13 Get-Command ничего не нашёл -> СТОП (нет npm.cmd/npm.ps1 из папки node.exe) | ожидалось СТОП, получено СТОП | СТОП: по имени npm не нашлись npm.cmd и npm.ps1 из папки node.exe (C:\hostedtoolcache\windows\node\24.24.0\x64); найдено: 0
+R71 PASS | N14 папка node.exe в PATH дважды и в другом регистре с \ на конце -> OK (нет ложного СТОП) | ожидалось OK, получено OK | 
+R71 PASS | N15 после откатов -> OK | ожидалось OK, получено OK | 
+    MSI npm: 13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb
+R71 PASS | N16 MSI: npm без расширения = тот же SHA-256 13372aa9… (если файл есть) | ожидалось OK, получено OK | 
+R71 PASS | W1 NpmOne --version -> 11.21.3 | ожидалось OK, получено OK | 
+R71 PASS | W2 изменён файл npm -> NpmOne останавливается ДО запуска node.exe | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2c
+R71 PASS | W2b в лог не попал запуск npm-cli.js после неудачной проверки | ожидалось OK, получено OK | 
+R71 PASS | W3 изменён файл npm -> NpmPrefix (шаг 1) тоже СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2c
+R71 PASS | W4 псевдоним Need -> пустая функция (как из профиля) -> NpmRun СТОП | ожидалось СТОП, получено СТОП | СТОП: команда инструкции Need перекрыта: Alias Need 
+R71 PASS | W5 прозрачная функция-обёртка Get-FileHash (всё проходит, но перехвачено) -> NpmOut СТОП | ожидалось СТОП, получено СТОП | СТОП: команда PowerShell Get-FileHash перекрыта: Function не из модуля Windows PowerShell (модуль '' )
+R71 PASS | W6 перехват поиска команд (PreCommandLookupAction) -> NpmOne СТОП | ожидалось СТОП, получено СТОП | СТОП: в окне установлен перехват поиска команд (PreCommandLookupAction)
+R71 PASS | W7 после откатов NpmOne -> OK | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 0; ШАГ 0: OK; 
+R71 PASS | G0 шаг 0 в отдельном окне powershell.exe -NoProfile без вмешательств -> OK | ожидалось OK, получено OK | 
+    дочерний powershell.exe -ExecutionPolicy Bypass …: код 1; нет ШАГ 0: OK; СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g71\child.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R71 PASS | G1 окно без -NoProfile -> СТОП | ожидалось СТОП, получено СТОП | СТОП (дочернее окно): СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g71\child.ps1). Закрой его и открой: Win+R -> powershell.e
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 1; нет ШАГ 0: OK; СТОП: команда инструкции Need перекрыта: Alias Need 
+R71 PASS | G2 «профиль»: псевдоним Need -> пустая функция + чужой npm.cmd первым в PATH -> СТОП | ожидалось СТОП, получено СТОП | СТОП (дочернее окно): СТОП: команда инструкции Need перекрыта: Alias Need      + FullyQualifiedErrorId : СТОП: команда инструкции Need перекрыта: Alias Need   
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 0; ШАГ 0: OK; 
+R71 PASS | P1 ДОКАЗАТЕЛЬСТВО: редакция 7 с тем же «профилем» проходит шаг 0 (ложный PASS, чужой npm не замечен) | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 1; нет ШАГ 0: OK; СТОП: в окне установлен перехват поиска команд (PreCommandLookupAction)
+R71 PASS | G3 перехват поиска команд PreCommandLookupAction -> СТОП | ожидалось СТОП, получено СТОП | СТОП (дочернее окно): СТОП: в окне установлен перехват поиска команд (PreCommandLookupAction)    t\g71\install_log_2026-12-20_222742.txt]  
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 0; ШАГ 0: OK; 
+    псевдоним создан: True
+R71 PASS | G4 псевдоним с именем полного пути node.exe -> редакция 7.1 всё равно запускает настоящий node.exe (OK) | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 1; нет ШАГ 0: OK; СТОП: node.exe не из официального Node 24.18.1 win-x64: SHA-256 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e
+    псевдоним создан: True; редакция 7 остановлена: True СТОП (дочернее окно): СТОП: node.exe не из официального Node 24.18.1 win-x64: SHA-256 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e    b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e  
+R71 PASS | P2 ДОКАЗАТЕЛЬСТВО: в редакции 7 такой псевдоним перехватывал запуск node.exe (шаг 0 СТОП, программа не запускалась) | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 1; нет ШАГ 0: OK; СТОП: команда PowerShell Get-FileHash перекрыта: Function не из модуля Windows PowerShell (модуль '' )
+R71 PASS | G5 «профиль»: модуль Utility уже загружен, затем прозрачная функция Get-FileHash -> СТОП | ожидалось СТОП, получено СТОП | СТОП (дочернее окно): СТОП: команда PowerShell Get-FileHash перекрыта: Function не из модуля Windows PowerShell (модуль '' )    l (модуль '' )  
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 0; ШАГ 0: OK; 
+    подменная Get-FileHash вызывалась: False; шаг 0 остановлен: False
+R71 PASS | G5b «профиль» без загрузки модуля: если функция осталась в силе, шаг 0 СТОП; если её заменил автозагрузчик модуля, OK | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: код 0; ШАГ 0: OK; 
+    чужой Get-Date вызывался: False; шаг 0 остановлен: False
+R71 PASS | G6 модуль в начале PSModulePath с функцией Get-Date: если PowerShell подхватил её, шаг 0 СТОП; если нет, OK | ожидалось OK, получено OK | 
+ТЕСТЫ РЕДАКЦИИ 7.1: PASS 42, FAIL 0
+---- Тесты редакции 7.2 (ранняя проверка -NoProfile, строгий поиск Python 3.14, системный прокси, надёжность CI)
+    команд до проверки: 2 (& { | & {); позиция проверки 881, первые Set-Location/Get-Date/LogW/trap: 5292, -1, 5159, 5026, 4177
+R72 PASS | A0 в шаге 0 до проверки окна нет ни одной команды (только операторы и .NET); проверка до Set-Location/Get-Date/LogW | ожидалось OK, получено OK | 
+    7.2: строк -like 'CommandNotFoundException*' 1, последовательностей CommandNotFoundException\* / \-like / \[-/\]: 0; 7.1: регулярное выражение и -like без обратных косых: True
+R72 PASS | B1 пункт 3: в файле нет обратных косых у -like CommandNotFoundException* и в разборе аргументов (точное сравнение байтов текста) | ожидалось OK, получено OK | 
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> проверка пройдена 
+R72 PASS | A1 -NoProfile -ExecutionPolicy Bypass -File -> OK | ожидалось OK, получено OK | 
+    powershell.exe -nop -ex Bypass -File D:\wt\a72\g.ps1 -> проверка пройдена 
+R72 PASS | A2 сокращения -nop -ex Bypass -File -> OK | ожидалось OK, получено OK | 
+    powershell.exe -NoLogo -NonInteractive -NOPROFILE -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> проверка пройдена 
+R72 PASS | A3 -NOPROFILE (регистр) среди -NoLogo -NonInteractive -> OK | ожидалось OK, получено OK | 
+    powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -NoProfile -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -NoProfile). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R72 PASS | A4 -NoProfile ПОСЛЕ -File (аргумент скрипта, профиль загружен) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -NoProfile). Закрой его и 
+    powershell.exe -ExecutionPolicy Bypass -Command . 'D:\wt\a72\g.ps1' -NoProfile -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -Command . 'D:\wt\a72\g.ps1' -NoProfile). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R72 PASS | A5 -NoProfile после текста -Command -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -Command . 'D:\wt\a72\g.ps1' -NoProfile). Закрой
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command . 'D:\wt\a72\g.ps1' -> проверка пройдена 
+R72 PASS | A6 -NoProfile -Command -> OK | ожидалось OK, получено OK | 
+    powershell.exe -ExecutionPolicy Bypass . 'D:\wt\a72\g.ps1' -NoProfile -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass . 'D:\wt\a72\g.ps1' -NoProfile). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R72 PASS | A7 текст команды без -Command, -NoProfile внутри него -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass . 'D:\wt\a72\g.ps1' -NoProfile). Закрой его и от
+    powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R72 PASS | A8 окно без -NoProfile вообще -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1). Закрой его и открой: Win
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: в окне установлен перехват поиска команд (CommandNotFoundAction)
+R72 PASS | A9 -NoProfile, но CommandNotFoundAction задан -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: в окне установлен перехват поиска команд (CommandNotFoundAction)    \a72\install_log_2026-12-20_222850.txt]  
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> не пройдена ШАГ 0: остановлен до начала проверок
+СТОП: в окне установлен перехват поиска команд (PostCommandLookupAction)
+R72 PASS | A10 -NoProfile, но PostCommandLookupAction задан -> СТОП | ожидалось СТОП, получено СТОП | СТОП: ШАГ 0: остановлен до начала проверок
+СТОП: в окне установлен перехват поиска команд (PostCommandLookupAction)    wt\a72\install_log_2026-12-20_222854.txt]  
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\wt\a72\g.ps1 -> проверка пройдена 
+R72 PASS | A11 обычная ошибка «команда не найдена» в окне до шага 0 не мешает (CommandNotFoundException не перехват) -> OK | ожидалось OK, получено OK | 
+  профиль этого пользователя для powershell.exe: C:\Users\runneradmin\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+    дочерний powershell.exe -ExecutionPolicy Bypass …: профиль загружен True; подменённые команды выполнялись: []; ШАГ 0: OK False; СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\h72\child.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile
+R72 PASS | H1 враждебный профиль + окно без -NoProfile: СТОП, и до СТОП не выполнилась ни одна подменённая команда (Set-Location, Get-Date, LogW, Log, Write-Host) | ожидалось OK, получено OK | 
+    дочерний powershell.exe -ExecutionPolicy Bypass …: профиль загружен True; подменённые команды выполнялись: [Get-Date, LogW, Set-Location]; ШАГ 0: OK False; 
+R72 PASS | P3 ДОКАЗАТЕЛЬСТВО: редакция 7.1 с тем же профилем выполняла Set-Location, Get-Date и LogW профиля до своей проверки | ожидалось OK, получено OK | 
+    дочерний powershell.exe -NoProfile -ExecutionPolicy …: профиль загружен False; подменённые команды выполнялись: []; ШАГ 0: OK True; 
+R72 PASS | H2 тот же враждебный профиль на диске, окно С -NoProfile: профиль не загружен, шаг 0 OK | ожидалось OK, получено OK | 
+  профиль восстановлен: удалён (его не было); сейчас есть: False
+    находок 27; «проверить не удалось» по подпапке Package Cache: 1 Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache\{00000000-0000-0000-0000-000000000072}v3.14.9172.0 не читается: System.UnauthorizedAccessException: Access to the path 'C:\Users\runneradmin\AppData\Local\Package Cache\{00000000-0000-0000-0000-000000000072}v3.14.9172.0' is denied.
+R72 PASS | F1 Package Cache пользователя: подпапка (с core.msi версии 3.14) без права чтения -> «проверить не удалось» = СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache\{00000000-0000-0000-0000-000000000072}v3.14.9
+    7.1: находок 25, про этой папке: 0; исключение: False
+R72 PASS | P4 ДОКАЗАТЕЛЬСТВО: 7.1 молча пропускает эту папку (остаток 3.14 не найден, ошибки нет) | ожидалось OK, получено OK | 
+    находок 27; «проверить не удалось» по Package Cache: 1 Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache не читается: System.UnauthorizedAccessException: Access to the path 'C:\Users\runneradmin\AppData\Local\Package Cache' is denied.
+R72 PASS | F2 Package Cache пользователя: сама папка без права чтения -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache не читается: System.UnauthorizedAccessExcepti
+    находок 27; «проверить не удалось» по Package Cache (перечисление): 1 Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache\wt72broken не читается: System.IO.DirectoryNotFoundException: Could not find a part of the path 'C:\Users\runneradmin\AppData\Local\Package Cache\wt72broken'.
+R72 PASS | F3b Package Cache пользователя: junction на несуществующую папку (ошибка перечисления) -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Package Cache\wt72broken не читается: System.IO.DirectoryNo
+    7.1: находок 25, про junction: 0; исключение: False
+R72 PASS | P5 ДОКАЗАТЕЛЬСТВО: 7.1 молча пропускает ошибку перечисления | ожидалось OK, получено OK | 
+    находок 33; «проверить не удалось» по ProgramData\Package Cache: 1 Package Cache: C:\ProgramData\Package Cache проверить не удалось: содержимое папки C:\ProgramData\Package Cache\wt72_userdeny не читается: System.UnauthorizedAccessException: Access to the path 'C:\ProgramData\Package Cache\wt72_userdeny' is denied.
+R72 PASS | F3 Package Cache машины (ProgramData), подпапка без права чтения (администратор) -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): Package Cache: C:\ProgramData\Package Cache проверить не удалось: содержимое папки C:\ProgramData\Package Cache\wt72_userdeny не читается: System.UnauthorizedAccessException: Access to the path 'C:
+  C:\Users\runneradmin\AppData\Local\Programs\Python есть: True; Python314 внутри: True
+    находок 32; «проверить не удалось» по Programs\Python: 1 папка: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314* проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Programs\Python не читается: System.UnauthorizedAccessException: Access to the path 'C:\Users\runneradmin\AppData\Local\Programs\Python' is denied.
+R72 PASS | F4 папка по умолчанию %LOCALAPPDATA%\Programs\Python без права чтения -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): папка: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314* проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Programs\Python не читается: System.UnauthorizedAccess
+    7.1: находок 24, про папкам по умолчанию: 0; исключение: False
+R72 PASS | P6 ДОКАЗАТЕЛЬСТВО: 7.1 в этом случае не видит установленный Python314 по папкам и не сообщает об ошибке | ожидалось OK, получено OK | 
+    находок 33; «проверить не удалось» по LOCALAPPDATA\Python: 1 папка: C:\Users\runneradmin\AppData\Local\Python\pythoncore-3.14* проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Python не читается: System.IO.DirectoryNotFoundException: Could not find a part of the path 'C:\Users\runneradmin\AppData\Local\Python'.
+R72 PASS | F5 папка по умолчанию %LOCALAPPDATA%\Python = junction в никуда (ошибка перечисления) -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): папка: C:\Users\runneradmin\AppData\Local\Python\pythoncore-3.14* проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\Python не читается: System.IO.DirectoryNotFoundException:
+    находок 33; «проверить не удалось» по папке PATH: 1 PATH: папка D:\wt\path72 проверить не удалось: содержимое папки D:\wt\path72 не читается: System.UnauthorizedAccessException: Access to the path 'D:\wt\path72' is denied.
+R72 PASS | F6 папка из PATH без права чтения -> Find-Python314 СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): PATH: папка D:\wt\path72 проверить не удалось: содержимое папки D:\wt\path72 не читается: System.UnauthorizedAccessException: Access to the path 'D:\wt\path72' is denied.
+R72 PASS | F7 то же в шаге 4 (проверка python3.14 в PATH после установщика) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: содержимое папки D:\wt\path72 не читается: System.UnauthorizedAccessException: Access to the path 'D:\wt\path72' is denied.
+R72 PASS | F8 шаг 4: python3.14.exe в папке PATH -> СТОП | ожидалось СТОП, получено СТОП | СТОП: python3.14 появился в PATH: D:\wt\path72\python3.14.exe
+R72 PASS | F9 шаг 4: PATH без python3.14 -> OK | ожидалось OK, получено OK | 
+    находок 32; «проверить не удалось» по HKCU\Software\Python: 2 PEP 514: HKCU:\Software\Python (64-бит) проверить не удалось: реестр HKCU:\Software\Python (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt72vendor: код 5 (Access is denied)
+R72 PASS | F10 PEP 514: ключ поставщика в HKCU без права чтения -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): PEP 514: HKCU:\Software\Python (64-бит) проверить не удалось: реестр HKCU:\Software\Python (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt72vendor: код 5 (Acce
+    7.1: исключение без пояснения: Requested registry access is not allowed.
+    7.1: находок 0, про ключе: 0; исключение: True
+R72 PASS | P7 ДОКАЗАТЕЛЬСТВО: 7.1 на этом ключе (Test-Path = True) падает с ошибкой без пояснения или молчит | ожидалось OK, получено OK | 
+R72 PASS | F11 RegState (снимок реестра «до/после») на том же ключе -> СТОП, а не «нет изменений» | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Python (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt72vendor: код 5 (Access is denied)
+    находок 32; «проверить не удалось» по Uninstall HKCU: 2 Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) проверить не удалось: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\wt72deny: код 5 (Access is denied)
+R72 PASS | F12 «Программы и компоненты» HKCU: запись без права чтения -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) проверить не удалось: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) не читается: открытие п
+R72 PASS | F13 ProductList (список программ «до/после») на той же записи -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\wt72deny: код 5 (Access is den
+    находок 33; «проверить не удалось» по HKLM\SOFTWARE\Python: 1 PEP 514: HKLM:\SOFTWARE\Python (64-бит) проверить не удалось: реестр HKLM:\SOFTWARE\Python (64-бит) не читается: открытие подключа (64-бит) HKEY_LOCAL_MACHINE\SOFTWARE\Python\wt72deny: код 5 (Access is denied)
+R72 PASS | F14 PEP 514: ключ в HKLM без права чтения (администратор) -> СТОП | ожидалось СТОП, получено СТОП | СТОП (Find-Python314): PEP 514: HKLM:\SOFTWARE\Python (64-бит) проверить не удалось: реестр HKLM:\SOFTWARE\Python (64-бит) не читается: открытие подключа (64-бит) HKEY_LOCAL_MACHINE\SOFTWARE\Python\wt72deny: код 5 (Acces
+    неверный путь: СТОП: D:\wt\a<b> не читается: System.ArgumentException: Illegal characters in path. | файл вместо папки: СТОП: D:\wt\file72.txt существует, но это не папка
+R72 PASS | F15 строгие функции: нет папки/ключа = $false/$null; есть = $true/список; неверный путь и файл вместо папки = СТОП | ожидалось OK, получено OK | 
+    находок 32 (Python 3.14 установлен основным прогоном), «проверить не удалось»: 0
+R72 PASS | F16 после всех откатов: ни одной находки «проверить не удалось» (только следы установленного 3.14) | ожидалось OK, получено OK | 
+  исходно: DefaultConnectionSettings флаги 9; SavedLegacySettings 9
+R72 PASS | X0 исходное состояние VM -> OK (строка «прокси: прочитано ключей» в логе) | ожидалось OK, получено OK | 
+R72 PASS | X1 HKCU AutoConfigURL (файл PAC) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) AutoConfigURL=http://127.0.0.1:9/wpad.dat; HKCU:\Software\Microsoft\Windows\Curr
+R72 PASS | X2 DefaultConnectionSettings: флаг «прокси-сервер» (0x03) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер; HKCU:\Software\M
+R72 PASS | P8 ДОКАЗАТЕЛЬСТВО: 7.1 этот источник не читала (OK при включённом в подключении прокси) | ожидалось OK, получено OK | 
+R72 PASS | X3 DefaultConnectionSettings: флаг «адрес PAC» (0x05) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC); HKCU
+R72 PASS | X4 DefaultConnectionSettings: только автообнаружение WPAD (0x09, по умолчанию в Windows) -> OK, итог .NET напрямую | ожидалось OK, получено OK | 
+R72 PASS | X5 SavedLegacySettings: флаг «прокси-сервер» -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]: включён прокси-сервер; HKCU:\Software\Microso
+R72 PASS | X6 Internet Settings пользователя не читается (и прокси при этом включён) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings: код 5 (Access is
+R72 PASS | P9 ДОКАЗАТЕЛЬСТВО: 7.1 при ошибке чтения считала, что прокси нет (OK) | ожидалось OK, получено OK | 
+R72 PASS | X7 настройки подключений (Connections) не читаются -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Conne
+R72 PASS | X8 прокси по умолчанию окна (.NET DefaultWebProxy, как из .config или заданный в сессии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: прокси по умолчанию окна для https://pypi.org/simple/: http://127.0.0.1:9/; прокси по умолчанию окна для https://files.pythonhosted.org/packages/: http://1
+R72 PASS | P10 ДОКАЗАТЕЛЬСТВО: 7.1 его не проверяла (OK) | ожидалось OK, получено OK | 
+R72 PASS | X9 ProxyEnable=1 в HKLM (машина, администратор) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9
+R72 PASS | X10 AutoConfigURL в политике машины (HKLM\...\Policies) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) AutoConfigURL=http://127.0.0.1:9/p.pac; HKLM:\SOFTWARE\Policies\Microso
+R72 PASS | X11 ProxyEnable=1 в политике пользователя (HKCU\...\Policies) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable=1 ProxyServer=; HKCU:\Software\Policies\Microsoft\Windows\C
+    WinHttpSettings до: 64-бит 1, 32-бит нет
+    netsh winhttp set proxy:  Current WinHTTP proxy settings:      Proxy Server(s) :  127.0.0.1:9     Bypass List     :  (none) 
+R72 PASS | X12 прокси WinHTTP (netsh winhttp set proxy, администратор) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: WinHTTP: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [WinHttpSettings] флаги 3 (1 = напрямую); WinHTTP: HKLM:\SO
+    WinHTTP после отката:  Current WinHTTP proxy settings: Direct access (no proxy server). 
+R72 PASS | X13 после всех откатов -> OK | ожидалось OK, получено OK | 
+    selftest72 crash71: код выхода 1; CRASH FAIL | rev71_tests.ps1 упал | You cannot call a method on a null-valued expression. | at Frag71, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\rev71_tests.ps1: line 8 <- at <ScriptBlock>, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\rev71_tests.ps1: line 12 <- at <ScriptBlock>, <No file>: line 3 <- at <ScriptBlock>, D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\selftest72.ps1: line 29 || REQ FAIL | обязательные тесты R71/R72/R73/R74 (admin): выполнено 0 из 42 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R71 N8, R71 N9, R71 N16 || ИТОГ ТЕСТОВ: PASS 0, FAIL 2, SKIP 0 || ИТОГ CI: FAIL (основной прогон: все шаги OK)
+R72 PASS | U1 упал настоящий rev71_tests.ps1 -> строка CRASH FAIL входит в счёт, итог FAIL, код выхода 1 | ожидалось OK, получено OK | 
+    selftest72 skip71: код выхода 1; R71 SKIP: основной прогон не дошёл до конца || REQ FAIL | обязательные тесты R71/R72/R73/R74 (admin): выполнено 0 из 42 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R71 N8, R71 N9, R71 N16 || ИТОГ ТЕСТОВ: PASS 0, FAIL 1, SKIP 1 || ИТОГ CI: FAIL (основной прогон: все шаги OK)
+R72 PASS | U2 обязательные R71 пропущены (SKIP) при «основной прогон OK» -> REQ FAIL, итог FAIL, код 1 | ожидалось OK, получено OK | 
+    selftest72 allpass: код выхода 0; REQ PASS | обязательные тесты R71/R72/R73/R74 (selftest): выполнено 2 из 2 | не выполнены (пропуск = FAIL):  || REQ PASS | тестов R71: 1 (не меньше 1) || ИТОГ ТЕСТОВ: PASS 4, FAIL 0, SKIP 0 || ИТОГ CI: OK (основной прогон: все шаги OK)
+    selftest72 onefail: код выхода 1; REQ PASS | обязательные тесты R71/R72/R73/R74 (selftest): выполнено 2 из 2 | не выполнены (пропуск = FAIL):  || ИТОГ ТЕСТОВ: PASS 2, FAIL 1, SKIP 0 || ИТОГ CI: FAIL (основной прогон: все шаги OK)
+R72 PASS | U3 контроль: всё обязательное есть, FAIL нет -> код 0; один FAIL -> код 1 | ожидалось OK, получено OK | 
+    selftest72 s6: код выхода 0; R71 FAIL | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено СТОП | СТОП: нет лога текущего прогона: нет лога текущего основного прогона (шаг 0 не создал лог) || R71 FAIL | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено СТОП | СТОП: нет лога текущего прогона: нет лога текущего основного прогона (шаг 0 не создал лог) || R71 FAIL | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено СТОП | СТОП: нет лога текущего прогона: лог D:\wt\st72\s6\logs\install_log_old1.txt создан раньше этого прогона (2026-12-20T19:29:49 < 2026-12-20T22:29:49) || R71 FAIL | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено СТОП | в логе текущего прогона нет 'ШАГ 7: OK': D:\wt\st72\s6\logs\install_log_new_bad.txt || R71 PASS | S6 основной прогон: КАЖДОМУ запуску npm (npm-cli.js / npm-prefix.js) непосредственно предшествует Assert-NodeNpm (npm-self OK) | ожидалось OK, получено OK | 
+    результаты S6 по случаям: FAIL, FAIL, FAIL, FAIL, PASS
+R72 PASS | U4 S6 на искусственных логах: нет лога, несколько старых, MAIN_LOG = старый, старый правильный + новый упавший -> FAIL; новый правильный -> PASS | ожидалось OK, получено OK | 
+R72 PASS | U5 настоящий S6 этого прогона смотрел лог текущего основного прогона | ожидалось OK, получено OK | 
+ТЕСТЫ РЕДАКЦИИ 7.2: PASS 59, FAIL 0
+---- Тесты редакции 7.3 (реестр через Win32 API с кодами ошибок, ранний журнал СТОП, WinHTTP Advanced Proxy)
+  PowerShell 5.1.26100.9444; FiReg74 загружен основным прогоном: True (порт 7.4: явный вид 64)
+    результаты: null, null, null, null, null, null; Open -> 0
+R73 PASS | R1 ключа нет (код 2) и нет промежуточного пути: RegSubKeysStrict, RegValuesStrict, RegTreeStrict = $null; FiReg73::Open = 0; без СТОП | ожидалось OK, получено OK | 
+R73 PASS | R2 значения нет (код 2) у существующего ключа -> $null в результате, без СТОП; переменной окружения нет -> $null | ожидалось OK, получено OK | 
+R73 PASS | R3 нет доступа к ключу (код 5): RegSubKeysStrict -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg\deny (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\deny: код 5 (Access is denied)
+R73 PASS | R4 нет доступа к ключу (код 5): RegValuesStrict -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg\deny (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\deny: код 5 (Access is denied)
+R73 PASS | R5 нет доступа к ключу (код 5): RegTreeStrict -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg\deny (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\deny: код 5 (Access is denied)
+R73 PASS | R6 подключ без доступа при перечислении (родитель читается): RegSubKeysStrict родителя -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\deny: код 5 (Access is denied)
+R73 PASS | R7 вложенный подключ без доступа глубоко в ветке: RegTreeStrict корня -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\deny: код 5 (Access is denied)
+R73 PASS | R8 ошибка, не «нет доступа» и не «нет ключа»: имя ключа длиннее 255 символов (код 87) -> СТОП с кодом 87 (RegSubKeysStrict) | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    RegValuesStrict: СТОП: реестр HKCU:\Software\wt73reg\a\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\wt73reg\a\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: код 87 (The parameter is incorrect) | RegTreeStrict: СТОП: реестр HKCU:\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: код 87 (The parameter is incorrect)
+R73 PASS | R9 то же для RegValuesStrict и RegTreeStrict -> СТОП с кодом 87 | ожидалось СТОП, получено СТОП | СТОП: СТОП: реестр HKCU:\Software\wt73reg\a\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  ключ Software\wt73reg\stale удалён при открытых дескрипторах (Win32 12204, .NET HKEY_CURRENT_USER\Software\wt73reg\stale)
+R73 PASS | R10 ключ удалён во время чтения: перечисление подключей (RegEnumKeyEx) -> исключение с кодом 1018 | ожидалось СТОП, получено СТОП | Exception calling "SubKeyNames" with "2" argument(s): "перечисление подключей stale: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)"
+R73 PASS | R11 ключ удалён во время чтения: перечисление значений (RegEnumValue) -> исключение с кодом 1018 | ожидалось СТОП, получено СТОП | Exception calling "ValueNames" with "2" argument(s): "перечисление значений stale: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)"
+R73 PASS | R12 ключ удалён во время чтения: чтение значения (RegQueryValueEx) -> исключение с кодом 1018, а не «значения нет» | ожидалось СТОП, получено СТОП | Exception calling "Value" with "3" argument(s): "чтение размера значения [v] (NTSTATUS 0xC000017C) stale: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)"
+R73 PASS | R13 ключ удалён во время чтения: открытие подключа (RegOpenKeyEx) -> исключение с кодом 1018, а не «ключа нет» | ожидалось СТОП, получено СТОП | Exception calling "OpenChild" with "4" argument(s): "открытие подключа (64-бит) stale\kid: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)"
+    .NET OpenSubKey('kid') -> NULL; GetValue('v') -> DEFAULT73
+R73 PASS | P1 ДОКАЗАТЕЛЬСТВО: .NET, которым читала 7.2, на том же удалённом ключе: OpenSubKey = $null («ключа нет»), GetValue = значение по умолчанию («значения нет») | ожидалось OK, получено OK | 
+  записан REG_DWORD длиной 3 байта: код 0
+R73 PASS | R14 ошибка чтения значения: REG_DWORD длиной 3 байта -> RegValuesStrict СТОП (а не число из мусора) | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt73reg\a (64-бит) не читается: REG_DWORD длиной 3 байт, значение [bad_dword] HKEY_CURRENT_USER\Software\wt73reg\a: код 13 (The data is invalid)
+    RegTreeStrict: VAL|64|HKEY_CURRENT_USER\Software\wt73reg\a|bad_dword|4|3|AQID | RegSubKeysStrict: СТОП: реестр HKCU:\Software\wt73reg (64-бит) не читается: REG_DWORD длиной 3 байт, значение [bad_dword] HKEY_CURRENT_USER\Software\wt73reg\a: код 13 (The data is invalid)
+R73 PASS | R15 то же значение: RegTreeStrict (7.4) записывает его без потерь VAL|64|…|bad_dword|4|3|AQID, RegSubKeysStrict (разбор по имени) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: СТОП: реестр HKCU:\Software\wt73reg (64-бит) не читается: REG_DWORD длиной 3 байт, значение [bad_dword] HKEY_CURRENT_USER\Software\wt73reg\a: код 13 (The data is invalid)
+    [sz] FiReg73 [String] текст 73 | .NET [String] текст 73
+    [exp] FiReg73 [String] %SystemRoot%\x | .NET [String] %SystemRoot%\x
+    [multi] FiReg73 [String[]] a|б| | .NET [String[]] a|б|
+    [dw] FiReg73 [Int32] 2147483647 | .NET [Int32] 2147483647
+    [qw] FiReg73 [Int64] 78187493520 | .NET [Int64] 78187493520
+    [bin] FiReg73 [Byte[]] 0|1|254|255 | .NET [Byte[]] 0|1|254|255
+    [] FiReg73 [String] по умолчанию | .NET [String] по умолчанию
+    [empty] FiReg73 [String]  | .NET [String] 
+R73 PASS | R16 все типы значений (REG_SZ, REG_EXPAND_SZ без раскрытия, REG_MULTI_SZ, DWORD, QWORD, BINARY, значение по умолчанию, пустая строка): FiReg73 = .NET 7.2 | ожидалось OK, получено OK | 
+    строк: FiReg74 17, 7.2 17, различий 0 
+R73 PASS | R17 RegTreeStrict (7.4: формат без потерь) после раскодирования даёт те же ключи и значения, что снимок 7.2 (Get-ChildItem -Recurse + GetValue) | ожидалось OK, получено OK | 
+R73 PASS | R18 RegState: вложенный подключ ветки Python (Software\Python\<поставщик>\<тег>) без доступа -> СТОП с кодом 5 (в 7.2 обход шёл Get-ChildItem -Recurse) | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Python (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt73vendor\3.99: код 5 (Access is denied)
+    находок «проверить не удалось»: 2 PEP 514: HKCU:\Software\Python (64-бит) проверить не удалось: реестр HKCU:\Software\Python\wt73vendor (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt73vendor\3.99: код 5 (Access is denied)
+R73 PASS | R19 Find-Python314: тот же ключ тега (перечисление тегов поставщика) -> находка «проверить не удалось» (= СТОП) | ожидалось СТОП, получено СТОП | СТОП: PEP 514: HKCU:\Software\Python (64-бит) проверить не удалось: реестр HKCU:\Software\Python\wt73vendor (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Python\wt73vendor\3.99: код 5 (Acces
+  HKCU\Environment: значений 4
+R73 DATA | .NET [Environment]::GetEnvironmentVariable('Path','User') при закрытом HKCU\Environment: исключение: Exception calling "GetEnvironmentVariable" with "2" argument(s): "Requested registry access is not allowed."
+R73 PASS | R20 HKCU\Environment без доступа: EnvRegStrict -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Environment (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Environment: код 5 (Access is denied)
+R73 PASS | R21 HKCU\Environment без доступа: RegState (переменные PATH пользователя) -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Environment (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Environment: код 5 (Access is denied)
+R73 PASS | R22 ProductList: запись MSI в HKCU\...\Installer\Products без доступа -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Installer\Products (64-бит) не читается: открытие подключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\wt73deny: код 5 (Access is denied)
+R73 PASS | R23 Assert-NetEnv: HKCU Internet Settings\Connections без доступа -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Conne
+R73 PASS | R24 Assert-NetEnv: HKLM Internet Settings без доступа (администратор) -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) не читается: открытие ключа (64-бит) HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings: код 5 (Access i
+R73 PASS | R25 ProductList: запись Uninstall в HKLM\WOW6432Node без доступа (администратор) -> СТОП с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall (32-бит) не читается: открытие подключа (32-бит) HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\wt73deny: код 5 (Access is de
+R73 PASS | R26 после откатов: RegState, ProductList, Assert-NetEnv, Find-Python314 без ошибок | ожидалось OK, получено OK | 
+  папка основного прогона перенесена: D:\crypto_platform -> D:\crypto_platform_main73
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [записано в D:\crypto_platform\install_log_2026-12-20_223000.txt] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | файлов журнала в корне: 1, подкаталогов: 0
+R73 PASS | L1 D:\crypto_platform нет совсем: .NET создаёт папку, причина в install_log_*_STOP.txt в корне, на экране «записано в» | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [записано в D:\crypto_platform\install_log_2026-12-20_223003.txt] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | файлов журнала в корне: 1, подкаталогов: 0
+R73 PASS | L2 D:\crypto_platform полностью пустой: файл появляется в корне, подкаталогов нет | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223007.txt: Exception calling "AppendAllText" with "3" argument(s): "Access to the path 'D:\crypto_platform\install_log_2026-12-20_223007.txt' is denied."] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | L3 D:\crypto_platform без права записи: остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с путём и причиной ошибки | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223010.txt: Exception calling "AppendAllText" with "3" argument(s): "Could not find a part of the path 'D:\crypto_platform\install_log_2026-12-20_223010.txt'."] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | L4 D:\crypto_platform = ссылка (junction) на несуществующую папку: создать нельзя, остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223013.txt: Exception calling "CreateDirectory" with "1" argument(s): "Cannot create "D:\crypto_platform" because a file or directory with the same name already exists."] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | L4b вместо папки D:\crypto_platform файл (администратор): остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\g73\g73.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223017.txt: Exception calling "AppendAllText" with "3" argument(s): "Could not find a part of the path 'D:\crypto_platform\install_log_2026-12-20_223017.txt'."] | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | L5 журнал не записан + профиль глушит Out-Default/Write-Host: причина ошибки записи всё равно на экране | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  / -ExecutionPolicy Bypass -File D:\wt\g73\g72.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | P2 ДОКАЗАТЕЛЬСТВО: 7.2 при отсутствующей D:\crypto_platform: журнала нет, а об ошибке записи на экране ни слова | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  / -ExecutionPolicy Bypass -File D:\wt\g73\g72.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile | файлов журнала в корне: 0, подкаталогов: 0
+R73 PASS | P3 ДОКАЗАТЕЛЬСТВО: 7.2 в папке без права записи: журнала нет, причина ошибки записи не показана | ожидалось OK, получено OK | 
+  папка основного прогона возвращена: True (.venv на месте)
+R73 PASS | L6 после тестов журнала папка основного прогона на месте (лог основного прогона читается) | ожидалось OK, получено OK | 
+R73 DATA | advproxy исходно:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true } 
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [CertificateRevocation] = DWord 1
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [DisableCachingOfSSLPages] = DWord 0
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [IE5_UA_Backup_Flag] = String 5.0
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [PrivacyAdvanced] = DWord 1
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [SecureProtocols] = DWord 10240
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [User Agent] = String Mozilla/4.0 (compatible; MSIE 8.0; Win32)
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ZonesSecurityUpgrade] = Binary be84b525cb90dd01
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [WarnonZoneCrossing] = DWord 0
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [LockDatabase] = QWord 134422774458947348
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [EnableNegotiate] = DWord 1
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 0
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [MigrateProxy] = DWord 1
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | исходно | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ActiveXCache] = String C:\Windows\Downloaded Program Files
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [CodeBaseSearchPath] = String CODEBASE
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [EnablePunycode] = DWord 1
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [MinorVersion] = String 0
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [WarnOnIntranet] = DWord 1
+R73 DATA | исходно | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [WinHttpSettings] = Binary 1800000000000000010000000000000000000000
+R73 DATA | исходно | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ActiveXCache] = String C:\Windows\Downloaded Program Files
+R73 DATA | исходно | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [CodeBaseSearchPath] = String CODEBASE
+R73 DATA | исходно | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [EnablePunycode] = DWord 1
+R73 DATA | исходно | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [MinorVersion] = String 0
+R73 DATA | исходно | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [WarnOnIntranet] = DWord 1
+R73 DATA | исходно | HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings [CallLegacyWCMPolicies] = DWord 0
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1   (было DWord 0)
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyOverride] = String 
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/manual | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": true } 
+R73 DATA | user/manual | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси '127.0.0.1:9'; по умолчанию тип доступа 1 ''
+    источников увидело: 4 из 5; не увидели: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер
+R73 PASS | W1 advproxy пользователя (setting-scope=user), ручной прокси -> СТОП; видят реестр HKCU, блобы Connections, API WinHTTP, advproxy и итог .NET | ожидалось СТОП, получено СТОП | СТОП: нет СТОП или не все источники: СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9; HKCU
+R73 DATA | user/pac | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 0   (было DWord 1)
+R73 DATA | user/pac | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] = String http://127.0.0.1:9/p.pac
+R73 DATA | user/pac | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] удалено (было String 127.0.0.1:9)
+R73 DATA | user/pac | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 460000000600000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/pac | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 460000000600000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/pac | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": true, "AutoconfigUrl": "http://127.0.0.1:9/p.pac", "AutoDetect": false, "PerUserProxySettings": true } 
+R73 DATA | user/pac | WinHTTP API: пользователь ok автообнаружение 0, PAC 'http://127.0.0.1:9/p.pac', прокси ''; по умолчанию тип доступа 1 ''
+    источников увидело: 3 из 4; не увидели: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)
+R73 PASS | W2 advproxy пользователя, PAC -> СТОП; видят AutoConfigURL HKCU, блоб Connections (флаг PAC), API WinHTTP, advproxy | ожидалось СТОП, получено СТОП | СТОП: нет СТОП или не все источники: СТОП: включён системный прокси Windows или его нельзя проверить: HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) AutoConfigURL=http://127.0.0.1:9/p.pac; HKC
+R73 DATA | user/autodetect | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] удалено (было String http://127.0.0.1:9/p.pac)
+R73 DATA | user/autodetect | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000007000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000600000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/autodetect | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000007000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000600000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/autodetect | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true } 
+R73 DATA | user/autodetect | WinHTTP API: пользователь ok автообнаружение 1, PAC '', прокси ''; по умолчанию тип доступа 1 ''
+    лог:   прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+R73 PASS | W3 advproxy пользователя, только AutoDetect -> OK (как WPAD Windows по умолчанию), автообнаружение видят блоб, API и advproxy, итог .NET напрямую | ожидалось OK, получено OK | 
+R73 DATA | user/direct | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000008000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000007000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/direct | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000008000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000007000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/direct | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": true } 
+R73 DATA | user/direct | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси ''; по умолчанию тип доступа 1 ''
+    лог:   прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 0, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect False, PerUserProxySettings True; автообнаружение WPAD: выключено
+R73 PASS | W4 advproxy пользователя, напрямую (всё выключено) -> OK, автообнаружение выключено во всех источниках | ожидалось OK, получено OK | 
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyOverride] = String 
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [MigrateProxy] = DWord 1
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyOverride] = String 
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [MigrateProxy] = DWord 1
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings [ProxySettingsPerUser] = DWord 0
+R73 DATA | machine/manual | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false } 
+R73 DATA | machine/manual | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси '127.0.0.1:9'; по умолчанию тип доступа 1 ''
+    источников увидело: 4 из 5; не увидели: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён прокси-сервер
+R73 PASS | W5 advproxy машины (setting-scope=machine), ручной прокси -> СТОП; видят HKLM и WOW6432Node, блобы Connections, advproxy (машина), итог .NET (ответ API WinHTTP в строке DATA) | ожидалось СТОП, получено СТОП | СТОП: нет СТОП или не все источники: СТОП: включён системный прокси Windows или его нельзя проверить: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) ProxyEnable=1 ProxyServer=127.0.0.1:9; HKLM
+R73 DATA | machine/pac | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 0   (было DWord 1)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] = String http://127.0.0.1:9/p.pac
+R73 DATA | machine/pac | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] удалено (было String 127.0.0.1:9)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 0   (было DWord 1)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] = String http://127.0.0.1:9/p.pac
+R73 DATA | machine/pac | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] удалено (было String 127.0.0.1:9)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/pac | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000002000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/pac | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": true, "AutoconfigUrl": "http://127.0.0.1:9/p.pac", "AutoDetect": false, "PerUserProxySettings": false } 
+R73 DATA | machine/pac | WinHTTP API: пользователь ok автообнаружение 0, PAC 'http://127.0.0.1:9/p.pac', прокси ''; по умолчанию тип доступа 1 ''
+    источников увидело: 3 из 4; не увидели: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]: включён адрес автонастройки (PAC)
+R73 PASS | W6 advproxy машины, PAC -> СТОП; видят AutoConfigURL HKLM и WOW6432Node, блобы, advproxy (машина) | ожидалось СТОП, получено СТОП | СТОП: нет СТОП или не все источники: СТОП: включён системный прокси Windows или его нельзя проверить: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) AutoConfigURL=http://127.0.0.1:9/p.pac; HKL
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] удалено (было String http://127.0.0.1:9/p.pac)
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [AutoConfigURL] удалено (было String http://127.0.0.1:9/p.pac)
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/autodetect | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 460000000300000005000000000000000000000018000000687474703a2f2f3132372e302e302e313a392f702e7061630000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/autodetect | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": false } 
+R73 DATA | machine/autodetect | WinHTTP API: пользователь ok автообнаружение 1, PAC '', прокси ''; по умолчанию тип доступа 1 ''
+    лог:   прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings False; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+R73 PASS | W7 advproxy машины, только AutoDetect -> OK, автообнаружение видит advproxy (машина), итог .NET напрямую | ожидалось OK, получено OK | 
+R73 DATA | machine/direct | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/direct | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/direct | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/direct | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/direct | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false } 
+R73 DATA | machine/direct | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси ''; по умолчанию тип доступа 1 ''
+    лог:   прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 0, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect False, PerUserProxySettings False; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; итог .NET: напрямую)
+R73 PASS | W8 advproxy машины, напрямую -> OK | ожидалось OK, получено OK | 
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1   (было DWord 0)
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000006000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/manual | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000006000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1   (было DWord 0)
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000006000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/manual | HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000006000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000005000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | machine/manual | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false } 
+R73 DATA | machine/manual | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси '127.0.0.1:9'; по умолчанию тип доступа 1 ''
+R73 DATA | machine/manual + HKLM Internet Settings закрыт | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": false } 
+R73 PASS | W9 advproxy машины, ручной прокси + HKLM Internet Settings закрыт на чтение -> СТОП «не читается» с кодом 5 | ожидалось СТОП, получено СТОП | СТОП: реестр HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) не читается: открытие ключа (64-бит) HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings: код 5 (Access i
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyEnable] = DWord 1   (было DWord 0)
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyServer] = String 127.0.0.1:9
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings [ProxyOverride] = String 
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [SavedLegacySettings] = Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/manual | HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections [DefaultConnectionSettings] = Binary 4600000005000000030000000b0000003132372e302e302e313a3900000000000000000000000000000000000000000000000000000000000000000000000000000000   (было Binary 4600000004000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+R73 DATA | user/manual | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": true } 
+R73 DATA | user/manual | WinHTTP API: пользователь ok автообнаружение 0, PAC '', прокси '127.0.0.1:9'; по умолчанию тип доступа 1 ''
+R73 DATA | user/manual + HKCU Internet Settings закрыт | netsh winhttp show advproxy:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": true, "Proxy": "127.0.0.1:9", "AutoConfigIsEnabled": false, "AutoDetect": false, "PerUserProxySettings": true } 
+R73 DATA | user/manual + HKCU Internet Settings закрыт | WinHTTP API: ответил без ошибки
+R73 PASS | W10 advproxy пользователя, ручной прокси + HKCU Internet Settings закрыт на чтение -> СТОП с кодом 5 (netsh в этом случае см. строку DATA) | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит) не читается: открытие ключа (64-бит) HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings: код 5 (Access is
+R73 DATA | advproxy после отката:  Current WinHTTP advanced proxy settings: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true } 
+R73 PASS | N1 netsh вернул код 1 (ошибка получения настроек) -> СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: D:\wt\ns73\exit1.cmd winhttp show advproxy -> код 1
+R73 PASS | N2 netsh: код 0, но в выводе нет JSON -> СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+    Direct access (no proxy server
+R73 PASS | N3 netsh: JSON без поля ProxyIsEnabled -> СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: advproxy: нет обязательного поля ProxyIsEnabled
+R73 PASS | N4 netsh: поле ProxyIsEnabled не true/false, а строка -> СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: advproxy: поле ProxyIsEnabled не true/false: no
+R73 PASS | N5 netsh: испорченный JSON -> СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: advproxy: в выводе нет JSON: { "ProxyIsEnabled": false, "AutoConfigIsEnabled": fals
+R73 PASS | N6 контроль: заглушка с правильным JSON «прокси нет» -> OK (СТОП в N1–N5 вызван именно ошибкой) | ожидалось OK, получено OK | 
+R73 PASS | N7 advproxy сообщает прокси, которого нет в реестре (только этот источник) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: advproxy (машина): включён прокси 10.9.9.9:8080
+R73 PASS | N8 шаг 0 проверяет подпись netsh.exe: файл не от Microsoft -> СТОП | ожидалось СТОП, получено СТОП | СТОП: netsh.exe C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe: подпись Valid Signature verified., CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+R73 PASS | N9 после всех откатов: Assert-NetEnv OK, $NETSHEXE = системный netsh.exe | ожидалось OK, получено OK | 
+ТЕСТЫ РЕДАКЦИИ 7.3: PASS 55, FAIL 0
+---- Тесты редакции 7.4 (Node 24.24.0, реестр 32/64, снимки без потерь, журнал, WinHTTP, advproxy, сертификаты)
+R74 DATA | RUN | ОС Microsoft Windows 11 Enterprise Evaluation 10.0.26300 сборка 26300 ProductType 1 | arch AMD64 | PS 5.1.26100.9444 | Defender realtime True | UAC EnableLUA 1 | администратор True | дата 2026-12-20T22:30:40 | run / | sha 
+  FiReg74 загружен: True; FiReg73 в окне: False
+    C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe | 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e | v24.24.0
+R74 PASS | NODE-01 node.exe = SHA-256 48d18928… (официальный 24.24.0), node --version v24.24.0, платформа win32 x64 | ожидалось OK, получено OK | 
+R74 PASS | NODE-02 подпись node.exe: OpenJS, цепочка до Microsoft Identity Verification Root CA 2020, метка времени до разрешённого корня | ожидалось OK, получено OK | 
+R74 PASS | NODE-03 npm 11.21.3 и все 1927 файлов npm = отпечаток 1bf3a748… (Assert-NodeNpm) | ожидалось OK, получено OK | 
+R74 PASS | NODE-04 npm.cmd, npm.ps1, npm рядом с node.exe = те же SHA-256, что в 24.18.1 (21b46c69…, e8aedc8c…, 13372aa9…) | ожидалось OK, получено OK | 
+R74 PASS | NODE-05 ДОКАЗАТЕЛЬСТВО: пин 7.3 (24.18.1, ac51903c…) на этом node.exe -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe не из официального Node 24.18.1 win-x64: SHA-256 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e
+R74 PASS | NODE-06 дерево node_modules после npm ci: npm-tree win32/x64/node 24.24.0 с 5 обязательными платформенными пакетами | ожидалось OK, получено OK | 
+    64: v64 | 32: нет ключа
+R74 PASS | REG64-01 HKCU (перенаправляемый CLSID): ключ только в 64-бит -> вид 64 видит, вид 32 = «ключа нет» | ожидалось OK, получено OK | 
+    32: v32 | 64: нет ключа
+R74 PASS | REG32-01 HKCU (перенаправляемый CLSID): ключ только в 32-бит -> вид 32 видит, вид 64 = «ключа нет» | ожидалось OK, получено OK | 
+    64=B64 32=B32 | строк снимка: 10, both 64: 1, both 32: 1
+R74 PASS | REG32-02 HKCU: один путь, разные значения в 32 и 64 -> каждый вид читает своё; снимок RegTreeStrict содержит оба с видом | ожидалось OK, получено OK | 
+    64: both,only64; 32: both,only32
+R74 PASS | REG64-02 SubKeys: перечисление в виде 64 и 32 даёт разные наборы подключей (only64/both и only32/both) | ожидалось OK, получено OK | 
+    вид 64: OK
+R74 PASS | REGACCESS-01 ключ без доступа только в 32-битном виде -> RegTreeStrict(32) СТОП с кодом 5, RegTreeStrict(64) того же пути OK | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\Classes\CLSID\{7A4E0C11-74AA-4B4B-9D74-000000000074} (32-бит) не читается: открытие ключа (32-бит) HKEY_CURRENT_USER\Software\Classes\CLSID\{7A4E0C11-74AA-4B4B-9D74-000000000074}\only32: код 5
+    0: СТОП: реестр HKCU:\Software (0-бит) не читается: неизвестное представление реестра 0 | 48: СТОП: реестр HKCU:\Software (48-бит) не читается: неизвестное представление реестра 48 | WOW6432Node: СТОП: реестр HKLM:\SOFTWARE\WOW6432Node\Python (64-бит) не читается: недопустимый путь реестра SOFTWARE\WOW6432Node\Python (пустая часть или WOW6432Node; представление задаётся флагом 32/64)
+R74 PASS | REGVIEW-01 неверный вид (0, 48) и путь с WOW6432Node -> СТОП, без чтения | ожидалось СТОП, получено СТОП | СТОП: СТОП: реестр HKCU:\Software (0-бит) не читается: неизвестное представление реестра 0
+R74 PASS | REG64-03 HKLM\SOFTWARE (администратор): ключ только в 64-бит -> вид 64 видит, вид 32 нет | ожидалось OK, получено OK | 
+R74 PASS | REG32-03 HKLM\SOFTWARE (администратор): ключ только в 32-бит -> вид 32 видит, вид 64 нет | ожидалось OK, получено OK | 
+R74 PASS | REG32-04 HKLM\SOFTWARE (администратор): разные значения в 32 и 64 -> каждый вид своё | ожидалось OK, получено OK | 
+    находки: PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 || PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 || PEP 514 (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\wt74vendor\3.14-32 || Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit) || Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit) || Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit) || Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit) || Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit) || Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit) || Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit) || Uninstall (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\wt74py32 = Python 3.14.0 (32-bit) || Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit) || Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit) || Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit) || Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit) || Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit) || Installer\Products (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit) || Installer\Products (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit) || Installer\Products (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit) || Installer\Products (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit) || Installer\Products (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit) || Installer\Products (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit) || Installer\Products (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit) || Installer\Products (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit) || Installer\Products (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit) || Installer\Products (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit) || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0 || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0 || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0 || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0 || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{d1f21dba-55b1-4fea-9050-3934c955fe10} || Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0 || папка: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 || py -0p: -V:3.14 *        C:\Users\runneradmin\AppData\Local\Programs\Python\Python314\python.exe | ProductList: UNINSTALL|32|Python 3.14.0 (32-bit)|
+R74 PASS | PY314-32 HKLM 32-бит: PEP 514 3.14-32 и запись Uninstall «Python 3.14.0 (32-bit)» -> Find-Python314 находит обе (вид 32), ProductList видит UNINSTALL|32 | ожидалось OK, получено OK | 
+R74 PASS | REGSNAP-32 RegState (администратор): 32-битная ветка HKLM\SOFTWARE\Python попадает в снимок строками KEY|32|… | ожидалось OK, получено OK | 
+R74 PASS | P74-01 ДОКАЗАТЕЛЬСТВО: в 7.3 то же видно только через путь WOW6432Node; 7.4 этот путь запрещает и читает вид 32 (документация Microsoft: WOW6432Node зарезервирован) | ожидалось OK, получено OK | 
+    PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\wt74vendor\3.14-32 || PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\wt74vendor\3.14-32
+R74 PASS | PY314-33 HKCU: PEP 514 тег 3.14-32 (32-битная установка «для себя») -> Find-Python314 находит | ожидалось OK, получено OK | 
+    строк снимка 18; расхождений 0 
+R74 PASS | REGTYPE-01 снимок без потерь: для каждого значения тип, длина и байты в строке VAL совпадают с записанным (включая 1 МБ, 0 байт, нечётную длину, неизвестный тип, имя с | % и переводом строки) | ожидалось OK, получено OK | 
+R74 PASS | REGTYPE-02 ни одна строка снимка не содержит перевода строки или лишнего разделителя (7 полей у VAL) | ожидалось OK, получено OK | 
+R74 PASS | REGTYPE-03 RegValuesStrict [odd_sz] -> СТОП (нечётной длины), а не обрезанное значение | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74types (64-бит) не читается: строка нечётной длины 3 байт, значение [odd_sz] HKEY_CURRENT_USER\Software\wt74types: код 13 (The data is invalid)
+R74 PASS | REGTYPE-04 RegValuesStrict [innul_sz] -> СТОП (нулевым символом внутри), а не обрезанное значение | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74types (64-бит) не читается: строка с нулевым символом внутри, значение [innul_sz] HKEY_CURRENT_USER\Software\wt74types: код 13 (The data is invalid)
+R74 PASS | REGTYPE-05 RegValuesStrict [odd_multi] -> СТОП (REG_MULTI_SZ нечётной длины), а не обрезанное значение | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74types (64-бит) не читается: REG_MULTI_SZ нечётной длины 5 байт, значение [odd_multi] HKEY_CURRENT_USER\Software\wt74types: код 13 (The data is invalid)
+R74 PASS | REGTYPE-06 RegValuesStrict [be_bad] -> СТОП (REG_DWORD_BIG_ENDIAN длиной 3), а не обрезанное значение | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74types (64-бит) не читается: REG_DWORD_BIG_ENDIAN длиной 3 байт, значение [be_bad] HKEY_CURRENT_USER\Software\wt74types: код 13 (The data is invalid)
+R74 PASS | REGTYPE-07 RegValuesStrict [qw_bad] -> СТОП (REG_QWORD длиной 7), а не обрезанное значение | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74types (64-бит) не читается: REG_QWORD длиной 7 байт, значение [qw_bad] HKEY_CURRENT_USER\Software\wt74types: код 13 (The data is invalid)
+    abc|ab|a,,b|0|[]|1,2|9,8,7|258|%SystemRoot%\x|default
+R74 PASS | REGTYPE-08 корректные: строка без завершающего 0, строка с лишними 0 в конце, MULTI_SZ с пустой строкой внутри, 0 байт, REG_NONE, неизвестный тип, big-endian DWORD, REG_EXPAND_SZ без раскрытия, значение по умолчанию | ожидалось OK, получено OK | 
+R74 PASS | REGTYPE-09 большой REG_BINARY 1 МБ читается целиком (буфер ровно по размеру) | ожидалось OK, получено OK | 
+    7.3: [odd_sz] = 'A' (длина 1 знак; байт было 3)
+R74 PASS | P74-02 ДОКАЗАТЕЛЬСТВО: 7.3 (FiReg73.Value) у строки нечётной длины молча отбрасывала байт, снимок 7.3 писал значение текстом (тип и байты терялись) | ожидалось OK, получено OK | 
+R74 PASS | REGCLOSE-01 RegCloseKey с ошибкой (неверный дескриптор) -> исключение с кодом 6 (в 7.3 код закрытия не проверялся) | ожидалось СТОП, получено СТОП | Exception calling "Close" with "2" argument(s): "закрытие ключа REGCLOSE-01: код 6 (The handle is invalid)"
+    запись: value, изменений 29672 (до первого чтения 155); чтений 1; остановок 1: СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: ключ изменился (время записи 134422794588907282/134422794588952996, подключей 1500/1500/1500, значений 1/1/1) во время чтения (проверить нельзя)
+R74 PASS | REGRACE-01 значение корня ветки меняется, пока RegTreeStrict читает 1500 подключей -> СТОП «изменился во время чтения» | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: ключ изменился (время записи 134422794588907282/134422794588952996, подключей 1500/1500/1500, значений 1/1/1) во время чтени
+    запись: deep, изменений 176110 (до первого чтения 607); чтений 1; остановок 1: СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race\k1499: ключ изменился (время записи 134422794670626550 -> 134422794671862609) во время чтения (проверить нельзя)
+R74 PASS | REGRACE-02 значение глубокого подключа меняется во время обхода -> СТОП «изменился во время чтения» | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race\k1499: ключ изменился (время записи 134422794670626550 -> 134422794671862609) во время чтения (проверить нельзя)
+    запись: keys, изменений 108637 (до первого чтения 423); чтений 1; остановок 1: СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: подключ [tmp1] исчез во время чтения (проверить нельзя)
+R74 PASS | REGRACE-03 подключи добавляются/удаляются, пока RegSubKeysStrict перечисляет -> СТОП (изменился/исчез во время чтения) | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: подключ [tmp1] исчез во время чтения (проверить нельзя)
+    строк 3003, подключей 1500
+R74 PASS | REGRACE-04 контроль: та же ветка без записи -> RegTreeStrict и RegSubKeysStrict OK, строк 1+1500*2 | ожидалось OK, получено OK | 
+R74 PASS | REGRACE-05 подключ удалён между RegEnumKeyEx и RegOpenKeyEx -> OpenChild СТОП «исчез во время чтения» (не «ключа нет») | ожидалось СТОП, получено СТОП | Exception calling "OpenChild" with "4" argument(s): "REGRACE-05: подключ [k7] исчез во время чтения (проверить нельзя)"
+    Raw: нет значения; время записи 134422794578958253 -> 134422794832135898; значений 0
+R74 PASS | REGRACE-06 значение удалено между RegEnumValue и RegQueryValueEx -> Raw = нет значения, время записи ключа изменилось (Tree/Values по любому из двух признаков = СТОП) | ожидалось OK, получено OK | 
+    остановок 1: СТОП: реестр HKCU:\Software\wt74race\k9 (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race\k9: значение [w] исчезло во время чтения (проверить нельзя)
+R74 PASS | REGRACE-07 то же удаление значения внутри RegValuesStrict (все значения) и RegTreeStrict на этом ключе -> СТОП, когда ключ меняется между двумя чтениями | ожидалось СТОП, получено СТОП | СТОП: реестр HKCU:\Software\wt74race\k9 (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race\k9: значение [w] исчезло во время чтения (проверить нельзя)
+    строк 331, неформатных 0, различий между снимками 0; виды: 64=158 32=159
+R74 PASS | SNAPSHOT-01 RegState: каждая строка в формате 7.4 (ENV|…, KEY|вид|…, VAL|вид|…|тип|длина|base64, MISSING|вид|…), два снимка подряд совпадают | ожидалось OK, получено OK | 
+R74 PASS | SNAPSHOT-02 изменение только регистра букв переменной (PYTHONSTARTUP пользователя) -> Compare-Lines 7.4 СТОП | ожидалось СТОП, получено СТОП | СТОП: тест SNAPSHOT-02 изменилось (см. строки выше)
+R74 PASS | P74-03 ДОКАЗАТЕЛЬСТВО: Compare-Lines 7.3 (-notcontains без учёта регистра) того же изменения не видит | ожидалось OK, получено OK | 
+R74 PASS | SNAPSHOT-03 тот же текст, но тип REG_SZ -> REG_EXPAND_SZ -> Compare-Lines 7.4 СТОП (в 7.3 строка «ENV User X = текст» не менялась) | ожидалось СТОП, получено СТОП | СТОП: тест SNAPSHOT-03 изменилось (см. строки выше)
+    строк 335/335, различий 0
+R74 PASS | SNAPSHOT-04 значение с переводом строки в ветке Python: снимок 7.4 = одна строка, переживает Set-Content/Get-Content без изменений | ожидалось OK, получено OK | 
+    UNINSTALL|32|Evil%000D%000AUNINSTALL%007C64%007CPython 3.14.11 (64-bit)%007C3.14.11| || UNINSTALL|64|Evil%000D%000AUNINSTALL%007C64%007CPython 3.14.11 (64-bit)%007C3.14.11| | новых строк под PROD_ADD_OK: 0 
+R74 PASS | SNAPSHOT-05 имя программы с переводом строки не может подделать разрешённую строку ProductList (экранирование %000D%000A) | ожидалось OK, получено OK | 
+  папка основного прогона перенесена: D:\crypto_platform -> D:\crypto_platform_main74
+    экран:  | журналов: 1 install_log_2026-12-20_223131.txt, подкаталогов: 0
+R74 PASS | LOGCOLD-01 L-COLD-01: D:\crypto_platform нет, шаг 0 7.4 с -NoProfile: .NET создаёт папку ДО первой записи, журнал install_log_<дата>.txt в корне начинается с «ШАГ 0: начало» и кончается «ШАГ 0: OK» (все проверки шага 0 прошли) | ожидалось OK, получено OK | 
+    экран: СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\wt\l74\s0_74.ps1). Закрой его и открой: Win+R -> powershell.exe -NoProfile [записано в D:\crypto_platform\install_log_2026-12-20_223139.txt] / СТОП: окно PowerShell открыто без -NoProfile (C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  | журналов: 1 install_log_2026-12-20_223139.txt, подкаталогов: 0
+R74 PASS | LOGSTOP-02 L-STOP-02: ранняя остановка (без -NoProfile, папки нет) -> тот же формат имени, в журнале «остановлен до начала проверок» и причина | ожидалось OK, получено OK | 
+    экран: СТОП: заданы переменные окружения, влияющие на загрузку: HTTP_PROXY / + ... n global:Need($cond, $msg) { if (-not $cond) { throw "СТОП: $msg" } } | журналов: 1 install_log_2026-12-20_223142.txt, подкаталогов: 0
+R74 PASS | LOGSTOP-03 L-STOP-03: остановка внутри шага 0 (HTTP_PROXY задан), папки не было -> причина «СТОП: заданы переменные окружения» в журнале | ожидалось OK, получено OK | 
+    экран: Set-Location : Cannot find path 'D:\crypto_platform' because it does not exist. / +   Set-Location -LiteralPath 'D:\crypto_platform' | журналов: 0 , подкаталогов: 0
+R74 PASS | P74-04 ДОКАЗАТЕЛЬСТВО: 7.3 в том же случае (папки нет, HTTP_PROXY) -> Set-Location падает до журнала, причина нигде не записана | ожидалось OK, получено OK | 
+    экран: СТОП: Could not find a part of the path 'D:\crypto_platform\install_log_2026-12-20_223153.txt'. [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223153.txt: Exception calling "AppendAllText" with "3" argument(s): "Could not find a part of the path 'D:\crypto_platform\install_log_2026-12-20_223153.txt'."] / 'D:\crypto_platform\install_log_2026-12-20_223153.txt'." | журналов: 0 , подкаталогов: 0
+R74 PASS | LOGFAIL-01 журнал не записывается (D:\crypto_platform = ссылка на несуществующую папку) в обычном шаге 0 -> на экране «СТОП» и «ЖУРНАЛ НЕ ЗАПИСАН» с путём и причиной | ожидалось OK, получено OK | 
+    экран: СТОП: Access to the path 'D:\crypto_platform\install_log_2026-12-20_223157.txt' is denied. [ЖУРНАЛ НЕ ЗАПИСАН: D:\crypto_platform\install_log_2026-12-20_223157.txt: Exception calling "AppendAllText" with "3" argument(s): "Access to the path 'D:\crypto_platform\install_log_2026-12-20_223157.txt' is denied."] / 'D:\crypto_platform\install_log_2026-12-20_223157.txt' is denied." | журналов: 0 , подкаталогов: 0
+R74 PASS | LOGFAIL-02 папка без права записи -> обычный шаг 0: «СТОП … [ЖУРНАЛ НЕ ЗАПИСАН: … denied]» на экране, файлов нет | ожидалось OK, получено OK | 
+  папка основного прогона возвращена: True (.venv на месте)
+    install_log_2026-12-20_220443.txt | BOM False | одиночных LF 0 | NUL False | trap: 8, разных 1 | имена в инструкции: install_log_, install_log_<дата_время>.txt
+R74 PASS | LOGCONS-04 L-CONSISTENCY-04: журнал основного прогона: имя по схеме, UTF-8 без BOM, только CRLF, без NUL; в инструкции 8 одинаковых trap и одно имя журнала | ожидалось OK, получено OK | 
+    пользователь ok | 1 |  |  | ; по умолчанию 1 |  | ; память +-102124 КБ
+R74 PASS | WINHTTP-01 API WinHTTP: пользователь ok/none, по умолчанию тип 1 (напрямую), строки освобождены (вызов 2000 раз, рост памяти процесса < 8 МБ) | ожидалось OK, получено OK | 
+      прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+R74 PASS | WINHTTP-02 журнал шага 0 основного прогона: строка прокси 7.4 с ответом API (пользователь ok/none, тип доступа 1) и advproxy | ожидалось OK, получено OK | 
+R74 DATA | netsh winhttp set proxy: 0  Current WinHTTP proxy settings:      Proxy Server(s) :  127.0.0.1:9     Bypass List     :  (none) 
+R74 PASS | WINHTTP-03 netsh winhttp set proxy (администратор) -> WinHttpGetDefaultProxyConfiguration тип 3 -> СТОП «тип 3 (NAMED_PROXY)» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: WinHTTP: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [WinHttpSettings] флаги 3 (1 = напрямую); WinHTTP: HKLM:\SO
+R74 DATA | netsh winhttp reset proxy: 0  Current WinHTTP proxy settings:      Direct access (no proxy server). 
+R74 PASS | WINHTTP-04 после netsh winhttp reset proxy -> Assert-NetEnv OK | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-01 нормальный ответ (WPAD) -> разобран | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-02 ручной прокси машины -> разобран | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-03 заголовок на другом языке -> разобран | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-04 пустой вывод -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: пустой вывод
+R74 PASS | ADVPROXY-05 нет JSON -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Error: something
+R74 PASS | ADVPROXY-06 два объекта -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: вложенный или второй объект JSON: Current WinHTTP advanced proxy settings:
+
+{ "ProxyIsEnabled": false } { "AutoDetect": true }
+R74 PASS | ADVPROXY-07 вложенный объект -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: вложенный или второй объект JSON: Current WinHTTP advanced proxy settings:
+
+{ "ProxyIsEnabled": false, "X": { "a": 1 }, "AutoConfigIsEnabled": false, "AutoDetect": true, "PerUserProxySettings": true }
+R74 PASS | ADVPROXY-08 нет обязательного поля -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: нет обязательного поля PerUserProxySettings
+R74 PASS | ADVPROXY-09 строка вместо true/false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: поле ProxyIsEnabled не true/false: false
+R74 PASS | ADVPROXY-10 число вместо true/false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: поле ProxyIsEnabled не true/false: 0
+R74 PASS | ADVPROXY-11 незнакомое поле -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: незнакомое поле ProxyScript (проверить нельзя)
+R74 PASS | ADVPROXY-12 поле дважды -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: поле ProxyIsEnabled встречается дважды
+R74 PASS | ADVPROXY-13 другой регистр имени поля -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: незнакомое поле proxyIsEnabled (проверить нельзя)
+R74 PASS | ADVPROXY-14 адрес прокси при выключенном прокси (так отвечает настоящая Windows: адрес остаётся после выключения; не используется, только в лог) -> разобран | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-15 испорченный JSON -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: JSON не разбирается: Invalid JSON primitive: tru.
+R74 PASS | ADVPROXY-16 адрес прокси числом -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: поле Proxy не строка: 8080
+    AutoConfigIsEnabled=False AutoDetect=True PerUserProxySettings=True ProxyIsEnabled=False
+R74 PASS | ADVPROXY-17 настоящий netsh этого компьютера: вывод разбирается строго (4 обязательных поля true/false) | ожидалось OK, получено OK | 
+R74 PASS | ADVPROXY-18 netsh.exe нет по пути -> Assert-NetEnv СТОП «advproxy: проверить не удалось» | ожидалось СТОП, получено СТОП | СТОП: включён системный прокси Windows или его нельзя проверить: netsh winhttp show advproxy: проверить не удалось: The term 'C:\Windows\System32\wt74_no_such_netsh.exe' is not recognized as the name of a cmdlet, functio
+R74 PASS | CERT-01 netsh.exe: подпись каталога Windows, цепочка до Microsoft Root Certificate Authority 2010 (подтверждение отпечатка 3B1EFD3A…) | ожидалось OK, получено OK | 
+R74 PASS | CERT-02 лаунчер py и Python 3.12.10: подпись PSF до разрешённого корня PSF | ожидалось OK, получено OK | 
+R74 PASS | CERT-03 python.exe 3.14.11 из основного прогона: подпись PSF, корень Microsoft Identity Verification Root CA 2020 | ожидалось OK, получено OK | 
+R74 PASS | CERT-04 node.exe с чужим списком корней (только DigiCert) -> СТОП «корень цепочки … не из разрешённых» | ожидалось СТОП, получено СТОП | СТОП: node.exe (CERT-04) (подписант): корень цепочки CN=Microsoft Identity Verification Root Certificate Authority 2020, O=Microsoft Corporation, C=US (F40042E2E5F7E8EF8189FED15519AECE42C3BFA2) не из разрешённых: DDFB16C
+R74 PASS | CERT-05 netsh.exe с ожидаемым типом Authenticode (а подпись каталожная) -> СТОП «тип подписи» | ожидалось СТОП, получено СТОП | СТОП: netsh.exe (CERT-05) C:\WINDOWS\system32\netsh.exe: тип подписи Catalog, ожидается Authenticode
+R74 PASS | CERT-06 пустой список корней -> СТОП | ожидалось СТОП, получено СТОП | СТОП: node.exe (CERT-06): не задан список разрешённых корней
+R74 DATA | сертификаты: строк 68; по хранилищам: CurrentUser\AuthRoot=9, CurrentUser\CA=5, CurrentUser\Root=21, LocalMachine\AuthRoot=9, LocalMachine\CA=3, LocalMachine\Root=21
+R74 PASS | CERT-07 CertState: два снимка подряд совпадают; строки CERT|…|SHA-1|SHA-256|субъект или CERTSTORE|…|MISSING | ожидалось OK, получено OK | 
+R74 DATA | сертификат wt74 после New-SelfSignedCertificate в CurrentUser\CA: 1 (убран перед снимком)
+R74 PASS | CERT-08 сертификат добавлен в CurrentUser\CA -> Compare-Lines хранилищ СТОП (так же, как в шагах 4 и 7) | ожидалось СТОП, получено СТОП | СТОП: хранилища сертификатов изменилось (см. строки выше)
+R74 PASS | CERT-09 после удаления сертификата -> хранилища как до теста (OK) | ожидалось OK, получено OK | 
+R74 PASS | CERT-10 (администратор) сертификат добавлен в LocalMachine\Root -> СТОП | ожидалось СТОП, получено СТОП | СТОП: хранилища сертификатов изменилось (см. строки выше)
+R74 PASS | CERT-11 основной прогон: сравнение хранилищ сертификатов в шагах 4 и 7 выполнено и изменений не было | ожидалось OK, получено OK | 
+ТЕСТЫ РЕДАКЦИИ 7.4: PASS 83, FAIL 0
+REQ PASS | обязательные тесты R71/R72/R73/R74 (admin): выполнено 239 из 239 | не выполнены (пропуск = FAIL): 
+REQ PASS | тестов CI: 8 (не меньше 8)
+REQ PASS | тестов FT: 18 (не меньше 18)
+REQ PASS | тестов ISO: 19 (не меньше 19)
+REQ PASS | тестов PY314: 10 (не меньше 10)
+REQ PASS | тестов R7: 50 (не меньше 50)
+REQ PASS | тестов R74: 83 (не меньше 83)
+REQ PASS | тестов WT: 42 (не меньше 42)
+ИТОГ ТЕСТОВ: PASS 394, FAIL 0, SKIP 0
+ИТОГ CI: OK (основной прогон: все шаги OK)
