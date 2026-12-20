@@ -1,0 +1,56 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+пользователь ciuser S-1-5-21-1326781838-1725453237-3268527573-1003; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 1084 19:34:58
+процесс пользователя завершён: код , 17 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 27
+  FT FAIL | F7b шаг 7: изменён PATH пользователя -> СТОП | ожидалось СТОП, получено СТОП | СТОП: реестр/PATH изменилось (см. строки выше)
+  R72 FAIL | A0 в шаге 0 до проверки окна нет ни одной команды (только операторы и .NET); проверка до Set-Location/Get-Date/LogW | ожидалось OK, получено СТОП | СТОП: порядок или команды до проверки
+  R73 FAIL | R15 то же значение при обходе ветки (RegTreeStrict) и в списке подключей (RegSubKeysStrict) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: нет СТОП
+  R74 FAIL | NODE-03 npm 11.21.3 и все 1927 файлов npm = отпечаток 1bf3a748… (Assert-NodeNpm) | ожидалось OK, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B verify_locks.py npm-self C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm --expect=1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b7
+  R74 FAIL | REGTYPE-01 снимок без потерь: для каждого значения тип, длина и байты в строке VAL совпадают с записанным (включая 1 МБ, 0 байт, нечётную длину, неизвестный тип, имя с | % и переводом строки) | ожидалось OK, получено СТОП | СТОП: [odd_sz] строк 0; [nonul_sz] строк 0; [innul_sz] строк 0; [trail_sz] строк 0; [odd_multi] строк 0; [multi] строк 0; [big_bin] строк 0; [zero_bin] строк 0; [zero_sz] строк 0; [none] строк 0; [unknown] строк 0; [be_d
+  R74 FAIL | REGTYPE-02 ни одна строка снимка не содержит перевода строки или лишнего разделителя (7 полей у VAL) | ожидалось OK, получено СТОП | СТОП: System.String[]
+  R74 FAIL | REGRACE-04 контроль: та же ветка без записи -> RegTreeStrict и RegSubKeysStrict OK, строк 1+1500*2 | ожидалось OK, получено СТОП | СТОП: не всё прочитано
+  R74 FAIL | SNAPSHOT-01 RegState: каждая строка в формате 7.4 (ENV|…, KEY|вид|…, VAL|вид|…|тип|длина|base64, MISSING|вид|…), два снимка подряд совпадают | ожидалось OK, получено СТОП | СТОП: 
+  R74 FAIL | SNAPSHOT-04 значение с переводом строки в ветке Python: снимок 7.4 = одна строка, переживает Set-Content/Get-Content без изменений | ожидалось OK, получено СТОП | СТОП: снимок исказился
+  R74 FAIL | SNAPSHOT-05 имя программы с переводом строки не может подделать разрешённую строку ProductList (экранирование %000D%000A) | ожидалось OK, получено СТОП | СТОП: инъекция
+  R74 FAIL | ADVPROXY-01 нормальный ответ (WPAD) -> разобран | ожидалось OK, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-02 ручной прокси машины -> разобран | ожидалось OK, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-03 заголовок на другом языке -> разобран | ожидалось OK, получено СТОП | СТОП: advproxy: в выводе нет JSON: Текущие параметры прокси:
+  R74 FAIL | ADVPROXY-06 два объекта -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-07 вложенный объект -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-08 нет обязательного поля -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-09 строка вместо true/false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-10 число вместо true/false -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-11 незнакомое поле -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
+  R74 FAIL | ADVPROXY-12 поле дважды -> СТОП | ожидалось СТОП, получено СТОП | СТОП: advproxy: в выводе нет JSON: Current WinHTTP advanced proxy settings:
