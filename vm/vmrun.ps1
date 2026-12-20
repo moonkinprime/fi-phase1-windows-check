@@ -25,6 +25,8 @@ $ws = 'D:\a\fi-phase1-windows-check\fi-phase1-windows-check'
 New-Item -ItemType Directory -Force $ws, 'D:\a\_temp\_runner_file_commands' | Out-Null
 Copy-Item -Recurse -Force C:\vmci\repo\* $ws
 attrib -r "$ws\*.*" /s | Out-Null
+# VM медленнее раннера: предел ожидания процесса обычного пользователя в ci/nonadmin_setup.ps1 (там по умолчанию 40 мин)
+$env:FI_NONADMIN_CAP_MIN = '150'
 $env:RUNNER_TEMP = 'D:\a\_temp'; $env:GITHUB_WORKSPACE = $ws; $env:CI = 'true'
 $env:GITHUB_PATH = 'D:\a\_temp\_runner_file_commands\add_path.txt'; New-Item -ItemType File -Force $env:GITHUB_PATH | Out-Null
 $global:EXTRA = @()
