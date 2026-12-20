@@ -1,0 +1,29 @@
+﻿MSI|32|Python 3.12.10 Core Interpreter (64-bit)
+MSI|32|Python 3.12.10 Development Libraries (64-bit)
+MSI|32|Python 3.12.10 Documentation (64-bit)
+MSI|32|Python 3.12.10 Executables (64-bit)
+MSI|32|Python 3.12.10 pip Bootstrap (64-bit)
+MSI|32|Python 3.12.10 Standard Library (64-bit)
+MSI|32|Python 3.12.10 Tcl/Tk Support (64-bit)
+MSI|32|Python Launcher
+MSI|64|Python 3.12.10 Core Interpreter (64-bit)
+MSI|64|Python 3.12.10 Development Libraries (64-bit)
+MSI|64|Python 3.12.10 Documentation (64-bit)
+MSI|64|Python 3.12.10 Executables (64-bit)
+MSI|64|Python 3.12.10 pip Bootstrap (64-bit)
+MSI|64|Python 3.12.10 Standard Library (64-bit)
+MSI|64|Python 3.12.10 Tcl/Tk Support (64-bit)
+MSI|64|Python Launcher
+UNINSTALL|32|Microsoft Edge WebView2 Runtime|159.0.4402.72
+UNINSTALL|32|Microsoft Edge|159.0.4402.72
+UNINSTALL|32|Python 3.12.10 (64-bit)|3.12.10150.0
+UNINSTALL|32|Python Launcher|3.12.10150.0
+UNINSTALL|64|Microsoft Teams Meeting Add-in for Microsoft Office|1.26.25904
+UNINSTALL|64|Python 3.12.10 (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Core Interpreter (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Development Libraries (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Documentation (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Executables (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 pip Bootstrap (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Standard Library (64-bit)|3.12.10150.0
+UNINSTALL|64|Python 3.12.10 Tcl/Tk Support (64-bit)|3.12.10150.0
