@@ -1,0 +1,39 @@
+name: diag73
+on:
+  push:
+    branches: [main]
+    paths: ['diag/diag73.ps1', '.github/workflows/diag73.yml']
+permissions:
+  contents: read
+jobs:
+  kvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: KVM probe
+        run: |
+          uname -a; nproc; free -g; df -h / /mnt 2>/dev/null
+          ls -l /dev/kvm || echo 'NO /dev/kvm'
+          grep -c -E 'vmx|svm' /proc/cpuinfo || true
+          sudo chmod 666 /dev/kvm 2>/dev/null; python3 -c "import os,fcntl; fd=os.open('/dev/kvm', os.O_RDWR); print('KVM_GET_API_VERSION', fcntl.ioctl(fd, 0xAE00))" || echo 'KVM open failed'
+  diag:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diag as admin
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\diag\diag73.ps1 -Payload "$PWD\payload"
+      - name: Diag as standard user
+        run: |
+          $u = 'diaguser'; $pw = 'Dg!' + [guid]::NewGuid().ToString('N').Substring(0, 16) + 'a9Z'
+          New-LocalUser -Name $u -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $u
+          New-Item -ItemType Directory -Force C:\diag73, C:\diagshare | Out-Null; Copy-Item diag\diag73.ps1, payload\INSTALL_CHECK.md C:\diagshare\
+          icacls C:\diag73 /grant "${u}:(OI)(CI)M" | Out-Null; icacls C:\diagshare /grant "${u}:(OI)(CI)RX" | Out-Null
+          $cred = New-Object System.Management.Automation.PSCredential($u, (ConvertTo-SecureString $pw -AsPlainText -Force))
+          $p = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory C:\diagshare -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File C:\diagshare\diag73.ps1 -Payload C:\diagshare' -WindowStyle Hidden -PassThru
+          if (-not $p.WaitForExit(900000)) { $p.Kill() }
+          Get-ChildItem C:\diag73 | Where-Object Name -like '*diaguser*' | ForEach-Object { Write-Host "---- $($_.Name)"; Get-Content -Encoding UTF8 $_.FullName }

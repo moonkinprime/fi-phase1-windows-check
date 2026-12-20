@@ -2,7 +2,7 @@ name: diag72
 on:
   push:
     branches: [main]
-    paths: ['diag/**']
+    paths: ['diag/diag72.ps1', '.github/workflows/diag72.yml']
 permissions:
   contents: write
 jobs:
