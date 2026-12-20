@@ -1,0 +1,43 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+пользователь ciuser S-1-5-21-1326781838-1725453237-3268527573-1003; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 7176 08:29:39
+процесс пользователя завершён: код , 17 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 7
+  WT FAIL | после отката снова только 3.14 | ожидалось OK, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+  R73 FAIL | R17 RegTreeStrict даёт те же строки, что снимок 7.2 (Get-ChildItem -Recurse + GetValue) на тестовой ветке | ожидалось OK, получено СТОП | СТОП: снимки различаются
+  R73 FAIL | L4 вместо папки D:\crypto_platform файл: остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной | ожидалось OK, получено СТОП | Exception calling "WriteAllText" with "2" argument(s): "Access to the path 'D:\crypto_platform' is denied."
+  R73 FAIL | L5 журнал не записан + профиль глушит Out-Default/Write-Host: причина ошибки записи всё равно на экране | ожидалось OK, получено СТОП | Exception calling "WriteAllText" with "2" argument(s): "Access to the path 'D:\crypto_platform' is denied."
+  R73 FAIL | W-откат HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings: Exception calling "CreateSubKey" with "1" argument(s): "Access to the registry key 'HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings' is denied."
+  CRASH FAIL | rev73_tests.ps1 упал | Exception calling "CreateSubKey" with "1" argument(s): "Access to the registry key 'HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings' is denied." | at Restore73, C:\ci_share\ci\rev73_tests.ps1: line 274 <- at <ScriptBlock>, C:\ci_share\ci\rev73_tests.ps1: line 350 <- at <ScriptBlock>, C:\ci_share\ci\all.ps1: line 104 <- at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 33
+  REQ FAIL | обязательные тесты R71/R72/R73 (nonadmin): выполнено 130 из 140 | не выполнены (пропуск = FAIL): R73 W10, R73 N1, R73 N2, R73 N3, R73 N4, R73 N5, R73 N6, R73 N7, R73 N8, R73 N9
