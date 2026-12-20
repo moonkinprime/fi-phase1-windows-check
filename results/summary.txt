@@ -1,0 +1,27 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+пользователь ciuser S-1-5-21-407092460-816937693-3346240831-1002; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 1, UserInteractive True
+Start-Process -Credential: PID 6552 12:37:30
+нет хода прогона (40 мин): процессы:
+    процесс ciuser: 6552 powershell.exe "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File C:\ci_share\ci\nonadmin_run.ps1 -NodeDir "C:\hostedtoolcache\windows\node\24.18.1\x64" 
+    процесс ciuser: 1484 conhost.exe \??\C:\WINDOWS\system32\conhost.exe 0x4
+    процесс ciuser: 2364 pythonw.exe "D:\crypto_paper\.venv\Scripts\pythonw.exe" -I D:\crypto_paper\bot\live.py 
+    процесс ciuser: 4724 pythonw.exe "C:\Users\ciuser\AppData\Local\Programs\Python\Python312\pythonw.exe" -I D:\crypto_paper\bot\live.py 
+    процесс ciuser: 8048 python.exe "D:\crypto_platform\.venv\Scripts\python.exe" -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314
+    процесс ciuser: 4948 python.exe "D:\crypto_platform\.venv\Scripts\python.exe" -I -B D:\crypto_platform\verify_locks.py venv-match . --req=requirements-py314.lock --py=3.14.11 --base=C:\Users\ciuser\AppData\Local\Programs\Python\Python314
+Start-Process -Credential не сработал: процесс пользователя не продвигается ; запасной путь: задача планировщика
+задача завершена: состояние Ready, LastTaskResult 1
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 6
+  REQ FAIL | обязательные тесты R71/R72 (nonadmin): выполнено 0 из 93 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R72 A0, R72 B1, R72 A1, R72 A2, R72 A3, R72 A4, R72 A5, R72 A6, R72 A7, R72 A8, R72 A9, R72 A10, R72 A11, R72 H1, R72 P3, R72 H2, R72 F1, R72 P4, R72 F2, R72 F3b, R72 P5, R72 F3, R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5
+  REQ FAIL | тестов CI: 1 (не меньше 8)
+  REQ FAIL | тестов FT: 0 (не меньше 18)
+  REQ FAIL | тестов ISO: 0 (не меньше 18)
+  REQ FAIL | тестов R7: 0 (не меньше 44)
+  REQ FAIL | тестов WT: 24 (не меньше 42)

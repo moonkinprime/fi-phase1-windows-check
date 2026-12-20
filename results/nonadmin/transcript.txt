@@ -1,0 +1,225 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261220131923
+Username: WIN11CI\ciuser
+RunAs User: WIN11CI\ciuser
+Configuration Name: 
+Machine: WIN11CI (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\ci_share\ci\nonadmin_run.ps1 -NodeDir C:\hostedtoolcache\windows\node\24.18.1\x64
+Process ID: 2600
+PSVersion: 5.1.26100.9444
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9444
+BuildVersion: 10.0.26100.9444
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.9444 Desktop; пользователь win11ci\ciuser; администратор: False
+блоков: 8
+ОС: Microsoft Windows 11 Enterprise Evaluation 10.0.26300 сборка 26300, ProductType 1 (клиентская Windows); PowerShell 5.1.26100.9444 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.9444: ошибок 0 |
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm:
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+  удалена переменная окна: npm_config_before
+  удалена переменная окна: npm_config_cache
+  удалена переменная окна: npm_config_cafile
+  удалена переменная окна: npm_config_globalconfig
+  удалена переменная окна: Npm_Config_Https_Proxy
+  удалена переменная окна: npm_config_ignore_scripts
+  удалена переменная окна: npm_config_omit
+  удалена переменная окна: npm_config_prefix
+  удалена переменная окна: NPM_CONFIG_REGISTRY
+  удалена переменная окна: npm_config_script_shell
+  удалена переменная окна: npm_config_strict_ssl
+  удалена переменная окна: npm_config_userconfig
+  удалена переменная окна: PIP_BREAK_SYSTEM_PACKAGES
+  удалена переменная окна: PIP_CERT
+  удалена переменная окна: PIP_CONFIG_FILE
+  удалена переменная окна: PIP_CONSTRAINT
+  удалена переменная окна: PIP_EXTRA_INDEX_URL
+  удалена переменная окна: PIP_FIND_LINKS
+  удалена переменная окна: PIP_IGNORE_INSTALLED
+  удалена переменная окна: PIP_INDEX_URL
+  удалена переменная окна: PIP_NO_BINARY
+  удалена переменная окна: PIP_NO_DEPS
+  удалена переменная окна: PIP_PREFIX
+  удалена переменная окна: PIP_PROXY
+  удалена переменная окна: PIP_REQUIRE_VIRTUALENV
+  удалена переменная окна: PIP_ROOT
+  удалена переменная окна: PIP_SRC
+  удалена переменная окна: PIP_TARGET
+  удалена переменная окна: PIP_TRUSTED_HOST
+  удалена переменная окна: PIP_USER
+  удалена переменная окна: NODE_ENV
+  удалена переменная окна: PYTHONPATH
+  удалена переменная окна: PYTHONSTARTUP
+  удалена переменная окна: PYTHONUSERBASE
+  прокси: прочитано ключей 8, прокси нет; автообнаружение WPAD: выключено
+  лаунчер py: C:\WINDOWS\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 eb1422b91b5413f6725cf89bdd5d06ea483b8266f05dda195324d1216b012c22
+  Python для проверок: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+  npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+  npm.ps1: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1 | SHA-256 e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe (официальный)
+  по имени npm найдено: ExternalScript npm.ps1 C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1
+  по имени npm найдено: Application npm.cmd C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd
+  по имени npm найдено: Application npm C:\hostedtoolcache\windows\node\24.18.1\x64\npm
+  по имени npm найдено: ExternalScript npm.ps1 C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1
+  по имени npm найдено: Application npm.cmd C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd
+  поиск по имени npm: имён 14, найдено 5, всё из C:\hostedtoolcache\windows\node\24.18.1\x64 и официальное
+PYL=C:\WINDOWS\py.exe CHKPY=C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+  команды окна: 27 функций инструкции и 26 команд PowerShell из C:\Windows\System32\WindowsPowerShell\v1.0, перекрытий нет
+ШАГ 0: OK
+  лог основного прогона: D:\crypto_platform\install_log_2026-12-20_131928.txt
+блок 0: выполнен, строка 'ШАГ 0: OK' в логе: True, 9 с
+  прокси: прочитано ключей 8, прокси нет; автообнаружение WPAD: выключено
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+OK  verify_locks.py  f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+PS>TerminatingError(): "СТОП: папка C:\Users\ciuser\AppData\Local\Programs\Python\Python314 уже существует"
+PS>TerminatingError(): "СТОП: папка C:\Users\ciuser\AppData\Local\Programs\Python\Python314 уже существует"
+>> TerminatingError(): "СТОП: папка C:\Users\ciuser\AppData\Local\Programs\Python\Python314 уже существует"
+блок 1: СТОП: СТОП: папка C:\Users\ciuser\AppData\Local\Programs\Python\Python314 уже существует
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 3 -> код 3"
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+warn
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK |
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+PS>TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+>> TerminatingError(): "СТОП: py -3.99 -c pass -> код 103"
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+>> TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+PS>TerminatingError(): "СТОП: npm.cmd ls no-such-package-xyz -> код 1"
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+PS>TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+>> TerminatingError(): "СТОП: cmd.exe /c exit 7 -> код 7"
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK |
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+PS>TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+>> TerminatingError(Get-Command): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+  d:\wt\root: 4
+снимок D:\wt\snaps\s1.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK |
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s2.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+сравнено 4 / 4 записей
+RESULT diff: OK
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK |
+
+  d:\wt\root: 4
+снимок D:\wt\snaps\s3.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\j  [LINK \\?\D:\wt\outside -> LINK \\?\D:\wt\outside2]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1"
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+FAIL путь снимка сам является ссылкой/junction: d:\wt\root\j
+снимок D:\wt\snaps\s4.json: 1 записей {'LINK': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1"
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+FAIL обязательный путь не существует: d:\wt\no_such
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1"
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+  d:\wt\root: 4
+  d:\wt\no_such: нет (необязательный)
+снимок D:\wt\snaps\s6.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'MISSING': 1}
+RESULT snapshot: OK
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK |
+  d:\wt\root: 4
+снимок D:\wt\snaps\s7.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+FAIL изменён: d:\wt\root\sub\f.txt  [F 3 12862f6e181922c4b652768cf8d4128626b83631b1990e9b8df54be2b725bc5d -> F 6 b06266ec5be7fdae34ed7a2e671045bb4080d7236a5fd9c3ea2f533a83558af1]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1"
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 5
+снимок D:\wt\snaps\s8.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'UNREADABLE': 1}
+RESULT snapshot: FAIL (1)
+PS>TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+>> TerminatingError(): "СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1"
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT SKIP основной снимок: нет snapshot_before.json
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT SKIP реестр: нет reg_before.txt
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK |
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK |
+    лаунчер py: C:\WINDOWS\py.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 eb1422b91b5413f6725cf89bdd5d06ea483b8266f05dda195324d1216b012c22
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK |
+    Python для проверок: C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe | подпись Valid | CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US | отпечаток DE01DAAE82D04F466A576E178F6B07A839238953 | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+WT PASS | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено OK |
+    node.exe: C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe | подпись Valid | CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US | отпечаток 285AE8801AFDD52B8F7B9B6436B50052911AF7C2 | SHA-256 ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582
+WT PASS | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено OK |
+WT SKIP подпись python.exe 3.14.11: шаг 4 не пройден
+    PYL=C:\WINDOWS\py.exe CHKPY=C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe NODEEXE=C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe NPMCLI=C:\hostedtoolcache\windows\node\24.18.1\x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+    npm.cmd: C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8 (официальный)
+WT PASS | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено OK |
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+PS>TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+>> TerminatingError(): "СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a"
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+WINDOWS-ТЕСТЫ: PASS 24, FAIL 0
+---- Изоляция pip/npm
+ISO SKIP: основной прогон не дошёл до конца
+---- Сбои на каждом шаге
+FT SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7
+R7 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.1 (поиск npm по имени, -NoProfile, перекрытие команд, проверка перед каждым npm)
+R71 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.2 (ранняя проверка -NoProfile, строгий поиск Python 3.14, системный прокси, надёжность CI)
+R72 SKIP: основной прогон не дошёл до конца
+REQ FAIL | обязательные тесты R71/R72 (nonadmin): выполнено 0 из 93 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R72 A0, R72 B1, R72 A1, R72 A2, R72 A3, R72 A4, R72 A5, R72 A6, R72 A7, R72 A8, R72 A9, R72 A10, R72 A11, R72 H1, R72 P3, R72 H2, R72 F1, R72 P4, R72 F2, R72 F3b, R72 P5, R72 F3, R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5
+REQ FAIL | тестов CI: 1 (не меньше 8)
+REQ FAIL | тестов FT: 0 (не меньше 18)
+REQ FAIL | тестов ISO: 0 (не меньше 18)
+REQ FAIL | тестов R7: 0 (не меньше 44)
+REQ FAIL | тестов WT: 24 (не меньше 42)
+ИТОГ ТЕСТОВ: PASS 25, FAIL 6, SKIP 10
+ИТОГ CI: FAIL (основной прогон: НЕ ДОШЁЛ ДО КОНЦА)
+**********************
+Windows PowerShell transcript end
+End time: 20261220131958
+**********************
