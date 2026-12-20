@@ -48,7 +48,10 @@ function Step([string]$name, [string]$cmd) {
   $env:Path = (@($global:EXTRA) + @($mp -split ';' | Where-Object { $_ })) -join ';'
   $log = "D:\a\_temp\step_$name.log"
   Note "step ${name}: start"
-  $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "$cmd; if ((Test-Path -LiteralPath variable:\LASTEXITCODE)) { exit `$LASTEXITCODE }" -WorkingDirectory $ws -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+  $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "$cmd; if ((Test-Path -LiteralPath variable:\LASTEXITCODE)) { exit `$LASTEXITCODE }" -WorkingDirectory $ws -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+  # НЕ -Wait: в PowerShell 5.1 он ждёт и всех потомков, а prepare_base/nonadmin_run запускают «старый бот» pythonw,
+  # который работает бесконечно (на раннере GitHub шаг ждёт только сам процесс). Ждём только процесс шага.
+  $null = $p.Handle; $p.WaitForExit()
   Note "step ${name}: exit $($p.ExitCode)"
   return $p.ExitCode
 }
