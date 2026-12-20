@@ -1,0 +1,8 @@
+2026-12-20T10:09:08 vmrun start: kind=nonadmin; Microsoft Windows 11 Enterprise Evaluation 10.0.26300 build 26300; PS 5.1.26100.9444; user win11ci\runneradmin; elevated True
+2026-12-20T10:09:58 ExecutionPolicy: MachinePolicy=Undefined, UserPolicy=Undefined, Process=Bypass, CurrentUser=Undefined, LocalMachine=Undefined; UAC EnableLUA=1
+2026-12-20T10:10:15 Defender: RealTime=True AV=True; Secure Boot: True; TPM: True
+2026-12-20T10:10:18 Windows Update service stopped for the run
+2026-12-20T10:10:53 D: True; volumes: R:CENA_X64FREE_EN-GB_DV9 S:CIDATA D:Data C:Windows
+2026-12-20T10:12:13 node: v24.18.1 zip sha256 ec56b84a7551893ab2324ebdfdc4ab974a63b4781162600b68a1293cc3e53765
+2026-12-20T10:12:42 py launcher for all users: exit 0; C:\Windows\py.exe True; подпись Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US; sha256 67B5635E80EA51072B87941312D00EC8927C4DB9BA18938F7AD2D27B328B95FB
+2026-12-20T10:12:42 step nonadmin_setup: start
