@@ -63,8 +63,8 @@ jobs:
           start=$(date +%s); n=0
           while kill -0 $(cat $T/qemu.pid) 2>/dev/null; do
             sleep 60; n=$((n+1))
-            if [ $((n % 5)) -eq 0 ]; then mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/$(printf %03d $n).png 2>/dev/null; fi
-            if [ $((n % 10)) -eq 0 ]; then live; fi
+            if [ $((n % 5)) -eq 0 ]; then mon "screendump $T/s.ppm" || true; pnmtopng $T/s.ppm > shots/$(printf %03d $n).png 2>/dev/null || true; fi
+            if [ $((n % 10)) -eq 0 ]; then live || true; fi
             if [ $(( $(date +%s) - start )) -gt 18600 ]; then echo 'VM timeout'; mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/final.png; mon quit; break; fi
           done
           echo "VM finished after $(( ($(date +%s) - start) / 60 )) min"; ls -l out
@@ -81,7 +81,13 @@ jobs:
         if: always()
         run: |
           set -e; mkdir -p /tmp/res && cd /tmp/res
-          if [ -f "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip" ]; then unzip -q "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip" -d results; fi
+          # архив сделан в Windows (пути с обратной косой): распаковка через Python, без отказа на предупреждениях unzip
+          if [ -f "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip" ]; then python3 -c "import zipfile,os,sys
+          z=zipfile.ZipFile(sys.argv[1])
+          for i in z.infolist():
+              p=os.path.join('results',i.filename.replace(chr(92),'/'))
+              if p.endswith('/'): os.makedirs(p,exist_ok=True); continue
+              os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'wb').write(z.read(i))" "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip"; fi
           mkdir -p results/_vm_host; cp "$GITHUB_WORKSPACE"/out/notes.txt "$GITHUB_WORKSPACE"/iso_sha256.txt results/_vm_host/ 2>/dev/null || true
           git init -q; git config user.name win11-check; git config user.email win11-check@users.noreply.github.com
           git checkout -q -b "win11-${{ github.run_number }}-${{ github.run_attempt }}-${{ matrix.kind }}"
