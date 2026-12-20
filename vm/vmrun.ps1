@@ -60,6 +60,15 @@ if ($kind -eq 'admin') {
     if ($c -ne 0) { break }
   }
 } else {
+  # На образе GitHub (и на ПК kaneki) лаунчер py.exe уже стоит для всех в C:\Windows; nonadmin_run.ps1 на это рассчитывает.
+  # На чистой Windows 11 его нет: ставим ТОЛЬКО лаунчер для всех из того же установщика 3.12.10 (сам Python не ставится).
+  try {
+    $pe = 'D:\a\_temp\py312.exe'
+    Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe -OutFile $pe
+    $sg = Get-AuthenticodeSignature $pe
+    $lp = Start-Process $pe -Wait -PassThru -ArgumentList '/quiet', 'InstallAllUsers=0', 'Include_core=0', 'Include_exe=0', 'Include_dev=0', 'Include_lib=0', 'Include_tcltk=0', 'Include_doc=0', 'Include_pip=0', 'Include_test=0', 'Include_launcher=1', 'InstallLauncherAllUsers=1', 'Shortcuts=0', '/log', 'D:\a\_temp\launcher.log'
+    Note "py launcher for all users: exit $($lp.ExitCode); C:\Windows\py.exe $(Test-Path C:\Windows\py.exe); подпись $($sg.Status) $($sg.SignerCertificate.Subject); sha256 $((Get-FileHash $pe).Hash)"
+  } catch { Note "py launcher FAILED: $($_.Exception.Message)" }
   $codes['nonadmin_setup'] = Step 'nonadmin_setup' ". '.\ci\nonadmin_setup.ps1'"
 }
 # результаты как ci/push_results.ps1 (без git): C:\wt_results, логи D:\crypto_platform, логи шагов
@@ -71,7 +80,7 @@ if ($kind -eq 'admin') {
   Get-ChildItem D:\crypto_platform\npm-logs -File -ErrorAction SilentlyContinue | Copy-Item -Destination $out
 }
 New-Item -ItemType Directory -Force "$out\_vm" | Out-Null
-Copy-Item D:\a\_temp\step_*.log* "$out\_vm\" -ErrorAction SilentlyContinue
+Copy-Item D:\a\_temp\step_*.log*, D:\a\_temp\launcher*.log "$out\_vm\" -ErrorAction SilentlyContinue
 $codes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content -Encoding UTF8 "$out\_vm\step_codes.txt"
 Copy-Item C:\vmci\boot.txt "$out\_vm\" -ErrorAction SilentlyContinue
 Compress-Archive -Path "$out\*" -DestinationPath D:\a\_temp\results.zip -Force
