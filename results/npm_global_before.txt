@@ -1,0 +1,4 @@
+﻿C:\hostedtoolcache\windows\node\24.18.1\x64
++-- corepack@0.35.0
+`-- npm@11.16.0
+

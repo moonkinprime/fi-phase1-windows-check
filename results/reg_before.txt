@@ -1,0 +1,158 @@
+﻿ENV Machine NODE_OPTIONS = 
+ENV Machine NODE_PATH = 
+ENV Machine Path = %SystemRoot%\system32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\;%SYSTEMROOT%\System32\OpenSSH\
+ENV Machine PATHEXT = .COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC
+ENV Machine PIP_CONFIG_FILE = 
+ENV Machine PYTHONHOME = 
+ENV Machine PYTHONPATH = 
+ENV Machine PYTHONSTARTUP = 
+ENV User NODE_OPTIONS = 
+ENV User NODE_PATH = 
+ENV User Path = C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\;%USERPROFILE%\AppData\Local\Microsoft\WindowsApps;
+ENV User PATHEXT = 
+ENV User PIP_CONFIG_FILE = 
+ENV User PYTHONHOME = 
+ENV User PYTHONPATH = 
+ENV User PYTHONSTARTUP = 
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\node.exe MISSING
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\py.exe MISSING
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\python.exe MISSING
+KEY HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\pythonw.exe MISSING
+KEY HKEY_CURRENT_USER\Software\Classes\.py
+KEY HKEY_CURRENT_USER\Software\Classes\.pyc
+KEY HKEY_CURRENT_USER\Software\Classes\.pyw
+KEY HKEY_CURRENT_USER\Software\Classes\.pyz
+KEY HKEY_CURRENT_USER\Software\Classes\.pyzw
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\DefaultIcon
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shell\open
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shell\open\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shellex
+KEY HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shellex\DropHandler
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\DefaultIcon
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shell\open
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shell\open\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shellex
+KEY HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shellex\DropHandler
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\DefaultIcon
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\open
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\open\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\shellex
+KEY HKEY_CURRENT_USER\Software\Classes\Python.File\shellex\DropHandler
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\DefaultIcon
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shell\open
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shell\open\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shellex
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shellex\DropHandler
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\DefaultIcon
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\open
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\open\command
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\shellex
+KEY HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\shellex\DropHandler
+KEY HKEY_CURRENT_USER\Software\Python
+KEY HKEY_CURRENT_USER\Software\Python\PyLauncher
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Help
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Help\Main Python Documentation
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Idle
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\IdleShortcuts
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstallPath
+KEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\PythonPath
+KEY HKEY_LOCAL_MACHINE\SOFTWARE\Python
+KEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore
+KEY HKLM:\SOFTWARE\Classes\.py MISSING
+KEY HKLM:\SOFTWARE\Classes\.pyc MISSING
+KEY HKLM:\SOFTWARE\Classes\.pyw MISSING
+KEY HKLM:\SOFTWARE\Classes\.pyz MISSING
+KEY HKLM:\SOFTWARE\Classes\.pyzw MISSING
+KEY HKLM:\SOFTWARE\Classes\Python.ArchiveFile MISSING
+KEY HKLM:\SOFTWARE\Classes\Python.CompiledFile MISSING
+KEY HKLM:\SOFTWARE\Classes\Python.File MISSING
+KEY HKLM:\SOFTWARE\Classes\Python.NoConArchiveFile MISSING
+KEY HKLM:\SOFTWARE\Classes\Python.NoConFile MISSING
+KEY HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\node.exe MISSING
+KEY HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\py.exe MISSING
+KEY HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\python.exe MISSING
+KEY HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\pythonw.exe MISSING
+KEY HKLM:\SOFTWARE\WOW6432Node\Python MISSING
+VAL HKEY_CURRENT_USER\Software\Classes\.py [] = Python.File
+VAL HKEY_CURRENT_USER\Software\Classes\.py [Content Type] = text/x-python
+VAL HKEY_CURRENT_USER\Software\Classes\.pyc [] = Python.CompiledFile
+VAL HKEY_CURRENT_USER\Software\Classes\.pyw [] = Python.NoConFile
+VAL HKEY_CURRENT_USER\Software\Classes\.pyw [Content Type] = text/x-python
+VAL HKEY_CURRENT_USER\Software\Classes\.pyz [] = Python.ArchiveFile
+VAL HKEY_CURRENT_USER\Software\Classes\.pyz [Content Type] = application/x-zip-compressed
+VAL HKEY_CURRENT_USER\Software\Classes\.pyzw [] = Python.NoConArchiveFile
+VAL HKEY_CURRENT_USER\Software\Classes\.pyzw [Content Type] = application/x-zip-compressed
+VAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile [] = Python Zip Application File
+VAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",5
+VAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+VAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile [] = Compiled Python File
+VAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",2
+VAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File [] = Python File
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",1
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle [Subcommands] = 
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\pythonw.exe" -m idlelib "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.File\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile [] = Python Zip Application File (no console)
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",5
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\pyw.exe" "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile [] = Python File (no console)
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",1
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle [Subcommands] = 
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\pythonw.exe" -m idlelib "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\pyw.exe" "%L" %*
+VAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+VAL HKEY_CURRENT_USER\Software\Python\PyLauncher [] = C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe
+VAL HKEY_CURRENT_USER\Software\Python\PyLauncher [AssociateFiles] = 1
+VAL HKEY_CURRENT_USER\Software\Python\PyLauncher [InstallDir] = C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore [DisplayName] = Python Software Foundation
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore [SupportUrl] = https://www.python.org/
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12 [DisplayName] = Python 3.12 (64-bit)
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12 [SupportUrl] = https://www.python.org/
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12 [SysArchitecture] = 64bit
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12 [SysVersion] = 3.12
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12 [Version] = 3.12.10
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Help\Main Python Documentation [] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Doc\html\index.html
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Idle [] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\idlelib\idle.pyw
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\IdleShortcuts [] = 1
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [dev] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [doc] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [doc_shortcut] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [exe] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [lib] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [pip] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [Shortcuts] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures [tcltk] = 3.12.10150.0
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstallPath [] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstallPath [ExecutablePath] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstallPath [WindowedExecutablePath] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\pythonw.exe
+VAL HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\PythonPath [] = C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\Lib\;C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\DLLs\
