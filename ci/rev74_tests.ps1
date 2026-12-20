@@ -324,9 +324,9 @@ else {
   Move74 $CP $CPM
   S "  папка основного прогона перенесена: $CP -> $CPM"
   try {
-    WT 'LOGCOLD-01 L-COLD-01: D:\crypto_platform нет, шаг 0 7.4 с -NoProfile: .NET создаёт папку ДО первой записи, журнал install_log_<дата>.txt в корне начинается с «ШАГ 0: начало»' {
+    WT 'LOGCOLD-01 L-COLD-01: D:\crypto_platform нет, шаг 0 7.4 с -NoProfile: .NET создаёт папку ДО первой записи, журнал install_log_<дата>.txt в корне начинается с «ШАГ 0: начало» и кончается «ШАГ 0: OK» (все проверки шага 0 прошли)' {
       Clear74; $r = Child74 "$LD\s0_74.ps1" $true
-      Need ($r.Files.Count -eq 1 -and $r.Files[0].Name -match '^install_log_\d{4}-\d\d-\d\d_\d{6}\.txt$' -and $r.Dirs -eq 0 -and $r.Text.StartsWith('ШАГ 0: начало')) "журналов $($r.Files.Count), текст: $($r.Text.Substring(0, [Math]::Min(120, $r.Text.Length)))" } $false '' 'R74'
+      Need ($r.Files.Count -eq 1 -and $r.Files[0].Name -match '^install_log_\d{4}-\d\d-\d\d_\d{6}\.txt$' -and $r.Dirs -eq 0 -and $r.Text.StartsWith('ШАГ 0: начало') -and $r.Text.TrimEnd() -match 'ШАГ 0: OK$') "журналов $($r.Files.Count), текст: $($r.Text.Substring(0, [Math]::Min(120, $r.Text.Length)))" } $false '' 'R74'
     WT 'LOGSTOP-02 L-STOP-02: ранняя остановка (без -NoProfile, папки нет) -> тот же формат имени, в журнале «остановлен до начала проверок» и причина' {
       Clear74; $r = Child74 "$LD\s0_74.ps1" $false
       Need ($r.Files.Count -eq 1 -and $r.Files[0].Name -match '^install_log_\d{4}-\d\d-\d\d_\d{6}\.txt$' -and $r.Text -like 'ШАГ 0: остановлен до начала проверок*СТОП:*без -NoProfile*') "журналов $($r.Files.Count): $($r.Text)" } $false '' 'R74'
