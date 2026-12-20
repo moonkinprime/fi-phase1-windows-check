@@ -9,7 +9,7 @@
 1. **Node 24.24.0 вместо 24.18.1** (npm 11.21.3 вместо 11.16.0). После 24.18.1 вышли три выпуска безопасности ветки 24 (24.22.1, 24.22.3, 24.24.0) с исправлениями TLS и HTTP/2 уровня High. Node 26.15.1 не выбран: `package.json` требует `engines` `>=24.18 <25`, переход на 26 означал бы правку `package.json` и `package-lock.json`. `package-lock.json` не менялся: `npm ci` с npm 11.16.0 и 11.21.3 дал одинаковое дерево (56 пакетов), lock-файл байт в байт тот же. Хеши `node.exe`, архивов zip и MSI, отпечаток файлов npm пересчитаны и сверены с `SHASUMS256.txt`, подписанным ключом выпускающего (gpgv, ключи из `nodejs/release-keys`). `npm.cmd`, `npm.ps1` и `npm` те же байты, что в 24.18.1.
 2. **Реестр читается с явным представлением: 64-бит (`KEY_WOW64_64KEY`) или 32-бит (`KEY_WOW64_32KEY`), тот же флаг для каждого подключа.** Путей с `WOW6432Node` больше нет (Microsoft: ключ зарезервирован, представление задаётся флагом). Каждая строка снимка несёт представление. Источники, которые Windows разделяет (`HKLM\SOFTWARE`, `HKCU\Software\Classes\CLSID` и др.), читаются в обоих представлениях; `RegCloseKey` тоже проверяется.
 3. **Один формат журнала: `D:\crypto_platform\install_log_<дата_время>.txt`**, и при ранней остановке тоже (в 7.3 был отдельный `install_log_<…>_STOP.txt`). В шаге 0 папка создаётся через .NET до первой записи и до `Set-Location` (в 7.3 `Set-Location` стоял раньше, и причина ранней остановки терялась). Во всех восьми блоках одинаковый `trap`; если журнал не записывается, на экран выводятся причина СТОП, путь журнала и причина ошибки записи.
-4. **Снимки реестра без потерь:** строка `VAL|представление|ключ|имя|тип|длина|base64 байтов`, имена с `|`, `%`, переводами строки экранируются. Снимок значения не разбирает, а хранит тип и байты как есть, поэтому в снимок любое значение попадает точно. Там, где значение читается по имени и разбирается (`RegValuesStrict`, `RegSubKeysStrict`), строка нечётной длины, `NUL` внутри строки, DWORD/QWORD неверной длины = СТОП (7.3 молча отбрасывала нечётный байт). Изменённые строки снимка (`VAL|`, `ENV|`) пишутся в лог и в читаемом виде. Сравнение «до/после» учитывает регистр (7.3 сравнивала без учёта регистра). Ключ, изменившийся во время обхода (время последней записи, число подключей и значений до и после, второй проход по всей ветке), = СТОП.
+4. **Снимки реестра без потерь:** строка `VAL|представление|ключ|имя|тип|длина|base64 байтов`, имена с `|`, `%`, переводами строки экранируются. Снимок значения не разбирает, а хранит тип и байты как есть (читаются через `NtQueryValueKey`: `RegQueryValueEx` дописывает к строке без завершающего нуля два нулевых байта, проверено на Server 2025), поэтому в снимок любое значение попадает точно. Там, где значение читается по имени и разбирается (`RegValuesStrict`, `RegSubKeysStrict`), строка нечётной длины, `NUL` внутри строки, DWORD/QWORD неверной длины = СТОП (7.3 молча отбрасывала нечётный байт). Изменённые строки снимка (`VAL|`, `ENV|`) пишутся в лог и в читаемом виде. Сравнение «до/после» учитывает регистр (7.3 сравнивала без учёта регистра). Ключ, изменившийся во время обхода (время последней записи, число подключей и значений до и после, второй проход по всей ветке), = СТОП.
 5. **WinHTTP:** у `WinHttpGetIEProxyConfigForCurrentUser` код `ERROR_FILE_NOT_FOUND` = «настроек нет» (по документации Microsoft), остальные ошибки = СТОП. Тип доступа WinHTTP по умолчанию: только `NO_PROXY` без адреса = норма, `NAMED_PROXY` или неизвестный тип = СТОП. `GlobalFree` вызывается для каждой строки на всех путях, его результат проверяется. Вывод `netsh winhttp show advproxy` разбирается строго: ровно один JSON-объект, четыре обязательных поля `true/false`, неизвестное, повторённое или другое по регистру поле = СТОП. Адрес прокси или PAC при выключенном флаге не СТОП, а строка в логе «сохранён, выключен»: так отвечает настоящая Windows (Server 2025: адрес PAC остаётся после выключения), WinHTTP такой адрес не использует.
 6. **Сертификаты:** снимок хранилищ `Root`, `AuthRoot`, `CA`, `TrustedPublisher`, `TrustedPeople`, `Disallowed` пользователя и машины в шаге 3, сравнение в шагах 4 и 7 (любое изменение = СТОП). `Assert-Signed` строит цепочку подписи и требует, чтобы корень был из разрешённого списка (OpenJS и PSF: Microsoft Identity Verification Root CA 2020, для PSF ещё DigiCert Trusted Root G4; `netsh.exe`: Microsoft Root Certificate Authority 2010), и проверяет цепочку метки времени. Хеш `netsh.exe` не закрепляется (меняется с обновлениями Windows).
 7. **`Find-Python314`** читает PEP 514, «Программы и компоненты» и продукты Windows Installer в обоих представлениях; найденное помечается «(64-бит)» или «(32-бит)».
@@ -573,7 +573,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   # «нет такого ключа/папки» = норма; прочитано без ошибок = норма; ЛЮБАЯ ошибка доступа, перечисления
   # или чтения = исключение «СТОП: ...». Ни -ErrorAction SilentlyContinue, ни Test-Path (он отвечает
   # «нет» и тогда, когда прочитать не дали).
-  # ---- rev7.3: реестр читается ТОЛЬКО через Win32 API (RegOpenKeyEx, RegEnumKeyEx, RegEnumValue, RegQueryValueEx)
+  # ---- rev7.3: реестр читается ТОЛЬКО через Win32 API (RegOpenKeyEx, RegEnumKeyEx, RegEnumValue; байты значений с rev7.4 через NtQueryValueKey)
   # с проверкой кода КАЖДОЙ операции. .NET (RegistryKey.OpenSubKey/GetValue) не используется: на VM проверено, что
   # OpenSubKey на ошибке 1018 (ключ удалён) возвращает $null, как будто ключа нет, а GetValue на любой ошибке молча
   # возвращает «значения нет». «Ключа нет» = только коды 2 и 3; «значения нет» = только код 2; конец списка = только
@@ -609,13 +609,18 @@ public static class FiReg74 {
   [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr hKey);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumKeyExW(IntPtr hKey, int index, StringBuilder name, ref int nameLen, IntPtr reserved, IntPtr cls, IntPtr clsLen, IntPtr lastWrite);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegEnumValueW(IntPtr hKey, int index, StringBuilder name, ref int nameLen, IntPtr reserved, IntPtr type, IntPtr data, IntPtr dataLen);
-  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryValueExW(IntPtr hKey, string name, IntPtr reserved, out int type, byte[] data, ref int dataLen);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryInfoKeyW(IntPtr hKey, IntPtr cls, IntPtr clsLen, IntPtr reserved, out int subKeys, out int maxSubKeyLen, out int maxClassLen, out int values, out int maxValueNameLen, out int maxValueLen, out int secDescLen, out long lastWrite);
   [StructLayout(LayoutKind.Sequential)] struct WINHTTP_PROXY_INFO { public int dwAccessType; public IntPtr lpszProxy; public IntPtr lpszProxyBypass; }
   [StructLayout(LayoutKind.Sequential)] struct WINHTTP_CURRENT_USER_IE_PROXY_CONFIG { public bool fAutoDetect; public IntPtr lpszAutoConfigUrl; public IntPtr lpszProxy; public IntPtr lpszProxyBypass; }
   [DllImport("winhttp.dll", SetLastError = true)] static extern bool WinHttpGetDefaultProxyConfiguration(ref WINHTTP_PROXY_INFO info);
   [DllImport("winhttp.dll", SetLastError = true)] static extern bool WinHttpGetIEProxyConfigForCurrentUser(ref WINHTTP_CURRENT_USER_IE_PROXY_CONFIG config);
   [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr GlobalFree(IntPtr mem);
+  // rev7.4 (после прогона 41): байты значения читаются через NtQueryValueKey (KeyValuePartialInformation) ровно
+  // так, как они хранятся. RegQueryValueExW дописывает к строке REG_SZ без завершающего нуля два байта 0, и
+  // «abc» без нуля и «abc» с нулём в снимке выглядели бы одинаково (на Server 2025 так и было: 6 байт -> 8).
+  [StructLayout(LayoutKind.Sequential)] struct UNICODE_STRING { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+  [DllImport("ntdll.dll")] static extern int NtQueryValueKey(IntPtr key, ref UNICODE_STRING name, int infoClass, byte[] info, int length, out int resultLength);
+  [DllImport("ntdll.dll")] static extern int RtlNtStatusToDosError(int status);
   const int KEY_READ = 0x20019, KEY_WOW64_64KEY = 0x0100, KEY_WOW64_32KEY = 0x0200;
   const int ERROR_FILE_NOT_FOUND = 2, ERROR_PATH_NOT_FOUND = 3, ERROR_INVALID_DATA = 13, ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
   public const int CHANGED = -2;   // ключ или значение изменились во время чтения (не код Windows)
@@ -708,22 +713,30 @@ public static class FiReg74 {
   // Сырое значение: тип и ровно те байты, что лежат в реестре. null = значения нет (ТОЛЬКО код 2).
   // Буфер ровно по размеру; значение выросло между вызовами (234) = прочитать ещё раз, до 5 раз, потом СТОП.
   public static FiRegRaw Raw(IntPtr h, string name, string where) {
-    for (int attempt = 0; attempt < 5; attempt++) {
-      int type; int len = 0;
-      int c = RegQueryValueExW(h, name, IntPtr.Zero, out type, null, ref len);
-      if (c == ERROR_FILE_NOT_FOUND) return null;
-      if (c != 0 && c != ERROR_MORE_DATA) throw Err("чтение размера значения [" + name + "]", where, c);
-      if (len < 0) throw Err("значение [" + name + "]: размер " + len, where, ERROR_INVALID_DATA);
-      byte[] d = new byte[len]; int len2 = len;
-      c = RegQueryValueExW(h, name, IntPtr.Zero, out type, d, ref len2);
-      if (c == ERROR_MORE_DATA) continue;
-      if (c == ERROR_FILE_NOT_FOUND) throw Changed("значение [" + name + "] исчезло", where);
-      if (c != 0) throw Err("чтение значения [" + name + "]", where, c);
-      if (len2 < 0 || len2 > len) throw Err("значение [" + name + "]: длина " + len2 + " больше буфера " + len, where, ERROR_INVALID_DATA);
-      if (len2 == len) return new FiRegRaw(type, d);
-      byte[] b = new byte[len2]; Array.Copy(d, b, len2); return new FiRegRaw(type, b);
-    }
-    throw Changed("размер значения [" + name + "] всё время меняется", where);
+    const int STATUS_BUFFER_OVERFLOW = unchecked((int)0x80000005), STATUS_BUFFER_TOO_SMALL = unchecked((int)0xC0000023), STATUS_OBJECT_NAME_NOT_FOUND = unchecked((int)0xC0000034);
+    if (name == null) name = "";
+    if (name.Length > 16383) throw Err("имя значения длиннее 16383 знаков", where, ERROR_INVALID_DATA);
+    UNICODE_STRING us = new UNICODE_STRING();
+    us.Length = (ushort)(name.Length * 2); us.MaximumLength = (ushort)(name.Length * 2 + 2);
+    us.Buffer = Marshal.StringToHGlobalUni(name);
+    try {
+      for (int attempt = 0; attempt < 5; attempt++) {
+        int need;
+        int st = NtQueryValueKey(h, ref us, 2, null, 0, out need);
+        if (st == STATUS_OBJECT_NAME_NOT_FOUND) return null;
+        if (st != STATUS_BUFFER_TOO_SMALL && st != STATUS_BUFFER_OVERFLOW) throw Err("чтение размера значения [" + name + "] (NTSTATUS 0x" + st.ToString("X8") + ")", where, RtlNtStatusToDosError(st));
+        if (need < 12) throw Err("значение [" + name + "]: размер ответа " + need, where, ERROR_INVALID_DATA);
+        byte[] buf = new byte[need]; int got;
+        st = NtQueryValueKey(h, ref us, 2, buf, need, out got);
+        if (st == STATUS_BUFFER_TOO_SMALL || st == STATUS_BUFFER_OVERFLOW) continue;
+        if (st == STATUS_OBJECT_NAME_NOT_FOUND) throw Changed("значение [" + name + "] исчезло", where);
+        if (st != 0) throw Err("чтение значения [" + name + "] (NTSTATUS 0x" + st.ToString("X8") + ")", where, RtlNtStatusToDosError(st));
+        int type = BitConverter.ToInt32(buf, 4), len = BitConverter.ToInt32(buf, 8);
+        if (got > need || len < 0 || 12 + (long)len > got) throw Err("значение [" + name + "]: длина " + len + " при ответе " + got + " байт", where, ERROR_INVALID_DATA);
+        byte[] d = new byte[len]; Array.Copy(buf, 12, d, 0, len); return new FiRegRaw(type, d);
+      }
+      throw Changed("размер значения [" + name + "] всё время меняется", where);
+    } finally { Marshal.FreeHGlobal(us.Buffer); }
   }
   // Значение для логики проверок (строго). Строки: нечётная длина или 0 внутри строки = исключение;
   // завершающие нули отбрасываются. DWORD ровно 4 байта, QWORD ровно 8. Прочие типы = байты как есть.

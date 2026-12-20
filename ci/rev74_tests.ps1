@@ -291,11 +291,13 @@ try {
     $a = @((RegState)); $f = Join-Path $env:TEMP 'wt74snap.txt'; $a | Set-Content -Encoding UTF8 $f; $b = @(Get-Content -Encoding UTF8 $f)
     $d = @(Compare-Object $a $b -CaseSensitive); S "    строк $($a.Count)/$($b.Count), различий $($d.Count)"; Need ($a.Count -eq $b.Count -and $d.Count -eq 0) 'снимок исказился' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Python\wt74ml' }
+# ProductList до вставки: на VM после основного прогона уже есть настоящие строки под PROD_ADD_OK (установленный Python 3.14.11)
+$p05 = @((ProductList))
 $null = [WtReg74]::SetRaw('HKCU', 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj', 64, 'DisplayName', 1, (Str74 "Evil`r`nUNINSTALL|64|Python 3.14.11 (64-bit)|3.14.11`0"))
 try {
   WT 'SNAPSHOT-05 имя программы с переводом строки не может подделать разрешённую строку ProductList (экранирование %000D%000A)' {
-    $p = @((ProductList)); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PROD_ADD_OK })
-    S "    $($x -join ' || ') | строк под PROD_ADD_OK: $($y.Count)"; Need ($x.Count -ge 1 -and $x[0] -like '*%000D%000A*' -and $y.Count -eq 0) 'инъекция' } $false '' 'R74'
+    $p = @((ProductList)); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PROD_ADD_OK -and $p05 -cnotcontains $_ })
+    S "    $($x -join ' || ') | новых строк под PROD_ADD_OK: $($y.Count) $($y -join ' || ')"; Need ($x.Count -ge 1 -and $x[0] -like '*%000D%000A*' -and $y.Count -eq 0) 'инъекция' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj' }
 
 # ======== LOG: одна схема журнала ========
@@ -426,6 +428,10 @@ WT 'CERT-07 CertState: два снимка подряд совпадают; ст
   D74 "сертификаты: строк $($a.Count); по хранилищам: $(@($a | ForEach-Object { ($_ -split '\|')[1..2] -join '\' } | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ', ')"
   Need ($d.Count -eq 0 -and $bad.Count -eq 0 -and $a.Count -gt 10) "различий $($d.Count), неформатных $($bad.Count)" } $false '' 'R74'
 $cert = New-SelfSignedCertificate -Subject 'CN=wt74 test CA' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyUsage CertSign -NotAfter (Get-Date).AddDays(1)
+# New-SelfSignedCertificate кладёт копию и в CurrentUser\CA (промежуточные ЦС): убираем её до снимка «до» (прогон 41: CERT-08 не видел добавления)
+$st = New-Object System.Security.Cryptography.X509Certificates.X509Store('CA', 'CurrentUser'); $st.Open('ReadWrite')
+$inCA = @($st.Certificates | Where-Object { $_.Thumbprint -eq $cert.Thumbprint }).Count; $st.Remove($cert); $st.Close()
+D74 "сертификат wt74 после New-SelfSignedCertificate в CurrentUser\CA: $inCA (убран перед снимком)"
 $c0 = @((CertState))
 $st = New-Object System.Security.Cryptography.X509Certificates.X509Store('CA', 'CurrentUser'); $st.Open('ReadWrite'); $st.Add($cert); $st.Close()
 try {
