@@ -1,0 +1,81 @@
+﻿# Одноразовая Windows 11 VM: повторяет задание GitHub Actions (admin или nonadmin) из .github/workflows/windows-check.yml
+# на чистой Windows 11 и отдаёт результаты хосту (QEMU user network, 10.0.2.2:8000). НЕ часть инструкции.
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+$H = 'http://10.0.2.2:8000'
+$U8 = New-Object System.Text.UTF8Encoding $false
+function Note([string]$m) {
+  $l = "$(Get-Date -Format s) $m"; [IO.File]::AppendAllText('C:\vmci\boot.txt', "$l`r`n", $U8)
+  try { Invoke-WebRequest -UseBasicParsing -Uri "$H/note" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($l)) -TimeoutSec 20 | Out-Null } catch {}
+}
+function Up([string]$name, [string]$file) { try { Invoke-WebRequest -UseBasicParsing -Uri "$H/up/$name" -Method Put -InFile $file -TimeoutSec 600 | Out-Null; Note "uploaded $name" } catch { Note "upload $name FAILED: $($_.Exception.Message)" } }
+$kind = (Get-Content C:\vmci\kind.txt -Raw).Trim()
+$os = Get-CimInstance Win32_OperatingSystem
+Note "vmrun start: kind=$kind; $($os.Caption) $($os.Version) build $($os.BuildNumber); PS $($PSVersionTable.PSVersion); user $(whoami); elevated $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+Note "ExecutionPolicy: $((Get-ExecutionPolicy -List | ForEach-Object { "$($_.Scope)=$($_.ExecutionPolicy)" }) -join ', '); UAC EnableLUA=$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System').EnableLUA)"
+Note "Defender: $(try { $m = Get-MpComputerStatus; "RealTime=$($m.RealTimeProtectionEnabled) AV=$($m.AntivirusEnabled)" } catch { 'n/a' }); Secure Boot: $(try { Confirm-SecureBootUEFI } catch { 'n/a' }); TPM: $(try { (Get-Tpm).TpmPresent } catch { 'n/a' })"
+# Автообновление Windows на время прогона выключено (служба), чтобы оно не меняло систему посреди проверки
+try { Stop-Service wuauserv -Force -ErrorAction Stop; Set-Service wuauserv -StartupType Disabled; Note 'Windows Update service stopped for the run' } catch { Note "wuauserv: $($_.Exception.Message)" }
+# Буквы: CD -> R:, S:, ...; второй диск -> D: (как у раннера GitHub)
+$l = [int][char]'R'
+foreach ($v in @(Get-CimInstance Win32_Volume -Filter 'DriveType=5')) { Set-CimInstance -InputObject $v -Property @{ DriveLetter = "$([char]$l):" }; $l++ }
+Get-Disk | Where-Object PartitionStyle -eq 'RAW' | Initialize-Disk -PartitionStyle GPT -PassThru | New-Partition -UseMaximumSize -DriveLetter D | Format-Volume -FileSystem NTFS -NewFileSystemLabel Data -Confirm:$false | Out-Null
+Note "D: $(Test-Path D:\); volumes: $((Get-Volume | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter):$($_.FileSystemLabel)" }) -join ' ')"
+$ws = 'D:\a\fi-phase1-windows-check\fi-phase1-windows-check'
+New-Item -ItemType Directory -Force $ws, 'D:\a\_temp\_runner_file_commands' | Out-Null
+Copy-Item -Recurse -Force C:\vmci\repo\* $ws
+attrib -r "$ws\*.*" /s | Out-Null
+$env:RUNNER_TEMP = 'D:\a\_temp'; $env:GITHUB_WORKSPACE = $ws; $env:CI = 'true'
+$env:GITHUB_PATH = 'D:\a\_temp\_runner_file_commands\add_path.txt'; New-Item -ItemType File -Force $env:GITHUB_PATH | Out-Null
+$global:EXTRA = @()
+# actions/setup-node: официальный zip Node 24.18.1 в C:\hostedtoolcache\windows\node\24.18.1\x64 (тот же путь, что у раннера)
+try {
+  $z = 'D:\a\_temp\node.zip'
+  Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/node-v24.18.1-win-x64.zip -OutFile $z
+  $sums = (Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/SHASUMS256.txt).Content
+  $want = ([regex]::Match($sums, '([0-9a-f]{64})\s+node-v24\.18\.1-win-x64\.zip')).Groups[1].Value
+  $got = (Get-FileHash -Algorithm SHA256 $z).Hash.ToLower()
+  if ($got -ne $want) { throw "node zip sha256 $got != $want" }
+  Expand-Archive $z 'C:\hostedtoolcache\windows\node\24.18.1' -Force
+  Rename-Item 'C:\hostedtoolcache\windows\node\24.18.1\node-v24.18.1-win-x64' 'x64'
+  $global:EXTRA += 'C:\hostedtoolcache\windows\node\24.18.1\x64'
+  Note "node: $(& C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe --version) zip sha256 $got"
+} catch { Note "setup-node FAILED: $($_.Exception.Message)" }
+function Step([string]$name, [string]$cmd) {
+  # как шаг «shell: powershell» в GitHub Actions: новый процесс, PATH = добавленное через GITHUB_PATH + системный
+  foreach ($x in @(Get-Content $env:GITHUB_PATH -ErrorAction SilentlyContinue)) { if ($x -and $global:EXTRA -notcontains $x) { $global:EXTRA = @($x) + $global:EXTRA } }
+  $mp = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+  $env:Path = (@($global:EXTRA) + @($mp -split ';' | Where-Object { $_ })) -join ';'
+  $log = "D:\a\_temp\step_$name.log"
+  Note "step ${name}: start"
+  $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "$cmd; if ((Test-Path -LiteralPath variable:\LASTEXITCODE)) { exit `$LASTEXITCODE }" -WorkingDirectory $ws -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+  Note "step ${name}: exit $($p.ExitCode)"
+  return $p.ExitCode
+}
+$codes = [ordered]@{}
+if ($kind -eq 'admin') {
+  foreach ($s in @(@('prepare_base', ". '.\ci\prepare_base.ps1'"), @('py314', 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\py314_scenarios.ps1'),
+                   @('hostile', ". '.\ci\hostile.ps1'"), @('all', '$PSVersionTable | Out-String | Write-Host; powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1'))) {
+    $c = Step $s[0] $s[1]; $codes[$s[0]] = $c
+    if ($c -ne 0) { break }
+  }
+} else {
+  $codes['nonadmin_setup'] = Step 'nonadmin_setup' ". '.\ci\nonadmin_setup.ps1'"
+}
+# результаты как ci/push_results.ps1 (без git): C:\wt_results, логи D:\crypto_platform, логи шагов
+$out = 'D:\a\_temp\results'; New-Item -ItemType Directory -Force $out | Out-Null
+Copy-Item -Recurse -Force -ErrorAction SilentlyContinue C:\wt_results\* $out
+if ($kind -eq 'admin') {
+  Get-ChildItem D:\crypto_platform -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.txt','.log','.json' -and $_.Name -notlike 'snapshot_*.json' -and $_.Name -notlike 'package*.json' -and $_.Length -lt 20MB } | Copy-Item -Destination $out
+  Copy-Item D:\crypto_platform\.npmrc "$out\project.npmrc" -ErrorAction SilentlyContinue
+  Get-ChildItem D:\crypto_platform\npm-logs -File -ErrorAction SilentlyContinue | Copy-Item -Destination $out
+}
+New-Item -ItemType Directory -Force "$out\_vm" | Out-Null
+Copy-Item D:\a\_temp\step_*.log* "$out\_vm\" -ErrorAction SilentlyContinue
+$codes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content -Encoding UTF8 "$out\_vm\step_codes.txt"
+Copy-Item C:\vmci\boot.txt "$out\_vm\" -ErrorAction SilentlyContinue
+Compress-Archive -Path "$out\*" -DestinationPath D:\a\_temp\results.zip -Force
+Up "results-$kind.zip" D:\a\_temp\results.zip
+Note "DONE $(($codes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')"
+Start-Sleep 5
+Stop-Computer -Force

@@ -1,0 +1,84 @@
+name: win11
+# Одноразовая Windows 11 x64 (Enterprise Evaluation, официальный ISO Microsoft) в QEMU/KVM на раннере Linux:
+# то же задание windows-check (admin / nonadmin) на настоящей Windows 11 с Secure Boot и TPM 2.0. НЕ часть инструкции.
+on:
+  workflow_dispatch:
+    inputs:
+      kinds:
+        description: 'JSON list: ["admin","nonadmin"]'
+        default: '["admin","nonadmin"]'
+permissions:
+  contents: write
+jobs:
+  vm:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ fromJSON(github.event.inputs.kinds) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, install QEMU/OVMF/swtpm
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf swtpm swtpm-tools genisoimage socat netpbm >/dev/null
+          sudo chmod 666 /dev/kvm; df -h /; free -g; qemu-system-x86_64 --version | head -1
+      - name: Download Windows 11 Enterprise Evaluation ISO (en-GB, x64) from Microsoft
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/win11.iso" "https://go.microsoft.com/fwlink/?LinkId=2382700&clcid=0x409&culture=en-us&country=us" -w 'final URL: %{url_effective}\n'
+          ls -l "$RUNNER_TEMP/win11.iso"; sha256sum "$RUNNER_TEMP/win11.iso" | tee iso_sha256.txt
+      - name: Build answer CD (autounattend + repo)
+        run: |
+          PW="Ci!$(openssl rand -hex 10)Z9"
+          mkdir -p cd2/repo; sed "s/__PASSWORD__/$PW/g" vm/autounattend.xml > cd2/autounattend.xml
+          cp vm/vmboot.ps1 vm/vmrun.ps1 cd2/; echo "${{ matrix.kind }}" > cd2/kind.txt
+          cp -r payload ci cd2/repo/
+          genisoimage -quiet -udf -J -joliet-long -R -V CIDATA -o "$RUNNER_TEMP/cd2.iso" cd2
+      - name: Run Windows 11 VM (install + job)
+        run: |
+          T=$RUNNER_TEMP; mkdir -p $T/tpm out shots
+          swtpm socket --tpmstate dir=$T/tpm --ctrl type=unixio,path=$T/tpm/sock --tpm2 --daemon
+          cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd $T/vars.fd
+          qemu-img create -q -f qcow2 $T/os.qcow2 80G; qemu-img create -q -f qcow2 $T/data.qcow2 30G
+          python3 vm/recv.py out > out/recv.log 2>&1 &
+          qemu-system-x86_64 -enable-kvm -machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on \
+            -cpu host -smp 2 -m 5632 -rtc base=utc \
+            -drive if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on \
+            -drive if=pflash,format=raw,unit=1,file=$T/vars.fd \
+            -chardev socket,id=chrtpm,path=$T/tpm/sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0 \
+            -drive file=$T/os.qcow2,if=none,id=d0,format=qcow2 -device ide-hd,drive=d0,bus=ide.0,bootindex=0 \
+            -drive file=$T/data.qcow2,if=none,id=d1,format=qcow2 -device ide-hd,drive=d1,bus=ide.1 \
+            -drive file=$T/win11.iso,media=cdrom,if=none,id=c0 -device ide-cd,drive=c0,bus=ide.2,bootindex=1 \
+            -drive file=$T/cd2.iso,media=cdrom,if=none,id=c1 -device ide-cd,drive=c1,bus=ide.3 \
+            -netdev user,id=n0 -device e1000e,netdev=n0 -device qemu-xhci -device usb-tablet \
+            -display none -monitor unix:$T/mon.sock,server,nowait -daemonize -pidfile $T/qemu.pid
+          mon() { echo "$1" | socat - UNIX-CONNECT:$T/mon.sock >/dev/null 2>&1; }
+          for i in $(seq 1 40); do mon "sendkey spc"; sleep 1; done
+          start=$(date +%s); n=0
+          while kill -0 $(cat $T/qemu.pid) 2>/dev/null; do
+            sleep 60; n=$((n+1))
+            if [ $((n % 5)) -eq 0 ]; then mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/$(printf %03d $n).png 2>/dev/null; fi
+            if [ $(( $(date +%s) - start )) -gt 18600 ]; then echo 'VM timeout'; mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/final.png; mon quit; break; fi
+          done
+          echo "VM finished after $(( ($(date +%s) - start) / 60 )) min"; ls -l out
+      - name: Upload artifacts (screens, notes)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: win11-${{ matrix.kind }}
+          path: |
+            shots/
+            out/
+            iso_sha256.txt
+      - name: Push results branch
+        if: always()
+        run: |
+          set -e; mkdir -p /tmp/res && cd /tmp/res
+          if [ -f "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip" ]; then unzip -q "$GITHUB_WORKSPACE/out/results-${{ matrix.kind }}.zip" -d results; fi
+          mkdir -p results/_vm_host; cp "$GITHUB_WORKSPACE"/out/notes.txt "$GITHUB_WORKSPACE"/iso_sha256.txt results/_vm_host/ 2>/dev/null || true
+          git init -q; git config user.name win11-check; git config user.email win11-check@users.noreply.github.com
+          git checkout -q -b "win11-${{ github.run_number }}-${{ github.run_attempt }}-${{ matrix.kind }}"
+          git add -A; git commit -qm "win11 results ${{ matrix.kind }}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
