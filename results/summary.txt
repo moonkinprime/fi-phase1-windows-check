@@ -1,0 +1,1 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
