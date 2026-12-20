@@ -184,6 +184,24 @@
    "expect": "OK"
   },
   {
+   "id": "REGRACE-05",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
+   "id": "REGRACE-06",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "OK"
+  },
+  {
+   "id": "REGRACE-07",
+   "group": "REGRACE",
+   "mode": "all",
+   "expect": "STOP"
+  },
+  {
    "id": "SNAPSHOT-01",
    "group": "SNAPSHOT",
    "mode": "all",

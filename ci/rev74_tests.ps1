@@ -219,7 +219,7 @@ function Writer74([string]$mode, [int]$ms) {
   [void]$ps.AddScript({ param($sub, $mode, $ms)
     $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($sub, $true); $sw = [Diagnostics.Stopwatch]::StartNew(); $n = 0
     while ($sw.ElapsedMilliseconds -lt $ms) {
-      if ($mode -eq 'value') { $k.SetValue('tick', $n) } elseif ($mode -eq 'deep') { $c = $k.OpenSubKey('k1499', $true); $c.SetValue('tick', $n); $c.Close() } else { $c = $k.CreateSubKey("tmp$($n % 3)"); $c.Close(); $k.DeleteSubKey("tmp$($n % 3)", $false) }
+      if ($mode -eq 'value') { $k.SetValue('tick', $n) } elseif ($mode -eq 'k9') { $c = $k.OpenSubKey('k9', $true); if ($n % 2) { $c.SetValue('w', "$n") } else { $c.DeleteValue('w', $false) }; $c.Close() } elseif ($mode -eq 'deep') { $c = $k.OpenSubKey('k1499', $true); $c.SetValue('tick', $n); $c.Close() } else { $c = $k.CreateSubKey("tmp$($n % 3)"); $c.Close(); $k.DeleteSubKey("tmp$($n % 3)", $false) }
       $n++
     }
     $k.Close(); $n }).AddArgument($RP).AddArgument($mode).AddArgument($ms)
@@ -239,6 +239,24 @@ try {
   WT 'REGRACE-04 контроль: та же ветка без записи -> RegTreeStrict и RegSubKeysStrict OK, строк 1+1500*2' {
     $t = @(RegTreeStrict "HKCU:\$RP" 64); $s = @(RegSubKeysStrict "HKCU:\$RP" @('v') 64); S "    строк $($t.Count), подключей $($s.Count)"
     Need ($t.Count -ge 3001 -and $s.Count -eq 1500) 'не всё прочитано' } $false '' 'R74'
+  # Детерминированные варианты гонки: удаление ровно между перечислением и открытием/чтением (без потока-писателя)
+  WT 'REGRACE-05 подключ удалён между RegEnumKeyEx и RegOpenKeyEx -> OpenChild СТОП «исчез во время чтения» (не «ключа нет»)' {
+    $h = [FiReg74]::Open('HKCU', $RP, 64); $p = $null
+    try { $n = @([FiReg74]::SubKeyNames($h, 'REGRACE-05')); Need ($n -contains 'k7') 'нет k7'
+      $kr.DeleteSubKeyTree('k7'); $c = [FiReg74]::OpenChild($h, 'k7', 'REGRACE-05', 64); [FiReg74]::Close($c, 'REGRACE-05') }
+    catch { $p = $_.Exception; throw } finally { [FiReg74]::Close($h, 'REGRACE-05', $p) } } $true 'исчез во время чтения' 'R74'
+  WT 'REGRACE-06 значение удалено между RegEnumValue и RegQueryValueEx -> Raw = нет значения, время записи ключа изменилось (Tree/Values по любому из двух признаков = СТОП)' {
+    $h = [FiReg74]::Open('HKCU', "$RP\k8", 64)
+    try { $a = 0; $b = 0; $t1 = [FiReg74]::Stamp($h, 'REGRACE-06', [ref]$a, [ref]$b); $n = @([FiReg74]::ValueNames($h, 'REGRACE-06')); Need ($n -contains 'v') 'нет v'
+      $k8 = $kr.OpenSubKey('k8', $true); $k8.DeleteValue('v'); $k8.Close()
+      $r = [FiReg74]::Raw($h, 'v', 'REGRACE-06'); $t2 = [FiReg74]::Stamp($h, 'REGRACE-06', [ref]$a, [ref]$b)
+      S "    Raw: $(if ($null -eq $r) { 'нет значения' } else { 'тип ' + $r.Type }); время записи $t1 -> $t2; значений $b"
+      Need ($null -eq $r -and $t2 -ne $t1 -and $b -eq 0) 'не обнаружено' } finally { [FiReg74]::Close($h, 'REGRACE-06') } } $false '' 'R74'
+  WT 'REGRACE-07 то же удаление значения внутри RegValuesStrict (все значения) и RegTreeStrict на этом ключе -> СТОП, когда ключ меняется между двумя чтениями' {
+    $k9 = $kr.OpenSubKey('k9', $true); $k9.SetValue('w', 'x'); $k9.Close()
+    $w = Writer74 'k9' 4000; Start-Sleep -Milliseconds 100
+    $m = @(); try { for ($i = 0; $i -lt 400 -and $m.Count -eq 0; $i++) { $x = Msg74 { $null = RegValuesStrict "HKCU:\$RP\k9" @() 64 }; if ($x) { $m += $x } } } finally { $null = $w[0].EndInvoke($w[1]); $w[0].Dispose() }
+    S "    остановок $($m.Count): $(@($m | Select-Object -First 1) -join '')"; if ($m.Count) { throw $m[0] } } $true 'во время чтения' 'R74'
 } finally { $kr.Close(); DelTree74 'HKCU' 64 $RP }
 
 # ======== SNAPSHOT: RegState/Compare-Lines/ProductList ========
