@@ -1,0 +1,7 @@
+2026-12-20T09:08:46 vmrun start: kind=admin; Microsoft Windows 11 Enterprise Evaluation 10.0.26300 build 26300; PS 5.1.26100.9444; user win11ci\runneradmin; elevated True
+2026-12-20T09:09:04 ExecutionPolicy: MachinePolicy=Undefined, UserPolicy=Undefined, Process=Bypass, CurrentUser=Undefined, LocalMachine=Undefined; UAC EnableLUA=1
+2026-12-20T09:09:45 Defender: RealTime=True AV=True; Secure Boot: True; TPM: True
+2026-12-20T09:10:06 Windows Update service stopped for the run
+2026-12-20T09:10:34 D: True; volumes: D:Data R:CENA_X64FREE_EN-GB_DV9 S:CIDATA C:Windows
+2026-12-20T09:11:38 node: v24.18.1 zip sha256 ec56b84a7551893ab2324ebdfdc4ab974a63b4781162600b68a1293cc3e53765
+2026-12-20T09:11:39 step prepare_base: start
