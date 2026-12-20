@@ -1,0 +1,2 @@
+2026-12-20T09:13:10 vmrun start: kind=nonadmin; Microsoft Windows 11 Enterprise Evaluation 10.0.26300 build 26300; PS 5.1.26100.9444; user win11ci\runneradmin; elevated True
+2026-12-20T09:13:18 ExecutionPolicy: MachinePolicy=Undefined, UserPolicy=Undefined, Process=Bypass, CurrentUser=Undefined, LocalMachine=Undefined; UAC EnableLUA=1
