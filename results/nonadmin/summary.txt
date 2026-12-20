@@ -1,0 +1,70 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 18:46:45
+установщик 3.12.10 висит 5 мин: остановлен
+py3.12.10 (обычный пользователь) exit -1 18:51:45
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\ciuser; администратор: False
+блоков: 8
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100 сборка 26100, ProductType 3 (Windows Server, НЕ Windows 11); PowerShell 5.1.26100.34029 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.34029: ошибок 0 | 
+  VM: Node для проверки C:\hostedtoolcache\windows\node\24.24.0\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+враждебных переменных задано: 34; враждебные pip.ini/.npmrc созданы заранее (ci/hostile.ps1)
+блок 0: СТОП: СТОП: Python для проверок (метка времени): цепочка сертификата не строится: NotTimeValid A required certificate is not within its validity period when verifying against the current system clock or the timestamp in the signed file.
+ОСНОВНОЙ ПРОГОН: ОСТАНОВЛЕН
+---- Windows-тесты
+WT PASS | cmd /c exit 3 -> СТОП | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 3 -> код 3
+WT PASS | stderr при коде 0 -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | py -3.99 (нет такой версии) -> СТОП | ожидалось СТОП, получено СТОП | СТОП: py -3.99 -c pass -> код 103
+WT PASS | npm.cmd ls несуществующего пакета -> СТОП | ожидалось СТОП, получено СТОП | СТОП: npm.cmd ls no-such-package-xyz -> код 1
+WT PASS | старый LASTEXITCODE=0 не маскирует ошибку | ожидалось СТОП, получено СТОП | СТОП: cmd.exe /c exit 7 -> код 7
+WT PASS | RunOne берёт последнюю строку | ожидалось OK, получено OK | 
+WT PASS | псевдоним вместо программы -> СТОП | ожидалось СТОП, получено СТОП | The term 'npmx' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+WT PASS | несуществующая программа -> СТОП | ожидалось СТОП, получено СТОП | The term 'no-such-program-xyz.exe' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try
+  junction: Junction; символические ссылки не созданы: обычному пользователю Windows это запрещено (без режима разработчика)
+WT PASS | snapshot с junction/symlink внутри | ожидалось OK, получено OK | 
+WT PASS | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено OK | 
+WT PASS | изменение за junction не видно (вне снимка) | ожидалось OK, получено OK | 
+WT PASS | цель junction изменена -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json -> код 1
+WT PASS | путь снимка сам junction -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j -> код 1
+WT PASS | обязательный путь отсутствует -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such -> код 1
+WT PASS | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено OK | 
+WT PASS | изменён файл -> diff СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json -> код 1
+WT PASS | нечитаемый файл -> СТОП | ожидалось СТОП, получено СТОП | СТОП: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root -> код 1
+WT SKIP основной снимок: нет snapshot_before.json
+WT SKIP npm: node_modules нет
+WT SKIP venv: нет .venv
+WT SKIP реестр: нет reg_before.txt
+WT PASS | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено OK | 
+WT PASS | python3.14 не в PATH | ожидалось OK, получено OK | 
+    лаунчер py: C:\Windows\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [97BF33C8C2BD4964F3E22D63AD095162A3754237] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+WT PASS | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено OK | 
+WT FAIL | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено СТОП | СТОП: нет строки
+WT FAIL | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено СТОП | СТОП: нет строки
+WT SKIP подпись python.exe 3.14.11: шаг 4 не пройден
+WT FAIL | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено СТОП | СТОП: нет строк
+WT PASS | шаг 1 с изменённым verify_locks.py -> СТОП на хеше | ожидалось СТОП, получено СТОП | СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+WINDOWS-ТЕСТЫ: PASS 21, FAIL 3
+---- Изоляция pip/npm
+ISO SKIP: основной прогон не дошёл до конца
+---- Сбои на каждом шаге
+FT SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7
+R7 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.1 (поиск npm по имени, -NoProfile, перекрытие команд, проверка перед каждым npm)
+R71 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.2 (ранняя проверка -NoProfile, строгий поиск Python 3.14, системный прокси, надёжность CI)
+R72 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.3 (реестр через Win32 API с кодами ошибок, ранний журнал СТОП, WinHTTP Advanced Proxy)
+R73 SKIP: основной прогон не дошёл до конца
+---- Тесты редакции 7.4 (Node 24.24.0, реестр 32/64, снимки без потерь, журнал, WinHTTP, advproxy, сертификаты)
+R74 SKIP: основной прогон не дошёл до конца
+REQ FAIL | обязательные тесты R71/R72/R73/R74 (nonadmin): выполнено 0 из 214 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R72 A0, R72 B1, R72 A1, R72 A2, R72 A3, R72 A4, R72 A5, R72 A6, R72 A7, R72 A8, R72 A9, R72 A10, R72 A11, R72 H1, R72 P3, R72 H2, R72 F1, R72 P4, R72 F2, R72 F3b, R72 P5, R72 F3, R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5, R73 R1, R73 R2, R73 R3, R73 R4, R73 R5, R73 R6, R73 R7, R73 R8, R73 R9, R73 R10, R73 R11, R73 R12, R73 R13, R73 P1, R73 R14, R73 R15, R73 R16, R73 R17, R73 R18, R73 R19, R73 R20, R73 R21, R73 R22, R73 R23, R73 R26, R73 L1, R73 L2, R73 L3, R73 L4, R73 L5, R73 P2, R73 P3, R73 L6, R73 W1, R73 W2, R73 W3, R73 W4, R73 W10, R73 N1, R73 N2, R73 N3, R73 N4, R73 N5, R73 N6, R73 N7, R73 N8, R73 N9, R74 NODE-01, R74 NODE-02, R74 NODE-03, R74 NODE-04, R74 NODE-05, R74 NODE-06, R74 REG64-01, R74 REG32-01, R74 REG32-02, R74 REG64-02, R74 REGACCESS-01, R74 REGVIEW-01, R74 PY314-33, R74 REGTYPE-01, R74 REGTYPE-02, R74 REGTYPE-08, R74 REGTYPE-09, R74 P74-02, R74 REGCLOSE-01, R74 REGRACE-01, R74 REGRACE-02, R74 REGRACE-03, R74 REGRACE-04, R74 REGRACE-05, R74 REGRACE-06, R74 REGRACE-07, R74 SNAPSHOT-01, R74 SNAPSHOT-02, R74 P74-03, R74 SNAPSHOT-03, R74 SNAPSHOT-04, R74 SNAPSHOT-05, R74 LOGCOLD-01, R74 LOGSTOP-02, R74 LOGSTOP-03, R74 P74-04, R74 LOGFAIL-01, R74 LOGFAIL-02, R74 LOGCONS-04, R74 WINHTTP-01, R74 WINHTTP-02, R74 ADVPROXY-17, R74 ADVPROXY-18, R74 CERT-01, R74 CERT-02, R74 CERT-03, R74 CERT-04, R74 CERT-05, R74 CERT-06, R74 CERT-07, R74 CERT-08, R74 CERT-09, R74 CERT-11, R74 ADVPROXY-01, R74 ADVPROXY-02, R74 ADVPROXY-03, R74 ADVPROXY-04, R74 ADVPROXY-05, R74 ADVPROXY-06, R74 ADVPROXY-07, R74 ADVPROXY-08, R74 ADVPROXY-09, R74 ADVPROXY-10, R74 ADVPROXY-11, R74 ADVPROXY-12, R74 ADVPROXY-13, R74 ADVPROXY-14, R74 ADVPROXY-15, R74 ADVPROXY-16, R74 REGTYPE-03, R74 REGTYPE-04, R74 REGTYPE-05, R74 REGTYPE-06, R74 REGTYPE-07
+REQ FAIL | тестов CI: 1 (не меньше 8)
+REQ FAIL | тестов FT: 0 (не меньше 18)
+REQ FAIL | тестов ISO: 0 (не меньше 18)
+REQ FAIL | тестов R7: 0 (не меньше 44)
+REQ FAIL | тестов R74: 0 (не меньше 74)
+REQ FAIL | тестов WT: 24 (не меньше 42)
+ИТОГ ТЕСТОВ: PASS 22, FAIL 10, SKIP 12
+ИТОГ CI: FAIL (основной прогон: НЕ ДОШЁЛ ДО КОНЦА)

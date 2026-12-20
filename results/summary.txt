@@ -1,0 +1,46 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+пользователь ciuser S-1-5-21-1326781838-1725453237-3268527573-1003; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 4332 18:46:44
+процесс пользователя завершён: код , 6 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 10
+  WT FAIL | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено СТОП | СТОП: нет строки
+  WT FAIL | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено СТОП | СТОП: нет строки
+  WT FAIL | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено СТОП | СТОП: нет строк
+  REQ FAIL | обязательные тесты R71/R72/R73/R74 (nonadmin): выполнено 0 из 214 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R72 A0, R72 B1, R72 A1, R72 A2, R72 A3, R72 A4, R72 A5, R72 A6, R72 A7, R72 A8, R72 A9, R72 A10, R72 A11, R72 H1, R72 P3, R72 H2, R72 F1, R72 P4, R72 F2, R72 F3b, R72 P5, R72 F3, R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5, R73 R1, R73 R2, R73 R3, R73 R4, R73 R5, R73 R6, R73 R7, R73 R8, R73 R9, R73 R10, R73 R11, R73 R12, R73 R13, R73 P1, R73 R14, R73 R15, R73 R16, R73 R17, R73 R18, R73 R19, R73 R20, R73 R21, R73 R22, R73 R23, R73 R26, R73 L1, R73 L2, R73 L3, R73 L4, R73 L5, R73 P2, R73 P3, R73 L6, R73 W1, R73 W2, R73 W3, R73 W4, R73 W10, R73 N1, R73 N2, R73 N3, R73 N4, R73 N5, R73 N6, R73 N7, R73 N8, R73 N9, R74 NODE-01, R74 NODE-02, R74 NODE-03, R74 NODE-04, R74 NODE-05, R74 NODE-06, R74 REG64-01, R74 REG32-01, R74 REG32-02, R74 REG64-02, R74 REGACCESS-01, R74 REGVIEW-01, R74 PY314-33, R74 REGTYPE-01, R74 REGTYPE-02, R74 REGTYPE-08, R74 REGTYPE-09, R74 P74-02, R74 REGCLOSE-01, R74 REGRACE-01, R74 REGRACE-02, R74 REGRACE-03, R74 REGRACE-04, R74 REGRACE-05, R74 REGRACE-06, R74 REGRACE-07, R74 SNAPSHOT-01, R74 SNAPSHOT-02, R74 P74-03, R74 SNAPSHOT-03, R74 SNAPSHOT-04, R74 SNAPSHOT-05, R74 LOGCOLD-01, R74 LOGSTOP-02, R74 LOGSTOP-03, R74 P74-04, R74 LOGFAIL-01, R74 LOGFAIL-02, R74 LOGCONS-04, R74 WINHTTP-01, R74 WINHTTP-02, R74 ADVPROXY-17, R74 ADVPROXY-18, R74 CERT-01, R74 CERT-02, R74 CERT-03, R74 CERT-04, R74 CERT-05, R74 CERT-06, R74 CERT-07, R74 CERT-08, R74 CERT-09, R74 CERT-11, R74 ADVPROXY-01, R74 ADVPROXY-02, R74 ADVPROXY-03, R74 ADVPROXY-04, R74 ADVPROXY-05, R74 ADVPROXY-06, R74 ADVPROXY-07, R74 ADVPROXY-08, R74 ADVPROXY-09, R74 ADVPROXY-10, R74 ADVPROXY-11, R74 ADVPROXY-12, R74 ADVPROXY-13, R74 ADVPROXY-14, R74 ADVPROXY-15, R74 ADVPROXY-16, R74 REGTYPE-03, R74 REGTYPE-04, R74 REGTYPE-05, R74 REGTYPE-06, R74 REGTYPE-07
+  REQ FAIL | тестов CI: 1 (не меньше 8)
+  REQ FAIL | тестов FT: 0 (не меньше 18)
+  REQ FAIL | тестов ISO: 0 (не меньше 18)
+  REQ FAIL | тестов R7: 0 (не меньше 44)
+  REQ FAIL | тестов R74: 0 (не меньше 74)
+  REQ FAIL | тестов WT: 24 (не меньше 42)

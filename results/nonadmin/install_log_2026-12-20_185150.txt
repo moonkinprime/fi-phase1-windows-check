@@ -1,0 +1,135 @@
+ШАГ 0: начало 2026-12-20T18:51:50; журнал D:\crypto_platform\install_log_2026-12-20_185150.txt
+ШАГ 0: PowerShell 5.1.26100.34029; пользователь runnervm8z2it\ciuser
+  netsh.exe: C:\Windows\system32\netsh.exe | подпись Valid Catalog | цепочка CN=Microsoft Windows [AD714D3C4B2B794A95441375C954130E9109EF4C] <- CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256 [5729E4C3DD4DB546929CA8760097E5FA49896AB5] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | метка времени CN=Microsoft Time-Stamp Service [1E179ADB8B54272493C7AD622194C5276917A053] <- CN=Microsoft Time-Stamp PCA 2010 [36056A5662DCADECF82CC14C8B80EC5E0BCC59A6] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | SHA-256 0fbb280ccb403e51bd9b798f5f1159981f6d575248aaea656fa7982b6f454e3e
+  удалена переменная окна: npm_config_before
+  удалена переменная окна: npm_config_cache
+  удалена переменная окна: npm_config_cafile
+  удалена переменная окна: npm_config_globalconfig
+  удалена переменная окна: Npm_Config_Https_Proxy
+  удалена переменная окна: npm_config_ignore_scripts
+  удалена переменная окна: npm_config_omit
+  удалена переменная окна: npm_config_prefix
+  удалена переменная окна: NPM_CONFIG_REGISTRY
+  удалена переменная окна: npm_config_script_shell
+  удалена переменная окна: npm_config_strict_ssl
+  удалена переменная окна: npm_config_userconfig
+  удалена переменная окна: PIP_BREAK_SYSTEM_PACKAGES
+  удалена переменная окна: PIP_CERT
+  удалена переменная окна: PIP_CONFIG_FILE
+  удалена переменная окна: PIP_CONSTRAINT
+  удалена переменная окна: PIP_EXTRA_INDEX_URL
+  удалена переменная окна: PIP_FIND_LINKS
+  удалена переменная окна: PIP_IGNORE_INSTALLED
+  удалена переменная окна: PIP_INDEX_URL
+  удалена переменная окна: PIP_NO_BINARY
+  удалена переменная окна: PIP_NO_DEPS
+  удалена переменная окна: PIP_PREFIX
+  удалена переменная окна: PIP_PROXY
+  удалена переменная окна: PIP_REQUIRE_VIRTUALENV
+  удалена переменная окна: PIP_ROOT
+  удалена переменная окна: PIP_SRC
+  удалена переменная окна: PIP_TARGET
+  удалена переменная окна: PIP_TRUSTED_HOST
+  удалена переменная окна: PIP_USER
+  удалена переменная окна: NODE_ENV
+  удалена переменная окна: PYTHONPATH
+  удалена переменная окна: PYTHONSTARTUP
+  удалена переменная окна: PYTHONUSERBASE
+> C:\Windows\system32\netsh.exe winhttp show advproxy
+
+Current WinHTTP advanced proxy settings:
+
+{
+	"ProxyIsEnabled":	false,
+	"AutoConfigIsEnabled":	false,
+	"AutoDetect":	true,
+	"PerUserProxySettings":	true
+}
+
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  лаунчер py: C:\Windows\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [97BF33C8C2BD4964F3E22D63AD095162A3754237] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+> C:\Windows\py.exe -3.12 -I -c import sys; print(sys.executable)
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B -c import platform, struct; print(platform.python_version(), struct.calcsize('P')*8)
+3.12.10 64
+СТОП: Python для проверок (метка времени): цепочка сертификата не строится: NotTimeValid A required certificate is not within its validity period when verifying against the current system clock or the timestamp in the signed file.
+> C:\Windows\system32\cmd.exe /c exit 3
+> C:\Windows\system32\cmd.exe /c echo warn 1>&2
+warn 
+> C:\Windows\py.exe -3.99 -c pass
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+> C:\hostedtoolcache\windows\node\24.24.0\x64\npm.cmd ls no-such-package-xyz
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+> C:\Windows\system32\cmd.exe /c exit 7
+> C:\Windows\system32\cmd.exe /c echo a& echo  b 
+a
+ b 
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s1.json D:\wt\root
+  d:\wt\root: 4
+снимок D:\wt\snaps\s1.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B -c import json;e=json.load(open(r'D:\wt\snaps\s1.json'))['entries'];print(e.get(r'd:\wt\root\j','?')[:4], e.get(r'd:\wt\root\dsym','?')[:4], e.get(r'd:\wt\root\fsym.txt','?')[:4], sum(1 for k in e if k.startswith(r'd:\wt\root\j\\') or k.startswith(r'd:\wt\outside')))
+LINK ? ? 0
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s2.json D:\wt\root
+  d:\wt\root: 4
+снимок D:\wt\snaps\s2.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s2.json
+сравнено 4 / 4 записей
+RESULT diff: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s3.json D:\wt\root
+  d:\wt\root: 4
+снимок D:\wt\snaps\s3.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json
+FAIL изменён: d:\wt\root\j  [LINK \\?\D:\wt\outside -> LINK \\?\D:\wt\outside2]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s4.json D:\wt\root\j
+FAIL путь снимка сам является ссылкой/junction: d:\wt\root\j
+снимок D:\wt\snaps\s4.json: 1 записей {'LINK': 1}
+RESULT snapshot: FAIL (1)
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such
+FAIL обязательный путь не существует: d:\wt\no_such
+RESULT snapshot: FAIL (1)
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s6.json D:\wt\root --optional=D:\wt\no_such
+  d:\wt\root: 4
+  d:\wt\no_such: нет (необязательный)
+снимок D:\wt\snaps\s6.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'MISSING': 1}
+RESULT snapshot: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s7.json D:\wt\root
+  d:\wt\root: 4
+снимок D:\wt\snaps\s7.json: 4 записей {'DIR': 2, 'LINK': 1, 'F': 1}
+RESULT snapshot: OK
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json
+FAIL изменён: d:\wt\root\sub\f.txt  [F 3 12862f6e181922c4b652768cf8d4128626b83631b1990e9b8df54be2b725bc5d -> F 6 b06266ec5be7fdae34ed7a2e671045bb4080d7236a5fd9c3ea2f533a83558af1]
+сравнено 4 / 4 записей
+RESULT diff: FAIL (1)
+> C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -I -B D:\crypto_platform\verify_locks.py snapshot D:\wt\snaps\s8.json D:\wt\root
+FAIL d:\wt\root\sub\locked.txt: PermissionError: [Errno 13] Permission denied: 'd:\\wt\\root\\sub\\locked.txt'
+  d:\wt\root: 5
+снимок D:\wt\snaps\s8.json: 5 записей {'DIR': 2, 'LINK': 1, 'F': 1, 'UNREADABLE': 1}
+RESULT snapshot: FAIL (1)
+> C:\Windows\py.exe -3.12 -I -c import sys,platform;print(platform.python_version(), sys.executable)
+3.12.10 C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+> C:\Windows\system32\netsh.exe winhttp show advproxy
+
+Current WinHTTP advanced proxy settings:
+
+{
+	"ProxyIsEnabled":	false,
+	"AutoConfigIsEnabled":	false,
+	"AutoDetect":	true,
+	"PerUserProxySettings":	true
+}
+
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
