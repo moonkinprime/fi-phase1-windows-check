@@ -104,4 +104,5 @@ Compress-Archive -Path "$out\*" -DestinationPath D:\a\_temp\results.zip -Force
 Up "results-$kind.zip" D:\a\_temp\results.zip
 Note "DONE $(($codes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')"
 Start-Sleep 5
-Stop-Computer -Force
+try { Stop-Computer -Force -ErrorAction Stop } catch { Note "Stop-Computer: $($_.Exception.Message)" }
+& "$env:SystemRoot\System32\shutdown.exe" /s /f /t 0
