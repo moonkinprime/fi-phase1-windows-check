@@ -8,7 +8,7 @@
 
 1. **Реестр читается только через Win32 API с проверкой кода каждой операции** (`RegOpenKeyEx`, `RegEnumKeyEx`, `RegEnumValue`, `RegQueryValueEx`; класс `FiReg73`, его компилирует сам Windows PowerShell командой `Add-Type`, без загрузок). Найдено на VM: в 7.2 `.NET RegistryKey.OpenSubKey` на ключе, удалённом во время чтения (код 1018), возвращал `$null`, то есть «ключа нет», а `GetValue` на любой ошибке молча отвечал «значения нет». Теперь «ключа нет» = только коды 2 и 3, «значения нет» = только код 2, конец списка = только код 259; любой другой код (5, 1018, 87, ошибки реестра и ввода-вывода, неизвестные) = СТОП с номером кода. Через эти функции идут `Find-Python314`, `RegState` (снимок реестра теперь тоже через API, а не `Get-ChildItem -Recurse` + `GetValue`), `ProductList`, `Assert-NetEnv` и чтение постоянных переменных окружения (`EnvRegStrict` вместо `[Environment]::GetEnvironmentVariable`: везде одно и то же строгое чтение с номером кода ошибки).
 2. **Ранняя остановка шага 0 пишется в корень `D:\crypto_platform`** (подкаталогов нет; если папки нет, её создаёт .NET). Если записать не удалось, причина ошибки записи добавляется к тексту остановки и выводится на экран через `[Console]` (не командами PowerShell, их мог подменить профиль). В 7.2 ошибка записи глушилась `catch { }`.
-3. **WinHTTP Advanced Proxy проверен отдельно.** На VM `netsh winhttp set advproxy` для `user` пишет те же значения `Internet Settings` и блобы `Connections` в HKCU, для `machine` то же в HKLM (и WOW6432Node) и политику `ProxySettingsPerUser=0`; 7.2 это уже видела (доказательство в отчёте). Добавлены два независимых источника: API WinHTTP (`WinHttpGetIEProxyConfigForCurrentUser`, `WinHttpGetDefaultProxyConfiguration`, ошибка = СТОП) и `netsh winhttp show advproxy` (по подписанному `netsh.exe` из системной папки; код не 0, нет JSON или полей = СТОП). Сам `netsh show advproxy` не fail-closed: при закрытой ветке реестра он отвечает «прокси нет», поэтому он только дополняет чтение реестра.
+3. **WinHTTP Advanced Proxy проверен отдельно.** На VM `netsh winhttp set advproxy` для `user` пишет те же значения `Internet Settings` и блобы `Connections` в HKCU, для `machine` то же в HKLM (и WOW6432Node) и политику `ProxySettingsPerUser=0`; 7.2 это уже видела (доказательство в отчёте). Добавлены два независимых источника: API WinHTTP (`WinHttpGetIEProxyConfigForCurrentUser`, `WinHttpGetDefaultProxyConfiguration`, ошибка = СТОП) и `netsh winhttp show advproxy` (по подписанному `netsh.exe` из системной папки; код не 0, нет JSON или полей = СТОП). Сам `netsh show advproxy` не fail-closed: когда чтение реестра закрыто, он не сообщает об ошибке (код 0), поэтому он только дополняет чтение реестра, а не заменяет его.
 4. Команды `Add-Type` и `ConvertFrom-Json` добавлены в список проверяемых команд PowerShell, `RegTreeStrict` и `EnvRegStrict` в список функций инструкции.
 
 Что изменилось в редакции 7.2 против редакции 7.1 (дополнительный аудит 18.12, 18:28):
@@ -325,8 +325,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
       $wd = [FiReg73]::WinHttpDefault()
       if ($wd[0] -ne '1') { $px.Add("WinHTTP API, прокси по умолчанию: тип доступа $($wd[0]) (1 = напрямую) $($wd[1])") }
     } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; $px.Add("WinHTTP API: проверить не удалось: $($x.Message)") }
-    # (б) netsh winhttp show advproxy (как советует Microsoft). Сам по себе он НЕ fail-closed: на VM при закрытой ветке
-    # Internet Settings он ответил «прокси нет» с кодом 0. Поэтому он только дополняет проверки выше: код не 0,
+    # (б) netsh winhttp show advproxy (как советует Microsoft). Сам по себе он НЕ fail-closed: на VM, когда этому
+    # пользователю закрыто чтение Internet Settings, netsh всё равно отвечает с кодом 0 и о проблеме не сообщает
+    # (берёт данные не из того, что можем прочитать мы). Поэтому он только дополняет проверки выше: код не 0,
     # нет JSON или нет полей true/false = СТОП «проверить нельзя»; включённый прокси или PAC = СТОП.
     try {
       $ao = @(RunOut $NETSHEXE winhttp show advproxy) -join "`n"
