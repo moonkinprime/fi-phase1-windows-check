@@ -479,7 +479,9 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # действуют около года, а файлы остаются верными годами). Цепочка и корень проверяются всегда.
     $sc = ChainStrict $s.SignerCertificate $roots (($null -ne $ts) -or ($kind -ceq 'Catalog')) "$what (подписант)"
     $tc = 'нет'
-    if ($null -ne $ts) { $tc = ChainStrict $ts $ROOTS_TSA $false "$what (метка времени)" }
+    # Сертификат службы меток времени должен был действовать в момент подписи (это уже проверила Windows: Status
+    # Valid), а не сейчас: у Python 3.12.10 (апрель 2025) он истёк, подпись остаётся верной. Цепочка и корень проверяются.
+    if ($null -ne $ts) { $tc = ChainStrict $ts $ROOTS_TSA $true "$what (метка времени)" }
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
     # строка только на экран и в лог (не в вывод функции): функция возвращает ровно одну строку, хеш
     $line = "  ${what}: $path | подпись Valid $kind | цепочка $sc | метка времени $tc | SHA-256 $h"
