@@ -1,0 +1,19 @@
+﻿MSI Python 3.12.10 Core Interpreter (64-bit)
+MSI Python 3.12.10 Development Libraries (64-bit)
+MSI Python 3.12.10 Documentation (64-bit)
+MSI Python 3.12.10 Executables (64-bit)
+MSI Python 3.12.10 pip Bootstrap (64-bit)
+MSI Python 3.12.10 Standard Library (64-bit)
+MSI Python 3.12.10 Tcl/Tk Support (64-bit)
+MSI Python Launcher
+UNINSTALL Microsoft Edge | 159.0.4402.72
+UNINSTALL Microsoft Edge WebView2 Runtime | 159.0.4402.72
+UNINSTALL Python 3.12.10 (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Core Interpreter (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Development Libraries (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Documentation (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Executables (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 pip Bootstrap (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Standard Library (64-bit) | 3.12.10150.0
+UNINSTALL Python 3.12.10 Tcl/Tk Support (64-bit) | 3.12.10150.0
+UNINSTALL Python Launcher | 3.12.10150.0
