@@ -112,7 +112,7 @@ WT 'R16 все типы значений (REG_SZ, REG_EXPAND_SZ без раск�
   Need ($v.Count -eq $k73.GetValueNames().Count -and $bad.Count -eq 0) "расходятся: $($bad -join ', ')" } $false '' 'R73'
 $k73.Close()
 WT 'R17 RegTreeStrict даёт те же строки, что снимок 7.2 (Get-ChildItem -Recurse + GetValue) на тестовой ветке' {
-  $a = @(RegTreeStrict "HKCU:\$T73" | Sort-Object)
+  $t73 = RegTreeStrict "HKCU:\$T73"; $a = @($t73 | Sort-Object)   # функция возвращает массив одним объектом (как его использует RegState)
   $b = New-Object System.Collections.Generic.List[string]
   foreach ($kk in @(Get-Item -LiteralPath "HKCU:\$T73") + @(Get-ChildItem -LiteralPath "HKCU:\$T73" -Recurse)) {
     $b.Add("KEY $($kk.Name)")
@@ -181,6 +181,8 @@ function Move73([string]$a, [string]$b) {
   for ($i = 0; $i -lt 10; $i++) { try { [IO.Directory]::Move($a, $b); return } catch { if ($i -eq 9) { throw }; Start-Sleep -Milliseconds 500 } }
 }
 function Clear73 {
+  $it = Quiet73 { Get-Item -LiteralPath $CP -Force -ErrorAction SilentlyContinue }
+  if ($it -and ($it.Attributes -band [IO.FileAttributes]::ReparsePoint)) { cmd.exe /c rmdir "$CP" | Out-Null; return }   # junction: удалить саму ссылку
   if (Test-Path -LiteralPath $CP -PathType Leaf) { Remove-Item -Force -LiteralPath $CP }
   elseif (Test-Path -LiteralPath $CP) { icacls $CP /remove:d $me | Out-Null; Remove-Item -Recurse -Force -LiteralPath $CP }
 }
@@ -218,9 +220,15 @@ else {
       icacls $CP /deny "${me}:(WD,AD)" | Out-Null; if ($LASTEXITCODE -ne 0) { throw "icacls -> $LASTEXITCODE" }
       $r = Early73 "$GD\g73.ps1"
       Need (-not $r.Passed -and $r.Files -eq 0 -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: [^\]]*denied') "экран: $($r.Screen)" } $false '' 'R73'
-    WT 'L4 вместо папки D:\crypto_platform файл: остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной' {
+    WT 'L4 D:\crypto_platform = ссылка (junction) на несуществующую папку: создать нельзя, остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной' {
+      Clear73; cmd.exe /c mklink /J "$CP" 'D:\wt\no_such_target_73' | Out-Null; if (-not (Quiet73 { Get-Item -LiteralPath $CP -Force -ErrorAction SilentlyContinue })) { throw 'junction не создан' }
+      $r = Early73 "$GD\g73.ps1"
+      Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
+    if ($ADM) {   # на корне диска D: обычный пользователь может создавать папки, но не файлы
+      WT 'L4b вместо папки D:\crypto_platform файл (администратор): остановка, на экране «ЖУРНАЛ НЕ ЗАПИСАН» с причиной' {
       Clear73; [IO.File]::WriteAllText($CP, 'x'); $r = Early73 "$GD\g73.ps1"
       Need (-not $r.Passed -and $r.Screen -match 'NoProfile.*D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
+    }
     # профиль, который глушит вывод PowerShell (Out-Default, Write-Host): причина всё равно на экране, потому что идёт через [Console]
     $profPath = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'
     $hadProf = Test-Path -LiteralPath $profPath; $profBak = if ($hadProf) { [IO.File]::ReadAllBytes($profPath) } else { $null }
@@ -228,7 +236,7 @@ else {
       New-Item -ItemType Directory -Force (Split-Path $profPath) | Out-Null
       [IO.File]::WriteAllText($profPath, "function global:Out-Default { }`r`nfunction global:Write-Host { }`r`nSet-Alias -Name Write-Error -Value Out-Null -Scope Global -Force`r`n", $U8B)
       WT 'L5 журнал не записан + профиль глушит Out-Default/Write-Host: причина ошибки записи всё равно на экране' {
-        Clear73; [IO.File]::WriteAllText($CP, 'x'); $r = Early73 "$GD\g73.ps1"
+        Clear73; cmd.exe /c mklink /J "$CP" 'D:\wt\no_such_target_73' | Out-Null; $r = Early73 "$GD\g73.ps1"
         Need (-not $r.Passed -and $r.Screen -match 'D:\\crypto_platform\\install_log_\S+_STOP\.txt: \S[^\]]+\]') "экран: $($r.Screen)" } $false '' 'R73'
     } finally { if ($hadProf) { [IO.File]::WriteAllBytes($profPath, $profBak) } else { Remove-Item -LiteralPath $profPath -Force -ErrorAction SilentlyContinue } }
     WT 'P2 ДОКАЗАТЕЛЬСТВО: 7.2 при отсутствующей D:\crypto_platform: журнала нет, а об ошибке записи на экране ни слова' {
@@ -268,7 +276,10 @@ function Show73($kind, $v) {
   if ($v -is [array]) { return "$kind " + ($v -join '|') }
   return "$kind $v"
 }
+function Flat73($snap) { if ($null -eq $snap) { return '<нет ключа>' }; (@($snap.Keys | Sort-Object | ForEach-Object { "[$_] " + (Show73 $snap[$_][0] $snap[$_][1]) }) -join "`n") }
 function Restore73([string]$p, $snap) {
+  # пишет только если ключ отличается от снимка (ключи, куда обычный пользователь писать не может, не трогаются, если их не меняли)
+  if ((Flat73 (Snap73 $p)) -eq (Flat73 $snap)) { return }
   $hive = if ($p.StartsWith('HKCU:')) { $HKCU73 } else { $HKLM73 }; $sub = $p.Substring(6)
   if ($null -eq $snap) { if ($null -ne $hive.OpenSubKey($sub)) { $hive.DeleteSubKeyTree($sub) }; return }
   $k = $hive.CreateSubKey($sub)

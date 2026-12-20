@@ -114,9 +114,14 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   $before = Get-Content -Encoding UTF8 D:\crypto_platform\reg_before.txt
   WT 'реестр сейчас: только разрешённые изменения 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
   $oldPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+  $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $false)
+  $rawPath73 = $envK73.GetValue('Path', $null, 'DoNotExpandEnvironmentNames'); $rawKind73 = $envK73.GetValueKind('Path'); $envK73.Close()
   [Environment]::SetEnvironmentVariable('Path', "$oldPath;C:\evil", 'User')
   WT 'PATH пользователя изменён -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
-  [Environment]::SetEnvironmentVariable('Path', $oldPath, 'User')
+  # rev7.3 (исправление теста): откат ТОЧНО как было (сырой текст %USERPROFILE%… и тип REG_EXPAND_SZ). Прежний откат через
+  # SetEnvironmentVariable записывал раскрытый текст как REG_SZ, то есть сам менял реестр; 7.2 этого не видела (читала с раскрытием)
+  $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+  $envK73.SetValue('Path', $rawPath73, $rawKind73); $envK73.Close()
   New-Item -Force 'HKCU:\Software\Python\PythonCore\3.13' | Out-Null
   WT 'чужая ветка PythonCore\3.13 -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
   Remove-Item -Recurse 'HKCU:\Software\Python\PythonCore\3.13'
