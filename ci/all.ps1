@@ -12,7 +12,8 @@ $global:PAYLOAD = (Resolve-Path "$PSScriptRoot\..\payload").Path
 $md = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
 $global:blocks = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value })
 S "блоков: $($blocks.Count)"
-S "ОС: $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version) (это Windows Server, НЕ Windows 11); PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
+$os = Get-CimInstance Win32_OperatingSystem
+S "ОС: $($os.Caption) $($os.Version) сборка $($os.BuildNumber), ProductType $($os.ProductType) ($(if ($os.ProductType -eq 1) { 'клиентская Windows' } else { 'Windows Server, НЕ Windows 11' })); PowerShell $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)"
 # Разбор КАЖДОГО блока парсером именно этого Windows PowerShell 5.1 (до выполнения)
 $perr = @()
 for ($k = 0; $k -lt $blocks.Count; $k++) {
@@ -97,6 +98,7 @@ print('OK' if not bad else '; '.join(bad))"
 }
 # rev7.2: файл тестов, упавший с исключением, = строка CRASH FAIL (входит в счёт FAIL); раньше было «упал» вне счёта
 $global:TESTFILES = @('win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1', 'rev72_tests.ps1')
+if (Test-Path "$PSScriptRoot\rev73_tests.ps1") { $global:TESTFILES += 'rev73_tests.ps1' }   # rev7.3 (последним: переносит папку основного прогона)
 # >>> TESTFILES72
 foreach ($t in $global:TESTFILES) {
   try { . "$PSScriptRoot\$t" } catch { S ("CRASH FAIL | {0} упал | {1} | {2}" -f $t, ("$_" -replace "`r?`n", ' '), ($_.ScriptStackTrace -replace "`r?`n", ' <- ')) }
