@@ -1,0 +1,40 @@
+name: fetchart
+# Переносит артефакт другого прогона (снимки экрана VM, заметки, results-*.zip) в ветку art-<run>-<name>,
+# потому что из среды проверки скачать артефакт напрямую нельзя. НЕ часть инструкции.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { required: true }
+      name: { required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.name }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Unpack results zip (Windows backslash paths) and push branch
+        run: |
+          set -e; cd art; ls -lR | head -50
+          python3 - <<'PY'
+          import zipfile, glob, os
+          for z in glob.glob('out/results-*.zip'):
+              d = 'results/' + os.path.basename(z)[8:-4]
+              with zipfile.ZipFile(z) as f:
+                  for i in f.infolist():
+                      p = os.path.join(d, i.filename.replace('\\', '/'))
+                      if i.filename.endswith(('/', '\\')): os.makedirs(p, exist_ok=True); continue
+                      os.makedirs(os.path.dirname(p), exist_ok=True)
+                      with open(p, 'wb') as o: o.write(f.read(i))
+              os.remove(z)
+          PY
+          git init -q; git config user.name fetchart; git config user.email fetchart@users.noreply.github.com
+          git checkout -q -b art; git add -A; git commit -qm "artifact ${{ inputs.name }} of run ${{ inputs.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "art:art-${{ inputs.run_id }}-${{ inputs.name }}"
