@@ -26,14 +26,18 @@ using System;
 using System.Runtime.InteropServices;
 public static class WtReg74 {
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegCreateKeyExW(IntPtr h, string sub, int reserved, string cls, int opt, int sam, IntPtr sa, out IntPtr res, out int disp);
-  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegSetValueExW(IntPtr h, string name, int reserved, int type, byte[] data, int len);
+  // Запись байтов ровно как заданы: NtSetValueKey. RegSetValueExW на Server 2025 дописывал к REG_SZ без нуля два байта 0 (прогон 42: 6 -> 8)
+  [StructLayout(LayoutKind.Sequential)] struct US { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+  [DllImport("ntdll.dll")] static extern int NtSetValueKey(IntPtr key, ref US name, int titleIndex, int type, byte[] data, int len);
+  [DllImport("ntdll.dll")] static extern int RtlNtStatusToDosError(int status);
   [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegDeleteKeyExW(IntPtr h, string sub, int sam, int reserved);
   [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr h);
   static IntPtr Root(string r) { return new IntPtr(unchecked((int)(r == "HKLM" ? 0x80000002 : 0x80000001))); }
   public static int SetRaw(string root, string sub, int view, string name, int type, byte[] data) {
     IntPtr k; int d; int c = RegCreateKeyExW(Root(root), sub, 0, null, 0, 0x20006 | (view == 32 ? 0x0200 : 0x0100), IntPtr.Zero, out k, out d);
     if (c != 0) return c;
-    try { return RegSetValueExW(k, name, 0, type, data, data.Length); } finally { RegCloseKey(k); }
+    US u = new US(); if (name == null) name = ""; u.Length = (ushort)(name.Length * 2); u.MaximumLength = (ushort)(name.Length * 2 + 2); u.Buffer = Marshal.StringToHGlobalUni(name);
+    try { int st = NtSetValueKey(k, ref u, 0, type, data, data.Length); return st == 0 ? 0 : RtlNtStatusToDosError(st); } finally { Marshal.FreeHGlobal(u.Buffer); RegCloseKey(k); }
   }
   public static int DeleteKey(string root, string sub, int view) { return RegDeleteKeyExW(Root(root), sub, view == 32 ? 0x0200 : 0x0100, 0); }
 }
