@@ -55,11 +55,16 @@ jobs:
             -netdev user,id=n0 -device e1000e,netdev=n0 -device qemu-xhci -device usb-tablet \
             -display none -monitor unix:$T/mon.sock,server,nowait -daemonize -pidfile $T/qemu.pid
           mon() { echo "$1" | socat - UNIX-CONNECT:$T/mon.sock >/dev/null 2>&1; }
+          # каждые 10 минут: заметки VM и последний снимок экрана в ветку win11-live-<run>-<kind> (видно ход работы до конца задания)
+          live() { ( set +e; L=$RUNNER_TEMP/live; rm -rf $L; mkdir -p $L; cd $L; cp "$GITHUB_WORKSPACE"/out/notes.txt . 2>/dev/null; ls "$GITHUB_WORKSPACE"/shots/*.png >/dev/null 2>&1 && cp "$(ls -t "$GITHUB_WORKSPACE"/shots/*.png | head -1)" last.png; date -u > time.txt
+            git init -q; git config user.name win11-check; git config user.email win11-check@users.noreply.github.com; git checkout -q -b live; git add -A; git commit -qm live
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "live:win11-live-${{ github.run_number }}-${{ matrix.kind }}" ) >/dev/null 2>&1; }
           for i in $(seq 1 40); do mon "sendkey spc"; sleep 1; done
           start=$(date +%s); n=0
           while kill -0 $(cat $T/qemu.pid) 2>/dev/null; do
             sleep 60; n=$((n+1))
             if [ $((n % 5)) -eq 0 ]; then mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/$(printf %03d $n).png 2>/dev/null; fi
+            if [ $((n % 10)) -eq 0 ]; then live; fi
             if [ $(( $(date +%s) - start )) -gt 18600 ]; then echo 'VM timeout'; mon "screendump $T/s.ppm"; pnmtopng $T/s.ppm > shots/final.png; mon quit; break; fi
           done
           echo "VM finished after $(( ($(date +%s) - start) / 60 )) min"; ls -l out
