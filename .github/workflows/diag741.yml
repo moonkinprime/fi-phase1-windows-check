@@ -2,7 +2,7 @@ name: diag741
 on:
   push:
     branches: [rev741]
-    paths: ['diag/diag741.ps1', '.github/workflows/diag741.yml']
+    paths: ['diag/diag741.ps1', 'diag/diag741b.ps1', '.github/workflows/diag741.yml']
 permissions:
   contents: read
 jobs:
@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: '24.24.0'
       - name: Diag as admin
-        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\diag\diag741.ps1
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\diag\diag741b.ps1
