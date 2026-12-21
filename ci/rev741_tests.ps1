@@ -738,7 +738,9 @@ WT 'INPUT-HASH-08 защита, а не только обнаружение: в 
 $global:IH10BAD = [IntPtr]::new(0x7FFFFFF4)   # не -1 и не -2 (псевдодескрипторы процесса и потока)
 $global:IH10REAL = @()
 function global:Bad741([string]$name) { $x = Held741 $name; $hf = $x.GetType().GetField('H'); $global:IH10REAL += $hf.GetValue($x); $hf.SetValue($x, $global:IH10BAD) }
-function global:Unconf741 { [FiInput741].GetField('unconfirmed', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null) }
+# очистка списка через отражение (= новое окно). Список не возвращается из функции: PowerShell развернул бы его в элементы
+# (первый CI-прогон 7.4.3: «[FiInput741+Held] does not contain a method named 'Clear'»)
+function global:ClearUnconf741 { [FiInput741].GetField('unconfirmed', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null).Clear() }
 WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл не теряется, а уходит в «освобождение НЕ подтверждено» (trap шага и Unlock пишут это с советом закрыть окно PowerShell); следующий Lock-Inputs в том же окне -> СТОП; повторного CloseHandle нет (второй ReleaseAll/Unlock не даёт новой строки «закрытие … код»)' {
   $res = @()
   try {
@@ -746,7 +748,7 @@ WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл н
     $d = Fresh741 '10a'
     $r = RunInj741 $d 2 $A2REG "  Bad741 'package.json'; throw 'СТОП: тест IH10 остановка внутри шага'"
     $stop = @($r.New | Where-Object { $_ -like 'СТОП:*' })
-    $u1 = @(Unconf741).Count
+    $u1 = [FiInput741]::Unconfirmed
     S "    a) лог: $(if ($stop.Count) { $stop[-1] } else { 'нет строки СТОП' })"
     Need ($stop.Count -ge 1 -and $stop[-1] -like '*тест IH10 остановка внутри шага (входные файлы: 4; освобождение НЕ подтверждено: закрытие *\package.json: код 6 (*); закройте окно PowerShell перед следующим шагом)') 'a) текст trap не тот'
     Need ($stop[-1] -notlike '*входные файлы освобождены*' -and $r.Held -eq 0 -and $u1 -eq 1 -and [FiInput741]::Unconfirmed -eq 1) "a) удерживается $($r.Held), не подтверждено $u1"
@@ -766,7 +768,7 @@ WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл н
     Need ($ra -eq '' -and $m -like '*входные файлы не удерживаются*' -and $m -notlike '*закрытие*' -and [FiInput741]::Unconfirmed -eq 1) 'c) повторная попытка закрытия или другой текст'
     $res += 'c'
     # d) путь Unlock (конец шага): новое окно (список очищен), закрепление, у verify_locks.py закрытие не удаётся
-    (Unconf741).Clear()
+    ClearUnconf741
     $d3 = Fresh741 '10d'; $m = ''
     Push-Location -LiteralPath $d3
     try { Lock-Inputs; Bad741 'verify_locks.py'; Unlock-Inputs } catch { $m = "$_" } finally { Pop-Location }
@@ -775,7 +777,7 @@ WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл н
     $res += 'd'
   } finally {
     foreach ($h in $global:IH10REAL) { if (-not [WtIn741]::Close($h)) { S "    тест: настоящий дескриптор $h не закрыт" } }
-    $global:IH10REAL = @(); (Unconf741).Clear()
+    $global:IH10REAL = @(); ClearUnconf741
   }
   # e) после очистки (новое окно) обычный путь работает
   $d4 = Fresh741 '10e'
