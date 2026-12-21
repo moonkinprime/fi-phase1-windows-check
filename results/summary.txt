@@ -1,0 +1,13 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+пользователь ciuser S-1-5-21-398026616-3698964642-2395333450-1002; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 7904 16:53:51
+процесс пользователя завершён: код , 39 мин
+обычный пользователь: код процесса ; ИТОГ CI: OK; строк FAIL 0

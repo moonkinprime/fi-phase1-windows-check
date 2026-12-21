@@ -1,0 +1,5 @@
+﻿C:\Users\ciuser\AppData\Local\Programs\Python\Python312
+D:\crypto_paper
+D:\crypto_paper\.venv
+D:\crypto_paper\bot
+C:\hostedtoolcache\windows\node\24.24.0\x64
