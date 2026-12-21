@@ -1,0 +1,222 @@
+0 verbose cli C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.21.3
+2 info using node@v24.24.0
+3 silly config load:file:C:\hostedtoolcache\windows\node\24.24.0\x64\node_modules\npm\npmrc
+4 silly config load:file:D:\crypto_platform\.npmrc
+5 silly config load:file:D:\crypto_platform\isolated_user.npmrc
+6 silly config load:file:D:\crypto_platform\isolated_global.npmrc
+7 verbose title npm ci
+8 verbose argv "ci" "--userconfig" "D:\\crypto_platform\\isolated_user.npmrc" "--globalconfig" "D:\\crypto_platform\\isolated_global.npmrc" "--cache" "D:\\crypto_platform\\.npm-cache" "--ignore-scripts" "--strict-ssl" "true" "--include" "dev" "--include" "optional" "--no-audit" "--no-fund" "--logs-dir" ".\\npm-logs" "--registry" "https://registry.npmjs.org/"
+9 verbose logfile logs-max:10 dir:D:\crypto_platform\npm-logs\2026-12-21T19_13_59_646Z-
+10 verbose logfile D:\crypto_platform\npm-logs\2026-12-21T19_13_59_646Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+14 silly idealTree buildDeps
+15 silly reify moves {}
+16 http cache @tailwindcss/oxide-wasm32-wasi@https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz 2ms (cache hit)
+17 silly tarball no local data for @tailwindcss/oxide-wasm32-wasi@https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz. Extracting by manifest.
+18 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz 1601ms (cache miss)
+19 http cache undici-types@https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz 0ms (cache hit)
+20 http cache tapable@https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz 0ms (cache hit)
+21 http cache typescript@https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz 0ms (cache hit)
+22 http cache tailwindcss@https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz 2ms (cache hit)
+23 http cache styled-jsx@https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz 0ms (cache hit)
+24 http cache source-map-js@https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz 0ms (cache hit)
+25 http cache sharp@https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz 0ms (cache hit)
+26 http cache semver@https://registry.npmjs.org/semver/-/semver-7.8.6.tgz 0ms (cache hit)
+27 http cache scheduler@https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz 0ms (cache hit)
+28 http cache react-dom@https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz 0ms (cache hit)
+29 http cache react@https://registry.npmjs.org/react/-/react-19.3.1.tgz 0ms (cache hit)
+30 http cache postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz 0ms (cache hit)
+31 http cache next@https://registry.npmjs.org/next/-/next-16.5.2.tgz 0ms (cache hit)
+32 http cache nanoid@https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz 0ms (cache hit)
+33 http cache picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 0ms (cache hit)
+34 http cache magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz 0ms (cache hit)
+35 http cache lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 0ms (cache hit)
+36 http cache lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 0ms (cache hit)
+37 http cache lightweight-charts@https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.4.0.tgz 0ms (cache hit)
+38 http cache jiti@https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz 0ms (cache hit)
+39 http cache fancy-canvas@https://registry.npmjs.org/fancy-canvas/-/fancy-canvas-2.1.0.tgz 0ms (cache hit)
+40 http cache graceful-fs@https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz 0ms (cache hit)
+41 http cache detect-libc@https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz 0ms (cache hit)
+42 http cache enhanced-resolve@https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz 0ms (cache hit)
+43 http cache csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz 0ms (cache hit)
+44 http cache client-only@https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz 0ms (cache hit)
+45 http cache caniuse-lite@https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001832.tgz 0ms (cache hit)
+46 http cache baseline-browser-mapping@https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.43.tgz 0ms (cache hit)
+47 http cache @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz 0ms (cache hit)
+48 http cache @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz 0ms (cache hit)
+49 http cache @types/node@https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz 0ms (cache hit)
+50 http cache @tailwindcss/postcss@https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz 0ms (cache hit)
+51 http cache @tailwindcss/oxide-win32-x64-msvc@https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz 0ms (cache hit)
+52 http cache @tailwindcss/oxide@https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz 0ms (cache hit)
+53 http cache @tailwindcss/node@https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz 0ms (cache hit)
+54 http cache @swc/helpers@https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.24.tgz 0ms (cache hit)
+55 http cache @next/swc-win32-x64-msvc@https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.5.2.tgz 0ms (cache hit)
+56 http cache @next/safe-image-optimization@https://registry.npmjs.org/@next/safe-image-optimization/-/safe-image-optimization-0.0.5.tgz 0ms (cache hit)
+57 http cache @next/env@https://registry.npmjs.org/@next/env/-/env-16.5.2.tgz 0ms (cache hit)
+58 http cache @next/safe-image-optimization-win32-x64-msvc@https://registry.npmjs.org/@next/safe-image-optimization-win32-x64-msvc/-/safe-image-optimization-win32-x64-msvc-0.0.5.tgz 0ms (cache hit)
+59 http cache @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 0ms (cache hit)
+60 http cache @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz 0ms (cache hit)
+61 http cache @jridgewell/remapping@https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz 0ms (cache hit)
+62 http cache @img/sharp-win32-x64@https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz 0ms (cache hit)
+63 http cache @jridgewell/gen-mapping@https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz 0ms (cache hit)
+64 http cache @img/colour@https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz 0ms (cache hit)
+65 http cache @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz 0ms (cache hit)
+66 http cache @alloc/quick-lru@https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz 0ms (cache hit)
+67 http cache postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz 0ms (cache hit)
+68 silly tarball no local data for undici-types@https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz. Extracting by manifest.
+69 silly tarball no local data for tapable@https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz. Extracting by manifest.
+70 silly tarball no local data for typescript@https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz. Extracting by manifest.
+71 silly tarball no local data for tailwindcss@https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz. Extracting by manifest.
+72 silly tarball no local data for styled-jsx@https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz. Extracting by manifest.
+73 silly tarball no local data for source-map-js@https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz. Extracting by manifest.
+74 silly tarball no local data for sharp@https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz. Extracting by manifest.
+75 silly tarball no local data for semver@https://registry.npmjs.org/semver/-/semver-7.8.6.tgz. Extracting by manifest.
+76 silly tarball no local data for scheduler@https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz. Extracting by manifest.
+77 silly tarball no local data for react-dom@https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz. Extracting by manifest.
+78 silly tarball no local data for react@https://registry.npmjs.org/react/-/react-19.3.1.tgz. Extracting by manifest.
+79 silly tarball no local data for postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz. Extracting by manifest.
+80 silly tarball no local data for next@https://registry.npmjs.org/next/-/next-16.5.2.tgz. Extracting by manifest.
+81 silly tarball no local data for nanoid@https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz. Extracting by manifest.
+82 silly tarball no local data for picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz. Extracting by manifest.
+83 silly tarball no local data for magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz. Extracting by manifest.
+84 silly tarball no local data for lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz. Extracting by manifest.
+85 silly tarball no local data for lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz. Extracting by manifest.
+86 silly tarball no local data for lightweight-charts@https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.4.0.tgz. Extracting by manifest.
+87 silly tarball no local data for jiti@https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz. Extracting by manifest.
+88 silly tarball no local data for fancy-canvas@https://registry.npmjs.org/fancy-canvas/-/fancy-canvas-2.1.0.tgz. Extracting by manifest.
+89 silly tarball no local data for graceful-fs@https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz. Extracting by manifest.
+90 silly tarball no local data for detect-libc@https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz. Extracting by manifest.
+91 silly tarball no local data for enhanced-resolve@https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz. Extracting by manifest.
+92 silly tarball no local data for csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz. Extracting by manifest.
+93 silly tarball no local data for client-only@https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz. Extracting by manifest.
+94 silly tarball no local data for caniuse-lite@https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001832.tgz. Extracting by manifest.
+95 silly tarball no local data for baseline-browser-mapping@https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.43.tgz. Extracting by manifest.
+96 silly tarball no local data for @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz. Extracting by manifest.
+97 silly tarball no local data for @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz. Extracting by manifest.
+98 silly tarball no local data for @types/node@https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz. Extracting by manifest.
+99 silly tarball no local data for @tailwindcss/postcss@https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz. Extracting by manifest.
+100 silly tarball no local data for @tailwindcss/oxide-win32-x64-msvc@https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz. Extracting by manifest.
+101 silly tarball no local data for @tailwindcss/oxide@https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz. Extracting by manifest.
+102 silly tarball no local data for @tailwindcss/node@https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz. Extracting by manifest.
+103 silly tarball no local data for @swc/helpers@https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.24.tgz. Extracting by manifest.
+104 silly tarball no local data for @next/swc-win32-x64-msvc@https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.5.2.tgz. Extracting by manifest.
+105 silly tarball no local data for @next/safe-image-optimization@https://registry.npmjs.org/@next/safe-image-optimization/-/safe-image-optimization-0.0.5.tgz. Extracting by manifest.
+106 silly tarball no local data for @next/env@https://registry.npmjs.org/@next/env/-/env-16.5.2.tgz. Extracting by manifest.
+107 silly tarball no local data for @next/safe-image-optimization-win32-x64-msvc@https://registry.npmjs.org/@next/safe-image-optimization-win32-x64-msvc/-/safe-image-optimization-win32-x64-msvc-0.0.5.tgz. Extracting by manifest.
+108 silly tarball no local data for @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz. Extracting by manifest.
+109 silly tarball no local data for @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz. Extracting by manifest.
+110 silly tarball no local data for @jridgewell/remapping@https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz. Extracting by manifest.
+111 silly tarball no local data for @img/sharp-win32-x64@https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz. Extracting by manifest.
+112 silly tarball no local data for @jridgewell/gen-mapping@https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz. Extracting by manifest.
+113 silly tarball no local data for @img/colour@https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz. Extracting by manifest.
+114 silly tarball no local data for @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz. Extracting by manifest.
+115 silly tarball no local data for @alloc/quick-lru@https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz. Extracting by manifest.
+116 silly tarball no local data for postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz. Extracting by manifest.
+117 http fetch GET 200 https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz 3514ms (cache miss)
+118 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz 3510ms (cache miss)
+119 http fetch GET 200 https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz 3577ms (cache miss)
+120 http fetch GET 200 https://registry.npmjs.org/@next/env/-/env-16.5.2.tgz 3573ms (cache miss)
+121 http fetch GET 200 https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz 3664ms (cache miss)
+122 http fetch GET 200 https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz 3664ms (cache miss)
+123 http fetch GET 200 https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 3965ms (cache miss)
+124 http fetch GET 200 https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz 3990ms (cache miss)
+125 http fetch GET 200 https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz 4053ms (cache miss)
+126 http fetch GET 200 https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz 4546ms (cache miss)
+127 http fetch GET 200 https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz 4546ms (cache miss)
+128 http fetch GET 200 https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.43.tgz 4916ms (cache miss)
+129 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz 4964ms (cache miss)
+130 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz 5189ms (cache miss)
+131 http fetch GET 200 https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz 5659ms (cache miss)
+132 http fetch GET 200 https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz 6107ms (cache miss)
+133 http fetch GET 200 https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 6199ms (cache miss)
+134 http fetch GET 200 https://registry.npmjs.org/fancy-canvas/-/fancy-canvas-2.1.0.tgz 6343ms (cache miss)
+135 http fetch GET 200 https://registry.npmjs.org/@next/safe-image-optimization/-/safe-image-optimization-0.0.5.tgz 6369ms (cache miss)
+136 http fetch GET 200 https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz 6529ms (cache miss)
+137 http fetch GET 200 https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz 6586ms (cache miss)
+138 http fetch GET 200 https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz 6719ms (cache miss)
+139 http fetch GET 200 https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz 7220ms (cache miss)
+140 http fetch GET 200 https://registry.npmjs.org/react/-/react-19.3.1.tgz 7398ms (cache miss)
+141 http fetch GET 200 https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz 7557ms (cache miss)
+142 http fetch GET 200 https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz 7593ms (cache miss)
+143 http fetch GET 200 https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz 7609ms (cache miss)
+144 http fetch GET 200 https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz 7609ms (cache miss)
+145 http fetch GET 200 https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz 7646ms (cache miss)
+146 http fetch GET 200 https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz 7937ms (cache miss)
+147 http fetch GET 200 https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz 8495ms (cache miss)
+148 http fetch GET 200 https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.4.0.tgz 8695ms (cache miss)
+149 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz 8718ms (cache miss)
+150 http fetch GET 200 https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 8920ms (cache miss)
+151 http fetch GET 200 https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz 9197ms (cache miss)
+152 http fetch GET 200 https://registry.npmjs.org/semver/-/semver-7.8.6.tgz 9230ms (cache miss)
+153 http fetch GET 200 https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz 9319ms (cache miss)
+154 http fetch GET 200 https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz 9545ms (cache miss)
+155 http fetch GET 200 https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz 10686ms (cache miss)
+156 http fetch GET 200 https://registry.npmjs.org/@next/safe-image-optimization-win32-x64-msvc/-/safe-image-optimization-win32-x64-msvc-0.0.5.tgz 10732ms (cache miss)
+157 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 11533ms (cache miss)
+158 http fetch GET 200 https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz 12072ms (cache miss)
+159 http fetch GET 200 https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz 12084ms (cache miss)
+160 http fetch GET 200 https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz 14188ms (cache miss)
+161 http fetch GET 200 https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz 16597ms (cache miss)
+162 http fetch GET 200 https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.24.tgz 16727ms (cache miss)
+163 http fetch GET 200 https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001832.tgz 21613ms (cache miss)
+164 http fetch GET 200 https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.5.2.tgz 22413ms (cache miss)
+165 http fetch GET 200 https://registry.npmjs.org/next/-/next-16.5.2.tgz 81954ms (cache miss)
+166 silly ADD node_modules/undici-types
+167 silly ADD node_modules/typescript
+168 silly ADD node_modules/tapable
+169 silly ADD node_modules/tailwindcss
+170 silly ADD node_modules/styled-jsx
+171 silly ADD node_modules/source-map-js
+172 silly ADD node_modules/sharp
+173 silly ADD node_modules/semver
+174 silly ADD node_modules/scheduler
+175 silly ADD node_modules/react-dom
+176 silly ADD node_modules/react
+177 silly ADD node_modules/postcss
+178 silly ADD node_modules/picocolors
+179 silly ADD node_modules/next
+180 silly ADD node_modules/next/node_modules/postcss
+181 silly ADD node_modules/nanoid
+182 silly ADD node_modules/magic-string
+183 silly ADD node_modules/lightweight-charts
+184 silly ADD node_modules/lightningcss-win32-x64-msvc
+185 silly ADD node_modules/lightningcss
+186 silly ADD node_modules/jiti
+187 silly ADD node_modules/graceful-fs
+188 silly ADD node_modules/fancy-canvas
+189 silly ADD node_modules/enhanced-resolve
+190 silly ADD node_modules/detect-libc
+191 silly ADD node_modules/csstype
+192 silly ADD node_modules/client-only
+193 silly ADD node_modules/caniuse-lite
+194 silly ADD node_modules/baseline-browser-mapping
+195 silly ADD node_modules/@types/react-dom
+196 silly ADD node_modules/@types/react
+197 silly ADD node_modules/@types/node
+198 silly ADD node_modules/@tailwindcss/postcss
+199 silly ADD node_modules/@tailwindcss/oxide-win32-x64-msvc
+200 silly ADD node_modules/@tailwindcss/oxide-wasm32-wasi
+201 silly ADD node_modules/@tailwindcss/oxide
+202 silly ADD node_modules/@tailwindcss/node
+203 silly ADD node_modules/@swc/helpers
+204 silly ADD node_modules/@next/swc-win32-x64-msvc
+205 silly ADD node_modules/@next/safe-image-optimization-win32-x64-msvc
+206 silly ADD node_modules/@next/safe-image-optimization
+207 silly ADD node_modules/@next/env
+208 silly ADD node_modules/@jridgewell/trace-mapping
+209 silly ADD node_modules/@jridgewell/sourcemap-codec
+210 silly ADD node_modules/@jridgewell/resolve-uri
+211 silly ADD node_modules/@jridgewell/remapping
+212 silly ADD node_modules/@jridgewell/gen-mapping
+213 silly ADD node_modules/@img/sharp-win32-x64
+214 silly ADD node_modules/@img/colour
+215 silly ADD node_modules/@alloc/quick-lru
+216 verbose cwd D:\crypto_platform
+217 verbose os Windows_NT 10.0.26300
+218 verbose node v24.24.0
+219 verbose npm  v11.21.3
+220 verbose exit 0
+221 info ok

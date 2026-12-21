@@ -1,0 +1,6 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300; PowerShell 5.1.26100.9444; user win11ci\runneradmin; admin True
+D: ????
+py3.12.10 install exit 0
+py.exe: C:\Users\runneradmin.WIN11CI\AppData\Local\Programs\Python\Launcher
+heartbeat ????: True
+node: v24.24.0 C:\hostedtoolcache\windows\node\24.24.0\x64\node.exe
