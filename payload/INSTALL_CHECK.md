@@ -1,8 +1,12 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.4.1, 21.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.4.3, 21.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
 Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.24.0 (официальный, с npm 11.21.3; в редакции 7.4 вместо 24.18.1), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+
+Что изменилось в редакции 7.4.3 против редакции 7.4.1 (аудит ChatGPT, замечание AUDIT-004 LOW; редакция 7.4.2 меняла только проверку прогонов CI, не эту инструкцию; версии, lock-файлы и шаги те же):
+
+1. **Неудачное закрытие входного файла больше не теряется (`FiInput741`).** В 7.4.1 дескриптор, у которого `CloseHandle` вернул ошибку, писался в текст и забывался (`held.Clear()`), а следующий `Lock` разрешался. Теперь такой дескриптор переходит в список «освобождение не подтверждено» (`unconfirmed`); повторный `CloseHandle` для него не вызывается (значение дескриптора могло уже достаться другому объекту процесса, и повторное закрытие закрыло бы чужой). `Unlock` и `ReleaseAll` (журнал при остановке) пишут «освобождение НЕ подтверждено: <файл>: код <N>; закройте окно PowerShell перед следующим шагом», а следующий `Lock-Inputs` в том же окне = СТОП («закройте окно PowerShell и начните шаг заново в новом окне»). Тест `INPUT-HASH-10` (оба режима прав) подставляет недействительный дескриптор и проверяет текст, отказ следующего `Lock` и отсутствие второй попытки закрытия.
 
 Что изменилось в редакции 7.4.1 против редакции 7.4 (независимый аудит 21.12, 08:06; версии, lock-файлы и шаги те же):
 
@@ -1130,8 +1134,12 @@ public static class FiInput741 {
   const uint ATTR_DIRECTORY = 0x10, ATTR_REPARSE = 0x400;
   sealed class Held { public string Name, Path, Sha; public IntPtr H; public uint Volume, IndexHigh, IndexLow; public long Size; }
   static readonly List<Held> held = new List<Held>();
+  // Дескрипторы, чьё закрытие не подтверждено (CloseHandle вернул ошибку). Повторно CloseHandle для них НЕ вызывается:
+  // значение дескриптора могло уже достаться другому объекту процесса. Пока список не пуст, Lock() отказывает (rev7.4.3, AUDIT-004).
+  static readonly List<Held> unconfirmed = new List<Held>();
   static string folder;
   public static int Count { get { return held.Count; } }
+  public static int Unconfirmed { get { return unconfirmed.Count; } }
   public static string Folder { get { return folder; } }
   static string Text(int code) { return new System.ComponentModel.Win32Exception(code).Message; }
   static BHFI Info(Held x) {
@@ -1176,18 +1184,25 @@ public static class FiInput741 {
     if (h != expectSha || (!first && (size != x.Size || h != x.Sha))) throw new Exception("входной файл " + x.Path + " " + why + ": SHA-256 " + h + " (" + size + " байт), ожидается " + expectSha);
     return x.Name + " " + h + " (" + size + " байт, ссылок 1, " + fin + ")";
   }
+  // Закрыть все удерживаемые дескрипторы. Неудачно закрытые переходят в unconfirmed (без повторного CloseHandle).
+  // Текст: "" = все закрыты; иначе "освобождение НЕ подтверждено: ...; закройте окно PowerShell перед следующим шагом".
   static string CloseAllText() {
     List<string> bad = new List<string>();
     for (int k = held.Count - 1; k >= 0; k--) {
-      if (!CloseHandle(held[k].H)) { int c = Marshal.GetLastWin32Error(); bad.Add("закрытие " + held[k].Path + ": код " + c + " (" + Text(c) + ")"); }
+      if (!CloseHandle(held[k].H)) { int c = Marshal.GetLastWin32Error(); bad.Add("закрытие " + held[k].Path + ": код " + c + " (" + Text(c) + ")"); unconfirmed.Add(held[k]); }
     }
     held.Clear(); folder = null;
-    return String.Join("; ", bad.ToArray());
+    if (bad.Count == 0) return "";
+    return "освобождение НЕ подтверждено: " + String.Join("; ", bad.ToArray()) + "; закройте окно PowerShell перед следующим шагом";
   }
   static readonly Dictionary<string, string> expect = new Dictionary<string, string>(StringComparer.Ordinal);
   // Открыть и проверить все входные файлы папки dir. Любая ошибка = исключение, уже открытые дескрипторы закрываются
   // (ошибка закрытия добавляется к тексту исходной ошибки).
   public static string[] Lock(string dir, string[] names, string[] shas) {
+    if (unconfirmed.Count > 0) {
+      List<string> u = new List<string>(); foreach (Held x in unconfirmed) u.Add(x.Path);
+      throw new Exception("освобождение входных файлов не подтверждено (" + String.Join(", ", u.ToArray()) + "): закройте окно PowerShell и начните шаг заново в новом окне");
+    }
     if (held.Count > 0) throw new Exception("входные файлы уже удерживаются (сначала Unlock)");
     if (names == null || shas == null || names.Length == 0 || names.Length != shas.Length) throw new Exception("неверный список входных файлов");
     if (String.IsNullOrEmpty(dir) || !System.IO.Path.IsPathRooted(dir)) throw new Exception("неверная папка входных файлов " + dir);
@@ -1236,7 +1251,8 @@ public static class FiInput741 {
   public static string ReleaseAll() {
     if (held.Count == 0) return "";
     int n = held.Count; string c = CloseAllText();
-    return " (входные файлы освобождены: " + n + (c.Length > 0 ? "; " + c : "") + ")";
+    if (c.Length > 0) return " (входные файлы: " + n + "; " + c + ")";
+    return " (входные файлы освобождены: " + n + ")";
   }
 }
 '@

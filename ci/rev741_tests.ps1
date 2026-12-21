@@ -732,6 +732,58 @@ WT 'INPUT-HASH-08 защита, а не только обнаружение: в 
   foreach ($x in $ok) { S "    ПРОШЛО: $x" }
   $perTag = @($tags | ForEach-Object { $t = $_; @($global:PREV741 | Where-Object { $_ -like "$t | *" }).Count })
   Need ($tags.Count -ge 5 -and $ok.Count -eq 0 -and $den.Count -eq $global:PREV741.Count -and @($perTag | Where-Object { $_ -lt 20 }).Count -eq 0) 'защита не сработала' } $false '' 'R741'
+# rev7.4.3 (AUDIT-004): CloseHandle вернул ошибку. Недействительный дескриптор подставляется через отражение,
+# настоящий дескриптор сохраняется и закрывается самим тестом. Список unconfirmed в конце очищается через отражение
+# (то же, что новое окно PowerShell), чтобы следующие тесты этого процесса шли как обычно.
+$global:IH10BAD = [IntPtr]::new(0x7FFFFFF4)   # не -1 и не -2 (псевдодескрипторы процесса и потока)
+$global:IH10REAL = @()
+function global:Bad741([string]$name) { $x = Held741 $name; $hf = $x.GetType().GetField('H'); $global:IH10REAL += $hf.GetValue($x); $hf.SetValue($x, $global:IH10BAD) }
+function global:Unconf741 { [FiInput741].GetField('unconfirmed', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null) }
+WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл не теряется, а уходит в «освобождение НЕ подтверждено» (trap шага и Unlock пишут это с советом закрыть окно PowerShell); следующий Lock-Inputs в том же окне -> СТОП; повторного CloseHandle нет (второй ReleaseAll/Unlock не даёт новой строки «закрытие … код»)' {
+  $res = @()
+  try {
+    # a) остановка внутри настоящего блока шага 2: trap -> ReleaseAll, у package.json закрытие не удаётся
+    $d = Fresh741 '10a'
+    $r = RunInj741 $d 2 $A2REG "  Bad741 'package.json'; throw 'СТОП: тест IH10 остановка внутри шага'"
+    $stop = @($r.New | Where-Object { $_ -like 'СТОП:*' })
+    $u1 = @(Unconf741).Count
+    S "    a) лог: $(if ($stop.Count) { $stop[-1] } else { 'нет строки СТОП' })"
+    Need ($stop.Count -ge 1 -and $stop[-1] -like '*тест IH10 остановка внутри шага (входные файлы: 4; освобождение НЕ подтверждено: закрытие *\package.json: код 6 (*); закройте окно PowerShell перед следующим шагом)') 'a) текст trap не тот'
+    Need ($stop[-1] -notlike '*входные файлы освобождены*' -and $r.Held -eq 0 -and $u1 -eq 1 -and [FiInput741]::Unconfirmed -eq 1) "a) удерживается $($r.Held), не подтверждено $u1"
+    $res += 'a'
+    # b) следующий шаг в том же окне: Lock-Inputs = СТОП, ни один файл не открыт
+    $d2 = Fresh741 '10b'; $m = ''
+    Push-Location -LiteralPath $d2
+    try { Lock-Inputs } catch { $m = "$_" } finally { Pop-Location }
+    S "    b) Lock-Inputs: $m"
+    Need ($m -like 'СТОП: освобождение входных файлов не подтверждено (*\package.json): закройте окно PowerShell и начните шаг заново в новом окне' -and [FiInput741]::Count -eq 0) 'b) Lock-Inputs не остановлен'
+    $s = [IO.File]::Open("$d2\package.json", 'Open', 'ReadWrite', 'None'); $s.Close()   # файл свободен: Lock его не открывал
+    $res += 'b'
+    # c) повторного закрытия нет: ReleaseAll и Unlock ничего не закрывают, список тот же (1 файл)
+    $ra = [FiInput741]::ReleaseAll(); $m = ''
+    try { Unlock-Inputs } catch { $m = "$_" }
+    S "    c) ReleaseAll: «$ra»; Unlock-Inputs: $m; не подтверждено $([FiInput741]::Unconfirmed)"
+    Need ($ra -eq '' -and $m -like '*входные файлы не удерживаются*' -and $m -notlike '*закрытие*' -and [FiInput741]::Unconfirmed -eq 1) 'c) повторная попытка закрытия или другой текст'
+    $res += 'c'
+    # d) путь Unlock (конец шага): новое окно (список очищен), закрепление, у verify_locks.py закрытие не удаётся
+    (Unconf741).Clear()
+    $d3 = Fresh741 '10d'; $m = ''
+    Push-Location -LiteralPath $d3
+    try { Lock-Inputs; Bad741 'verify_locks.py'; Unlock-Inputs } catch { $m = "$_" } finally { Pop-Location }
+    S "    d) Unlock-Inputs: $m"
+    Need ($m -like '*verify_locks.py: GetFileInformationByHandle код 6*кроме того, освобождение НЕ подтверждено: закрытие *\verify_locks.py: код 6 (*); закройте окно PowerShell перед следующим шагом' -and [FiInput741]::Count -eq 0 -and [FiInput741]::Unconfirmed -eq 1) 'd) текст Unlock не тот'
+    $res += 'd'
+  } finally {
+    foreach ($h in $global:IH10REAL) { if (-not [WtIn741]::Close($h)) { S "    тест: настоящий дескриптор $h не закрыт" } }
+    $global:IH10REAL = @(); (Unconf741).Clear()
+  }
+  # e) после очистки (новое окно) обычный путь работает
+  $d4 = Fresh741 '10e'
+  Push-Location -LiteralPath $d4
+  try { Lock-Inputs; Unlock-Inputs } finally { Pop-Location }
+  Need ([FiInput741]::Count -eq 0 -and [FiInput741]::Unconfirmed -eq 0) 'e) обычный путь после очистки не работает'
+  S "    пройдено: $($res -join ', '), e"
+  throw "СТОП: AUDIT-004 a-e проверены" } $true 'AUDIT-004 a-e проверены' 'R741'
 Remove-Item -Recurse -Force D:\wt\ih_* -ErrorAction SilentlyContinue
 
 # ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========

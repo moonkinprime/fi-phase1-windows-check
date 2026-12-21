@@ -22,7 +22,7 @@ PROB = {
  'REGRACE': 'дефект 1: подключ не проверялся на изменение во время чтения (смесь состояний, удалённое значение = «нет значения»); время записи ключа не меняется при правке в пределах ~2 мс',
  'PY314-TYPE': 'дефект 2: DisplayName/ProductName любого типа, REG_BINARY в строке становился числами «80 0 121 0 …» и молча «не Python»',
  'ENV-RACE': 'дефект 3: EnvRawLine открывал ключ дважды; ключа нет = ложное ABSENT; изменение между открытиями не видно',
- 'INPUT-HASH': 'дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU)',
+ 'INPUT-HASH': 'дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU); 7.4.3 AUDIT-004: неудачное закрытие дескриптора терялось',
  'CI-AUDIT': 'раздел 8: доказательства прогона должны сверяться машинно, без ручного пересказа',
  'P741': 'доказательство, что исходная проблема была в 7.4 (тот же сценарий на коде 7.4)',
 }
@@ -72,6 +72,7 @@ META = {
  'INPUT-HASH-07': ('лог основного прогона до «ШАГ 7: OK»', 'разбор: закрепление/освобождение по шагам, проверка перед каждым verify_locks.py, pip, npm ci', 'нет'),
  'INPUT-HASH-08': ('результаты дочернего powershell.exe из INPUT-HASH-01..06', 'запись, дописывание, обрезка, удаление, переименование файлов и папки во время шага', 'нет'),
  'INPUT-HASH-09': ('копия 4 файлов в D:\\wt\\ih_09; D:\\crypto_platform после основного прогона', 'Lock-Inputs, Assert-Inputs, Unlock-Inputs, VL locks; NpmPrefix (Assert-NodeNpm -> VL npm-self -> npm-prefix.js)', 'нет'),
+ 'INPUT-HASH-10': ('копии 4 файлов в D:\\wt\\ih_10a/b/d/e; у одного удерживаемого файла дескриптор подменён недействительным (0x7FFFFFF4), настоящий закрывает тест', 'a) шаг 2 -> остановка -> trap ReleaseAll; b) Lock-Inputs в том же окне; c) ReleaseAll и Unlock ещё раз; d) Lock -> Unlock-Inputs; e) после очистки списка (новое окно) Lock/Unlock', 'нет'),
  'CI-AUDIT-01': ('файлы репозитория на машине прогона', 'SHA-256 каждого файла манифеста', 'нет'),
  'CI-AUDIT-02': ('ci/rev741_tests.ps1, REQ741_* харнесса', 'ID в исходнике = манифест = обязательные', 'нет'),
  'CI-AUDIT-03': ('ci/run_meta.txt', 'коммит, workflow, номер прогона', 'нет'),
@@ -80,7 +81,7 @@ META = {
 LEGACY_REASON = {
  'ci/fault_tests.ps1': 'F2: шаг 2 теперь останавливается раньше, на SHA-256 входного package-lock (Lock-Inputs); ожидание то же (СТОП); проверка verify_locks.py на чужой адрес сохранена новым тестом F2v',
  'ci/rev7_tests.ps1': 'фрагмент шага 1 для тестов prefix заканчивается перед новой строкой Unlock-Inputs (вне шага файлы не закреплены); код фрагмента тот же',
- 'ci/harness72.ps1': 'добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741) и тег R741 в итог; старые списки и правила без изменений',
+ 'ci/harness72.ps1': 'добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; старые списки и правила без изменений',
  'ci/all.ps1': 'добавлен файл rev741_tests.ps1 в конец списка тестов',
 }
 LEGACY = ['ci/win_tests.ps1', 'ci/isolation_tests.ps1', 'ci/fault_tests.ps1', 'ci/rev7_tests.ps1', 'ci/rev71_tests.ps1', 'ci/rev72_tests.ps1',
@@ -116,7 +117,7 @@ def main(root):
     for p in LEGACY:
         old = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (BASE, p)], capture_output=True, check=True).stdout
         legacy[p] = {'sha74': sha(old), 'wt74': len(WT_RE.findall(old.decode('utf-8-sig'))), 'reason': LEGACY_REASON.get(p, '')}
-    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.4.1', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
+    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.4.3', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
          'proof_previous': 'ci/proof/INSTALL_CHECK.rev74.md',
          'status_rule': 'MISSING или SKIP обязательного теста = FAIL; тест только для администратора в прогоне обычного пользователя = N/A',
          'runs_required': [{'os': 'Windows 11', 'mode': 'admin'}, {'os': 'Windows 11', 'mode': 'nonadmin'},
