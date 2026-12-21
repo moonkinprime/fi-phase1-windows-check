@@ -1,0 +1,41 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+пользователь ciuser S-1-5-21-1326781838-1725453237-3268527573-1003; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+Start-Process -Credential: PID 4364 08:54:13
+процесс пользователя завершён: код , 20 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 5
+  R741 FAIL | PY314-TYPE-02 DisplayName REG_EXPAND_SZ (политика: принимается; сравнивается как записано и после подстановки переменных окна) -> «Python 3.14.0 …» и «%WT741PY%» = Python 3.14 находятся; ProductList хранит текст как записан | ожидалось OK, получено СТОП | СТОП: не так
+  R741 FAIL | P741-02 ДОКАЗАТЕЛЬСТВО: 7.4 на DisplayName REG_BINARY с текстом «Python 3.14.0» -> находки нет (байты стали "System.Byte[]"), ProductList пишет имя «System.Byte[]» | ожидалось OK, получено СТОП | СТОП: не воспроизведено
+  R741 FAIL | INPUT-HASH-07 основной прогон (лог до «ШАГ 7: OK»): шаги 1,2,3,5,6,7 закрепляют и освобождают 4 файла; КАЖДОМУ запуску verify_locks.py, pip dry-run, pip install и npm ci предшествует проверка входов, после pip и npm ci контрольная проверка; хеши после использования = ожидаемые | ожидалось OK, получено СТОП | Cannot index into a null array.
+  R741 FAIL | CI-AUDIT-01 файлы прогона = файлы манифеста: SHA-256 каждого файла из ci/manifest741.json (инструкция, тесты, харнесс, доказательства 7.4) совпадает с тем, что выполняется | ожидалось OK, получено СТОП | СТОП: файлы не те
+  R741 FAIL | CI-AUDIT-04 старые тесты не удалены и не ослаблены: в каждом файле тестов 7.4 число WT-тестов не меньше, чем в 9a70d48; файлы, изменённые относительно 9a70d48, = только перечисленные в манифесте с причиной | ожидалось OK, получено СТОП | СТОП: старые тесты удалены/ослаблены или изменены без причины
