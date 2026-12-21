@@ -277,14 +277,27 @@ $watchM = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings',
   'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings', 'HKLM:\SYSTEM\CurrentControlSet\Services\NlaSvc\Parameters\Internet\ManualProxies')
 function Snap73([string]$p) {
   # точный снимок значений ключа (тип + байты), для отката и для данных отчёта
+  # rev7.4.4 (AUDIT-005): Windows сама переписывает ключи Internet Settings\Connections; если ключ или значение исчезли
+  # между GetValueNames и чтением (IOException с кодом 2 «не найдено» или 1018 «ключ удалён»), снимок повторяется целиком,
+  # не больше 5 попыток; другие ошибки (нет доступа и т.п.) и 5-я неудача = исключение, как раньше
+  # (найдено: windows-check №49, попытка 2, W3: «GetValueKind … The specified registry key does not exist»)
   $hive = if ($p.StartsWith('HKCU:')) { $HKCU73 } else { $HKLM73 }
-  $k = $hive.OpenSubKey($p.Substring(6), $false)
-  if ($null -eq $k) { return $null }
-  try {
-    $o = [ordered]@{}
-    foreach ($n in $k.GetValueNames()) { $o[$n] = @($k.GetValueKind($n), $k.GetValue($n, $null, 'DoNotExpandEnvironmentNames')) }
-    return $o
-  } finally { $k.Close() }
+  for ($try = 1; ; $try++) {
+    $k = $hive.OpenSubKey($p.Substring(6), $false)
+    if ($null -eq $k) { return $null }
+    try {
+      $o = [ordered]@{}
+      foreach ($n in $k.GetValueNames()) { $o[$n] = @($k.GetValueKind($n), $k.GetValue($n, $null, 'DoNotExpandEnvironmentNames')) }
+      return $o
+    } catch {
+      $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
+      # .NET RegistryKey кладёт в HResult сам код Win32 (2, 1018); принимается и форма HRESULT (0x80070002, 0x800703FA)
+      $gone = ($e -is [System.IO.IOException]) -and (@(2, 1018, -2147024894, -2147023878) -contains $e.HResult)
+      if (-not $gone -or $try -ge 5) { throw }
+      S "    Snap73: $p изменился во время снимка (попытка $try, HRESULT 0x$('{0:X8}' -f $e.HResult)): снимок повторяется"
+    } finally { $k.Close() }
+    Start-Sleep -Milliseconds 50
+  }
 }
 function Show73($kind, $v) {
   if ($v -is [byte[]]) { return "$kind " + (($v | ForEach-Object { $_.ToString('x2') }) -join '') }

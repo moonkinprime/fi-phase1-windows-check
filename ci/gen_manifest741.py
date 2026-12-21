@@ -16,6 +16,7 @@ FUNCS = {
  'ENV-RACE': 'FiReg74.EnvRaw (EnvRawLine, EnvRegStrict, RegState)',
  'INPUT-HASH': 'FiInput741 (Lock-Inputs, Assert-Inputs, Unlock-Inputs, VL) в блоках шагов 1,2,3,5,6,7',
  'CI-AUDIT': 'прогон CI (ci/manifest741.json, ci/harness72.ps1, ci/run_meta.txt)',
+ 'TESTFIX': 'тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)',
  'P741': 'код 7.4 без изменений (ci/proof/INSTALL_CHECK.rev74.md)',
 }
 PROB = {
@@ -24,6 +25,7 @@ PROB = {
  'ENV-RACE': 'дефект 3: EnvRawLine открывал ключ дважды; ключа нет = ложное ABSENT; изменение между открытиями не видно',
  'INPUT-HASH': 'дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU); 7.4.3 AUDIT-004: неудачное закрытие дескриптора терялось',
  'CI-AUDIT': 'раздел 8: доказательства прогона должны сверяться машинно, без ручного пересказа',
+ 'TESTFIX': 'AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал одну из двух правильных остановок; Snap73 падал при исчезновении ключа во время снимка)',
  'P741': 'доказательство, что исходная проблема была в 7.4 (тот же сценарий на коде 7.4)',
 }
 META = {
@@ -73,6 +75,8 @@ META = {
  'INPUT-HASH-08': ('результаты дочернего powershell.exe из INPUT-HASH-01..06', 'запись, дописывание, обрезка, удаление, переименование файлов и папки во время шага', 'нет'),
  'INPUT-HASH-09': ('копия 4 файлов в D:\\wt\\ih_09; D:\\crypto_platform после основного прогона', 'Lock-Inputs, Assert-Inputs, Unlock-Inputs, VL locks; NpmPrefix (Assert-NodeNpm -> VL npm-self -> npm-prefix.js)', 'нет'),
  'INPUT-HASH-10': ('копии 4 файлов в D:\\wt\\ih_10a/b/d/e; у одного удерживаемого файла дескриптор подменён недействительным (0x7FFFFFF4), настоящий закрывает тест', 'a) шаг 2 -> остановка -> trap ReleaseAll; b) Lock-Inputs в том же окне; c) ReleaseAll и Unlock ещё раз; d) Lock -> Unlock-Inputs; e) после очистки списка (новое окно) Lock/Unlock', 'нет'),
+ 'TESTFIX-01': ('6 заданных текстов остановки (настоящий текст кода 1018 из windows-check №49, попытка 1)', 'Verdict03_74 -> принята / неожиданная', 'нет'),
+ 'TESTFIX-02': ('подставной объект вместо $HKCU73: GetValueKind бросает IOException код 2 / 1018 / 0x80070002 / код 5 или UnauthorizedAccessException N раз', 'Snap73 -> результат или исключение, число открытий ключа', 'нет'),
  'CI-AUDIT-01': ('файлы репозитория на машине прогона', 'SHA-256 каждого файла манифеста', 'нет'),
  'CI-AUDIT-02': ('ci/rev741_tests.ps1, REQ741_* харнесса', 'ID в исходнике = манифест = обязательные', 'нет'),
  'CI-AUDIT-03': ('ci/run_meta.txt', 'коммит, workflow, номер прогона', 'нет'),
@@ -83,6 +87,8 @@ LEGACY_REASON = {
  'ci/rev7_tests.ps1': 'фрагмент шага 1 для тестов prefix заканчивается перед новой строкой Unlock-Inputs (вне шага файлы не закреплены); код фрагмента тот же',
  'ci/harness72.ps1': 'добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; старые списки и правила без изменений',
  'ci/all.ps1': 'добавлен файл rev741_tests.ps1 в конец списка тестов',
+ 'ci/rev73_tests.ps1': 'rev7.4.4 (AUDIT-005): Snap73 повторяет снимок (не больше 5 раз), если ключ/значение исчезли во время снимка (IOException код 2/1018); другие ошибки как раньше; сами тесты и ожидания не менялись (сбой: windows-check №49, попытка 2, W3)',
+ 'ci/rev74_tests.ps1': 'rev7.4.4 (AUDIT-005): REGRACE-03 принимает и вторую правильную остановку гонки (СТОП с NTSTATUS 0xC000017C, код 1018), с проверкой кода (Verdict03_74, тест TESTFIX-01); любая другая остановка и отсутствие остановки = FAIL; остальные тесты не менялись (сбой: windows-check №49, попытка 1)',
 }
 LEGACY = ['ci/win_tests.ps1', 'ci/isolation_tests.ps1', 'ci/fault_tests.ps1', 'ci/rev7_tests.ps1', 'ci/rev71_tests.ps1', 'ci/rev72_tests.ps1',
           'ci/rev73_tests.ps1', 'ci/rev74_tests.ps1', 'ci/selftest72.ps1', 'ci/harness72.ps1', 'ci/all.ps1', 'ci/common.ps1', 'ci/py314_scenarios.ps1',
@@ -117,12 +123,12 @@ def main(root):
     for p in LEGACY:
         old = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (BASE, p)], capture_output=True, check=True).stdout
         legacy[p] = {'sha74': sha(old), 'wt74': len(WT_RE.findall(old.decode('utf-8-sig'))), 'reason': LEGACY_REASON.get(p, '')}
-    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.4.3', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
+    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.4.4', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
          'proof_previous': 'ci/proof/INSTALL_CHECK.rev74.md',
          'status_rule': 'MISSING или SKIP обязательного теста = FAIL; тест только для администратора в прогоне обычного пользователя = N/A',
          'runs_required': [{'os': 'Windows 11', 'mode': 'admin'}, {'os': 'Windows 11', 'mode': 'nonadmin'},
                            {'os': 'Windows Server 2025', 'mode': 'admin'}, {'os': 'Windows Server 2025', 'mode': 'nonadmin'}],
-         'groups_required': ['REGRACE', 'PY314-TYPE', 'ENV-RACE', 'INPUT-HASH', 'CI-AUDIT', 'P741'],
+         'groups_required': ['REGRACE', 'PY314-TYPE', 'ENV-RACE', 'INPUT-HASH', 'CI-AUDIT', 'P741', 'TESTFIX'],
          'files': files, 'legacy': legacy, 'tests': tests}
     with open(os.path.join(root, 'ci', 'manifest741.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(m, f, ensure_ascii=False, indent=1); f.write('\n')

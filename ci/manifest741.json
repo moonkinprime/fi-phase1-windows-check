@@ -1,6 +1,6 @@
 {
  "schema": "fi-phase1-manifest/1",
- "revision": "7.4.3",
+ "revision": "7.4.4",
  "base_commit": "9a70d48",
  "instruction": "payload/INSTALL_CHECK.md",
  "proof_previous": "ci/proof/INSTALL_CHECK.rev74.md",
@@ -29,7 +29,8 @@
   "ENV-RACE",
   "INPUT-HASH",
   "CI-AUDIT",
-  "P741"
+  "P741",
+  "TESTFIX"
  ],
  "files": {
   "payload/INSTALL_CHECK.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
@@ -37,9 +38,9 @@
   "payload/package.json": "1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2",
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
-  "ci/rev741_tests.ps1": "e4c445ad56a251eb6c2efce02c35fd8557dbc6f56ed478356cdecff3d1d4f05d",
+  "ci/rev741_tests.ps1": "099cf9396a810f4a0822c50fb444f1909b1557db7fe20714fdb5680d8d0da15b",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "3e23dac362f4911c4255eedf8563bd29dccd5775f946a569c4a37d0ac0ff901d",
+  "ci/gen_manifest741.py": "d76148915ccab2b3bad26b57fbbf60bf20191e85945cfef1c2e8e94344093102",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/win_tests.ps1": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
   "ci/isolation_tests.ps1": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
@@ -47,10 +48,10 @@
   "ci/rev7_tests.ps1": "fc739edb9f98a606a2c87f996f613405cbea5a3dfeacda1b9aa6be645c80f694",
   "ci/rev71_tests.ps1": "d6ff4ea9ebc5c3841ceb3938bb893af23a886e123228e6508c4cab458fa60200",
   "ci/rev72_tests.ps1": "4c0362f7d3316eda07b30a5047854ef1c61d14ffdd25d11fb0f8598f1c7801f0",
-  "ci/rev73_tests.ps1": "27ae689f23632f31c1846a6d2b76bc2adc674a44e03dbaa7b53eba399cb437c9",
-  "ci/rev74_tests.ps1": "7b1385d9a827fb23752ceb3307a84849260269c5a0bf2b4c148033bf7eb407f3",
+  "ci/rev73_tests.ps1": "3e39e0452d3e71761ca62cdec500503cbd2a4801e7bb7848ea15ef38dbb8e0d5",
+  "ci/rev74_tests.ps1": "97ca84aa3037c4e3c59c249d505be686fd0fc34fbfc2b1a9a1bae3ef5462d8a3",
   "ci/selftest72.ps1": "93f125dad9f948282899ebe10bd7eee8cc144012a15f6eb54db20d15eaae9e2b",
-  "ci/harness72.ps1": "2012297e63baaa8b8ddf31cd65ea9d34f6a7c17d2d3fe3890dba48d26f269de3",
+  "ci/harness72.ps1": "ab07b4f876e49ab5a25c9d646807e177af9940c712520e8bce14d00dee51b1aa",
   "ci/all.ps1": "35de6c3be2ac3f9028b1c07925c730a676d930441a1fc4d131df6b841b2b9c2b",
   "ci/common.ps1": "b802a2ad28bdd6fd71445816af1f96b48b67f738743259539522e5863f50bfb3",
   "ci/py314_scenarios.ps1": "52bfdee1251762028c7902d74813efbedc39d6556c833b5c0ccd8d589b6596f3",
@@ -95,12 +96,12 @@
   "ci/rev73_tests.ps1": {
    "sha74": "27ae689f23632f31c1846a6d2b76bc2adc674a44e03dbaa7b53eba399cb437c9",
    "wt74": 47,
-   "reason": ""
+   "reason": "rev7.4.4 (AUDIT-005): Snap73 повторяет снимок (не больше 5 раз), если ключ/значение исчезли во время снимка (IOException код 2/1018); другие ошибки как раньше; сами тесты и ожидания не менялись (сбой: windows-check №49, попытка 2, W3)"
   },
   "ci/rev74_tests.ps1": {
    "sha74": "7b1385d9a827fb23752ceb3307a84849260269c5a0bf2b4c148033bf7eb407f3",
    "wt74": 62,
-   "reason": ""
+   "reason": "rev7.4.4 (AUDIT-005): REGRACE-03 принимает и вторую правильную остановку гонки (СТОП с NTSTATUS 0xC000017C, код 1018), с проверкой кода (Verdict03_74, тест TESTFIX-01); любая другая остановка и отсутствие остановки = FAIL; остальные тесты не менялись (сбой: windows-check №49, попытка 1)"
   },
   "ci/selftest72.ps1": {
    "sha74": "93f125dad9f948282899ebe10bd7eee8cc144012a15f6eb54db20d15eaae9e2b",
@@ -890,6 +891,38 @@
    "problem": "дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU); 7.4.3 AUDIT-004: неудачное закрытие дескриптора терялось",
    "input": "копии 4 файлов в D:\\wt\\ih_10a/b/d/e; у одного удерживаемого файла дескриптор подменён недействительным (0x7FFFFFF4), настоящий закрывает тест",
    "sequence": "a) шаг 2 -> остановка -> trap ReleaseAll; b) Lock-Inputs в том же окне; c) ReleaseAll и Unlock ещё раз; d) Lock -> Unlock-Inputs; e) после очистки списка (новое окно) Lock/Unlock",
+   "views": "нет",
+   "rights": "обычный пользователь и администратор",
+   "os": "Windows 11, Windows Server 2025",
+   "file": "ci/rev741_tests.ps1"
+  },
+  {
+   "id": "TESTFIX-01",
+   "group": "TESTFIX",
+   "mode": "all",
+   "expect": "OK",
+   "stop_text": "",
+   "title": "REGRACE-03 принимает ровно две правильные остановки («во время чтения»; СТОП с NTSTATUS 0xC000017C и кодом 1018), всё остальное (код 5, код 10180, 1018 без СТОП, пусто) = неожиданная остановка",
+   "function": "тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)",
+   "problem": "AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал одну из двух правильных остановок; Snap73 падал при исчезновении ключа во время снимка)",
+   "input": "6 заданных текстов остановки (настоящий текст кода 1018 из windows-check №49, попытка 1)",
+   "sequence": "Verdict03_74 -> принята / неожиданная",
+   "views": "нет",
+   "rights": "обычный пользователь и администратор",
+   "os": "Windows 11, Windows Server 2025",
+   "file": "ci/rev741_tests.ps1"
+  },
+  {
+   "id": "TESTFIX-02",
+   "group": "TESTFIX",
+   "mode": "all",
+   "expect": "OK",
+   "stop_text": "",
+   "title": "Snap73: ключ/значение исчезли во время снимка (IOException код 2 или 1018) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора",
+   "function": "тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)",
+   "problem": "AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал одну из двух правильных остановок; Snap73 падал при исчезновении ключа во время снимка)",
+   "input": "подставной объект вместо $HKCU73: GetValueKind бросает IOException код 2 / 1018 / 0x80070002 / код 5 или UnauthorizedAccessException N раз",
+   "sequence": "Snap73 -> результат или исключение, число открытий ключа",
    "views": "нет",
    "rights": "обычный пользователь и администратор",
    "os": "Windows 11, Windows Server 2025",

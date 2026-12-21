@@ -788,6 +788,56 @@ WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл н
   throw "СТОП: AUDIT-004 a-e проверены" } $true 'AUDIT-004 a-e проверены' 'R741'
 Remove-Item -Recurse -Force D:\wt\ih_* -ErrorAction SilentlyContinue
 
+# ======== TESTFIX (rev7.4.4, AUDIT-005): устойчивость старых тестов к гонкам, детерминированно ========
+# TESTFIX-01: разбор остановки REGRACE-03 (функция Verdict03_74 из ci/rev74_tests.ps1) на заданных текстах
+WT 'TESTFIX-01 REGRACE-03 принимает ровно две правильные остановки («во время чтения»; СТОП с NTSTATUS 0xC000017C и кодом 1018), всё остальное (код 5, код 10180, 1018 без СТОП, пусто) = неожиданная остановка' {
+  $real1018 = 'СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC000017C) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)'
+  $cases = @(
+    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: ключ изменился во время чтения', 'принята (во время чтения)'),
+    @($real1018, 'принята (код 1018'),
+    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC0000022) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 5 (Access is denied)', 'НЕОЖИДАННАЯ'),
+    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC000017C) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 10180 (x)', 'НЕОЖИДАННАЯ'),
+    @($real1018.Substring(6), 'НЕОЖИДАННАЯ'),
+    @('', 'НЕОЖИДАННАЯ'))
+  $bad = @()
+  foreach ($c in $cases) { $v = Verdict03_74 $c[0]; $ok = if ($c[1] -eq 'НЕОЖИДАННАЯ') { $v -like 'НЕОЖИДАННАЯ ОСТАНОВКА:*' } else { $v -like "СТОП: REGRACE-03 остановка $($c[1])*" }; if (-not $ok) { $bad += "$($c[0].Substring(0, [Math]::Min(60, $c[0].Length))) -> $($v.Substring(0, [Math]::Min(80, $v.Length)))" } }
+  S "    случаев $($cases.Count), расхождений $($bad.Count)"; foreach ($x in $bad) { S "    расхождение: $x" }
+  Need ($bad.Count -eq 0) 'разбор не тот' } $false '' 'R741'
+# TESTFIX-02: Snap73 (ci/rev73_tests.ps1) на подставном ключе: исчезновение (код 2/1018) = повтор снимка, не больше 5 попыток;
+# другая ошибка = исключение сразу. Подставной объект вместо $HKCU73 на время теста, потом настоящий возвращается
+function global:FakeHive744([int]$failTimes, $ex) {
+  $st = [hashtable]::Synchronized(@{ opens = 0; fail = $failTimes; ex = $ex })
+  $hive = New-Object psobject -Property @{ St = $st }
+  $hive | Add-Member ScriptMethod OpenSubKey {
+    param($sub, $w) $this.St.opens++
+    $k = New-Object psobject -Property @{ St = $this.St }
+    $k | Add-Member ScriptMethod GetValueNames { @('a', 'b') }
+    $k | Add-Member ScriptMethod GetValueKind { param($n) if ($n -eq 'b' -and $this.St.fail -gt 0) { $this.St.fail--; throw $this.St.ex }; 'String' }
+    $k | Add-Member ScriptMethod GetValue { param($n, $d, $o) "v_$n" }
+    $k | Add-Member ScriptMethod Close { }
+    return $k }
+  return $hive
+}
+WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время снимка (IOException код 2 или 1018) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора' {
+  $real = $HKCU73; $res = @()
+  try {
+    foreach ($c in @(
+        @('код 2, 2 раза', 2, [System.IO.IOException]::new('The specified registry key does not exist.', 2), 'OK', 3),
+        @('код 1018, 1 раз', 1, [System.IO.IOException]::new('Illegal operation attempted on a registry key that has been marked for deletion.', 1018), 'OK', 2),
+        @('0x80070002, 1 раз', 1, [System.IO.IOException]::new('not found', -2147024894), 'OK', 2),
+        @('код 2, всегда', 99, [System.IO.IOException]::new('The specified registry key does not exist.', 2), 'THROW', 5),
+        @('нет доступа', 99, [System.UnauthorizedAccessException]::new('Access is denied.'), 'THROW', 1),
+        @('другая IOException (код 5)', 99, [System.IO.IOException]::new('Access is denied.', 5), 'THROW', 1))) {
+      $script:HKCU73 = FakeHive744 $c[1] $c[2]; $st = $script:HKCU73.St
+      $got = 'OK'; $snap = $null
+      try { $snap = Snap73 'HKCU:\Software\wt744fake' } catch { $got = 'THROW' }
+      $ok = ($got -eq $c[3] -and $st.opens -eq $c[4] -and ($got -eq 'THROW' -or ($snap['a'][1] -eq 'v_a' -and $snap['b'][1] -eq 'v_b')))
+      $res += "$($c[0]): $got, открытий $($st.opens) (ожидалось $($c[3]), $($c[4]))$(if (-not $ok) { ' НЕ ТАК' })"
+    }
+  } finally { $script:HKCU73 = $real }
+  foreach ($x in $res) { S "    $x" }
+  Need ((-not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) -and ($HKCU73 -is [Microsoft.Win32.RegistryKey]) -and ($HKCU73.Name -eq 'HKEY_CURRENT_USER')) 'Snap73 ведёт себя не так' } $false '' 'R741'
+
 # ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========
 $man741 = $null; $manErr = ''
 try { $man741 = [IO.File]::ReadAllText("$PSScriptRoot\manifest741.json", [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $manErr = "$_" }
