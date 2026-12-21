@@ -20,7 +20,7 @@ FUNCS = {
 }
 PROB = {
  'REGRACE': 'дефект 1: подключ не проверялся на изменение во время чтения (смесь состояний, удалённое значение = «нет значения»); время записи ключа не меняется при правке в пределах ~2 мс',
- 'PY314-TYPE': 'дефект 2: DisplayName/ProductName любого типа, REG_BINARY становился «System.Byte[]» и молча «не Python»',
+ 'PY314-TYPE': 'дефект 2: DisplayName/ProductName любого типа, REG_BINARY в строке становился числами «80 0 121 0 …» и молча «не Python»',
  'ENV-RACE': 'дефект 3: EnvRawLine открывал ключ дважды; ключа нет = ложное ABSENT; изменение между открытиями не видно',
  'INPUT-HASH': 'дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU)',
  'CI-AUDIT': 'раздел 8: доказательства прогона должны сверяться машинно, без ручного пересказа',
@@ -48,7 +48,7 @@ META = {
  'PY314-TYPE-08': ('HKCU: Uninstall «Python 3.14.11 (64-bit)», Products «… Core Interpreter», PEP 514', 'запись -> Find-Python314', '64, 32'),
  'PY314-TYPE-08M': ('HKLM Uninstall 64 и отдельная 32 (WOW6432Node), HKLM Products', 'запись -> Find-Python314: каждая в своём представлении', '64, 32'),
  'PY314-TYPE-06M': ('HKLM 32 DisplayName REG_BINARY; HKLM ProductName REG_DWORD', 'запись -> Find-Python314, ProductList', '32, 64'),
- 'P741-02': ('DisplayName REG_BINARY «Python 3.14.0»', '7.4 Find-Python314/ProductList -> нет находки, «System.Byte[]»', '64'),
+ 'P741-02': ('DisplayName REG_BINARY «Python 3.14.0»', '7.4 Find-Python314/ProductList -> нет находки, имя = «80 0 121 0 …»', '64'),
  'ENV-RACE-01': ('HKCU\\Environment удалён (байты сохранены и восстановлены); машина: копия функции с несуществующим ключом', 'EnvRawLine, EnvRegStrict, RegState -> СТОП «не найден»', '64'),
  'P741-03': ('HKCU\\Environment удалён', '7.4 EnvRawLine -> «ENV|User|Path|ABSENT»', '64'),
  'ENV-RACE-02': ('ключ есть, переменной WT741ENV нет (пользователь и машина)', 'EnvRawLine -> ABSENT, EnvRegStrict -> $null', '64'),

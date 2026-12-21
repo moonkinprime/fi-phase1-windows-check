@@ -8,7 +8,7 @@
 
 1. **Подключ проверяется на изменение во время чтения (REGRACE).** У каждого подключа на его же открытом дескрипторе `RegQueryInfoKey` до и после чтения значений, все дескрипторы подключей держатся до конца перечисления, и после проверки родителя каждый подключ проверяется ещё раз. В 7.4 подключ не проверялся вовсе: значение, изменённое или удалённое во время чтения, давало смесь состояний, а удалённое выглядело как «значения нет». То же в `RegTreeStrict` (второй проход по тем же дескрипторам, а не повторное открытие по пути).
 2. **Найдено при проверке на Windows: время записи ключа, которое отдаёт `RegQueryInfoKey`, не меняется при правке значения в пределах ~1–2 мс** (Windows Server 2025: из 400 пар «правка, штамп, правка, штамп» подряд время не изменилось в 399). Поэтому одного штампа мало: каждое прочитанное значение читается второй раз на том же дескрипторе и сравнивается по типу и байтам, списки имён перечисляются второй раз (`Recheck`, `SameRaw`). Так проверяются `SubKeys`, `Values`, `Tree`, `EnvRaw`, `RawOne`. Чего не видно никаким чтением: правка и возврат прежних байтов между двумя чтениями (A-B-A); правка до первого чтения = состояние на момент чтения, не смесь.
-3. **`DisplayName` и `ProductName` только строкой (`StrictText`).** Принимаются `REG_SZ` и `REG_EXPAND_SZ` (такой `DisplayName` есть у настоящих программ, например Service Fabric на Windows Server 2025); `REG_EXPAND_SZ` сравнивается как записан и после подстановки переменных окна. Любой другой тип, строка нечётной длины или с нулём внутри = «проверить не удалось» в `Find-Python314` и СТОП в `ProductList`. В 7.4 байты `REG_BINARY` становились текстом `System.Byte[]` и молча давали «не Python». Значения нет: запись без `DisplayName` не показывается в «Программах и компонентах» и пропускается; ключ продукта без `ProductName` пропускается, их число пишется в лог (источник 3, Windows Installer API, проверяет продукты независимо). `DisplayVersion` хранится без потерь (не строка = `\0type=N;base64`). `EnvRegStrict` тоже только строкой (в 7.4 `REG_BINARY` у `npm_config_prefix` стал бы текстом).
+3. **`DisplayName` и `ProductName` только строкой (`StrictText`).** Принимаются `REG_SZ` и `REG_EXPAND_SZ` (такой `DisplayName` есть у настоящих программ, например Service Fabric на Windows Server 2025); `REG_EXPAND_SZ` сравнивается как записан и после подстановки переменных окна. Любой другой тип, строка нечётной длины или с нулём внутри = «проверить не удалось» в `Find-Python314` и СТОП в `ProductList`. В 7.4 байты `REG_BINARY` превращались в строку чисел через пробел (`80 0 121 0 …`: так Windows PowerShell подставляет массив в строку) и молча давали «не Python»; это воспроизведено на Windows тестом P741-02. Значения нет: запись без `DisplayName` не показывается в «Программах и компонентах» и пропускается; ключ продукта без `ProductName` пропускается, их число пишется в лог (источник 3, Windows Installer API, проверяет продукты независимо). `DisplayVersion` хранится без потерь (не строка = `\0type=N;base64`). `EnvRegStrict` тоже только строкой (в 7.4 для `REG_BINARY` у `npm_config_prefix` возвращались байты, а не строка).
 4. **`EnvRawLine` на одном дескрипторе (`EnvRaw`).** Ключ открывается один раз; ключа `Environment` нет = СТОП (в 7.4 это давало ложное «переменной нет», `ABSENT`); значения нет = `ABSENT`; штамп и повторное чтение вокруг чтения; закрытие с проверкой кода без потери исходной ошибки. Пользователь и машина.
 5. **Входные файлы закреплены на время каждого шага, где они используются (TOCTOU).** В начале шагов 1, 2, 3, 5, 6, 7 четыре файла открываются на чтение с запретом записи, удаления и переименования для всех остальных (`Lock-Inputs`, класс `FiInput741`): обычный файл, не ссылка (reparse point), одна жёсткая ссылка, итоговый путь = ожидаемый (не через junction), SHA-256 через этот же дескриптор. Прямо перед `pip --dry-run`, `pip install`, `npm ci` и каждым запуском `verify_locks.py` (`VL`) и сразу после pip и `npm ci` файлы проверяются снова (`Assert-Inputs`: тот же том и номер файла, размер, SHA-256); в конце шага проверка и освобождение (`Unlock-Inputs`); при остановке `trap` освобождает их и пишет это в лог. pip и npm читают файлы из той же папки по тем же именам, пока они закреплены. Чего это НЕ даёт: проверка до и после не доказывает, что файл не менялся между ними; не даёт этого и атрибут «только чтение». Изменение в промежутке исключает запрет записи, который держит Windows, пока шаг идёт; его не обходит обычная программа пользователя, но обходят драйвер, запись в том напрямую и администратор, который закроет чужой дескриптор. Между шагами файлы не закреплены: изменение там ловит закрепление следующего шага (SHA-256 против таблицы `INPUTSHA`).
 
@@ -285,7 +285,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($view in $REGVIEWS) {
       foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
-        # rev7.4.1: значения как есть, DisplayName строго строкой (другой тип = СТОП, а не "System.Byte[]"),
+        # rev7.4.1: значения как есть, DisplayName строго строкой (другой тип = СТОП, а не строка чисел «80 0 121 0 …», как в 7.4),
         # DisplayVersion без потерь (строка или тип+байты). Нет DisplayName или пустое = запись не показывается в
         # «Программах и компонентах» (Microsoft), в список не входит
         $es = RegSubKeysRaw $u @('DisplayName', 'DisplayVersion') $view
@@ -1294,7 +1294,7 @@ public static class FiInput741 {
     # как она записана (без раскрытия %VAR%). $null = не задана. Ключи общие для 32/64 (не перенаправляются),
     # читаются в 64-битном представлении. Ключа Environment нет = тоже СТОП (он есть всегда).
     # rev7.4.1: через EnvRaw (один дескриптор, штамп до и после), как EnvRawLine. Только строка REG_SZ/REG_EXPAND_SZ
-    # (StrictText): в 7.4 Decode отдавал byte[] для REG_BINARY, и "$x" молча давал текст «System.Byte[]» = СТОП теперь
+    # (StrictText): в 7.4 Decode отдавал byte[] для REG_BINARY (в строке "$x" это числа через пробел) = СТОП теперь
     $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
     $rs = RegSplit $k
     try { $r = [FiReg74]::EnvRaw($rs[0], $rs[1], $name); if ($null -eq $r) { return $null }; return [FiReg74]::StrictText($r, $name, $k) } catch { throw (RegFail $k 64 $_) }
@@ -1430,7 +1430,7 @@ public static class FiInput741 {
           # rev7.4.1: DisplayName только строкой (REG_SZ/REG_EXPAND_SZ); другой тип, нечётная длина, 0 внутри = «проверить
           # не удалось». Нет значения = запись не видна в «Программах и компонентах» (так у обновлений и компонентов),
           # пропускается. REG_EXPAND_SZ сравнивается и как записан, и после подстановки переменных окна
-          if ($null -ne $es) { foreach ($e in $es) { foreach ($t in @(Py314Texts $e['DisplayName'] 'DisplayName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Uninstall ($view-бит): $($e.Name) = $t") } } } }
+          if ($null -ne $es) { foreach ($e in $es) { foreach ($t in (Py314Texts $e['DisplayName'] 'DisplayName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Uninstall ($view-бит): $($e.Name) = $t") } } } }
         } catch { $f.Add("Uninstall: $u ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
       }
     }
@@ -1458,7 +1458,7 @@ public static class FiInput741 {
           # Windows Installer API; число таких ключей пишется в журнал)
           if ($null -ne $es) { foreach ($e in $es) {
             if ($null -eq $e['ProductName']) { $noPN++; continue }
-            foreach ($t in @(Py314Texts $e['ProductName'] 'ProductName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Installer\Products ($view-бит): $($e.Name) = $t") } }
+            foreach ($t in (Py314Texts $e['ProductName'] 'ProductName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Installer\Products ($view-бит): $($e.Name) = $t") } }
           } }
         } catch { $f.Add("Installer\Products: $pr ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
       }

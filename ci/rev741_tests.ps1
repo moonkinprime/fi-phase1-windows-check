@@ -385,11 +385,11 @@ try {
   # Доказательство: 7.4 (Find-Python314 и ProductList из файла 7.4, обёртки RegSubKeysStrict/Decode) на том же REG_BINARY
   Invoke-Expression ((Cut741 $b74p[0] '  function global:Find-Python314 {' "`n  # Единственное ожидаемое изменение реестра").Replace('global:Find-Python314', 'global:Find-Python314_r74'))
   Invoke-Expression ((Cut741 $b74p[0] '  function global:ProductList {' '  $global:PROD_ADD_OK').Replace('global:ProductList', 'global:ProductList_r74'))
-  WT 'P741-02 ДОКАЗАТЕЛЬСТВО: 7.4 на DisplayName REG_BINARY с текстом «Python 3.14.0» -> находки нет (байты стали "System.Byte[]"), ProductList пишет имя «System.Byte[]»' {
+  WT 'P741-02 ДОКАЗАТЕЛЬСТВО: 7.4 на DisplayName REG_BINARY с текстом «Python 3.14.0» -> находки нет (байты в строке стали числами через пробел: «80 0 121 0 …»), ProductList пишет это как имя программы' {
     SetRaw741 'HKCU' "$U\wt741t_p02" 64 'DisplayName' 3 (Str741 "Python 3.14.0 (wt741 bin)`0")
-    try { $f = @(Find-Python314_r74 | Where-Object { $_ -like '*wt741t_p02*' -or ($_ -like 'Uninstall*' -and $_ -like '*проверить не удалось*') }); $p = @(ProductList_r74 | Where-Object { $_ -like '*System.Byte`[`]*' }) }
+    try { $f = @(Find-Python314_r74 | Where-Object { $_ -like '*wt741t_p02*' -or ($_ -like 'Uninstall*' -and $_ -like '*проверить не удалось*') }); $p = @(ProductList_r74 | Where-Object { $_ -like 'UNINSTALL|64|80 0 121 0 116 0 104 0 111 0 110 0 32 0 51 0 46 0 49 0 52 0*' }) }
     finally { DelTree741 'HKCU' 64 "$U\wt741t_p02" }
-    S "    7.4: находок по записи $($f.Count); строки ProductList с System.Byte[]: $($p -join ' ; ')"
+    S "    7.4: находок по записи $($f.Count); строки ProductList с «80 0 121 0 …» (= байты «Python 3.14»): $($p -join ' ; ')"
     Need ($f.Count -eq 0 -and $p.Count -ge 1) 'не воспроизведено' } $false '' 'R741'
   # Данные для отчёта: какие типы DisplayName/ProductName реально встречаются на этой машине (рабочий FiReg74, без записи)
   foreach ($q in @(@('HKLM', $UL, 'DisplayName'), @('HKCU', $U, 'DisplayName'), @('HKLM', $UL, 'DisplayVersion'), @('HKLM', $IPL, 'ProductName'), @('HKCU', $IP, 'ProductName'))) {
@@ -692,19 +692,20 @@ WT 'INPUT-HASH-07 основной прогон (лог до «ШАГ 7: OK»): 
   $pairs = (($ev -join '') -replace 'LLLLUUUU', 'P')
   # для каждой команды: ближайшая проверка входов выше (до предыдущей команды) и, для pip/npm ci, контроль ниже
   $cmd = @(for ($i = 0; $i -lt $L.Count; $i++) { if ($L[$i].StartsWith('> ')) { $i } })
+  # строка команды = $ln: имя $l было бы той же переменной, что $L (PowerShell не различает регистр)
   $nVL = 0; $nPip = 0; $nCi = 0
   for ($k = 0; $k -lt $cmd.Count; $k++) {
-    $i = $cmd[$k]; $l = $L[$i]; $prev = if ($k -gt 0) { $cmd[$k - 1] } else { -1 }; $next = if ($k + 1 -lt $cmd.Count) { $cmd[$k + 1] } else { $L.Count }
+    $i = $cmd[$k]; $ln = $L[$i]; $prev = if ($k -gt 0) { $cmd[$k - 1] } else { -1 }; $next = if ($k + 1 -lt $cmd.Count) { $cmd[$k + 1] } else { $L.Count }
     $above = if ($i - 1 -gt $prev) { $L[($prev + 1)..($i - 1)] } else { @() }
     $below = if ($next - 1 -gt $i) { $L[($i + 1)..($next - 1)] } else { @() }
-    if ($l -match ' verify_locks\.py (\S+) ') { $nVL++; $w = $Matches[1]; if (-not @($above | Where-Object { $_ -eq "  входы перед verify_locks.py ${w}: 4 файла, SHA-256 и путь те же" }).Count) { $bad += "нет проверки перед: $($l.Substring(0, [Math]::Min(120, $l.Length)))" } }
-    elseif ($l -match ' -m pip .* install .*--dry-run') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip dry-run: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip dry-run (после): 4 файла*' }).Count) { $bad += 'pip dry-run без проверки до/после' } }
-    elseif ($l -match ' -m pip .* install .*--log pip_install\.log') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip install: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip install (после): 4 файла*' }).Count) { $bad += 'pip install без проверки до/после' } }
-    elseif ($l -match 'npm-cli\.js ci ') {
+    if ($ln -match ' verify_locks\.py (\S+) ') { $nVL++; $w = $Matches[1]; if (-not @($above | Where-Object { $_ -eq "  входы перед verify_locks.py ${w}: 4 файла, SHA-256 и путь те же" }).Count) { $bad += "нет проверки перед: $($ln.Substring(0, [Math]::Min(120, $ln.Length)))" } }
+    elseif ($ln -match ' -m pip .* install .*--dry-run') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip dry-run: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip dry-run (после): 4 файла*' }).Count) { $bad += 'pip dry-run без проверки до/после' } }
+    elseif ($ln -match ' -m pip .* install .*--log pip_install\.log') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip install: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip install (после): 4 файла*' }).Count) { $bad += 'pip install без проверки до/после' } }
+    elseif ($ln -match 'npm-cli\.js ci ') {
       $nCi++
       # между «входы перед npm ci» и npm ci допускается только проверка npm (Assert-NodeNpm: verify_locks.py npm-self)
       $j = $i - 1; while ($j -ge 0 -and $L[$j] -notlike '  входы перед npm ci: 4 файла*') { $j-- }
-      $mid = @(if ($j -ge 0) { $L[$j..$i] | Where-Object { $_.StartsWith('> ') -and $_ -ne $l } })
+      $mid = @(if ($j -ge 0) { $L[$j..$i] | Where-Object { $_.StartsWith('> ') -and $_ -ne $ln } })
       if ($j -lt 0 -or @($mid | Where-Object { $_ -notmatch ' verify_locks\.py npm-self ' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед npm ci (после): 4 файла*' }).Count) { $bad += "npm ci: проверка до/после не та ($($mid.Count) команд между)" }
     }
   }
@@ -737,13 +738,25 @@ Remove-Item -Recurse -Force D:\wt\ih_* -ErrorAction SilentlyContinue
 $man741 = $null; $manErr = ''
 try { $man741 = [IO.File]::ReadAllText("$PSScriptRoot\manifest741.json", [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $manErr = "$_" }
 $repo741 = (Resolve-Path "$PSScriptRoot\..").Path
+# SHA-256 файла репозитория так, как он лежит в git (манифест считается в git): payload/** и
+# ci/proof/INSTALL_CHECK.rev74.md помечены -text (байты как есть); остальные файлы git на Windows выдаёт с CRLF
+# (core.autocrlf раннера), поэтому для них CRLF -> LF перед хешем. Одиночный CR не трогается (изменение было бы видно)
+function global:RepoSha741([string]$rel, [string]$f) {
+  $b = [IO.File]::ReadAllBytes($f)
+  if (-not ($rel -like 'payload/*' -or $rel -ceq 'ci/proof/INSTALL_CHECK.rev74.md')) {
+    $l1 = [Text.Encoding]::GetEncoding(28591)   # Latin-1: байт = символ, без потерь
+    $b = $l1.GetBytes($l1.GetString($b).Replace("`r`n", "`n"))
+  }
+  $sh = [Security.Cryptography.SHA256]::Create()
+  try { return (-join ($sh.ComputeHash($b) | ForEach-Object { $_.ToString('x2') })) } finally { $sh.Dispose() }
+}
 WT 'CI-AUDIT-01 файлы прогона = файлы манифеста: SHA-256 каждого файла из ci/manifest741.json (инструкция, тесты, харнесс, доказательства 7.4) совпадает с тем, что выполняется' {
   Need ($null -ne $man741) "манифест не прочитан: $manErr"
   $bad = @(); $n = 0
   foreach ($p in $man741.files.PSObject.Properties) {
     $n++; $f = Join-Path $repo741 ($p.Name -replace '/', '\')
     if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { $bad += "нет $($p.Name)"; continue }
-    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
+    $h = RepoSha741 $p.Name $f
     if ($h -ne $p.Value) { $bad += "$($p.Name) $h != $($p.Value)" }
   }
   S "    файлов в манифесте $n, расхождений $($bad.Count)"; foreach ($x in $bad) { S "    $x" }
@@ -769,7 +782,7 @@ WT 'CI-AUDIT-04 старые тесты не удалены и не ослабл
   foreach ($p in $man741.legacy.PSObject.Properties) {
     $f = Join-Path $repo741 ($p.Name -replace '/', '\'); $v = $p.Value
     if (-not (Test-Path -LiteralPath $f)) { $bad += "нет $($p.Name)"; continue }
-    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
+    $h = RepoSha741 $p.Name $f
     $wt = ([regex]::Matches([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8), "(?m)^\s*WT ['""]")).Count
     if ($wt -lt [int]$v.wt74) { $bad += "$($p.Name): WT $wt < $($v.wt74) в 9a70d48" }
     if ($h -ne $v.sha74) { $chg += $p.Name; if (-not $v.reason) { $bad += "$($p.Name) изменён без причины в манифесте" } }
