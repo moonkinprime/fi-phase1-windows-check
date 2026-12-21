@@ -7,9 +7,12 @@
              пользователь их видеть не может, тогда «[]» обязано быть у администратора того же прогона GitHub);
   AUDIT-002  ровно одна сводка на каждую обязательную пару (ОС, права); дубли и неизвестные пары = FAIL;
   AUDIT-003  паспорт прогона обязателен; commit = ожидаемый (полные 40 знаков); workflow соответствует ОС;
-             job = права; (run, attempt, job) не повторяются; SHA-256 каждой сводки печатается.
+             job = права; (run, attempt, job) не повторяются; attempt — число; SHA-256 каждой сводки обязан
+             совпасть со строкой эталонного списка (--sums, формат sha256sum). Эталон для 7.4.1 строится из веток
+             результатов, которые записали сами задания GitHub (results-<n>-1-*, win11-<n>-1-*), а не из пакета.
 
-  python -I check_runs742.py <корень репозитория> <ожидаемый commit, 40 знаков> <summary.txt> [<summary.txt> ...]
+  python -I check_runs742.py <корень репозитория> <ожидаемый commit, 40 знаков> --sums <эталон> <summary.txt> [...]
+      каждая сводка ищется в эталоне по SHA-256 и по имени «метка:путь» (метка = ветка результатов), см. ci/sums_from_git742.py
 
 Сначала выполняется прежняя проверка check_manifest741.py runs (без изменений, её результат обязателен),
 затем проверки 7.4.2. Код выхода 0 и строка «RUNS742 OK» только если сошлось всё.
@@ -65,7 +68,7 @@ def parse_meta(meta):
 def gates(runs, expected_commit, req):
     """runs: [(путь, sha256, [строки RUN])]. Возвращает (список ошибок, таблица строк)."""
     errs, rows, seen_pair, seen_job = [], [], {}, {}
-    admin_excl = {}   # run id -> исключения у администратора
+    admin_excl = {}   # (run, attempt) -> исключения у администратора (замечание аудитора к 7.4.2: не только run)
     parsed = []
     if not re.fullmatch(r'[0-9a-f]{40}', expected_commit or ''):
         errs.append('ожидаемый commit должен быть 40 шестнадцатеричных знаков')
@@ -90,11 +93,12 @@ def gates(runs, expected_commit, req):
         if osn and pp.get('workflow') and pp['workflow'] != req['os'][osn]['workflow']: e.append('workflow %r не для %s' % (pp['workflow'], osn))
         if mode and pp.get('job') and pp['job'] != mode: e.append('job %r, а права %s' % (pp['job'], mode))
         if pp.get('run') and not re.fullmatch(r'\d+', pp['run']): e.append('run %r не число' % pp['run'])
+        if pp.get('attempt') and not re.fullmatch(r'[1-9]\d*', pp['attempt']): e.append('attempt %r не число' % pp['attempt'])
         ex = d['exclusions']
         if ex is None: e.append('нет поля «исключения Defender»')
         elif mode == 'admin':
             if ex != req['exclusions_admin']: e.append('исключения Defender %s (нужно [])' % ex)
-            elif pp.get('run'): admin_excl[pp['run']] = ex
+            elif pp.get('run') and pp.get('attempt'): admin_excl[(pp['run'], pp['attempt'])] = ex
         elif mode == 'nonadmin' and ex != req['exclusions_admin'] and not ex.startswith(req['exclusions_nonadmin_na_prefix']):
             e.append('исключения Defender %s' % ex)
         key = (pp.get('run'), pp.get('attempt'), pp.get('job'))
@@ -110,9 +114,9 @@ def gates(runs, expected_commit, req):
     for item in parsed:
         if item is None: continue
         path, sha, d, osn, mode, e = item
-        ex, run = d['exclusions'], d['passport'].get('run')
-        if mode == 'nonadmin' and ex is not None and ex.startswith(req['exclusions_nonadmin_na_prefix']) and admin_excl.get(run) != req['exclusions_admin']:
-            e.append('обычный пользователь не видит исключения, а у администратора прогона run %s «[]» не подтверждено' % run)
+        ex, run, att = d['exclusions'], d['passport'].get('run'), d['passport'].get('attempt')
+        if mode == 'nonadmin' and ex is not None and ex.startswith(req['exclusions_nonadmin_na_prefix']) and admin_excl.get((run, att)) != req['exclusions_admin']:
+            e.append('обычный пользователь не видит исключения, а у администратора прогона run %s attempt %s «[]» не подтверждено' % (run, att))
         rows.append((path, sha, osn or '?', mode or '?', d['ps'], d['defender'].get('realtime'), d['defender'].get('on-access'), ex,
                      d['passport'].get('commit'), d['passport'].get('workflow'), d['passport'].get('run'), d['passport'].get('job'), e))
         errs += ['%s: %s' % (path, x) for x in e]
@@ -128,18 +132,45 @@ def sha256(path):
     return h.hexdigest()
 
 
+def check_sums(runs, sums):
+    """Каждая сводка обязана быть в эталоне; одна и та же сводка дважды = ошибка."""
+    errs, used = [], {}
+    for p, h, _ in runs:
+        if h not in sums: errs.append('%s: SHA-256 %s нет в эталоне' % (p, h))
+        elif h in used: errs.append('%s: та же сводка, что %s' % (p, used[h]))
+        else: used[h] = p
+    return errs
+
+
+def load_sums(path):
+    out = {}
+    with open(path, encoding='utf-8') as f:
+        for n, l in enumerate(f, 1):
+            l = l.rstrip('\r\n')
+            if not l: continue
+            m = re.fullmatch(r'([0-9a-f]{64})  (\S.*)', l)
+            if not m: raise SystemExit('эталон %s, строка %d: не формат sha256sum' % (path, n))
+            out.setdefault(m.group(1), []).append(m.group(2))
+    return out
+
+
 def main(a):
-    if len(a) < 3: print(__doc__); return 2
-    root, commit, paths = a[0], a[1], a[2:]
+    if len(a) < 5 or a[2] != '--sums': print(__doc__); return 2
+    root, commit, sums_path, paths = a[0], a[1], a[3], a[4:]
+    sums = load_sums(sums_path)
     with open(os.path.join(root, 'ci', 'runs742.json'), encoding='utf-8') as f: req = json.load(f)
     print('# Проверка 7.4.1 (check_manifest741.py runs, без изменений)\n')
     base = cm741().cmd_runs(root, paths)
-    errs, rows = gates([(p, sha256(p), run_lines(p)) for p in paths], commit, req)
+    runs = [(p, sha256(p), run_lines(p)) for p in paths]
+    errs, rows = gates(runs, commit, req)
+    errs += check_sums(runs, sums)
     print('\n# Проверки 7.4.2 (AUDIT-001..003)\n')
-    print('ожидаемый commit: %s\n' % commit)
+    print('ожидаемый commit: %s' % commit)
+    print('эталон SHA-256: %s (SHA-256 самого эталона %s)\n' % (sums_path, sha256(sums_path)))
     print('| файл | SHA-256 | ОС | права | PS | realtime | on-access | исключения | commit | workflow | run | job | ошибок |')
     print('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     for r in rows: print('| ' + ' | '.join(str(x) for x in r[:-1]) + ' | %d |' % len(r[-1]))
+    for p, h, _ in runs: print('эталон для %s: %s' % (p, ', '.join(sums.get(h, ['НЕТ']))))
     for x in errs: print('ОШИБКА 7.4.2: ' + x)
     ok = base == 0 and not errs
     print('\nRUNS742 ' + ('OK' if ok else 'FAIL (проверка 7.4.1: %s; ошибок 7.4.2: %d)' % ('OK' if base == 0 else 'FAIL', len(errs))))

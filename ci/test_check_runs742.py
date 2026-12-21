@@ -59,6 +59,17 @@ CASES = [   # (имя, прогоны, ожидаемый commit, обязате
     ('A3-job-mismatch', with_(0, [line('w11', True, job='nonadmin')]), C, ['job \'nonadmin\', а права admin']),
     ('A3-same-run-job-twice', good() + [('again', 's', [line('srv', False)])], C, ['уже был', '(дубль)']),
     ('A3-passport-key-repeated', with_(0, [line('w11', True, extra=' ; commit ' + C)]), C, ['поле commit']),
+    # после перепроверки аудитором (7.4.2, REOPENED AUDIT-001/003):
+    ('A1-admin-other-attempt', with_(0, [line('w11', True, attempt='2')]), C, ['attempt 1 «[]» не подтверждено']),
+    ('A3-attempt-not-number', with_(2, [line('srv', True, attempt='x')]), C, ['attempt \'x\' не число']),
+    ('A3-attempt-zero', with_(3, [line('srv', False, attempt='0')]), C, ['attempt \'0\' не число']),
+]
+
+SUMS = {'a' * 64: ['x'], 'b' * 64: ['y']}
+SUM_CASES = [   # (имя, [(путь, sha)], обязательные фрагменты ошибок)
+    ('S-CTRL-OK', [('p1', 'a' * 64), ('p2', 'b' * 64)], []),
+    ('S-not-in-reference', [('p1', 'a' * 64), ('p2', 'c' * 64)], ['p2: SHA-256 ' + 'c' * 64 + ' нет в эталоне']),
+    ('S-same-summary-twice', [('p1', 'a' * 64), ('p2', 'a' * 64)], ['p2: та же сводка, что p1']),
 ]
 
 
@@ -71,7 +82,15 @@ def main():
         print('%s | %s | ожидалось: %s | ошибок %d%s' % ('PASS' if ok else 'FAIL', name, 'без ошибок' if not want else ', '.join(want), len(errs),
               ('' if ok else ' | нет: ' + ', '.join(miss) + ' | есть: ' + ' ; '.join(errs))))
         if not ok: bad += 1
-    print('ТЕСТЫ check_runs742: %d из %d PASS' % (len(CASES) - bad, len(CASES)))
+    for name, runs, want in SUM_CASES:
+        errs = cr.check_sums([(p, h, []) for p, h in runs], SUMS)
+        miss = [w for w in want if not any(w in e for e in errs)]
+        ok = (not errs) if not want else (not miss)
+        print('%s | %s | ожидалось: %s | ошибок %d%s' % ('PASS' if ok else 'FAIL', name, 'без ошибок' if not want else ', '.join(want), len(errs),
+              ('' if ok else ' | нет: ' + ', '.join(miss) + ' | есть: ' + ' ; '.join(errs))))
+        if not ok: bad += 1
+    n = len(CASES) + len(SUM_CASES)
+    print('ТЕСТЫ check_runs742: %d из %d PASS' % (n - bad, n))
     return 0 if bad == 0 else 1
 
 
