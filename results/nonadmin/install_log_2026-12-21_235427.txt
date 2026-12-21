@@ -1,0 +1,71 @@
+ШАГ 0: начало 2026-12-21T23:54:27; журнал D:\crypto_platform\install_log_2026-12-21_235427.txt
+ШАГ 0: PowerShell 5.1.26100.9444; пользователь WIN11CI\ciuser
+СТОП: netsh.exe C:\WINDOWS\system32\netsh.exe: подпись NotSigned The file C:\WINDOWS\system32\netsh.exe is not digitally signed. You cannot run this script on the current system. For more information about running scripts and setting execution policy, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170, 
+> C:\WINDOWS\system32\cmd.exe /c exit 3
+> C:\WINDOWS\system32\cmd.exe /c echo warn 1>&2
+warn 
+> C:\WINDOWS\py.exe -3.99 -c pass
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+> C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd ls no-such-package-xyz
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
+`-- (empty)
+
+> C:\WINDOWS\system32\cmd.exe /c exit 7
+> C:\WINDOWS\system32\cmd.exe /c echo a& echo  b 
+a
+ b 
+> C:\WINDOWS\py.exe -3.12 -I -c import sys,platform;print(platform.python_version(), sys.executable)
+3.12.10 C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe
+  удалена переменная окна: npm_config_before
+  удалена переменная окна: npm_config_cache
+  удалена переменная окна: npm_config_cafile
+  удалена переменная окна: npm_config_globalconfig
+  удалена переменная окна: Npm_Config_Https_Proxy
+  удалена переменная окна: npm_config_ignore_scripts
+  удалена переменная окна: npm_config_omit
+  удалена переменная окна: npm_config_prefix
+  удалена переменная окна: NPM_CONFIG_REGISTRY
+  удалена переменная окна: npm_config_script_shell
+  удалена переменная окна: npm_config_strict_ssl
+  удалена переменная окна: npm_config_userconfig
+  удалена переменная окна: PIP_BREAK_SYSTEM_PACKAGES
+  удалена переменная окна: PIP_CERT
+  удалена переменная окна: PIP_CONFIG_FILE
+  удалена переменная окна: PIP_CONSTRAINT
+  удалена переменная окна: PIP_EXTRA_INDEX_URL
+  удалена переменная окна: PIP_FIND_LINKS
+  удалена переменная окна: PIP_IGNORE_INSTALLED
+  удалена переменная окна: PIP_INDEX_URL
+  удалена переменная окна: PIP_NO_BINARY
+  удалена переменная окна: PIP_NO_DEPS
+  удалена переменная окна: PIP_PREFIX
+  удалена переменная окна: PIP_PROXY
+  удалена переменная окна: PIP_REQUIRE_VIRTUALENV
+  удалена переменная окна: PIP_ROOT
+  удалена переменная окна: PIP_SRC
+  удалена переменная окна: PIP_TARGET
+  удалена переменная окна: PIP_TRUSTED_HOST
+  удалена переменная окна: PIP_USER
+  удалена переменная окна: NODE_ENV
+  удалена переменная окна: PYTHONPATH
+  удалена переменная окна: PYTHONSTARTUP
+  удалена переменная окна: PYTHONUSERBASE
+> C:\WINDOWS\system32\netsh.exe winhttp show advproxy
+
+Current WinHTTP advanced proxy settings:
+
+{
+	"ProxyIsEnabled":	false,
+	"AutoConfigIsEnabled":	false,
+	"AutoDetect":	true,
+	"PerUserProxySettings":	true
+}
+
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+СТОП: хеш verify_locks.py = db1c3d3c750f6468c3e1e4dfecef160a006e0219aacd3207921dd50a63db60ab, ожидается f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a

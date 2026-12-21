@@ -1,0 +1,37 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+пользователь ciuser S-1-5-21-3879774017-451679287-4038213233-1002; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 1, UserInteractive True
+Start-Process -Credential: PID 4152 23:12:27
+нет хода прогона (40 мин): процессы:
+    процесс ciuser: 4152 powershell.exe "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File C:\ci_share\ci\nonadmin_run.ps1 -NodeDir "C:\hostedtoolcache\windows\node\24.18.1\x64" 
+    процесс ciuser: 3416 conhost.exe \??\C:\WINDOWS\system32\conhost.exe 0x4
+    процесс ciuser: 2168 pythonw.exe "D:\crypto_paper\.venv\Scripts\pythonw.exe" -I D:\crypto_paper\bot\live.py 
+    процесс ciuser: 8568 pythonw.exe "C:\Users\ciuser\AppData\Local\Programs\Python\Python312\pythonw.exe" -I D:\crypto_paper\bot\live.py 
+Start-Process -Credential не сработал: процесс пользователя не продвигается ; запасной путь: задача планировщика
+задача завершена: состояние Ready, LastTaskResult 1
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 18
+  WT FAIL | snapshot с junction/symlink внутри | ожидалось OK, получено СТОП | Cannot bind argument to parameter 'Exe' because it is an empty string.
+  WT FAIL | junction/symlink записаны как LINK, внутрь не пройдено | ожидалось OK, получено СТОП | Cannot bind argument to parameter 'Exe' because it is an empty string.
+  WT FAIL | изменение за junction не видно (вне снимка) | ожидалось OK, получено СТОП | Cannot bind argument to parameter 'Exe' because it is an empty string.
+  WT FAIL | необязательный путь отсутствует -> не СТОП | ожидалось OK, получено СТОП | Cannot bind argument to parameter 'Exe' because it is an empty string.
+  WT FAIL | py -3.12 после установки: тот же 3.12.10 | ожидалось OK, получено СТОП | СТОП: получено '3.12.10 C:\Users\ciuser\AppData\Local\Programs\Python\Python312\python.exe'
+  WT FAIL | подпись Valid и SHA-256 в логе: лаунчер py | ожидалось OK, получено СТОП | СТОП: нет строки
+  WT FAIL | подпись Valid и SHA-256 в логе: Python для проверок | ожидалось OK, получено СТОП | СТОП: нет строки
+  WT FAIL | подпись Valid и SHA-256 в логе: node.exe | ожидалось OK, получено СТОП | СТОП: нет строки
+  WT FAIL | npm запускается как node.exe + npm-cli.js; npm.cmd из папки node.exe с официальным SHA-256 (rev7: строка лога NPMCLI= вместо NPMCMD=) | ожидалось OK, получено СТОП | СТОП: нет строк
+  REQ FAIL | обязательные тесты R71/R72/R73/R74 (nonadmin): выполнено 0 из 216 | не выполнены (пропуск = FAIL): R71 S1, R71 S2, R71 S3, R71 S4, R71 S5, R71 S6, R71 S7, R71 N0, R71 N1, R71 N2, R71 N3, R71 N4, R71 N5, R71 N6, R71 N7, R71 N8, R71 N9, R71 N10, R71 N11, R71 N12, R71 N13, R71 N14, R71 N15, R71 W1, R71 W2, R71 W2b, R71 W3, R71 W4, R71 W5, R71 W6, R71 W7, R71 G0, R71 G1, R71 G2, R71 P1, R71 G3, R71 G4, R71 P2, R71 G5, R71 G5b, R71 G6, R72 A0, R72 B1, R72 A1, R72 A2, R72 A3, R72 A4, R72 A5, R72 A6, R72 A7, R72 A8, R72 A9, R72 A10, R72 A11, R72 H1, R72 P3, R72 H2, R72 F1, R72 P4, R72 F2, R72 F3b, R72 P5, R72 F3, R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5, R73 R1, R73 R2, R73 R3, R73 R4, R73 R5, R73 R6, R73 R7, R73 R8, R73 R9, R73 R10, R73 R11, R73 R12, R73 R13, R73 P1, R73 R14, R73 R15, R73 R16, R73 R17, R73 R18, R73 R19, R73 R20, R73 R21, R73 R22, R73 R23, R73 R26, R73 L1, R73 L2, R73 L3, R73 L4, R73 L5, R73 P2, R73 P3, R73 L6, R73 W1, R73 W2, R73 W3, R73 W4, R73 W10, R73 N1, R73 N2, R73 N3, R73 N4, R73 N5, R73 N6, R73 N7, R73 N8, R73 N9, R74 NODE-01, R74 NODE-02, R74 NODE-03, R74 NODE-04, R74 NODE-05, R74 NODE-06, R74 REG64-01, R74 REG32-01, R74 REG32-02, R74 REG64-02, R74 REGACCESS-01, R74 REGVIEW-01, R74 PY314-33, R74 REGTYPE-01, R74 REGTYPE-02, R74 REGTYPE-08, R74 REGTYPE-09, R74 P74-02, R74 REGCLOSE-01, R74 REGRACE-01, R74 REGRACE-02, R74 REGRACE-03, R74 REGRACE-04, R74 REGRACE-05, R74 REGRACE-06, R74 REGRACE-07, R74 SNAPSHOT-01, R74 SNAPSHOT-02, R74 P74-03, R74 SNAPSHOT-03, R74 SNAPSHOT-04, R74 SNAPSHOT-05, R74 LOGCOLD-01, R74 LOGSTOP-02, R74 LOGSTOP-03, R74 P74-04, R74 LOGFAIL-01, R74 LOGFAIL-02, R74 LOGCONS-04, R74 WINHTTP-01, R74 WINHTTP-02, R74 ADVPROXY-17, R74 ADVPROXY-18, R74 CERT-01, R74 CERT-02, R74 CERT-03, R74 CERT-04, R74 CERT-05, R74 CERT-06, R74 CERT-07, R74 CERT-08, R74 CERT-09, R74 CERT-11, R74 ADVPROXY-01, R74 ADVPROXY-02, R74 ADVPROXY-03, R74 ADVPROXY-04, R74 ADVPROXY-05, R74 ADVPROXY-06, R74 ADVPROXY-07, R74 ADVPROXY-08, R74 ADVPROXY-09, R74 ADVPROXY-10, R74 ADVPROXY-11, R74 ADVPROXY-12, R74 ADVPROXY-13, R74 ADVPROXY-14, R74 ADVPROXY-15, R74 ADVPROXY-16, R74 REGTYPE-03, R74 REGTYPE-04, R74 REGTYPE-05, R74 REGTYPE-06, R74 REGTYPE-07
+  REQ FAIL | обязательные тесты R741 (nonadmin): выполнено 0 из 63 | не выполнены (пропуск = FAIL): REGRACE-08, REGRACE-09, REGRACE-10, REGRACE-11, REGRACE-13, REGRACE-12, P741-01, PY314-TYPE-01, PY314-TYPE-02, PY314-TYPE-03, PY314-TYPE-04, PY314-TYPE-05, PY314-TYPE-06, PY314-TYPE-07, PY314-TYPE-08, P741-02, ENV-RACE-01, P741-03, ENV-RACE-02, ENV-RACE-03, ENV-RACE-04, ENV-RACE-05, ENV-RACE-06, ENV-RACE-07, ENV-RACE-08, INPUT-HASH-01, INPUT-HASH-01b, INPUT-HASH-02, INPUT-HASH-03, INPUT-HASH-04, INPUT-HASH-05, INPUT-HASH-06, INPUT-HASH-07, INPUT-HASH-08, INPUT-HASH-09, INPUT-HASH-10, TESTFIX-01, TESTFIX-02, TESTFIX-03, SEPNODE-01, SEPNODE-02, SEPNODE-03, SEPNODE-04, SEPNODE-05, SEPNODE-06, SEPNODE-06b, SEPNODE-07, SEPNODE-08, SEPNODE-09, SEPNODE-10, SEPNODE-11, SEPNODE-12, SEPNODE-13, SEPNODE-14, SEPNODE-15, SEPNODE-16, SEPNODE-17, SEPNODE-18, SEPNODE-19, CI-AUDIT-01, CI-AUDIT-02, CI-AUDIT-03, CI-AUDIT-04
+  REQ FAIL | тестов CI: 1 (не меньше 9)
+  REQ FAIL | тестов FT: 0 (не меньше 18)
+  REQ FAIL | тестов ISO: 0 (не меньше 18)
+  REQ FAIL | тестов R7: 0 (не меньше 44)
+  REQ FAIL | тестов R74: 0 (не меньше 74)
+  REQ FAIL | тестов R741: 0 (не меньше 63)
+  REQ FAIL | тестов WT: 24 (не меньше 42)
