@@ -8,7 +8,8 @@
   AUDIT-002  ровно одна сводка на каждую обязательную пару (ОС, права); дубли и неизвестные пары = FAIL;
   AUDIT-003  паспорт прогона обязателен; commit = ожидаемый (полные 40 знаков); workflow соответствует ОС;
              job = права; (run, attempt, job) не повторяются; attempt — число; SHA-256 каждой сводки обязан
-             совпасть со строкой эталонного списка (--sums, формат sha256sum). Эталон для 7.4.1 строится из веток
+             совпасть со строкой эталонного списка (--sums, формат sha256sum), и источник этой строки обязан быть
+             веткой результатов того же прогона (workflow, number, attempt, job из паспорта). Эталон для 7.4.1 строится из веток
              результатов, которые записали сами задания GitHub (results-<n>-1-*, win11-<n>-1-*), а не из пакета.
 
   python -I check_runs742.py <корень репозитория> <ожидаемый commit, 40 знаков> --sums <эталон> <summary.txt> [...]
@@ -87,13 +88,14 @@ def gates(runs, expected_commit, req):
         if not d['ps'] or not re.search(req['ps_regex'], d['ps']): e.append('PowerShell %r, нужен 5.1' % d['ps'])
         for k, v in req['defender'].items():
             if d['defender'].get(k) != v: e.append('Defender %s = %r, нужно %s' % (k, d['defender'].get(k), v))
-        for k in ('commit', 'workflow', 'run', 'attempt', 'job'):
+        for k in ('commit', 'workflow', 'run', 'attempt', 'number', 'job'):
             if not pp.get(k): e.append('паспорт: нет или повторено поле %s' % k)
         if pp.get('commit') and pp['commit'] != expected_commit: e.append('commit %s, ожидался %s' % (pp['commit'], expected_commit))
         if osn and pp.get('workflow') and pp['workflow'] != req['os'][osn]['workflow']: e.append('workflow %r не для %s' % (pp['workflow'], osn))
         if mode and pp.get('job') and pp['job'] != mode: e.append('job %r, а права %s' % (pp['job'], mode))
         if pp.get('run') and not re.fullmatch(r'\d+', pp['run']): e.append('run %r не число' % pp['run'])
         if pp.get('attempt') and not re.fullmatch(r'[1-9]\d*', pp['attempt']): e.append('attempt %r не число' % pp['attempt'])
+        if pp.get('number') and not re.fullmatch(r'[1-9]\d*', pp['number']): e.append('number %r не число' % pp['number'])
         ex = d['exclusions']
         if ex is None: e.append('нет поля «исключения Defender»')
         elif mode == 'admin':
@@ -132,13 +134,22 @@ def sha256(path):
     return h.hexdigest()
 
 
-def check_sums(runs, sums):
-    """Каждая сводка обязана быть в эталоне; одна и та же сводка дважды = ошибка."""
+def check_sums(runs, sums, req):
+    """Каждая сводка обязана быть в эталоне, и запись эталона обязана указывать на ветку результатов
+    именно этого прогона: <префикс workflow>-<number>-<attempt>-<job>@<коммит ветки>:<путь>, где префикс,
+    number, attempt и job берутся из паспорта сводки. Одна и та же сводка дважды = ошибка."""
     errs, used = [], {}
-    for p, h, _ in runs:
-        if h not in sums: errs.append('%s: SHA-256 %s нет в эталоне' % (p, h))
-        elif h in used: errs.append('%s: та же сводка, что %s' % (p, used[h]))
-        else: used[h] = p
+    for p, h, lines in runs:
+        if h not in sums: errs.append('%s: SHA-256 %s нет в эталоне' % (p, h)); continue
+        if h in used: errs.append('%s: та же сводка, что %s' % (p, used[h])); continue
+        used[h] = p
+        pp = parse_meta(lines[0])['passport'] if len(lines) == 1 else {}
+        pref = req['source_branch_prefix'].get(pp.get('workflow') or '')
+        want = '%s-%s-%s-%s' % (pref, pp.get('number'), pp.get('attempt'), pp.get('job')) if pref else None
+        labels = sums[h]
+        ok = [l for l in labels if want and re.fullmatch(re.escape(want) + r'@[0-9a-f]{40}:\S+', l)]
+        if not ok:
+            errs.append('%s: SHA-256 есть в эталоне, но источник %s не ветка этого прогона (ожидалась %s@<коммит>:<путь>)' % (p, ', '.join(labels), want or '?'))
     return errs
 
 
@@ -163,7 +174,7 @@ def main(a):
     base = cm741().cmd_runs(root, paths)
     runs = [(p, sha256(p), run_lines(p)) for p in paths]
     errs, rows = gates(runs, commit, req)
-    errs += check_sums(runs, sums)
+    errs += check_sums(runs, sums, req)
     print('\n# Проверки 7.4.2 (AUDIT-001..003)\n')
     print('ожидаемый commit: %s' % commit)
     print('эталон SHA-256: %s (SHA-256 самого эталона %s)\n' % (sums_path, sha256(sums_path)))

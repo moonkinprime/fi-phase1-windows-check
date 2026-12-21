@@ -14,5 +14,6 @@
   "ps_regex": "^5\\.1\\.\\d+\\.\\d+$",
   "defender": {"realtime": "True", "on-access": "True", "служба": "True"},
   "exclusions_admin": "[]",
-  "exclusions_nonadmin_na_prefix": "[N/A: "
+  "exclusions_nonadmin_na_prefix": "[N/A: ",
+  "source_branch_prefix": {"win11": "win11", "windows-check": "results"}
 }

@@ -63,13 +63,21 @@ CASES = [   # (имя, прогоны, ожидаемый commit, обязате
     ('A1-admin-other-attempt', with_(0, [line('w11', True, attempt='2')]), C, ['attempt 1 «[]» не подтверждено']),
     ('A3-attempt-not-number', with_(2, [line('srv', True, attempt='x')]), C, ['attempt \'x\' не число']),
     ('A3-attempt-zero', with_(3, [line('srv', False, attempt='0')]), C, ['attempt \'0\' не число']),
+    ('A3-number-missing', with_(1, [line('w11', False).replace(' ; number 1', '')]), C, ['поле number']),
 ]
 
-SUMS = {'a' * 64: ['x'], 'b' * 64: ['y']}
-SUM_CASES = [   # (имя, [(путь, sha)], обязательные фрагменты ошибок)
-    ('S-CTRL-OK', [('p1', 'a' * 64), ('p2', 'b' * 64)], []),
-    ('S-not-in-reference', [('p1', 'a' * 64), ('p2', 'c' * 64)], ['p2: SHA-256 ' + 'c' * 64 + ' нет в эталоне']),
-    ('S-same-summary-twice', [('p1', 'a' * 64), ('p2', 'a' * 64)], ['p2: та же сводка, что p1']),
+def rl(os_, admin, **k): return [line(os_, admin, **k)]
+LA, LB = 'a' * 64, 'b' * 64
+SUMS = {LA: ['win11-1-1-admin@' + 'c' * 40 + ':results/summary.txt'], LB: ['results-1-1-nonadmin@' + 'd' * 40 + ':results/nonadmin/summary.txt']}
+SUM_CASES = [   # (имя, [(путь, sha, строки RUN)], обязательные фрагменты ошибок[, свой эталон]); number в line() = 1
+    ('S-CTRL-OK', [('p1', LA, rl('w11', True)), ('p2', LB, rl('srv', False))], []),
+    ('S-not-in-reference', [('p1', LA, rl('w11', True)), ('p2', 'e' * 64, rl('srv', False))], ['p2: SHA-256 ' + 'e' * 64 + ' нет в эталоне']),
+    ('S-same-summary-twice', [('p1', LA, rl('w11', True)), ('p2', LA, rl('w11', True))], ['p2: та же сводка, что p1']),
+    # после второй перепроверки (AUDIT-003): хеш есть, но запись эталона от другого прогона
+    ('S-source-other-job', [('p1', LB, rl('srv', True))], ['не ветка этого прогона (ожидалась results-1-1-admin']),
+    ('S-source-other-workflow', [('p1', LA, rl('srv', True))], ['не ветка этого прогона (ожидалась results-1-1-admin']),
+    ('S-source-other-attempt', [('p1', LA, rl('w11', True, attempt='2'))], ['ожидалась win11-1-2-admin']),
+    ('S-source-label-garbage', [('p1', 'f' * 64, rl('w11', True))], ['не ветка этого прогона'], {'f' * 64: ['win11-1-1-admin']}),   # без @коммит:путь
 ]
 
 
@@ -82,8 +90,8 @@ def main():
         print('%s | %s | ожидалось: %s | ошибок %d%s' % ('PASS' if ok else 'FAIL', name, 'без ошибок' if not want else ', '.join(want), len(errs),
               ('' if ok else ' | нет: ' + ', '.join(miss) + ' | есть: ' + ' ; '.join(errs))))
         if not ok: bad += 1
-    for name, runs, want in SUM_CASES:
-        errs = cr.check_sums([(p, h, []) for p, h in runs], SUMS)
+    for name, runs, want, *own in SUM_CASES:
+        errs = cr.check_sums(runs, own[0] if own else SUMS, REQ)
         miss = [w for w in want if not any(w in e for e in errs)]
         ok = (not errs) if not want else (not miss)
         print('%s | %s | ожидалось: %s | ошибок %d%s' % ('PASS' if ok else 'FAIL', name, 'без ошибок' if not want else ', '.join(want), len(errs),
