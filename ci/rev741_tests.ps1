@@ -711,6 +711,17 @@ WT 'INPUT-HASH-07 основной прогон (лог до «ШАГ 7: OK»): 
   S "    закрепление/освобождение: $pairs; запусков verify_locks.py $nVL, pip $nPip, npm ci $nCi; нарушений $($bad.Count)"
   foreach ($x in $bad | Select-Object -First 5) { S "    нарушение: $x" }
   Need ($pairs -eq 'PPPPPP' -and $nVL -ge 15 -and $nPip -eq 2 -and $nCi -eq 1 -and $bad.Count -eq 0) 'последовательность не та' } $false '' 'R741'
+WT 'INPUT-HASH-09 Lock-Inputs, Assert-Inputs, Unlock-Inputs и VL ничего не возвращают в конвейер; NpmPrefix (Assert-NodeNpm -> VL npm-self) возвращает ровно одну строку = папку node.exe (первый CI-прогон 7.4.1 остановился здесь: строка «входы перед …» стала результатом NpmPrefix)' {
+  $d = Fresh741 '09'
+  Push-Location -LiteralPath $d
+  try {
+    $o1 = @(& { Lock-Inputs; Assert-Inputs 'IH09'; Unlock-Inputs })
+    $o2 = @(& { VL locks . "--req=$REQ" })
+  } finally { if ([FiInput741]::Count -gt 0) { try { Unlock-Inputs } catch { } }; Pop-Location }
+  Push-Location -LiteralPath 'D:\crypto_platform'
+  try { $o3 = @((NpmPrefix)) } finally { Pop-Location }
+  S "    вывод в конвейер: Lock/Assert/Unlock $($o1.Count), VL $($o2.Count); NpmPrefix строк $($o3.Count): $($o3 -join ' | '); удерживается $([FiInput741]::Count)"
+  Need ($o1.Count -eq 0 -and $o2.Count -eq 0 -and $o3.Count -eq 1 -and "$($o3[0])".TrimEnd('\') -ieq $NODEDIR.TrimEnd('\') -and [FiInput741]::Count -eq 0) 'в конвейер попали лишние строки' } $false '' 'R741'
 WT 'INPUT-HASH-08 защита, а не только обнаружение: в каждой точке (шаг 2 между запусками, шаг 5 до dry-run, шаг 5 после dry-run, шаг 6 до npm ci) другой процесс НЕ смог записать, дописать, обрезать, удалить, переименовать ни один из 4 файлов и переименовать папку шага' {
   $ok = @($global:PREV741 | Where-Object { $_ -like '*| OK' })
   $den = @($global:PREV741 | Where-Object { $_ -like '*| DENIED 0x*' })
