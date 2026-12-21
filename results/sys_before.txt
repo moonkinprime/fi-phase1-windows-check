@@ -1,0 +1,93 @@
+﻿ASSOC File association not found for extension .py
+CLASS HKEY_CURRENT_USER\Software\Classes\.ps1 = 
+CLASS HKEY_CURRENT_USER\Software\Classes\.py = Python.File
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyc = Python.CompiledFile
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyd = Python.Extension
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyo = Python.CompiledFile
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyw = Python.NoConFile
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyz = Python.ArchiveFile
+CLASS HKEY_CURRENT_USER\Software\Classes\.pyzw = Python.NoConArchiveFile
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile = Python Zip Application File
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile = Compiled Python File
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.Extension = Python Extension Module
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.File = Python File
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile = Python Zip Application File (no console)
+CLASS HKEY_CURRENT_USER\Software\Classes\Python.NoConFile = Python File (no console)
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.cmd = cmdfile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.js = JSFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile = JavaScript File
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\.ps1\OpenWithProgids [AppXxf01pj590w7z9mxmyv3nx0a9ewj3e51g] = 
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",5
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.ArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",2
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.CompiledFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.Extension\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",3
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",1
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle [Subcommands] = 
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\editwithidle\shell\edit312\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\Shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe" "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.File\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",5
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\pyw.exe" "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\DefaultIcon [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe",1
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle [Subcommands] = 
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\Shell\open\command [] = "C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\pyw.exe" "%L" %*
+CLASSVAL HKEY_CURRENT_USER\Software\Classes\Python.NoConFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.cmd\PersistentHandler [] = {5e941d80-bf96-11cd-b579-08002b30bfeb}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.js\PersistentHandler [] = {5e941d80-bf96-11cd-b579-08002b30bfeb}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\DefaultIcon [] = C:\Windows\System32\WScript.exe,3
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ScriptEngine [] = JScript
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ScriptHostEncode [] = {85131630-480C-11D2-B1F9-00C04F86C324}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell [] = Open
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Edit\Command [] = C:\Windows\System32\Notepad.exe %1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open\Command [] = C:\Windows\System32\WScript.exe "%1" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2 [] = Open &with Command Prompt
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2 [MUIVerb] = @C:\Windows\System32\wshext.dll,-4511
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2\Command [] = C:\Windows\System32\CScript.exe "%1" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Print\Command [] = C:\Windows\System32\Notepad.exe /p %1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ShellEx\DropHandler [] = {60254CA5-953B-11CF-8C96-00AA00B8708C}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ShellEx\PropertySheetHandlers\WSHProps [] = {60254CA5-953B-11CF-8C96-00AA00B8708C}
+ENV Machine NODE_OPTIONS = 
+ENV Machine NPM_CONFIG_PREFIX = 
+ENV Machine Path = C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\
+ENV Machine PATHEXT = .COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC
+ENV Machine PIP_CONFIG_FILE = 
+ENV Machine PYTHONPATH = 
+ENV User NODE_OPTIONS = 
+ENV User NPM_CONFIG_PREFIX = 
+ENV User Path = C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+ENV User PATHEXT = 
+ENV User PIP_CONFIG_FILE = 
+ENV User PYTHONPATH = 
+FTYPE File type 'Python.File' not found or no open command associated with it.
+PYKEY HKEY_CURRENT_USER\Software\Python\PyLauncher
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Help
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Help\Main Python Documentation
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\Idle
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\IdleShortcuts
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstalledFeatures
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\InstallPath
+PYKEY HKEY_CURRENT_USER\Software\Python\PythonCore\3.12\PythonPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore
+UNINSTALL HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall Microsoft OneDrive
+UNINSTALL HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Core Interpreter (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Development Libraries (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Documentation (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Executables (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 pip Bootstrap (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Standard Library (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Tcl/Tk Support (64-bit)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Edge
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Edge WebView2 Runtime
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Python Launcher
