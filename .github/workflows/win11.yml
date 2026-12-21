@@ -34,6 +34,7 @@ jobs:
           PW="Ci!$(openssl rand -hex 10)Z9"
           mkdir -p cd2/repo; sed "s/__PASSWORD__/$PW/g" vm/autounattend.xml > cd2/autounattend.xml
           cp vm/vmboot.ps1 vm/vmrun.ps1 cd2/; echo "${{ matrix.kind }}" > cd2/kind.txt
+          printf 'commit %s\nworkflow %s\nrun %s\nattempt %s\nnumber %s\njob %s\nos Windows 11 VM (QEMU), host %s\n' "$GITHUB_SHA" "$GITHUB_WORKFLOW" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_NUMBER" "${{ matrix.kind }}" "$ImageOS" > ci/run_meta.txt
           cp -r payload ci cd2/repo/
           genisoimage -quiet -udf -J -joliet-long -R -V CIDATA -o "$RUNNER_TEMP/cd2.iso" cd2
       - name: Run Windows 11 VM (install + job)

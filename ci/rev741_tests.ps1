@@ -1,0 +1,770 @@
+﻿# Тесты редакции 7.4.1 на настоящей Windows (НЕ часть инструкции). Тег R741. ID = первое слово названия теста.
+# Код инструкции берётся из INSTALL_CHECK.md как есть. Гонки воспроизводятся детерминированно: копия C# инструкции, где
+# комментарии /*HOOK:точка:переменная*/ заменены вызовом делегата Hook (в работе инструкции это просто комментарии),
+# класс переименован в FiReg741H; функции-обёртки берутся из текста инструкции с заменой [FiReg74] на [FiReg741H].
+# В блоки шагов (TOCTOU) тестовый код вставляется перед найденной строкой инструкции (строка ищется точно, ровно 1 раз).
+# «Как было» = тот же код из ci/proof/INSTALL_CHECK.rev74.md (редакция 7.4 без изменений, SHA-256 5d4dcfcf…).
+# Строки «R741 DATA | …» = данные для отчёта, в счёт тестов не входят. Машинная сверка: ci/manifest741.json + ci/check_manifest741.py.
+S "---- Тесты редакции 7.4.1 (REGRACE подключей, строгие типы DisplayName/ProductName, EnvRawLine одним дескриптором, TOCTOU входных файлов, CI-AUDIT)"
+if (-not (Get-Command WT -ErrorAction SilentlyContinue) -or -not $global:MAIN_OK) { S 'R741 SKIP: основной прогон не дошёл до конца'; return }
+$ADM = IsAdmin
+$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+function global:D741([string]$m) { S "R741 DATA | $m" }
+function global:Msg741([scriptblock]$sb) { try { & $sb | Out-Null; return '' } catch { return "$_" } }
+function global:Quiet741([scriptblock]$sb) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $sb } finally { $ErrorActionPreference = $old } }
+function Blocks741([string]$md) { @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value }) }
+function Cut741([string]$text, [string]$from, [string]$to) { $i = $text.IndexOf($from); if ($i -lt 0) { throw "нет фрагмента $from" }; $j = $text.IndexOf($to, $i + 1); if ($j -lt 0) { throw "нет конца фрагмента $to" }; $text.Substring($i, $j - $i) }
+function Once741([string]$text, [string]$what) { $n = ([regex]::Matches($text, [regex]::Escape($what))).Count; if ($n -ne 1) { throw "строка инструкции «$what» встречается $n раз (нужно 1)" } }
+$md741 = Get-Content -Raw -Encoding UTF8 "$PAYLOAD\INSTALL_CHECK.md"
+$md74p = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot\proof\INSTALL_CHECK.rev74.md"
+$b741 = Blocks741 $md741; $b74p = Blocks741 $md74p
+$os = Get-CimInstance Win32_OperatingSystem
+$meta = if (Test-Path -LiteralPath "$PSScriptRoot\run_meta.txt") { ((Get-Content -Encoding UTF8 "$PSScriptRoot\run_meta.txt") | Where-Object { $_ }) -join ' ; ' } else { 'нет ci/run_meta.txt' }
+$def = try { $ms = Get-MpComputerStatus -ErrorAction Stop; "realtime $($ms.RealTimeProtectionEnabled), on-access $($ms.OnAccessProtectionEnabled), IOAV $($ms.IoavProtectionEnabled), служба $($ms.AMServiceEnabled), режим $($ms.AMRunningMode)" } catch { "неизвестно ($($_.Exception.Message))" }
+$excl = try { (@((Get-MpPreference -ErrorAction Stop).ExclusionPath) | Where-Object { $_ }) -join ',' } catch { "не прочитано ($($_.Exception.Message))" }
+D741 ("RUN | ОС {0} {1} сборка {2} ProductType {3} | PS {4} | администратор {5} | Defender {6} | исключения Defender [{7}] | {8}" -f $os.Caption, $os.Version, $os.BuildNumber, $os.ProductType, $PSVersionTable.PSVersion, $ADM, $def, $excl, $meta)
+S "  FiReg74: $([bool]('FiReg74' -as [type])); FiInput741: $([bool]('FiInput741' -as [type])); поле Hook в рабочем классе: $([bool]([FiReg74].GetField('Hook')))"
+
+# ---- вспомогательные типы тестов
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class WtReg741 {
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegCreateKeyExW(IntPtr h, string sub, int reserved, string cls, int opt, int sam, IntPtr sa, out IntPtr res, out int disp);
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegOpenKeyExW(IntPtr h, string sub, int opt, int sam, out IntPtr res);
+  [StructLayout(LayoutKind.Sequential)] struct US { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+  [DllImport("ntdll.dll")] static extern int NtSetValueKey(IntPtr key, ref US name, int titleIndex, int type, byte[] data, int len);
+  [DllImport("ntdll.dll")] static extern int RtlNtStatusToDosError(int status);
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegDeleteValueW(IntPtr h, string name);
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegDeleteKeyExW(IntPtr h, string sub, int sam, int reserved);
+  [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr h);
+  static IntPtr Root(string r) { return new IntPtr(unchecked((int)(r == "HKLM" ? 0x80000002 : 0x80000001))); }
+  static int V(int view) { return view == 32 ? 0x0200 : 0x0100; }
+  public static int SetRaw(string root, string sub, int view, string name, int type, byte[] data) {
+    IntPtr k; int d; int c = RegCreateKeyExW(Root(root), sub, 0, null, 0, 0x20006 | V(view), IntPtr.Zero, out k, out d);
+    if (c != 0) return c;
+    US u = new US(); if (name == null) name = ""; u.Length = (ushort)(name.Length * 2); u.MaximumLength = (ushort)(name.Length * 2 + 2); u.Buffer = Marshal.StringToHGlobalUni(name);
+    try { int st = NtSetValueKey(k, ref u, 0, type, data, data.Length); return st == 0 ? 0 : RtlNtStatusToDosError(st); } finally { Marshal.FreeHGlobal(u.Buffer); RegCloseKey(k); }
+  }
+  public static int DelValue(string root, string sub, int view, string name) {
+    IntPtr k; int c = RegOpenKeyExW(Root(root), sub, 0, 0x20006 | V(view), out k); if (c != 0) return c;
+    try { return RegDeleteValueW(k, name); } finally { RegCloseKey(k); }
+  }
+  public static int DelKey(string root, string sub, int view) { return RegDeleteKeyExW(Root(root), sub, V(view), 0); }
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegQueryInfoKeyW(IntPtr h, IntPtr c, IntPtr cl, IntPtr r, out int sk, IntPtr msk, IntPtr mc, out int vc, IntPtr mvn, IntPtr mvl, IntPtr sd, out long lw);
+  // Для отчёта: сколько раз из n время записи ключа НЕ изменилось при правке значения сразу после предыдущей правки
+  public static int StampSame(string sub, int n) {
+    IntPtr k; int d; int c = RegCreateKeyExW(Root("HKCU"), sub, 0, null, 0, 0x20006 | 0x20019 | V(64), IntPtr.Zero, out k, out d); if (c != 0) return -c;
+    int same = 0;
+    try {
+      for (int i = 0; i < n; i++) {
+        US u = new US(); string name = "v"; u.Length = 2; u.MaximumLength = 4; u.Buffer = Marshal.StringToHGlobalUni(name);
+        try {
+          int sk, vc; long a, b;
+          NtSetValueKey(k, ref u, 0, 4, BitConverter.GetBytes(i), 4); RegQueryInfoKeyW(k, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out sk, IntPtr.Zero, IntPtr.Zero, out vc, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out a);
+          NtSetValueKey(k, ref u, 0, 4, BitConverter.GetBytes(i + 1000000), 4); RegQueryInfoKeyW(k, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out sk, IntPtr.Zero, IntPtr.Zero, out vc, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out b);
+          if (a == b) same++;
+        } finally { Marshal.FreeHGlobal(u.Buffer); }
+      }
+    } finally { RegCloseKey(k); }
+    return same;
+  }
+}
+public static class WtIn741 {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateFileW(string p, uint acc, uint share, IntPtr sa, uint disp, uint flags, IntPtr t);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+  public static bool Close(IntPtr h) { return CloseHandle(h); }
+  // те же флаги, что у FiInput741.Lock (только для имитации обхода в тесте)
+  public static IntPtr OpenLike(string p) { IntPtr h = CreateFileW(p, 0x80000000, 1, IntPtr.Zero, 3, 0x00200000, IntPtr.Zero); if (h == new IntPtr(-1)) throw new Exception("OpenLike " + p + ": код " + Marshal.GetLastWin32Error()); return h; }
+}
+'@
+function global:Str741([string]$t) { [Text.Encoding]::Unicode.GetBytes($t) }
+function global:SetRaw741([string]$hive, [string]$sub, [int]$view, [string]$name, [int]$type, [byte[]]$data) { $c = [WtReg741]::SetRaw($hive, $sub, $view, $name, $type, $data); if ($c -ne 0) { throw "тест: запись $hive\$sub [$name] ($view-бит): код $c" } }
+function global:SetSz741([string]$hive, [string]$sub, [int]$view, [string]$name, [string]$text) { SetRaw741 $hive $sub $view $name 1 (Str741 "$text`0") }
+function global:Base741([string]$hive, [int]$view) { [Microsoft.Win32.RegistryKey]::OpenBaseKey($(if ($hive -eq 'HKLM') { 'LocalMachine' } else { 'CurrentUser' }), $(if ($view -eq 32) { 'Registry32' } else { 'Registry64' })) }
+function global:DelTree741([string]$hive, [int]$view, [string]$sub) { $b = Base741 $hive $view; try { if ($null -ne $b.OpenSubKey($sub)) { $b.DeleteSubKeyTree($sub) } } finally { $b.Close() } }
+function global:KeyExists741([string]$hive, [int]$view, [string]$sub) { $b = Base741 $hive $view; try { $k = $b.OpenSubKey($sub); if ($k) { $k.Close(); $true } else { $false } } finally { $b.Close() } }
+function global:Full741([string]$hive, [string]$sub) { $(if ($hive -eq 'HKLM') { 'HKEY_LOCAL_MACHINE' } else { 'HKEY_CURRENT_USER' }) + '\' + $sub }
+
+# ---- копия C# инструкции с точками внедрения (класс FiReg741H)
+$src741 = [regex]::Match($b741[0], "(?s)Add-Type -TypeDefinition @'\r?\n(.*?)\r?\n'@").Groups[1].Value
+$hk = @([regex]::Matches($src741, '/\*HOOK:([A-Za-z.]+):(\w+)\*/') | ForEach-Object { $_.Groups[1].Value })
+D741 "точки внедрения в C# инструкции ($($hk.Count)): $($hk -join ', ')"
+$hsrc = [regex]::Replace($src741, '/\*HOOK:([A-Za-z.]+):(\w+)\*/', 'if (Hook != null) Hook("$1", $2);')
+$hsrc = $hsrc.Replace('public static class FiReg74 {', "public static class FiReg741H {`n  public static Action<string, string> Hook;").Replace('FiRegError', 'FiRegErrorH').Replace('FiRegRaw', 'FiRegRawH').Replace('FiInput741', 'FiInput741H')
+if (-not ('FiReg741H' -as [type])) { Add-Type -TypeDefinition $hsrc }
+$diffLines = @(Compare-Object @($src741 -split "`n") @($hsrc -split "`n") | Where-Object { $_.SideIndicator -eq '<=' })
+D741 "копия FiReg741H: строк C# инструкции, отличающихся в копии: $($diffLines.Count) (только строки с /*HOOK*/, объявления классов и имена типов)"
+$wrapSeg = Cut741 $b741[0] '  function global:RegSubKeysStrict(' '  # ---- rev7.4.1: входные файлы'
+$prodSeg = Cut741 $b741[0] '  function global:ProductList {' '  $global:PROD_ADD_OK'
+$findSeg = Cut741 $b741[0] '  function global:Py314Texts(' "`n  # Единственное ожидаемое изменение реестра"
+function global:Use-Hooked741 { foreach ($t in $wrapSeg, $prodSeg, $findSeg) { Invoke-Expression ($t.Replace('[FiReg74]', '[FiReg741H]')) } }
+function global:Use-Real741 { foreach ($t in $wrapSeg, $prodSeg, $findSeg) { Invoke-Expression $t }; [FiReg741H]::Hook = $null
+  if ("${function:RegSubKeysRaw}${function:EnvRawLine}${function:ProductList}" -like '*FiReg741H*') { throw 'функции инструкции не восстановлены' } }
+$global:H741 = @{ point = ''; match = ''; mode = ''; fired = 0; calls = 0; code = 0 }
+function global:Arm741([string]$point, [string]$match, [string]$mode, [string]$hive = '', [string]$sub = '', [int]$view = 64, [string]$name = '', [int]$type = 1, [byte[]]$bytes = $null) {
+  $global:H741 = @{ point = $point; match = $match; mode = $mode; hive = $hive; sub = $sub; view = $view; name = $name; type = $type; bytes = $bytes; fired = 0; calls = 0; code = 0 }
+  [FiReg741H]::Hook = [Action[string, string]]{ param($pt, $w)
+    $h = $global:H741; $h.calls++
+    if ($h.fired -eq 0 -and $h.point -and $pt -ceq $h.point -and $w -like $h.match) {
+      $h.fired = 1
+      if ($h.mode -eq 'change') { $h.code = [WtReg741]::SetRaw($h.hive, $h.sub, $h.view, $h.name, $h.type, $h.bytes) }
+      elseif ($h.mode -eq 'delete') { $h.code = [WtReg741]::DelValue($h.hive, $h.sub, $h.view, $h.name) }
+    } }
+}
+function global:Disarm741 { [FiReg741H]::Hook = $null }
+
+# ======== REGRACE: подключ меняется во время чтения (дефект 1) ========
+$U = 'Software\Microsoft\Windows\CurrentVersion\Uninstall'; $UL = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+$IP = 'Software\Microsoft\Installer\Products'; $IPL = 'SOFTWARE\Classes\Installer\Products'
+$G741 = '{7A4E0C11-741A-4B4B-9D74-000000000741}'; $CL741 = "Software\Classes\CLSID\$G741"
+$PK741 = '00000000000000000000000000F7410A'   # имя ключа как у упакованного кода продукта MSI (32 знака)
+$hadU = KeyExists741 'HKCU' 64 $U; $hadInst = KeyExists741 'HKCU' 64 'Software\Microsoft\Installer'
+D741 "до тестов: HKCU\$U есть: $hadU; HKCU\Software\Microsoft\Installer есть: $hadInst"
+function global:RS741([string]$hive, [string]$parent, [int]$view, [string]$val) { [scriptblock]::Create("`$null = RegSubKeysRaw '${hive}:\$parent' @('$val') $view") }
+$global:READFIND741 = { $f = @(Find-Python314); $x = @($f | Where-Object { $_ -like '*во время чтения*' }); if ($x.Count) { throw "СТОП (находка Find-Python314): $($x[0])" } }
+$global:READPROD741 = { $null = ProductList }
+function global:Race741([hashtable]$c) {
+  $sub = if ($c.child) { "$($c.parent)\$($c.child)" } else { $c.parent }   # без child = значение прямо в ключе (Environment): удаляется только значение
+  $m0 = if ($c.match) { $c.match } else { '*\' + $c.child }
+  SetSz741 $c.hive $sub $c.view $c.val 'Wt741 Race Program 1.0'
+  if ($c.val -eq 'DisplayName') { SetSz741 $c.hive $sub $c.view 'DisplayVersion' '1.0' }
+  # Запись уже существовала до начала чтения (как у настоящей программы): пауза 40 мс, чтобы время записи ключа при
+  # правке во время чтения отличалось от времени создания (diag741b: правка в пределах ~2 мс время записи не меняет).
+  # REGRACE-13 проверяет правку БЕЗ паузы: её ловит только повторное чтение байтов.
+  if (-not $c.nosleep) { Start-Sleep -Milliseconds 40 }
+  Arm741 $c.point $m0 $c.mode $c.hive $sub $c.view $c.val 1 (Str741 "Wt741 Race Program 2.0`0")
+  $m = ''
+  try { $m = Msg741 $c.read } finally { $fired = $global:H741.fired; $code = $global:H741.code; Disarm741; if ($c.child) { DelTree741 $c.hive $c.view $sub } else { $null = [WtReg741]::DelValue($c.hive, $sub, $c.view, $c.val) } }
+  $want = if ($c.want) { $c.want } else { '*во время чтения*' }
+  $ok = ($fired -eq 1 -and $code -eq 0 -and $m -like $want)
+  $mm = if ($m) { $m.Substring(0, [Math]::Min(230, $m.Length)) } else { 'OK (без СТОП)' }
+  S "    [$($c.label)] $($c.hive) $($c.view)-бит, точка $($c.point), $($c.mode): сработала $fired (код $code); итог: $mm -> $(if ($ok) { 'как ожидалось' } else { 'НЕ КАК ОЖИДАЛОСЬ' })"
+  return $ok
+}
+function global:Cases741([object[]]$cases, [string]$what) {
+  $bad = @($cases | Where-Object { -not (Race741 $_) })
+  if ($bad.Count) { throw "не остановились как ожидалось: $(@($bad | ForEach-Object { $_.label }) -join ', ')" }
+  throw "СТОП: все $($cases.Count) случаев ($what) остановлены «во время чтения»"
+}
+function global:Std741([string]$label, [string]$hive, [string]$parent, [string]$child, [int]$view, [string]$val, [string]$point, [string]$mode, [scriptblock]$read, [string]$match = '') {
+  @{ label = $label; hive = $hive; parent = $parent; child = $child; view = $view; val = $val; point = $point; mode = $mode; read = $read; match = $match }
+}
+Use-Hooked741
+try {
+  WT 'REGRACE-08 DisplayName меняется между первым штампом подключа и чтением: RegSubKeysRaw (HKCU 64 и 32, CLSID только в 32-бит), настоящие ProductList и Find-Python314 -> СТОП «во время чтения»' {
+    Cases741 @(
+      (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $U 64 'DisplayName')),
+      (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $U 32 'DisplayName')),
+      (Std741 'RegSubKeysRaw CLSID' 'HKCU' $CL741 'race32' 32 'DisplayName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $CL741 32 'DisplayName')),
+      (Std741 'ProductList' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'change' $READPROD741),
+      (Std741 'Find-Python314' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'change' $READFIND741)) 'DisplayName' } $true 'все 5 случаев' 'R741'
+  WT 'REGRACE-09 ProductName меняется во время чтения: RegSubKeysRaw HKCU Installer\Products (64 и 32), CLSID 32-бит, настоящие ProductList и Find-Python314 -> СТОП' {
+    Cases741 @(
+      (Std741 'RegSubKeysRaw' 'HKCU' $IP $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $IP 64 'ProductName')),
+      (Std741 'RegSubKeysRaw' 'HKCU' $IP $PK741 32 'ProductName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $IP 32 'ProductName')),
+      (Std741 'RegSubKeysRaw CLSID' 'HKCU' $CL741 'race32' 32 'ProductName' 'SubKeys.child.stamped' 'change' (RS741 'HKCU' $CL741 32 'ProductName')),
+      (Std741 'ProductList' 'HKCU' $IP $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' $READPROD741),
+      (Std741 'Find-Python314' 'HKCU' $IP $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' $READFIND741)) 'ProductName' } $true 'все 5 случаев' 'R741'
+  WT 'REGRACE-10 значение удалено после штампа подключа, до чтения: RegSubKeysRaw (HKCU 64/32, CLSID 32), RegSubKeysStrict, RegValuesStrict, ProductList, Find-Python314 -> СТОП, а не «значения нет»' {
+    Cases741 @(
+      (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'delete' (RS741 'HKCU' $U 64 'DisplayName')),
+      (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'delete' (RS741 'HKCU' $U 32 'DisplayName')),
+      (Std741 'RegSubKeysRaw CLSID' 'HKCU' $CL741 'race32' 32 'DisplayName' 'SubKeys.child.stamped' 'delete' (RS741 'HKCU' $CL741 32 'DisplayName')),
+      (Std741 'RegSubKeysStrict' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'delete' ([scriptblock]::Create("`$null = RegSubKeysStrict 'HKCU:\$U' @('DisplayName') 64"))),
+      (Std741 'RegValuesStrict' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'Values.stamped' 'delete' ([scriptblock]::Create("`$null = RegValuesStrict 'HKCU:\$U\wt741_race' @('DisplayName') 64"))),
+      (Std741 'RegValuesStrict CLSID' 'HKCU' $CL741 'race32' 32 'DisplayName' 'Values.stamped' 'delete' ([scriptblock]::Create("`$null = RegValuesStrict 'HKCU:\$CL741\race32' @('DisplayName') 32"))),
+      (Std741 'ProductList' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'delete' $READPROD741),
+      (Std741 'Find-Python314' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'delete' $READFIND741)) 'удаление' } $true 'все 8 случаев' 'R741'
+  # Для отчёта: удаление ДО первого штампа подключа (сразу после перечисления родителя) = состояние на момент чтения, не гонка
+  $c = Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.listed' 'delete' ([scriptblock]::Create("`$global:LISTED741 = @(RegSubKeysRaw 'HKCU:\$U' @('DisplayName') 64)")) '*\Uninstall'
+  $c.want = ''; $null = Race741 $c
+  $e = @($global:LISTED741 | Where-Object { $_['Child'] -eq 'wt741_race' })
+  D741 "удаление DisplayName до первого RegQueryInfoKey подключа: прочитано без СТОП, DisplayName = $(if ($e.Count -and $null -eq $e[0]['DisplayName']) { 'нет значения (согласованное состояние на момент чтения)' } else { "? ($($e.Count))" })"
+  WT 'REGRACE-11 значение меняется ПОСЛЕ своего чтения, до конца проверки: перед вторым штампом подключа, после чтения всех подключей (повторный штамп тех же дескрипторов), RegValuesStrict, RegTreeStrict (оба места) -> СТОП' {
+    $null = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\wt741tree')
+    try {
+      for ($i = 0; $i -lt 5; $i++) { SetSz741 'HKCU' "Software\wt741tree\k$i" 64 'v' "x$i" }
+      Cases741 @(
+        (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.read' 'change' (RS741 'HKCU' $U 64 'DisplayName')),
+        (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 32 'DisplayName' 'SubKeys.child.read' 'change' (RS741 'HKCU' $U 32 'DisplayName')),
+        (Std741 'RegSubKeysRaw CLSID' 'HKCU' $CL741 'race32' 32 'DisplayName' 'SubKeys.child.read' 'change' (RS741 'HKCU' $CL741 32 'DisplayName')),
+        (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.children.done' 'change' (RS741 'HKCU' $U 64 'DisplayName') ('*\' + $U.Split('\')[-1])),
+        (Std741 'RegSubKeysRaw CLSID' 'HKCU' $CL741 'race32' 32 'DisplayName' 'SubKeys.children.done' 'change' (RS741 'HKCU' $CL741 32 'DisplayName') ('*\' + $G741)),
+        (Std741 'ProductList' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.children.done' 'change' $READPROD741 ('HKEY_CURRENT_USER\*\Uninstall')),
+        (Std741 'Find-Python314' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.read' 'change' $READFIND741),
+        (Std741 'RegValuesStrict' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'Values.read' 'change' ([scriptblock]::Create("`$null = RegValuesStrict 'HKCU:\$U\wt741_race' @('DisplayName') 64"))),
+        (Std741 'RegTreeStrict (Tree.read)' 'HKCU' 'Software\wt741tree' 'k3' 64 'v' 'Tree.read' 'change' ([scriptblock]::Create("`$null = RegTreeStrict 'HKCU:\Software\wt741tree' 64"))),
+        (Std741 'RegTreeStrict (Tree.walked)' 'HKCU' 'Software\wt741tree' 'k1' 64 'v' 'Tree.walked' 'change' ([scriptblock]::Create("`$null = RegTreeStrict 'HKCU:\Software\wt741tree' 64")) '*')) 'изменение после чтения'
+    } finally { DelTree741 'HKCU' 64 'Software\wt741tree' } } $true 'все 10 случаев' 'R741'
+  if ($ADM) {
+    WT 'REGRACE-08M (администратор) HKLM Uninstall: DisplayName меняется во время чтения, 64 и 32 бит (WOW6432Node), ProductList, Find-Python314 -> СТОП' {
+      Cases741 @(
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'change' (RS741 'HKLM' $UL 64 'DisplayName')),
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'change' (RS741 'HKLM' $UL 32 'DisplayName')),
+        (Std741 'ProductList' 'HKLM' $UL 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'change' $READPROD741),
+        (Std741 'Find-Python314' 'HKLM' $UL 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'change' $READFIND741)) 'HKLM DisplayName' } $true 'все 4 случаев' 'R741'
+    WT 'REGRACE-09M (администратор) HKLM\SOFTWARE\Classes\Installer\Products: ProductName меняется во время чтения, 64 и 32 бит, ProductList, Find-Python314 -> СТОП' {
+      Cases741 @(
+        (Std741 'RegSubKeysRaw' 'HKLM' $IPL $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' (RS741 'HKLM' $IPL 64 'ProductName')),
+        (Std741 'RegSubKeysRaw' 'HKLM' $IPL $PK741 32 'ProductName' 'SubKeys.child.stamped' 'change' (RS741 'HKLM' $IPL 32 'ProductName')),
+        (Std741 'ProductList' 'HKLM' $IPL $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' $READPROD741),
+        (Std741 'Find-Python314' 'HKLM' $IPL $PK741 64 'ProductName' 'SubKeys.child.stamped' 'change' $READFIND741)) 'HKLM ProductName' } $true 'все 4 случаев' 'R741'
+    WT 'REGRACE-10M (администратор) HKLM Uninstall: значение удалено после штампа подключа, 64 и 32 бит -> СТОП, а не «значения нет»' {
+      Cases741 @(
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 64 'DisplayName' 'SubKeys.child.stamped' 'delete' (RS741 'HKLM' $UL 64 'DisplayName')),
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'delete' (RS741 'HKLM' $UL 32 'DisplayName')),
+        (Std741 'ProductList' 'HKLM' $UL 'wt741_race' 32 'DisplayName' 'SubKeys.child.stamped' 'delete' $READPROD741)) 'HKLM удаление' } $true 'все 3 случаев' 'R741'
+    WT 'REGRACE-11M (администратор) HKLM Uninstall: изменение после чтения всех подключей (повторный штамп тех же дескрипторов), 64 и 32 бит -> СТОП' {
+      Cases741 @(
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 64 'DisplayName' 'SubKeys.children.done' 'change' (RS741 'HKLM' $UL 64 'DisplayName') 'HKEY_LOCAL_MACHINE\*\Uninstall'),
+        (Std741 'RegSubKeysRaw' 'HKLM' $UL 'wt741_race' 32 'DisplayName' 'SubKeys.children.done' 'change' (RS741 'HKLM' $UL 32 'DisplayName') 'HKEY_LOCAL_MACHINE\*\Uninstall')) 'HKLM после чтения' } $true 'все 2 случаев' 'R741'
+  }
+  WT 'REGRACE-13 правка без паузы (время записи ключа не меняется в пределах ~2 мс): значение меняется сразу после создания, между чтением и проверкой: RegSubKeysRaw, RegValuesStrict, RegTreeStrict, EnvRawLine -> СТОП по повторному чтению байтов на том же дескрипторе' {
+    $null = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\wt741tree')
+    try {
+      $cs = @(
+        (Std741 'RegSubKeysRaw' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'SubKeys.child.read' 'change' (RS741 'HKCU' $U 64 'DisplayName')),
+        (Std741 'RegValuesStrict' 'HKCU' $U 'wt741_race' 64 'DisplayName' 'Values.read' 'change' ([scriptblock]::Create("`$null = RegValuesStrict 'HKCU:\$U\wt741_race' @('DisplayName') 64"))),
+        (Std741 'RegTreeStrict' 'HKCU' 'Software\wt741tree' 'k0' 64 'v' 'Tree.read' 'change' ([scriptblock]::Create("`$null = RegTreeStrict 'HKCU:\Software\wt741tree' 64"))),
+        (Std741 'EnvRawLine' 'HKCU' 'Environment' '' 64 'WT741R13' 'EnvRaw.read' 'change' ([scriptblock]::Create("`$null = EnvRawLine 'WT741R13' 'User'")) '*\Environment'))
+      foreach ($x in $cs) { $x.nosleep = $true }
+      $cs[2].want = '*изменилось*'; $cs[0].want = '*изменилось*'; $cs[1].want = '*изменилось*'; $cs[3].want = '*изменилось*'
+      Cases741 $cs 'правка без паузы'
+    } finally { DelTree741 'HKCU' 64 'Software\wt741tree' } } $true 'все 4 случаев' 'R741'
+  WT 'REGRACE-12 контроль: точки внедрения срабатывают, но ничего не меняют -> копия с точками даёт ровно тот же результат, что рабочий FiReg74 (RegSubKeysRaw, RegTreeStrict, ProductList, Find-Python314, EnvRawLine)' {
+    SetSz741 'HKCU' "$U\wt741_ctl" 64 'DisplayName' 'Wt741 Control Program'
+    try {
+      Use-Real741
+      $a1 = @((RegSubKeysRaw "HKCU:\$U" @('DisplayName', 'DisplayVersion') 64) | ForEach-Object { "$($_['Name'])|$(if ($_['DisplayName']) { "$($_['DisplayName'].Type):$([Convert]::ToBase64String($_['DisplayName'].Data))" })" })
+      $p1 = @((ProductList)); $f1 = @(Find-Python314); $t1 = @((RegTreeStrict 'HKCU:\Software\Python' 64)); $e1 = EnvRawLine 'Path' 'User'
+      Use-Hooked741; Arm741 'none' '*' 'none'
+      $a2 = @((RegSubKeysRaw "HKCU:\$U" @('DisplayName', 'DisplayVersion') 64) | ForEach-Object { "$($_['Name'])|$(if ($_['DisplayName']) { "$($_['DisplayName'].Type):$([Convert]::ToBase64String($_['DisplayName'].Data))" })" })
+      $p2 = @((ProductList)); $f2 = @(Find-Python314); $t2 = @((RegTreeStrict 'HKCU:\Software\Python' 64)); $e2 = EnvRawLine 'Path' 'User'
+      $calls = $global:H741.calls; Disarm741
+      $d = @((Compare-Object $a1 $a2 -CaseSensitive), (Compare-Object $p1 $p2 -CaseSensitive), (Compare-Object $f1 $f2 -CaseSensitive), (Compare-Object $t1 $t2 -CaseSensitive) | Where-Object { $_ })
+      S "    подключей $($a1.Count)/$($a2.Count), ProductList $($p1.Count)/$($p2.Count), находок $($f1.Count)/$($f2.Count), строк ветки $($t1.Count)/$($t2.Count), EnvRawLine равны: $($e1 -ceq $e2); вызовов точек внедрения: $calls; различий: $($d.Count)"
+      Need ($d.Count -eq 0 -and $e1 -ceq $e2 -and $calls -gt 100 -and $a1.Count -ge 1) 'результаты различаются'
+    } finally { Disarm741; DelTree741 'HKCU' 64 "$U\wt741_ctl" } } $false '' 'R741'
+} finally {
+  Use-Real741
+  DelTree741 'HKCU' 64 $CL741; DelTree741 'HKCU' 32 $CL741
+  if (-not $hadInst) { DelTree741 'HKCU' 64 'Software\Microsoft\Installer' } else { DelTree741 'HKCU' 64 "$IP\$PK741" }
+  if (-not $hadU) { DelTree741 'HKCU' 64 $U }
+}
+# Доказательство: тот же сценарий в коде 7.4 (подключ не проверялся)
+$s74 = [regex]::Match($b74p[0], "(?s)Add-Type -TypeDefinition @'\r?\n(.*?)\r?\n'@").Groups[1].Value
+$anchor74 = 'IntPtr c = OpenChild(h, n, full, view); Exception cp = null;'
+Once741 $s74 $anchor74
+$s74h = $s74.Replace($anchor74, $anchor74 + ' if (Hook != null) Hook("SubKeys.child.stamped", cf);').Replace('public static class FiReg74 {', "public static class FiReg74pH {`n  public static Action<string, string> Hook;").Replace('FiRegError', 'FiRegErrorP').Replace('FiRegRaw', 'FiRegRawP')
+if (-not ('FiReg74pH' -as [type])) { Add-Type -TypeDefinition $s74h }
+WT 'P741-01 ДОКАЗАТЕЛЬСТВО: 7.4 SubKeys, то же удаление DisplayName после открытия подключа -> без СТОП, «значения нет»; то же изменение -> без СТОП, новое значение (смесь состояний)' {
+  $out = @()
+  foreach ($mode in 'delete', 'change') {
+    SetSz741 'HKCU' "$U\wt741_p74" 64 'DisplayName' 'Wt741 Race Program 1.0'
+    try {
+      Arm741 'SubKeys.child.stamped' '*\wt741_p74' $mode 'HKCU' "$U\wt741_p74" 64 'DisplayName' 1 (Str741 "Wt741 Race Program 2.0`0")
+      [FiReg74pH]::Hook = [FiReg741H]::Hook
+      $r = @([FiReg74pH]::SubKeys('HKCU', $U, 64, [string[]]@('DisplayName')) | Where-Object { $_['Child'] -eq 'wt741_p74' })
+      $out += "$mode -> DisplayName = $(if ($null -eq $r[0]['DisplayName']) { 'нет значения' } else { $r[0]['DisplayName'] }) (сработала $($global:H741.fired))"
+    } finally { [FiReg74pH]::Hook = $null; Disarm741; DelTree741 'HKCU' 64 "$U\wt741_p74" }
+  }
+  S "    7.4: $($out -join ' | ')"
+  Need ($out[0] -like 'delete -> DisplayName = нет значения (сработала 1)' -and $out[1] -like 'change -> DisplayName = Wt741 Race Program 2.0 (сработала 1)') 'не воспроизведено' } $false '' 'R741'
+if (-not $hadU -and (KeyExists741 'HKCU' 64 $U)) { DelTree741 'HKCU' 64 $U }
+# Для отчёта: шаг времени записи ключа на этой машине (почему одного штампа мало)
+$same = [WtReg741]::StampSame('Software\wt741lw', 400); DelTree741 'HKCU' 64 'Software\wt741lw'
+D741 "время записи ключа НЕ изменилось при правке значения сразу после предыдущей правки: $same из 400 (штамп 7.4 такую правку не видит; 7.4.1 сравнивает байты повторного чтения)"
+
+# ======== PY314-TYPE: строгие типы DisplayName/ProductName (дефект 2), настоящие Find-Python314 и ProductList ========
+# Каждый случай: одна тестовая запись, затем Find-Python314 и ProductList, затем запись удаляется (ветка с ошибкой
+# читается до первой ошибки, поэтому по одному случаю за раз).
+$hadU = KeyExists741 'HKCU' 64 $U; $hadInst = KeyExists741 'HKCU' 64 'Software\Microsoft\Installer'
+function global:TypeCase741([string]$hive, [string]$sub, [int]$view, [string]$name, [int]$type, [byte[]]$data, [hashtable]$extra = @{}) {
+  SetRaw741 $hive $sub $view $name $type $data
+  foreach ($k in $extra.Keys) { SetRaw741 $hive $sub $view $k $extra[$k][0] $extra[$k][1] }
+  try {
+    $f = @(Find-Python314)
+    $leaf = $sub.Split('\')[-1]
+    $mine = @($f | Where-Object { $_ -like "*$leaf*" -or ($_ -like '*проверить не удалось*' -and $_ -notlike 'Windows Installer*') })
+    $pm = Msg741 { $global:PL741 = @(ProductList) }
+    return [pscustomobject]@{ Find = $mine; All = $f; Prod = $pm; Lines = @($global:PL741) }
+  } finally { DelTree741 $hive $view $sub }
+}
+function global:ShowCase741([string]$label, $r) { S "    [$label] Find-Python314: $(if ($r.Find.Count) { $r.Find -join ' || ' } else { 'нет находок по записи' }) | ProductList: $(if ($r.Prod) { $r.Prod } else { 'OK' })" }
+$BAD741 = [ordered]@{
+  'REG_BINARY с текстом «Python 3.14.0»' = @(3, (Str741 "Python 3.14.0 (wt741 bin)`0"), 'типа 3 (REG_BINARY)')
+  'REG_DWORD' = @(4, [byte[]](0x14, 3, 0, 0), 'типа 4 (REG_DWORD)')
+  'REG_SZ нечётной длины' = @(1, [byte[]]((Str741 'Python 3.14.0') + [byte]0x41), 'нечётной длины')
+  'REG_SZ с 0 внутри' = @(1, (Str741 "Python 3.14`0x`0"), 'нулевым символом внутри')
+  'REG_MULTI_SZ «Python 3.14.0»' = @(7, (Str741 "Python 3.14.0`0`0"), 'типа 7 (REG_MULTI_SZ)')
+}
+try {
+  WT 'PY314-TYPE-01 DisplayName REG_SZ «Python 3.14.0 …» в HKCU Uninstall -> Find-Python314 находит (64 и 32 бит), ProductList: строка UNINSTALL с именем и версией' {
+    $r = TypeCase741 'HKCU' "$U\wt741t_01" 64 'DisplayName' 1 (Str741 "Python 3.14.0 (wt741 type 01)`0") @{ DisplayVersion = @(1, (Str741 "3.14.0`0")) }
+    ShowCase741 'REG_SZ' $r
+    $l = @($r.Lines | Where-Object { $_ -ceq 'UNINSTALL|64|Python 3.14.0 (wt741 type 01)|3.14.0' })
+    Need (@($r.Find | Where-Object { $_ -like 'Uninstall (64-бит): *\wt741t_01 = Python 3.14.0 (wt741 type 01)' }).Count -eq 1 -and @($r.Find | Where-Object { $_ -like 'Uninstall (32-бит): *\wt741t_01 = Python 3.14.0 (wt741 type 01)' }).Count -eq 1 -and -not $r.Prod -and $l.Count -eq 1) 'не найдено' } $false '' 'R741'
+  WT 'PY314-TYPE-02 DisplayName REG_EXPAND_SZ (политика: принимается; сравнивается как записано и после подстановки переменных окна) -> «Python 3.14.0 …» и «%WT741PY%» = Python 3.14 находятся; ProductList хранит текст как записан' {
+    $env:WT741PY = 'Python 3.14.0 (wt741 expand)'
+    try {
+      $a = TypeCase741 'HKCU' "$U\wt741t_02a" 64 'DisplayName' 2 (Str741 "Python 3.14.0 (wt741 type 02)`0")
+      $b = TypeCase741 'HKCU' "$U\wt741t_02b" 64 'DisplayName' 2 (Str741 "%WT741PY%`0") @{ DisplayVersion = @(2, (Str741 "v%WT741PY%`0")) }
+    } finally { Remove-Item Env:WT741PY }
+    ShowCase741 'REG_EXPAND_SZ как есть' $a; ShowCase741 'REG_EXPAND_SZ с %VAR%' $b
+    $lb = @($b.Lines | Where-Object { $_ -ceq 'UNINSTALL|64|%0025WT741PY%0025|v%0025WT741PY%0025' })
+    Need (@($a.Find | Where-Object { $_ -like 'Uninstall (64-бит): *\wt741t_02a = Python 3.14.0 (wt741 type 02)' }).Count -eq 1 -and @($b.Find | Where-Object { $_ -like 'Uninstall (64-бит): *\wt741t_02b = Python 3.14.0 (wt741 expand)' }).Count -eq 1 -and -not $a.Prod -and -not $b.Prod -and $lb.Count -eq 1) 'не так' } $false '' 'R741'
+  function global:Bad741([string]$k) {
+    $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$U\wt741t_$($c[0])" 64 'DisplayName' $c[0] $c[1]
+    ShowCase741 $k $r
+    Need (@($r.Find | Where-Object { $_ -like "Uninstall: *проверить не удалось*$($c[2])*" }).Count -ge 1) "нет находки «проверить не удалось»: $($r.Find -join ' || ')"
+    throw $r.Prod
+  }
+  WT 'PY314-TYPE-03 DisplayName REG_BINARY с текстом «Python 3.14.0» -> Find-Python314: «проверить не удалось» с типом; ProductList СТОП (байты не превращаются в текст)' { Bad741 'REG_BINARY с текстом «Python 3.14.0»' } $true 'типа 3 (REG_BINARY)' 'R741'
+  WT 'PY314-TYPE-04 DisplayName REG_DWORD -> Find-Python314: «проверить не удалось» с типом; ProductList СТОП' { Bad741 'REG_DWORD' } $true 'типа 4 (REG_DWORD)' 'R741'
+  WT 'PY314-TYPE-05 DisplayName: REG_SZ нечётной длины и REG_SZ с 0 внутри -> Find-Python314 «проверить не удалось», ProductList СТОП (оба случая)' {
+    $msgs = @()
+    foreach ($k in 'REG_SZ нечётной длины', 'REG_SZ с 0 внутри') {
+      $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$U\wt741t_05" 64 'DisplayName' $c[0] $c[1]
+      ShowCase741 $k $r
+      Need (@($r.Find | Where-Object { $_ -like "Uninstall: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $r.Prod -like "*$($c[2])*") "$k не остановлен"
+      $msgs += $r.Prod
+    }
+    throw "СТОП: оба случая: $($msgs -join ' || ')" } $true 'оба случая' 'R741'
+  WT 'PY314-TYPE-06 ProductName (HKCU Installer\Products): REG_BINARY, REG_DWORD, нечётная длина, 0 внутри, REG_MULTI_SZ -> «проверить не удалось» и ProductList СТОП; REG_SZ «Python 3.14.0» -> находка' {
+    $msgs = @()
+    foreach ($k in $BAD741.Keys) {
+      $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$IP\$PK741" 64 'ProductName' $c[0] $c[1]
+      ShowCase741 "ProductName $k" $r
+      Need (@($r.Find | Where-Object { $_ -like "Installer\Products: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $r.Prod -like "*$($c[2])*") "ProductName $k не остановлен"
+      $msgs += $k
+    }
+    $r = TypeCase741 'HKCU' "$IP\$PK741" 64 'ProductName' 1 (Str741 "Python 3.14.0 (wt741 type 06)`0"); ShowCase741 'ProductName REG_SZ' $r
+    Need (@($r.Find | Where-Object { $_ -like "Installer\Products (64-бит): *\$PK741 = Python 3.14.0 (wt741 type 06)" }).Count -eq 1 -and @($r.Lines | Where-Object { $_ -ceq 'MSI|64|Python 3.14.0 (wt741 type 06)' }).Count -eq 1) 'REG_SZ ProductName не найден'
+    throw "СТОП: все $($msgs.Count) неверных типов ProductName остановлены" } $true 'все 5 неверных типов' 'R741'
+  WT 'PY314-TYPE-07 законно без значения (не ложный СТОП): запись Uninstall без DisplayName (как AddressBook), запись с DisplayName REG_EXPAND_SZ не Python (как Service Fabric), ключ Installer\Products без ProductName -> нет находок по ним, ProductList OK' {
+    $a = TypeCase741 'HKCU' "$U\wt741t_07a" 64 'DisplayVersion' 1 (Str741 "1.0`0")
+    $b = TypeCase741 'HKCU' "$U\wt741t_07b" 64 'DisplayName' 2 (Str741 "Wt741 Expand Program`0") @{ DisplayVersion = @(2, (Str741 "11.7.157.1`0")) }
+    $c = TypeCase741 'HKCU' "$IP\$PK741" 64 'PackageCode' 1 (Str741 "0000`0")
+    ShowCase741 'нет DisplayName' $a; ShowCase741 'REG_EXPAND_SZ не Python' $b; ShowCase741 'нет ProductName' $c
+    $wi = @($c.All | Where-Object { $_ -like 'Windows Installer*' -and $_ -like "*F7410A*" })
+    D741 "Windows Installer API (источник 3) о тестовом ключе без ProductName: $(if ($wi.Count) { $wi -join ' || ' } else { 'ничего' })"
+    Need ($a.Find.Count -eq 0 -and $b.Find.Count -eq 0 -and $c.Find.Count -eq 0 -and -not $a.Prod -and -not $b.Prod -and -not $c.Prod -and @($b.Lines | Where-Object { $_ -ceq 'UNINSTALL|64|Wt741 Expand Program|11.7.157.1' }).Count -eq 1 -and @($a.Lines | Where-Object { $_ -like '*wt741t_07a*' }).Count -eq 0) 'ложная находка или СТОП' } $false '' 'R741'
+  WT 'PY314-TYPE-08 настоящие по виду записи Python 3.14 в HKCU: Uninstall «Python 3.14.11 (64-bit)», Installer\Products «Python 3.14.11 Core Interpreter (64-bit)», PEP 514 -> все найдены, каждая в обоих представлениях (HKCU не перенаправляется)' {
+    SetSz741 'HKCU' "$U\wt741t_08" 64 'DisplayName' 'Python 3.14.11 (64-bit)'; SetSz741 'HKCU' "$U\wt741t_08" 64 'DisplayVersion' '3.14.11150.0'
+    SetSz741 'HKCU' "$IP\$PK741" 64 'ProductName' 'Python 3.14.11 Core Interpreter (64-bit)'
+    SetSz741 'HKCU' 'Software\Python\Wt741Vendor\3.14' 64 'SysVersion' '3.14'
+    try {
+      $f = @(Find-Python314)
+      $want = @("Uninstall (64-бит): *\wt741t_08 = Python 3.14.11 (64-bit)", "Uninstall (32-бит): *\wt741t_08 = Python 3.14.11 (64-bit)",
+                "Installer\Products (64-бит): *\$PK741 = Python 3.14.11 Core Interpreter (64-bit)", "Installer\Products (32-бит): *\$PK741 = Python 3.14.11 Core Interpreter (64-bit)",
+                'PEP 514 (64-бит): *\Wt741Vendor\3.14', 'PEP 514 (32-бит): *\Wt741Vendor\3.14')
+      $miss = @($want | Where-Object { $w = $_; @($f | Where-Object { $_ -like $w }).Count -ne 1 })
+      foreach ($x in @($f | Where-Object { $_ -like '*wt741*' -or $_ -like '*Wt741*' -or $_ -like "*$PK741*" })) { S "    найдено: $x" }
+      Need ($miss.Count -eq 0) "не найдено: $($miss -join ' || ')"
+    } finally { DelTree741 'HKCU' 64 "$U\wt741t_08"; DelTree741 'HKCU' 64 "$IP\$PK741"; DelTree741 'HKCU' 64 'Software\Python\Wt741Vendor' } } $false '' 'R741'
+  if ($ADM) {
+    WT 'PY314-TYPE-08M (администратор) HKLM: Uninstall 64-бит и отдельная запись в 32-бит (WOW6432Node), Installer\Products -> каждая найдена в своём представлении (64-битная только как 64, 32-битная только как 32)' {
+      SetSz741 'HKLM' "$UL\wt741t_08m64" 64 'DisplayName' 'Python 3.14.11 (64-bit)'
+      SetSz741 'HKLM' "$UL\wt741t_08m32" 32 'DisplayName' 'Python 3.14.11 (32-bit)'
+      SetSz741 'HKLM' "$IPL\$PK741" 64 'ProductName' 'Python 3.14.11 Executables (64-bit)'
+      try {
+        $f = @(Find-Python314)
+        $want = @('Uninstall (64-бит): *\wt741t_08m64 = Python 3.14.11 (64-bit)', 'Uninstall (32-бит): *\wt741t_08m32 = Python 3.14.11 (32-bit)', "Installer\Products (64-бит): *\$PK741 = Python 3.14.11 Executables (64-bit)")
+        $wrong = @($f | Where-Object { $_ -like 'Uninstall (32-бит): *\wt741t_08m64 *' -or $_ -like 'Uninstall (64-бит): *\wt741t_08m32 *' })
+        $miss = @($want | Where-Object { $w = $_; @($f | Where-Object { $_ -like $w }).Count -ne 1 })
+        foreach ($x in @($f | Where-Object { $_ -like '*wt741t_08m*' -or $_ -like "*$PK741*" })) { S "    найдено: $x" }
+        Need ($miss.Count -eq 0 -and $wrong.Count -eq 0) "не найдено: $($miss -join ' || '); не в том представлении: $($wrong -join ' || ')"
+      } finally { DelTree741 'HKLM' 64 "$UL\wt741t_08m64"; DelTree741 'HKLM' 32 "$UL\wt741t_08m32"; DelTree741 'HKLM' 64 "$IPL\$PK741" } } $false '' 'R741'
+    WT 'PY314-TYPE-06M (администратор) HKLM: DisplayName REG_BINARY в 32-битной Uninstall и ProductName REG_DWORD в HKLM Installer\Products -> «проверить не удалось», ProductList СТОП' {
+      $r1 = TypeCase741 'HKLM' "$UL\wt741t_06m" 32 'DisplayName' 3 (Str741 "Python 3.14.0 (wt741 bin)`0"); ShowCase741 'HKLM 32 DisplayName REG_BINARY' $r1
+      $r2 = TypeCase741 'HKLM' "$IPL\$PK741" 64 'ProductName' 4 ([byte[]](1, 0, 0, 0)); ShowCase741 'HKLM ProductName REG_DWORD' $r2
+      Need (@($r1.Find | Where-Object { $_ -like 'Uninstall: *(32-бит) проверить не удалось*типа 3 (REG_BINARY)*' }).Count -eq 1 -and $r1.Prod -like '*типа 3*' -and @($r2.Find | Where-Object { $_ -like 'Installer\Products: *проверить не удалось*типа 4 (REG_DWORD)*' }).Count -ge 1 -and $r2.Prod -like '*типа 4*') 'не остановлено'
+      throw "СТОП: оба случая HKLM: $($r1.Prod) || $($r2.Prod)" } $true 'оба случая HKLM' 'R741'
+  }
+  # Доказательство: 7.4 (Find-Python314 и ProductList из файла 7.4, обёртки RegSubKeysStrict/Decode) на том же REG_BINARY
+  Invoke-Expression ((Cut741 $b74p[0] '  function global:Find-Python314 {' "`n  # Единственное ожидаемое изменение реестра").Replace('global:Find-Python314', 'global:Find-Python314_r74'))
+  Invoke-Expression ((Cut741 $b74p[0] '  function global:ProductList {' '  $global:PROD_ADD_OK').Replace('global:ProductList', 'global:ProductList_r74'))
+  WT 'P741-02 ДОКАЗАТЕЛЬСТВО: 7.4 на DisplayName REG_BINARY с текстом «Python 3.14.0» -> находки нет (байты стали "System.Byte[]"), ProductList пишет имя «System.Byte[]»' {
+    SetRaw741 'HKCU' "$U\wt741t_p02" 64 'DisplayName' 3 (Str741 "Python 3.14.0 (wt741 bin)`0")
+    try { $f = @(Find-Python314_r74 | Where-Object { $_ -like '*wt741t_p02*' -or ($_ -like 'Uninstall*' -and $_ -like '*проверить не удалось*') }); $p = @(ProductList_r74 | Where-Object { $_ -like '*System.Byte`[`]*' }) }
+    finally { DelTree741 'HKCU' 64 "$U\wt741t_p02" }
+    S "    7.4: находок по записи $($f.Count); строки ProductList с System.Byte[]: $($p -join ' ; ')"
+    Need ($f.Count -eq 0 -and $p.Count -ge 1) 'не воспроизведено' } $false '' 'R741'
+  # Данные для отчёта: какие типы DisplayName/ProductName реально встречаются на этой машине (рабочий FiReg74, без записи)
+  foreach ($q in @(@('HKLM', $UL, 'DisplayName'), @('HKCU', $U, 'DisplayName'), @('HKLM', $UL, 'DisplayVersion'), @('HKLM', $IPL, 'ProductName'), @('HKCU', $IP, 'ProductName'))) {
+    foreach ($v in 64, 32) {
+      $m = Msg741 { $global:SCAN741 = RegSubKeysRaw "$($q[0]):\$($q[1])" @($q[2]) $v }
+      if ($m) { D741 "типы $($q[0])\$($q[1]) [$($q[2])] ($v-бит): не прочитано: $m"; continue }
+      if ($null -eq $global:SCAN741) { D741 "типы $($q[0])\$($q[1]) [$($q[2])] ($v-бит): ключа нет"; continue }
+      $g = @($global:SCAN741 | ForEach-Object { if ($null -eq $_[$q[2]]) { 'нет значения' } else { [FiReg74]::TypeName($_[$q[2]].Type) } } | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" })
+      D741 "типы $($q[0])\$($q[1]) [$($q[2])] ($v-бит): ключей $(@($global:SCAN741).Count): $($g -join ', ')"
+    }
+  }
+} finally {
+  if (-not $hadInst) { DelTree741 'HKCU' 64 'Software\Microsoft\Installer' } else { DelTree741 'HKCU' 64 "$IP\$PK741" }
+  if (-not $hadU) { DelTree741 'HKCU' 64 $U }
+}
+
+# ======== ENV-RACE: EnvRawLine и EnvRegStrict на одном дескрипторе (дефект 3) ========
+$EU = 'Environment'; $EM = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'; $EV = 'WT741ENV'
+function global:EnvLine741([string]$scope, [string]$name, [int]$type, [byte[]]$b) { "ENV|$scope|$name|$type|$($b.Length)|$([Convert]::ToBase64String($b))" }
+function global:EnvSet741([string]$hive, [int]$type, [byte[]]$b) { SetRaw741 $hive $(if ($hive -eq 'HKLM') { $EM } else { $EU }) 64 $EV $type $b }
+function global:EnvDel741([string]$hive) { $c = [WtReg741]::DelValue($hive, $(if ($hive -eq 'HKLM') { $EM } else { $EU }), 64, $EV); if ($c -ne 0 -and $c -ne 2) { throw "тест: удаление $hive $EV код $c" } }
+# 7.4 EnvRawLine как была (два открытия ключа: Values, потом RawOne), на классе 7.4 (FiReg74pH из ci/proof)
+$env74 = (Cut741 $b74p[0] '  function global:EnvRawLine(' "`n  }`n") + "`n  }`n"
+Invoke-Expression ($env74.Replace('global:EnvRawLine', 'global:EnvRawLine_r74').Replace('[FiReg74]', '[FiReg74pH]'))
+# Та же функция 7.4.1 с несуществующим ключом машины (ключ Session Manager\Environment не удаляется даже на одноразовой VM)
+$envSeg = Cut741 $b741[0] '  function global:EnvRegStrict(' '  # ---- rev7.4.1: входные файлы'
+$mk = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+Need (([regex]::Matches($envSeg, [regex]::Escape($mk))).Count -eq 2) 'путь ключа машины в EnvRegStrict/EnvRawLine не найден ровно 2 раза'
+Invoke-Expression ($envSeg.Replace($mk, 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Wt741NoEnvironment').Replace('global:EnvRegStrict', 'global:EnvRegStrict_nokey').Replace('global:EnvRawLine', 'global:EnvRawLine_nokey'))
+EnvDel741 'HKCU'
+try {
+  WT 'ENV-RACE-01 ключа Environment нет -> СТОП в EnvRawLine и EnvRegStrict (не «переменной нет»): HKCU\Environment удаляется на время теста (все значения сохранены байт в байт и восстановлены); машина: та же функция с несуществующим путём ключа' {
+    Use-Real741
+    $bk = @((RegTreeStrict "HKCU:\$EU" 64))
+    Need ($bk.Count -ge 1 -and @($bk | Where-Object { $_ -like 'KEY|*' }).Count -eq 1) "HKCU\Environment не подходит для теста (строк $($bk.Count), подключи?)"
+    $msgs = [ordered]@{}
+    try {
+      $c = [WtReg741]::DelKey('HKCU', $EU, 64); Need ($c -eq 0) "тест: удаление HKCU\Environment код $c"
+      Need (-not (KeyExists741 'HKCU' 64 $EU)) 'тест: ключ не удалён'
+      $msgs['EnvRawLine User'] = Msg741 { EnvRawLine 'Path' 'User' }
+      $msgs['EnvRegStrict User'] = Msg741 { EnvRegStrict 'Path' 'User' }
+      $msgs['RegState'] = Msg741 { $null = RegState }
+      $global:P74ENV = try { EnvRawLine_r74 'Path' 'User' } catch { "исключение: $_" }
+    } finally {
+      foreach ($l in @($bk | Where-Object { $_ -like 'VAL|*' })) { $f = $l.Split('|'); SetRaw741 'HKCU' $EU 64 ([FiReg74]::Unesc($f[3])) ([int]$f[4]) ([Convert]::FromBase64String($f[6])) }
+      if (-not (KeyExists741 'HKCU' 64 $EU)) { $null = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($EU) }
+    }
+    $after = @((RegTreeStrict "HKCU:\$EU" 64))
+    Need (-not (Compare-Object $bk $after -CaseSensitive)) "HKCU\Environment восстановлен не так (строк было $($bk.Count), стало $($after.Count))"
+    S "    HKCU\Environment восстановлен: $($after.Count) строк снимка совпали байт в байт"
+    $msgs['EnvRawLine Machine (нет ключа)'] = Msg741 { EnvRawLine_nokey 'Path' 'Machine' }
+    $msgs['EnvRegStrict Machine (нет ключа)'] = Msg741 { EnvRegStrict_nokey 'Path' 'Machine' }
+    foreach ($k in $msgs.Keys) { S "    [$k] $(if ($msgs[$k]) { $msgs[$k] } else { 'БЕЗ СТОП' })" }
+    $bad = @($msgs.Keys | Where-Object { $msgs[$_] -notlike '*не найден*' })
+    Need ($bad.Count -eq 0) "не остановились: $($bad -join ', ')"
+    throw "СТОП: все $($msgs.Count) случая «ключа нет» остановлены" } $true 'все 5 случая' 'R741'
+  WT 'P741-03 ДОКАЗАТЕЛЬСТВО: 7.4 EnvRawLine при удалённом HKCU\Environment -> «ENV|User|Path|ABSENT» (ложное «переменной нет»)' {
+    S "    7.4: $global:P74ENV"
+    Need ($global:P74ENV -ceq 'ENV|User|Path|ABSENT') 'не воспроизведено' } $false '' 'R741'
+  WT 'ENV-RACE-02 ключ есть, значения нет -> EnvRawLine «ABSENT», EnvRegStrict $null (пользователь и машина), без СТОП' {
+    Use-Real741
+    $u = EnvRawLine $EV 'User'; $m = EnvRawLine $EV 'Machine'; $us = EnvRegStrict $EV 'User'; $ms2 = EnvRegStrict $EV 'Machine'
+    S "    $u ; $m ; EnvRegStrict: $($null -eq $us)/$($null -eq $ms2)"
+    Need ($u -ceq "ENV|User|$EV|ABSENT" -and $m -ceq "ENV|Machine|$EV|ABSENT" -and $null -eq $us -and $null -eq $ms2) 'не ABSENT' } $false '' 'R741'
+  Use-Hooked741
+  WT 'ENV-RACE-03 переменная меняется во время чтения (после первого RegQueryInfoKey и после чтения значения): EnvRawLine, EnvRegStrict, настоящий RegState (меняется другая переменная того же ключа) -> СТОП' {
+    Cases741 @(
+      (Std741 'EnvRawLine' 'HKCU' $EU '' 64 $EV 'EnvRaw.stamped' 'change' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'User'")) '*\Environment'),
+      (Std741 'EnvRawLine' 'HKCU' $EU '' 64 $EV 'EnvRaw.read' 'change' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'User'")) '*\Environment'),
+      (Std741 'EnvRegStrict' 'HKCU' $EU '' 64 $EV 'EnvRaw.stamped' 'change' ([scriptblock]::Create("`$null = EnvRegStrict '$EV' 'User'")) '*\Environment'),
+      (Std741 'EnvRegStrict' 'HKCU' $EU '' 64 $EV 'EnvRaw.read' 'change' ([scriptblock]::Create("`$null = EnvRegStrict '$EV' 'User'")) '*\Environment'),
+      (Std741 'RegState' 'HKCU' $EU '' 64 $EV 'EnvRaw.stamped' 'change' ([scriptblock]::Create('$null = RegState')) 'HKEY_CURRENT_USER\Environment')) 'изменение переменной' } $true 'все 5 случаев' 'R741'
+  WT 'ENV-RACE-04 переменная удалена во время чтения (после первого RegQueryInfoKey; после чтения значения): EnvRawLine, EnvRegStrict -> СТОП, а не «ABSENT»' {
+    Cases741 @(
+      (Std741 'EnvRawLine' 'HKCU' $EU '' 64 $EV 'EnvRaw.stamped' 'delete' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'User'")) '*\Environment'),
+      (Std741 'EnvRawLine' 'HKCU' $EU '' 64 $EV 'EnvRaw.read' 'delete' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'User'")) '*\Environment'),
+      (Std741 'EnvRegStrict' 'HKCU' $EU '' 64 $EV 'EnvRaw.stamped' 'delete' ([scriptblock]::Create("`$null = EnvRegStrict '$EV' 'User'")) '*\Environment')) 'удаление переменной' } $true 'все 3 случаев' 'R741'
+  if ($ADM) {
+    WT 'ENV-RACE-03M (администратор) переменная машины (Session Manager\Environment) меняется во время чтения: EnvRawLine (две точки), EnvRegStrict -> СТОП' {
+      Cases741 @(
+        (Std741 'EnvRawLine' 'HKLM' $EM '' 64 $EV 'EnvRaw.stamped' 'change' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'Machine'")) '*\Environment'),
+        (Std741 'EnvRawLine' 'HKLM' $EM '' 64 $EV 'EnvRaw.read' 'change' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'Machine'")) '*\Environment'),
+        (Std741 'EnvRegStrict' 'HKLM' $EM '' 64 $EV 'EnvRaw.stamped' 'change' ([scriptblock]::Create("`$null = EnvRegStrict '$EV' 'Machine'")) '*\Environment')) 'машина: изменение' } $true 'все 3 случаев' 'R741'
+    WT 'ENV-RACE-04M (администратор) переменная машины удалена во время чтения -> СТОП, а не «ABSENT»' {
+      Cases741 @(
+        (Std741 'EnvRawLine' 'HKLM' $EM '' 64 $EV 'EnvRaw.stamped' 'delete' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'Machine'")) '*\Environment'),
+        (Std741 'EnvRawLine' 'HKLM' $EM '' 64 $EV 'EnvRaw.read' 'delete' ([scriptblock]::Create("`$null = EnvRawLine '$EV' 'Machine'")) '*\Environment')) 'машина: удаление' } $true 'все 2 случаев' 'R741'
+  }
+  Use-Real741
+  WT 'ENV-RACE-05 REG_SZ -> строка снимка с типом 1, длиной и байтами как в реестре; EnvRegStrict = тот же текст' {
+    $b = Str741 "C:\wt741 sz`0"; EnvSet741 'HKCU' 1 $b
+    try { $l = EnvRawLine $EV 'User'; $t = EnvRegStrict $EV 'User' } finally { EnvDel741 'HKCU' }
+    S "    $l ; EnvRegStrict «$t»"
+    Need ($l -ceq (EnvLine741 'User' $EV 1 $b) -and $t -ceq 'C:\wt741 sz') 'не так' } $false '' 'R741'
+  WT 'ENV-RACE-06 REG_EXPAND_SZ «%USERPROFILE%\wt741» -> тип 2, байты как записаны, %USERPROFILE% не раскрыт (ни в строке снимка, ни в EnvRegStrict)' {
+    $b = Str741 "%USERPROFILE%\wt741`0"; EnvSet741 'HKCU' 2 $b
+    try { $l = EnvRawLine $EV 'User'; $t = EnvRegStrict $EV 'User' } finally { EnvDel741 'HKCU' }
+    S "    $l ; EnvRegStrict «$t»"
+    Need ($l -ceq (EnvLine741 'User' $EV 2 $b) -and $t -ceq '%USERPROFILE%\wt741') 'раскрыто или не так' } $false '' 'R741'
+  WT 'ENV-RACE-07 REG_BINARY, неизвестный тип 0x7741 с нечётной длиной, REG_SZ нечётной длины -> EnvRawLine: точные тип и байты (снимок без потерь, без СТОП); EnvRegStrict на REG_BINARY = СТОП (байты не становятся текстом)' {
+    $cases = @(@(3, [byte[]](1, 2, 3, 0, 255)), @(0x7741, [byte[]](0x41, 0, 0x42)), @(1, [byte[]]((Str741 'ab') + [byte]0x43)))
+    foreach ($c in $cases) {
+      EnvSet741 'HKCU' $c[0] $c[1]
+      try { $l = EnvRawLine $EV 'User' } finally { EnvDel741 'HKCU' }
+      S "    тип $($c[0]), $($c[1].Length) байт: $l"
+      Need ($l -ceq (EnvLine741 'User' $EV $c[0] $c[1])) "тип $($c[0]) не так"
+    }
+    EnvSet741 'HKCU' 3 ([byte[]](0x50, 0, 0x41, 0))
+    try { $m = Msg741 { EnvRegStrict $EV 'User' } } finally { EnvDel741 'HKCU' }
+    S "    EnvRegStrict REG_BINARY: $m"
+    Need ($m -like '*типа 3 (REG_BINARY)*') 'EnvRegStrict не остановился' } $false '' 'R741'
+  if ($ADM) {
+    WT 'ENV-RACE-05M (администратор) машина: REG_SZ и REG_EXPAND_SZ в Session Manager\Environment -> точные тип и байты, %SystemRoot% не раскрыт' {
+      $b1 = Str741 "C:\wt741 m`0"; $b2 = Str741 "%SystemRoot%\wt741`0"
+      EnvSet741 'HKLM' 1 $b1; try { $l1 = EnvRawLine $EV 'Machine' } finally { EnvDel741 'HKLM' }
+      EnvSet741 'HKLM' 2 $b2; try { $l2 = EnvRawLine $EV 'Machine'; $t2 = EnvRegStrict $EV 'Machine' } finally { EnvDel741 'HKLM' }
+      S "    $l1 ; $l2 ; EnvRegStrict «$t2»"
+      Need ($l1 -ceq (EnvLine741 'Machine' $EV 1 $b1) -and $l2 -ceq (EnvLine741 'Machine' $EV 2 $b2) -and $t2 -ceq '%SystemRoot%\wt741') 'не так' } $false '' 'R741'
+  }
+  WT 'ENV-RACE-08 стабильное окружение: 16 переменных снимка (8 имён x пользователь/машина) два раза подряд и через копию с точками внедрения без изменений -> одинаковые строки; RegState два раза подряд -> одинаковый' {
+    $names = 'Path', 'PATHEXT', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PIP_CONFIG_FILE', 'NODE_OPTIONS', 'NODE_PATH'
+    $get = { foreach ($sc in 'User', 'Machine') { foreach ($n in $names) { EnvRawLine $n $sc } } }
+    $a = @(& $get); $b = @(& $get)
+    Use-Hooked741; Arm741 'none' '*' 'none'
+    try { $c = @(& $get); $calls = $global:H741.calls } finally { Disarm741; Use-Real741 }
+    $r1 = @((RegState)); $r2 = @((RegState))
+    $d = @((Compare-Object $a $b -CaseSensitive), (Compare-Object $a $c -CaseSensitive), (Compare-Object $r1 $r2 -CaseSensitive) | Where-Object { $_ })
+    S "    строк: $($a.Count)/$($b.Count)/$($c.Count), вызовов точек внедрения $calls, RegState $($r1.Count)/$($r2.Count) строк, различий $($d.Count)"
+    Need ($a.Count -eq 16 -and $d.Count -eq 0 -and $calls -ge 32) 'различаются' } $false '' 'R741'
+} finally { Disarm741; Use-Real741; EnvDel741 'HKCU'; if ($ADM) { EnvDel741 'HKLM' } }
+
+# ======== INPUT-HASH: входные файлы между проверкой и использованием (дефект 4), настоящие блоки шагов ========
+# Блок шага выполняется как есть (копия текста), перед найденной строкой инструкции вставлен вызов тестовой функции.
+# Защита (не только обнаружение): пока шаг держит файлы, другой процесс не может их записать, дописать, удалить,
+# переименовать (и переименовать папку) — проверяется дочерним powershell.exe в каждой точке (INPUT-HASH-08).
+# Обнаружение: обход защиты имитируется изнутри теста (дескриптор шага закрывается через отражение, файл меняется,
+# дескриптор открывается заново с теми же флагами) — так проверяется, что Assert-Inputs/Unlock-Inputs ловят и то,
+# что защита не должна была пропустить.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class WtLn741 {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool CreateHardLinkW(string link, string existing, IntPtr sa);
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern byte CreateSymbolicLinkW(string link, string target, int flags);
+  public static void Hard(string link, string existing) { if (!CreateHardLinkW(link, existing, IntPtr.Zero)) throw new Exception("CreateHardLink " + link + ": код " + Marshal.GetLastWin32Error()); }
+  public static void Sym(string link, string target) { if (CreateSymbolicLinkW(link, target, 0) == 0) throw new Exception("CreateSymbolicLink " + link + ": код " + Marshal.GetLastWin32Error()); }
+}
+'@
+$CP741 = 'D:\crypto_platform'
+$IN741 = @('requirements-py314.lock', 'package.json', 'package-lock.json', 'verify_locks.py')
+function global:Fresh741([string]$name) {
+  $d = "D:\wt\ih_$name"; if (Test-Path -LiteralPath $d) { Remove-Item -Recurse -Force -LiteralPath $d }
+  New-Item -ItemType Directory -Force $d | Out-Null
+  foreach ($f in $IN741) { Copy-Item -LiteralPath "$CP741\$f" -Destination $d }
+  return $d
+}
+# дочерний процесс: попытки изменить закреплённые файлы (вывод ASCII: OK = прошло, DENIED 0x... = отказ)
+@'
+param([string]$Dir, [string]$Names, [int]$DirRename)
+foreach ($n in $Names.Split('|')) {
+  $p = Join-Path $Dir $n
+  foreach ($op in 'write', 'append', 'truncate', 'delete', 'rename') {
+    try {
+      switch ($op) {
+        'write' { $s = [IO.File]::Open($p, 'Open', 'Write', 'ReadWrite'); $s.Close() }
+        'append' { [IO.File]::AppendAllText($p, ' ') }
+        'truncate' { $s = [IO.File]::Open($p, 'Truncate', 'Write', 'ReadWrite'); $s.Close() }
+        'delete' { [IO.File]::Delete($p) }
+        'rename' { [IO.File]::Move($p, $p + '.wt741') }
+      }
+      "$op | $n | OK"
+    } catch { $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; "$op | $n | DENIED 0x{0:X8}" -f $e.HResult }
+  }
+}
+if ($DirRename) { try { [IO.Directory]::Move($Dir, $Dir + '_wt741'); "rename-dir | $Dir | OK" } catch { $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; "rename-dir | $Dir | DENIED 0x{0:X8}" -f $e.HResult } }
+'@ | Set-Content -Encoding UTF8 D:\wt\prevent741.ps1
+$global:PREV741 = @()
+function global:Prevent741([string]$tag, [bool]$dirRename) {
+  $here = (Get-Location -PSProvider FileSystem).ProviderPath
+  $o = @(& "$PSHOME\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File D:\wt\prevent741.ps1 -Dir $here -Names ($IN741 -join '|') -DirRename ([int]$dirRename))
+  $global:PREV741 += @($o | ForEach-Object { "$tag | $_" })
+}
+function global:Held741([string]$name) {
+  $list = [FiInput741].GetField('held', [Reflection.BindingFlags]'NonPublic,Static').GetValue($null)
+  foreach ($x in $list) { if ($x.GetType().GetField('Name').GetValue($x) -eq $name) { return $x } }
+  throw "тест: $name не удерживается"
+}
+# Имитация обхода защиты: закрыть дескриптор шага, изменить файл, открыть заново с теми же флагами
+function global:Bypass741([string]$name, [string]$how) {
+  $x = Held741 $name; $hf = $x.GetType().GetField('H'); $p = $x.GetType().GetField('Path').GetValue($x)
+  if ($how -eq 'hardlink') { [WtLn741]::Hard("$p.wt741link", $p); return }   # жёсткая ссылка создаётся и при закреплённом файле (diag741)
+  if (-not [WtIn741]::Close($hf.GetValue($x))) { throw "тест: закрытие $p" }
+  if ($how -eq 'append') { [IO.File]::AppendAllText($p, ' ') }
+  elseif ($how -eq 'samesize') { $b = [IO.File]::ReadAllBytes($p); $b[0] = $b[0] -bxor 0x20; [IO.File]::WriteAllBytes($p, $b) }
+  elseif ($how -eq 'symlink') { Copy-Item -LiteralPath $p -Destination "$p.wt741real"; [IO.File]::Delete($p); [WtLn741]::Sym($p, "$p.wt741real") }
+  else { throw "тест: неизвестный способ $how" }
+  $hf.SetValue($x, [WtIn741]::OpenLike($p))
+}
+function global:Inj741([string]$tag, [string]$name, [string]$how, [bool]$dirRename) { Prevent741 $tag $dirRename; if ($name) { Bypass741 $name $how } }
+# Выполнить блок $i в папке $dir со вставкой $code перед строкой $anchor; вернуть текст ошибки и новые строки лога
+function global:RunInj741([string]$dir, [int]$i, [string]$anchor, [string]$code) {
+  $b = $b741[$i]; Once741 $b $anchor
+  $b = $b.Replace($anchor, $code + "`n" + $anchor)
+  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+  $m = ''
+  Push-Location -LiteralPath $dir
+  try { Invoke-Expression $b } catch { $m = "$_" } finally { Pop-Location }
+  $new = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0)
+  $held = [FiInput741]::Count
+  if ($held -ne 0) { $null = [FiInput741]::ReleaseAll() }
+  return [pscustomobject]@{ Msg = $m; New = $new; Held = $held }
+}
+# Общая проверка остановки: СТОП в исключении и в логе, файлы освобождены trap, не было ШАГ OK и запрещённой команды
+function global:StopCheck741($r, [string]$like, [string]$forbid) {
+  $stopLine = @($r.New | Where-Object { $_ -like 'СТОП:*' })
+  foreach ($l in @($r.New | Where-Object { $_ -like 'СТОП:*' -or $_ -like '  вход*' })) { S "    лог: $($l.Substring(0, [Math]::Min(260, $l.Length)))" }
+  Need ($r.Msg -like "*$like*") "нет ожидаемой остановки «$like»: $($r.Msg)"
+  Need ($stopLine.Count -ge 1 -and $stopLine[-1] -like "*$like*" -and $stopLine[-1] -like '*(входные файлы освобождены:*') 'СТОП не записан в лог или trap не освободил файлы'
+  Need ($r.Held -eq 0) "после остановки удерживается файлов: $($r.Held)"
+  Need (-not @($r.New | Where-Object { $_ -match '^ШАГ \d: OK' }).Count) 'после остановки появилась строка ШАГ OK'
+  if ($forbid) { Need (-not @($r.New | Where-Object { $_ -like $forbid }).Count) "после остановки выполнилось: $forbid" }
+  throw $r.Msg
+}
+
+$A5DRY = "  Assert-Inputs 'pip dry-run'`n"; $A5INS = "  Assert-Inputs 'pip install'`n"; $A6CI = "  Assert-Inputs 'npm ci'"; $A2REG = '  VL registry '
+WT 'INPUT-HASH-01 requirements-py314.lock меняется после закрепления в шаге 5, до pip dry-run (обход защиты) -> СТОП в Assert-Inputs перед dry-run, pip не запускался' {
+  $d = Fresh741 '01'
+  $r = RunInj741 $d 5 $A5DRY "  Inj741 'IH01 шаг 5 до dry-run' 'requirements-py314.lock' 'append' `$true"
+  StopCheck741 $r 'requirements-py314.lock перед pip dry-run: SHA-256' '> *pip*--dry-run*' } $true 'перед pip dry-run: SHA-256' 'R741'
+WT 'INPUT-HASH-01b входной файл изменён МЕЖДУ шагами (после шага 1, файлы между шагами не удерживаются) -> СТОП уже при закреплении в начале шага 5' {
+  $d = Fresh741 '01b'; [IO.File]::AppendAllText("$d\requirements-py314.lock", ' ')
+  $r = RunInj741 $d 5 $A5DRY '  # (без вставки)'
+  StopCheck741 $r 'при закреплении: SHA-256' '> *-m venv*' } $true 'при закреплении: SHA-256' 'R741'
+WT 'INPUT-HASH-02 requirements-py314.lock меняется после pip dry-run, до pip install (обход; та же длина, другой байт) -> СТОП перед pip install, установки не было' {
+  $d = Fresh741 '02'
+  $r = RunInj741 $d 5 $A5INS "  Inj741 'IH02 шаг 5 после dry-run' 'requirements-py314.lock' 'samesize' `$false"
+  Need (Test-Path -LiteralPath "$d\pip_dryrun_report.json") 'dry-run не выполнялся (вставка не в том месте)'
+  Need (-not (Test-Path -LiteralPath "$d\pip_install.log")) 'pip install запускался'
+  StopCheck741 $r 'requirements-py314.lock перед pip install: SHA-256' '> *pip*--log pip_install.log*' } $true 'перед pip install: SHA-256' 'R741'
+$plBytes = [IO.File]::ReadAllBytes("$CP741\package-lock.json")
+WT 'INPUT-HASH-03 package-lock.json меняется перед npm ci (шаг 6 в D:\crypto_platform, обход) -> СТОП перед npm ci, npm ci не запускался; файл потом восстановлен' {
+  try {
+    $r = RunInj741 $CP741 6 $A6CI "  Inj741 'IH03 шаг 6 до npm ci' 'package-lock.json' 'append' `$false"
+  } finally { [IO.File]::WriteAllBytes("$CP741\package-lock.json", $plBytes) }
+  Need ((Get-FileHash -Algorithm SHA256 "$CP741\package-lock.json").Hash.ToLower() -eq $INPUTSHA['package-lock.json']) 'package-lock.json не восстановлен'
+  StopCheck741 $r 'package-lock.json перед npm ci: SHA-256' '> *npm-cli.js ci *' } $true 'перед npm ci: SHA-256' 'R741'
+WT 'INPUT-HASH-04 verify_locks.py меняется между двумя запусками в шаге 2 (после locks, до registry; обход) -> СТОП перед вторым запуском' {
+  $d = Fresh741 '04'
+  $r = RunInj741 $d 2 $A2REG "  Inj741 'IH04 шаг 2 между запусками' 'verify_locks.py' 'append' `$true"
+  Need (@($r.New | Where-Object { $_ -like '> *verify_locks.py locks *' }).Count -eq 1) 'первый запуск (locks) не выполнен'
+  StopCheck741 $r 'verify_locks.py перед verify_locks.py registry: SHA-256' '> *verify_locks.py registry *' } $true 'перед verify_locks.py registry: SHA-256' 'R741'
+WT 'INPUT-HASH-05 вместо входных файлов ссылки: папка шага = junction; у файла заранее вторая жёсткая ссылка; жёсткая ссылка создана, пока файл закреплён -> СТОП во всех трёх случаях' {
+  $msgs = @()
+  # a) папка — junction на другую папку с правильными файлами
+  $real = Fresh741 '05real'; $j = 'D:\wt\ih_05j'; if (Test-Path $j) { cmd /c rmdir $j | Out-Null }
+  $null = cmd /c mklink /J $j $real
+  Need (Test-Path -LiteralPath "$j\package.json") 'тест: junction не создан'
+  $r = RunInj741 $j 2 $A2REG '  # (без вставки)'
+  Need ($r.Msg -like '*на самом деле*' -and $r.Held -eq 0) "junction не остановлен: $($r.Msg)"; $msgs += "junction: $($r.Msg)"
+  cmd /c rmdir $j | Out-Null
+  # b) у package.json вторая жёсткая ссылка (тот же файл доступен под другим именем)
+  $d = Fresh741 '05h'; [WtLn741]::Hard('D:\wt\ih_05h_other.json', "$d\package.json")
+  $r = RunInj741 $d 2 $A2REG '  # (без вставки)'
+  Remove-Item -Force 'D:\wt\ih_05h_other.json'
+  Need ($r.Msg -like '*жёстких ссылок 2*' -and $r.Held -eq 0) "жёсткая ссылка не остановлена: $($r.Msg)"; $msgs += "жёсткая ссылка заранее: $($r.Msg)"
+  # c) жёсткая ссылка создана, пока шаг держит файл (это Windows разрешает), до второго запуска verify_locks.py
+  $d = Fresh741 '05hl'
+  $r = RunInj741 $d 2 $A2REG "  Inj741 'IH05 шаг 2 ссылка' 'requirements-py314.lock' 'hardlink' `$false"
+  Need ($r.Msg -like '*жёстких ссылок 2*' -and $r.Held -eq 0 -and -not @($r.New | Where-Object { $_ -like '> *verify_locks.py registry *' }).Count) "ссылка во время шага не остановлена: $($r.Msg)"; $msgs += "жёсткая ссылка во время шага: $($r.Msg)"
+  foreach ($m in $msgs) { S "    $($m.Substring(0, [Math]::Min(240, $m.Length)))" }
+  throw "СТОП: все 3 случая ссылок остановлены" } $true 'все 3 случая ссылок' 'R741'
+if ($ADM) {
+  WT 'INPUT-HASH-05S (администратор: symlink на файл требует права) package.json = символическая ссылка на правильный файл: заранее и подменён во время шага (обход) -> СТОП «reparse point»' {
+    $d = Fresh741 '05s'; Move-Item -LiteralPath "$d\package.json" -Destination 'D:\wt\ih_05s_real.json'; [WtLn741]::Sym("$d\package.json", 'D:\wt\ih_05s_real.json')
+    $r1 = RunInj741 $d 2 $A2REG '  # (без вставки)'
+    $d2 = Fresh741 '05s2'
+    $r2 = RunInj741 $d2 2 $A2REG "  Inj741 'IH05S шаг 2 symlink' 'package.json' 'symlink' `$false"
+    S "    заранее: $($r1.Msg)"; S "    во время шага: $($r2.Msg)"
+    Need ($r1.Msg -like '*reparse point*' -and $r2.Msg -like '*reparse point*' -and $r1.Held -eq 0 -and $r2.Held -eq 0) 'symlink не остановлен'
+    throw 'СТОП: оба случая symlink остановлены' } $true 'оба случая symlink' 'R741'
+}
+WT 'INPUT-HASH-06 контроль: файлы не меняются -> шаг 2 в чистой папке проходит до «ШАГ 2: OK»; закреплены 4 файла, перед каждым запуском verify_locks.py проверка, после шага 4 строки «после использования» с ожидаемыми SHA-256' {
+  $d = Fresh741 '06'
+  $r = RunInj741 $d 2 $A2REG "  Inj741 'IH06 шаг 2 контроль' '' '' `$true"
+  Need (-not $r.Msg) "остановка: $($r.Msg)"
+  $lock = @($r.New | Where-Object { $_ -like '  вход закреплён: *' }); $after = @($r.New | Where-Object { $_ -like '  вход после использования: *' })
+  $chk = @($r.New | Where-Object { $_ -like '  входы перед verify_locks.py *: 4 файла, SHA-256 и путь те же' })
+  $shaOk = @($IN741 | Where-Object { $n = $_; @($after | Where-Object { $_ -like "*: $n $($INPUTSHA[$n]) (* байт, ссылок 1, \\?\$d\$n)" }).Count -eq 1 })
+  S "    закреплено $($lock.Count), проверок перед verify_locks.py $($chk.Count), после использования $($after.Count) (с верным SHA и путём $($shaOk.Count)), удерживается после шага $($r.Held)"
+  Need ($lock.Count -eq 4 -and $chk.Count -eq 2 -and $after.Count -eq 4 -and $shaOk.Count -eq 4 -and $r.Held -eq 0 -and @($r.New | Where-Object { $_ -eq 'ШАГ 2: OK' }).Count -eq 1) 'не так' } $false '' 'R741'
+WT 'INPUT-HASH-07 основной прогон (лог до «ШАГ 7: OK»): шаги 1,2,3,5,6,7 закрепляют и освобождают 4 файла; КАЖДОМУ запуску verify_locks.py, pip dry-run, pip install и npm ci предшествует проверка входов, после pip и npm ci контрольная проверка; хеши после использования = ожидаемые' {
+  $lg = Get-CurrentMainLog -MainLog $global:MAIN_LOG -RunStart $global:RUN_START
+  $all = @(Get-Content -Encoding UTF8 -LiteralPath $lg); $end = [array]::IndexOf($all, 'ШАГ 7: OK'); Need ($end -gt 0) 'нет ШАГ 7: OK'
+  $L = $all[0..$end]
+  $ev = @(); $bad = @()
+  for ($i = 0; $i -lt $L.Count; $i++) {
+    if ($L[$i] -like '  вход закреплён: *') { $ev += 'L' } elseif ($L[$i] -like '  вход после использования: *') { $ev += 'U' }
+    if ($L[$i] -like '  вход после использования: *') { $ok = $false; foreach ($n in $IN741) { if ($L[$i] -like "*: $n $($INPUTSHA[$n]) (*") { $ok = $true } }; if (-not $ok) { $bad += "хеш: $($L[$i])" } }
+  }
+  $pairs = (($ev -join '') -replace 'LLLLUUUU', 'P')
+  # для каждой команды: ближайшая проверка входов выше (до предыдущей команды) и, для pip/npm ci, контроль ниже
+  $cmd = @(for ($i = 0; $i -lt $L.Count; $i++) { if ($L[$i].StartsWith('> ')) { $i } })
+  $nVL = 0; $nPip = 0; $nCi = 0
+  for ($k = 0; $k -lt $cmd.Count; $k++) {
+    $i = $cmd[$k]; $l = $L[$i]; $prev = if ($k -gt 0) { $cmd[$k - 1] } else { -1 }; $next = if ($k + 1 -lt $cmd.Count) { $cmd[$k + 1] } else { $L.Count }
+    $above = if ($i - 1 -gt $prev) { $L[($prev + 1)..($i - 1)] } else { @() }
+    $below = if ($next - 1 -gt $i) { $L[($i + 1)..($next - 1)] } else { @() }
+    if ($l -match ' verify_locks\.py (\S+) ') { $nVL++; $w = $Matches[1]; if (-not @($above | Where-Object { $_ -eq "  входы перед verify_locks.py ${w}: 4 файла, SHA-256 и путь те же" }).Count) { $bad += "нет проверки перед: $($l.Substring(0, [Math]::Min(120, $l.Length)))" } }
+    elseif ($l -match ' -m pip .* install .*--dry-run') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip dry-run: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip dry-run (после): 4 файла*' }).Count) { $bad += 'pip dry-run без проверки до/после' } }
+    elseif ($l -match ' -m pip .* install .*--log pip_install\.log') { $nPip++; if (-not @($above | Where-Object { $_ -like '  входы перед pip install: 4 файла*' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед pip install (после): 4 файла*' }).Count) { $bad += 'pip install без проверки до/после' } }
+    elseif ($l -match 'npm-cli\.js ci ') {
+      $nCi++
+      # между «входы перед npm ci» и npm ci допускается только проверка npm (Assert-NodeNpm: verify_locks.py npm-self)
+      $j = $i - 1; while ($j -ge 0 -and $L[$j] -notlike '  входы перед npm ci: 4 файла*') { $j-- }
+      $mid = @(if ($j -ge 0) { $L[$j..$i] | Where-Object { $_.StartsWith('> ') -and $_ -ne $l } })
+      if ($j -lt 0 -or @($mid | Where-Object { $_ -notmatch ' verify_locks\.py npm-self ' }).Count -or -not @($below | Where-Object { $_ -like '  входы перед npm ci (после): 4 файла*' }).Count) { $bad += "npm ci: проверка до/после не та ($($mid.Count) команд между)" }
+    }
+  }
+  S "    закрепление/освобождение: $pairs; запусков verify_locks.py $nVL, pip $nPip, npm ci $nCi; нарушений $($bad.Count)"
+  foreach ($x in $bad | Select-Object -First 5) { S "    нарушение: $x" }
+  Need ($pairs -eq 'PPPPPP' -and $nVL -ge 15 -and $nPip -eq 2 -and $nCi -eq 1 -and $bad.Count -eq 0) 'последовательность не та' } $false '' 'R741'
+WT 'INPUT-HASH-08 защита, а не только обнаружение: в каждой точке (шаг 2 между запусками, шаг 5 до dry-run, шаг 5 после dry-run, шаг 6 до npm ci) другой процесс НЕ смог записать, дописать, обрезать, удалить, переименовать ни один из 4 файлов и переименовать папку шага' {
+  $ok = @($global:PREV741 | Where-Object { $_ -like '*| OK' })
+  $den = @($global:PREV741 | Where-Object { $_ -like '*| DENIED 0x*' })
+  $tags = @($global:PREV741 | ForEach-Object { ($_ -split ' \| ')[0] } | Sort-Object -Unique)
+  $codes = @($den | ForEach-Object { ($_ -split 'DENIED ')[1] } | Group-Object | ForEach-Object { "$($_.Name) x$($_.Count)" })
+  S "    точек $($tags.Count) ($($tags -join '; ')); попыток $($global:PREV741.Count), отказов $($den.Count) (коды: $($codes -join ', ')), прошло $($ok.Count)"
+  foreach ($x in $ok) { S "    ПРОШЛО: $x" }
+  $perTag = @($tags | ForEach-Object { $t = $_; @($global:PREV741 | Where-Object { $_ -like "$t | *" }).Count })
+  Need ($tags.Count -ge 5 -and $ok.Count -eq 0 -and $den.Count -eq $global:PREV741.Count -and @($perTag | Where-Object { $_ -lt 20 }).Count -eq 0) 'защита не сработала' } $false '' 'R741'
+Remove-Item -Recurse -Force D:\wt\ih_* -ErrorAction SilentlyContinue
+
+# ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========
+$man741 = $null; $manErr = ''
+try { $man741 = [IO.File]::ReadAllText("$PSScriptRoot\manifest741.json", [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $manErr = "$_" }
+$repo741 = (Resolve-Path "$PSScriptRoot\..").Path
+WT 'CI-AUDIT-01 файлы прогона = файлы манифеста: SHA-256 каждого файла из ci/manifest741.json (инструкция, тесты, харнесс, доказательства 7.4) совпадает с тем, что выполняется' {
+  Need ($null -ne $man741) "манифест не прочитан: $manErr"
+  $bad = @(); $n = 0
+  foreach ($p in $man741.files.PSObject.Properties) {
+    $n++; $f = Join-Path $repo741 ($p.Name -replace '/', '\')
+    if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { $bad += "нет $($p.Name)"; continue }
+    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
+    if ($h -ne $p.Value) { $bad += "$($p.Name) $h != $($p.Value)" }
+  }
+  S "    файлов в манифесте $n, расхождений $($bad.Count)"; foreach ($x in $bad) { S "    $x" }
+  Need ($n -ge 10 -and $bad.Count -eq 0) 'файлы не те' } $false '' 'R741'
+WT 'CI-AUDIT-02 каждый тест R741 из манифеста есть в ci/rev741_tests.ps1 ровно один раз, списки обязательных тестов харнесса = манифест (ничего не спрятано в «необязательные»)' {
+  Need ($null -ne $man741) "манифест не прочитан: $manErr"
+  $src = [IO.File]::ReadAllText("$PSScriptRoot\rev741_tests.ps1", [Text.Encoding]::UTF8)
+  $ids = @([regex]::Matches($src, "(?m)^\s*WT ['""]([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+) ") | ForEach-Object { $_.Groups[1].Value })
+  $mids = @($man741.tests | ForEach-Object { $_.id })
+  $dup = @($ids | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object Name)
+  $miss = @($mids | Where-Object { $ids -notcontains $_ }); $extra = @($ids | Where-Object { $mids -notcontains $_ })
+  $reqAll = @($man741.tests | Where-Object { $_.mode -eq 'all' } | ForEach-Object { $_.id }); $reqAdm = @($man741.tests | Where-Object { $_.mode -eq 'admin' } | ForEach-Object { $_.id })
+  $d1 = @(Compare-Object $reqAll $global:REQ741_ALL); $d2 = @(Compare-Object $reqAdm $global:REQ741_ADMIN)
+  S "    тестов в исходнике $($ids.Count), в манифесте $($mids.Count) (всем $($reqAll.Count), администратору $($reqAdm.Count)); дубли [$($dup -join ',')], нет в исходнике [$($miss -join ',')], нет в манифесте [$($extra -join ',')], расхождений с харнессом $($d1.Count + $d2.Count)"
+  Need ($dup.Count -eq 0 -and $miss.Count -eq 0 -and $extra.Count -eq 0 -and $d1.Count -eq 0 -and $d2.Count -eq 0) 'манифест и тесты расходятся' } $false '' 'R741'
+WT 'CI-AUDIT-03 у прогона есть паспорт ci/run_meta.txt (коммит, workflow, номер прогона, ОС), коммит = 40 знаков' {
+  $f = "$PSScriptRoot\run_meta.txt"; Need (Test-Path -LiteralPath $f) 'нет ci/run_meta.txt'
+  $t = [IO.File]::ReadAllText($f); S "    $($t -replace "`r?`n", ' ; ')"
+  Need ($t -match '(?m)^commit [0-9a-f]{40}\s*$' -and $t -match '(?m)^workflow \S+' -and $t -match '(?m)^run \d+') 'паспорт неполный' } $false '' 'R741'
+WT 'CI-AUDIT-04 старые тесты не удалены и не ослаблены: в каждом файле тестов 7.4 число WT-тестов не меньше, чем в 9a70d48; файлы, изменённые относительно 9a70d48, = только перечисленные в манифесте с причиной' {
+  Need ($null -ne $man741) "манифест не прочитан: $manErr"
+  $bad = @(); $chg = @()
+  foreach ($p in $man741.legacy.PSObject.Properties) {
+    $f = Join-Path $repo741 ($p.Name -replace '/', '\'); $v = $p.Value
+    if (-not (Test-Path -LiteralPath $f)) { $bad += "нет $($p.Name)"; continue }
+    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
+    $wt = ([regex]::Matches([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8), "(?m)^\s*WT ['""]")).Count
+    if ($wt -lt [int]$v.wt74) { $bad += "$($p.Name): WT $wt < $($v.wt74) в 9a70d48" }
+    if ($h -ne $v.sha74) { $chg += $p.Name; if (-not $v.reason) { $bad += "$($p.Name) изменён без причины в манифесте" } }
+    elseif ($v.reason) { $bad += "$($p.Name): в манифесте причина изменения, но файл как в 9a70d48" }
+  }
+  S "    файлов 7.4: $(@($man741.legacy.PSObject.Properties).Count); изменены (с причиной): $($chg -join ', '); нарушений $($bad.Count)"; foreach ($x in $bad) { S "    $x" }
+  Need ($bad.Count -eq 0) 'старые тесты удалены/ослаблены или изменены без причины' } $false '' 'R741'
+$r741 = @(Get-Content -Encoding UTF8 "$global:R\summary.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^R741 (PASS|FAIL) \| ' })
+S ("ТЕСТЫ РЕДАКЦИИ 7.4.1: PASS {0}, FAIL {1}" -f @($r741 | Where-Object { $_ -like 'R741 PASS*' }).Count, @($r741 | Where-Object { $_ -like 'R741 FAIL*' }).Count)

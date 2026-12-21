@@ -100,6 +100,7 @@ print('OK' if not bad else '; '.join(bad))"
 $global:TESTFILES = @('win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1', 'rev72_tests.ps1')
 if (Test-Path "$PSScriptRoot\rev73_tests.ps1") { $global:TESTFILES += 'rev73_tests.ps1' }   # rev7.3 (последним: переносит папку основного прогона)
 if (Test-Path "$PSScriptRoot\rev74_tests.ps1") { $global:TESTFILES += 'rev74_tests.ps1' }   # rev7.4 (после 7.3: тоже переносит и возвращает папку основного прогона)
+if (Test-Path "$PSScriptRoot\rev741_tests.ps1") { $global:TESTFILES += 'rev741_tests.ps1' } # rev7.4.1 (последним: папка основного прогона уже на месте)
 # >>> TESTFILES72
 foreach ($t in $global:TESTFILES) {
   try { . "$PSScriptRoot\$t" } catch { S ("CRASH FAIL | {0} упал | {1} | {2}" -f $t, ("$_" -replace "`r?`n", ' '), ($_.ScriptStackTrace -replace "`r?`n", ' <- ')) }

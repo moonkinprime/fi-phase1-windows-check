@@ -10,7 +10,7 @@ function Frag($block, $from, $to) {
   return $block.Substring($i, $j - $i)
 }
 $fragWrap = Frag $global:blocks[0] '  $global:NODESHA = ' '  $global:NPMBUILTIN'
-$fragPfx = Frag $global:blocks[1] '  $pfx = @(' '  Ok 1'
+$fragPfx = Frag $global:blocks[1] '  $pfx = @(' '  Unlock-Inputs'   # rev7.4.1: тот же фрагмент (проверка prefix); конец перед Unlock-Inputs, т.к. вне шага файлы не закреплены
 S "  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): $(@($fragWrap -split "`n").Count) строк; шага 1 (prefix): $(@($fragPfx -split "`n").Count) строк"
 function RunWrap { $nodeh = $global:NODESHA; Invoke-Expression $fragWrap }
 function RunPfx { Push-Location D:\crypto_platform; try { Invoke-Expression $fragPfx } finally { Pop-Location } }

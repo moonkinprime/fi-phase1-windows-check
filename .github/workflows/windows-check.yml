@@ -2,7 +2,7 @@ name: windows-check
 on:
   workflow_dispatch:
   push:
-    branches: [main, rev74]
+    branches: [main, rev74, rev741]
     paths: ['payload/**', 'ci/**']
 permissions:
   contents: write
@@ -19,6 +19,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.24.0'
+      - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          @("commit $env:GITHUB_SHA", "workflow $env:GITHUB_WORKFLOW", "run $env:GITHUB_RUN_ID", "attempt $env:GITHUB_RUN_ATTEMPT", "number $env:GITHUB_RUN_NUMBER", "job admin", "os $($os.Caption) $($os.Version) build $($os.BuildNumber)") | Set-Content -Encoding UTF8 ci\run_meta.txt
+          Get-Content ci\run_meta.txt
+      - name: Defender real-time ON (runner image ships it OFF with exclusions C:\ and D:\; rev7.4.1 runs with it ON, NOT part of the instruction)
+        run: |
+          $p = Get-MpPreference; "before: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',')"
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          $ex = @($p.ExclusionPath | Where-Object { $_ }); if ($ex.Count) { Remove-MpPreference -ExclusionPath $ex }
+          Start-Sleep -Seconds 5
+          $p = Get-MpPreference; $m = Get-MpComputerStatus
+          "after: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',') RealTime=$($m.RealTimeProtectionEnabled) OnAccess=$($m.OnAccessProtectionEnabled) IOAV=$($m.IoavProtectionEnabled) AMRunningMode=$($m.AMRunningMode)"
+          if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
       - name: Base like kaneki's PC (NOT part of the instruction)
         run: .\ci\prepare_base.ps1
       - name: Python 3.14 detection scenarios + VM-only cleanup
@@ -44,6 +58,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.24.0'
+      - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          @("commit $env:GITHUB_SHA", "workflow $env:GITHUB_WORKFLOW", "run $env:GITHUB_RUN_ID", "attempt $env:GITHUB_RUN_ATTEMPT", "number $env:GITHUB_RUN_NUMBER", "job nonadmin", "os $($os.Caption) $($os.Version) build $($os.BuildNumber)") | Set-Content -Encoding UTF8 ci\run_meta.txt
+          Get-Content ci\run_meta.txt
+      - name: Defender real-time ON (runner image ships it OFF with exclusions C:\ and D:\; rev7.4.1 runs with it ON, NOT part of the instruction)
+        run: |
+          $p = Get-MpPreference; "before: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',')"
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          $ex = @($p.ExclusionPath | Where-Object { $_ }); if ($ex.Count) { Remove-MpPreference -ExclusionPath $ex }
+          Start-Sleep -Seconds 5
+          $p = Get-MpPreference; $m = Get-MpComputerStatus
+          "after: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',') RealTime=$($m.RealTimeProtectionEnabled) OnAccess=$($m.OnAccessProtectionEnabled) IOAV=$($m.IoavProtectionEnabled) AMRunningMode=$($m.AMRunningMode)"
+          if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
       - name: Run everything as a standard (non-admin) local user
         run: .\ci\nonadmin_setup.ps1
       - name: Push results

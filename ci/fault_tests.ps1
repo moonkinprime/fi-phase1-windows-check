@@ -15,7 +15,13 @@ WT 'F1 шаг 1: изменён package.json (1 пробел) -> СТОП на �
 $d = Fresh 1b; New-Item -ItemType Directory "$d\node_modules" | Out-Null
 WT 'F1b шаг 1: папка не чистая (node_modules) -> СТОП' { InDir $d 1 } $true 'node_modules' 'FT'
 $d = Fresh 2; (Get-Content -Raw "$d\package-lock.json").Replace('https://registry.npmjs.org/react/-/react-', 'https://evil.invalid/react/-/react-') | Set-Content -NoNewline "$d\package-lock.json"
-WT 'F2 шаг 2: в package-lock чужой адрес архива -> СТОП' { InDir $d 2 } $true 'evil.invalid' 'FT'
+# rev7.4.1: шаг 2 теперь сначала закрепляет и сверяет SHA-256 входных файлов (Lock-Inputs), поэтому изменённый
+# package-lock останавливается раньше, на хеше. Ожидание то же (СТОП, без ШАГ 2: OK); проверка самого verify_locks.py
+# на чужой адрес сохранена отдельным тестом F2v на той же изменённой копии.
+WT 'F2 шаг 2: в package-lock чужой адрес архива -> СТОП' { InDir $d 2 } $true 'package-lock.json при закреплении: SHA-256' 'FT'
+WT 'F2v verify_locks.py locks на той же изменённой копии (как в шаге 2 до 7.4.1) -> СТОП на чужом адресе' {
+  Push-Location $d
+  try { & { $ErrorActionPreference = 'Stop'; trap { "СТОП: $($_.Exception.Message -replace '^СТОП: ', '')" | Log; break }; Run $CHKPY -I -B verify_locks.py locks . "--req=$REQ" } } finally { Pop-Location } } $true 'evil.invalid' 'FT'
 $is = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $pe0 = (Get-ItemProperty $is).ProxyEnable; $ps0 = (Get-ItemProperty $is).ProxyServer
 Set-ItemProperty $is ProxyEnable 1; Set-ItemProperty $is ProxyServer '127.0.0.1:9'

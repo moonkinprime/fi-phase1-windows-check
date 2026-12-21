@@ -179,7 +179,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $global:ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется в журнал, затем блок прерывается. rev7.4: в trap только .NET
   # (работает, даже если функции инструкции ещё не определены); журнал не записался = причина видна на экране.
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   # rev7.4: журнал задаётся и его папка создаётся ПЕРВЫМИ (в 7.3 сначала шёл Set-Location в D:\crypto_platform:
   # если папки не было, остановка не попадала ни в какой журнал).
   $global:LOG = 'D:\crypto_platform\install_log_' + [System.DateTime]::Now.ToString('yyyy-MM-dd_HHmmss') + '.txt'
@@ -275,12 +275,21 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($view in $REGVIEWS) {
       foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
-        $es = RegSubKeysStrict $u @('DisplayName', 'DisplayVersion') $view
-        if ($null -ne $es) { foreach ($e in $es) { if ("$($e.DisplayName)" -ne '') { $lines.Add("UNINSTALL|$view|$([FiReg74]::Esc("$($e.DisplayName)"))|$([FiReg74]::Esc("$($e.DisplayVersion)"))") } } }
+        # rev7.4.1: значения как есть, DisplayName строго строкой (другой тип = СТОП, а не "System.Byte[]"),
+        # DisplayVersion без потерь (строка или тип+байты). Нет DisplayName или пустое = запись не показывается в
+        # «Программах и компонентах» (Microsoft), в список не входит
+        $es = RegSubKeysRaw $u @('DisplayName', 'DisplayVersion') $view
+        if ($null -ne $es) { foreach ($e in $es) {
+          $dn = RegText $e['DisplayName'] 'DisplayName' $e['Name']
+          if ($null -ne $dn -and $dn -ne '') {
+            try { $dv = [FiReg74]::Lossless($e['DisplayVersion'], 'DisplayVersion', $e['Name']) } catch { throw "СТОП: $($_.Exception.InnerException.Message)" }
+            $lines.Add("UNINSTALL|$view|$([FiReg74]::Esc($dn))|$([FiReg74]::Esc("$dv"))")
+          }
+        } }
       }
       foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
-        $es = RegSubKeysStrict $pr @('ProductName') $view
-        if ($null -ne $es) { foreach ($e in $es) { if ("$($e.ProductName)" -ne '') { $lines.Add("MSI|$view|$([FiReg74]::Esc("$($e.ProductName)"))") } } }
+        $es = RegSubKeysRaw $pr @('ProductName') $view
+        if ($null -ne $es) { foreach ($e in $es) { $pn = RegText $e['ProductName'] 'ProductName' $e['Name']; if ($null -ne $pn -and $pn -ne '') { $lines.Add("MSI|$view|$([FiReg74]::Esc($pn))") } } }
       }
     }
     return ,@($lines | Sort-Object -Unique -CaseSensitive)
@@ -519,7 +528,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
   $global:OWNCMDS = @('LogW', 'Log', 'Invoke-Checked', 'Run', 'RunOut', 'RunOne', 'Need', 'Ok', 'RegState', 'Compare-Lines',
     'ProductList', 'Clear-ToolEnv', 'Assert-NetEnv', 'Assert-Signed', 'Assert-Commands', 'Assert-NodeNpm', 'Assert-NpmByName',
     'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314', 'RegSubKeysStrict', 'RegValuesStrict', 'PathStrict', 'DirStrict', 'ListStrict',
-    'RegTreeStrict', 'EnvRegStrict', 'RegSplit', 'RegNames', 'RegFail', 'EnvRawLine', 'Parse-AdvProxy', 'ChainStrict', 'CertState')
+    'RegTreeStrict', 'EnvRegStrict', 'RegSplit', 'RegNames', 'RegFail', 'EnvRawLine', 'Parse-AdvProxy', 'ChainStrict', 'CertState',
+    'RegSubKeysRaw', 'RegText', 'Py314Texts', 'Lock-Inputs', 'Assert-Inputs', 'Unlock-Inputs', 'VL')   # rev7.4.1
   $global:PSCMDS = @('Add-Type', 'ConvertFrom-Json', 'ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
     'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
@@ -561,7 +571,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     Need ($h -eq $NODESHA) "node.exe изменился с шага 0: SHA-256 $h"
     $ci = Get-Item -LiteralPath $NPMCLI -Force -ErrorAction Stop
     Need (-not ($ci.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$NPMCLI является ссылкой"
-    Run $CHKPY -I -B verify_locks.py npm-self $NPMDIR "--expect=$NPMSELF"
+    VL npm-self $NPMDIR "--expect=$NPMSELF"     # rev7.4.1: verify_locks.py только после Assert-Inputs
   }
   # Единственный способ запустить npm в этой инструкции: проверка прямо перед КАЖДЫМ запуском,
   # затем проверенный node.exe с проверенным npm-cli.js (npm-prefix.js), без npm.cmd/npm.ps1
@@ -627,6 +637,31 @@ public static class FiReg74 {
   static string Text(int code) { return code < 0 ? "не код Windows" : new System.ComponentModel.Win32Exception(code).Message; }
   static FiRegError Err(string what, string where, int code) { return new FiRegError(code, what + " " + where + ": код " + code + " (" + Text(code) + ")"); }
   static FiRegError Changed(string what, string where) { return new FiRegError(CHANGED, where + ": " + what + " во время чтения (проверить нельзя)"); }
+  // rev7.4.1: время записи ключа, которое отдаёт RegQueryInfoKey, НЕ меняется при правках в пределах ~1-2 мс
+  // (измерено на Windows Server 2025, diag741b: из 400 пар «запись, штамп, запись, штамп» без паузы время не
+  // изменилось в 399). Поэтому штамп (время записи + число подключей и значений) ловит добавление и удаление, но не
+  // правку значения. Каждое прочитанное значение читается ещё раз на том же дескрипторе и сравнивается по типу и
+  // байтам; списки имён перечисляются ещё раз и сравниваются. Предел: правка и возврат прежних байтов между двумя
+  // чтениями (A-B-A) не видны никаким чтением; правка ДО первого чтения = состояние на момент чтения, не смесь.
+  public static bool SameRaw(FiRegRaw a, FiRegRaw b) {
+    if (a == null || b == null) return a == null && b == null;
+    if (a.Type != b.Type || a.Data.Length != b.Data.Length) return false;
+    for (int i = 0; i < a.Data.Length; i++) if (a.Data[i] != b.Data[i]) return false;
+    return true;
+  }
+  static bool SameNames(string[] a, string[] b) {
+    if (a.Length != b.Length) return false;
+    for (int i = 0; i < a.Length; i++) if (!String.Equals(a[i], b[i], StringComparison.Ordinal)) return false;
+    return true;
+  }
+  // Повторное чтение тех же значений на том же дескрипторе: любое отличие типа или байтов = исключение
+  static void Recheck(IntPtr h, string[] names, FiRegRaw[] first, string where, string when) {
+    for (int i = 0; i < names.Length; i++) {
+      FiRegRaw r2 = Raw(h, names[i], where);
+      if (!SameRaw(first[i], r2)) throw Changed("значение [" + names[i] + "] изменилось " + when + " (" + Show(first[i]) + " -> " + Show(r2) + ")", where);
+    }
+  }
+  static string Show(FiRegRaw r) { return r == null ? "нет значения" : "тип " + r.Type + ", " + r.Data.Length + " байт"; }
   // Представление реестра: 64 = KEY_WOW64_64KEY, 32 = KEY_WOW64_32KEY. Другого нет: без явного флага процесс
   // видел бы своё представление по умолчанию, и 32-битный PowerShell прочитал бы не то, что 64-битный.
   public static int Sam(int view) {
@@ -799,81 +834,149 @@ public static class FiReg74 {
   //   KEY|<вид>|<путь>
   //   VAL|<вид>|<путь>|<имя>|<тип числом>|<длина в байтах>|<байты base64>
   // null = ключа нет. Каждый ключ: RegQueryInfoKey до и после чтения (время записи, число подключей и значений
-  // совпадают с прочитанным), в конце все ключи проверяются ещё раз. Любое расхождение = исключение.
+  // совпадают с прочитанным). rev7.4.1: дескриптор каждого прочитанного ключа остаётся открытым до конца обхода,
+  // и второй проход проверяет ТОТ ЖЕ дескриптор (в 7.4 ключ открывался заново по пути: удалённый и заново созданный
+  // ключ был бы другим объектом). Ключ, удалённый после чтения, на своём дескрипторе даёт код 1018 = СТОП.
   public static string[] Tree(string root, string sub, int view) {
     string pre = RootName(root); Sam(view); CheckSub(sub);
     List<string> outp = new List<string>();
-    List<string> seenSub = new List<string>(); List<long> seenStamp = new List<long>();
+    List<IntPtr> seenH = new List<IntPtr>(); List<string> seenFull = new List<string>();
+    List<long> seenStamp = new List<long>(); List<int> seenSk = new List<int>(); List<int> seenVc = new List<int>();
+    List<string[]> seenVn = new List<string[]>(); List<FiRegRaw[]> seenRaw = new List<FiRegRaw[]>(); List<string[]> seenKn = new List<string[]>();
     Stack<string> todo = new Stack<string>(); todo.Push(sub);
-    bool first = true;
-    while (todo.Count > 0) {
-      string s = todo.Pop(); string full = pre + "\\" + s;
-      IntPtr h = Open(root, s, view);
-      if (h == IntPtr.Zero) { if (first) return null; throw Changed("подключ исчез", full); }
-      first = false;
-      Exception prim = null;
-      try {
+    bool first = true; Exception prim = null;
+    try {
+      while (todo.Count > 0) {
+        string s = todo.Pop(); string full = pre + "\\" + s;
+        IntPtr h = Open(root, s, view);
+        if (h == IntPtr.Zero) { if (first) return null; throw Changed("подключ исчез", full); }
+        first = false;
+        seenH.Add(h); seenFull.Add(full);   // закрывается в finally вместе с остальными
         int sk1, vc1, sk2, vc2;
         long t1 = Stamp(h, full, out sk1, out vc1);
+        /*HOOK:Tree.stamped:full*/
         outp.Add("KEY|" + view + "|" + Esc(full));
         string[] vn = ValueNames(h, full);
-        foreach (string n in vn) {
+        FiRegRaw[] vr = new FiRegRaw[vn.Length];
+        for (int j = 0; j < vn.Length; j++) {
+          string n = vn[j];
           FiRegRaw r = Raw(h, n, full);
           if (r == null) throw Changed("значение [" + n + "] исчезло", full);
+          vr[j] = r;
           outp.Add("VAL|" + view + "|" + Esc(full) + "|" + Esc(n) + "|" + r.Type + "|" + r.Data.Length + "|" + Convert.ToBase64String(r.Data));
         }
         string[] kn = SubKeyNames(h, full);
+        /*HOOK:Tree.read:full*/
+        Recheck(h, vn, vr, full, "во время обхода ключа");
+        if (!SameNames(vn, ValueNames(h, full)) || !SameNames(kn, SubKeyNames(h, full))) throw Changed("список имён значений или подключей изменился", full);
         long t2 = Stamp(h, full, out sk2, out vc2);
         if (t1 != t2 || sk1 != sk2 || vc1 != vc2 || vn.Length != vc1 || kn.Length != sk1)
           throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + "/" + kn.Length + ", значений " + vc1 + "/" + vc2 + "/" + vn.Length + ")", full);
-        seenSub.Add(s); seenStamp.Add(t2);
+        seenStamp.Add(t2); seenSk.Add(sk2); seenVc.Add(vc2); seenVn.Add(vn); seenRaw.Add(vr); seenKn.Add(kn);
         for (int i = kn.Length - 1; i >= 0; i--) todo.Push(s + "\\" + kn[i]);
-      } catch (Exception e) { prim = e; throw; }
-      finally { Close(h, full, prim); }
-    }
-    // Второй проход: ни один уже прочитанный ключ не менялся, пока читались остальные
-    for (int i = 0; i < seenSub.Count; i++) {
-      string full = pre + "\\" + seenSub[i];
-      IntPtr h = Open(root, seenSub[i], view);
-      if (h == IntPtr.Zero) throw Changed("ключ исчез", full);
-      Exception prim = null;
-      try {
-        int sk, vc; long t = Stamp(h, full, out sk, out vc);
-        if (t != seenStamp[i]) throw Changed("ключ изменился (время записи " + seenStamp[i] + " -> " + t + ")", full);
-      } catch (Exception e) { prim = e; throw; }
-      finally { Close(h, full, prim); }
-    }
+      }
+      /*HOOK:Tree.walked:pre*/
+      // Второй проход по тем же дескрипторам: ни один прочитанный ключ не менялся, пока читались остальные
+      for (int i = 0; i < seenH.Count; i++) {
+        Recheck(seenH[i], seenVn[i], seenRaw[i], seenFull[i], "после чтения, пока читалась остальная ветка");
+        if (!SameNames(seenVn[i], ValueNames(seenH[i], seenFull[i])) || !SameNames(seenKn[i], SubKeyNames(seenH[i], seenFull[i]))) throw Changed("список имён значений или подключей изменился после чтения", seenFull[i]);
+        int sk, vc; long t = Stamp(seenH[i], seenFull[i], out sk, out vc);
+        if (t != seenStamp[i] || sk != seenSk[i] || vc != seenVc[i]) throw Changed("ключ изменился (время записи " + seenStamp[i] + " -> " + t + ", подключей " + seenSk[i] + " -> " + sk + ", значений " + seenVc[i] + " -> " + vc + ")", seenFull[i]);
+      }
+    } catch (Exception e) { prim = e; throw; }
+    finally { CloseAll(seenH, seenFull, prim); }
     return outp.ToArray();
   }
-  // Подключи ключа с выбранными значениями: null = ключа нет; иначе массив Hashtable
-  // { Name = полный путь; Child = имя; View = 32/64; <имя значения> = значение или null }.
-  public static Hashtable[] SubKeys(string root, string sub, int view, string[] values) {
+  // Закрыть все дескрипторы списка (каждый с проверкой кода). Ошибки закрытия не теряются: собираются в одно
+  // исключение, и текст исходной ошибки prior (из-за которой закрываем) остаётся в начале сообщения.
+  public static void CloseAll(List<IntPtr> hs, List<string> where, Exception prior) {
+    List<string> bad = new List<string>(); int code = 0;
+    for (int i = hs.Count - 1; i >= 0; i--) {
+      if (hs[i] == IntPtr.Zero) continue;
+      int c = RegCloseKey(hs[i]); hs[i] = IntPtr.Zero;
+      if (c != 0) { bad.Add("закрытие ключа " + where[i] + ": код " + c + " (" + Text(c) + ")"); code = c; }
+    }
+    if (bad.Count == 0) return;
+    string m = String.Join("; ", bad.ToArray());
+    if (prior != null) m = prior.Message + "; кроме того, " + m;
+    throw new FiRegError(code, m);
+  }
+  // Подключи ключа с выбранными значениями. rev7.4.1 (дефект REGRACE): у КАЖДОГО подключа на его же открытом
+  // дескрипторе RegQueryInfoKey до и после чтения значений (время записи, число подключей и значений), расхождение =
+  // СТОП; все дескрипторы подключей остаются открытыми до конца, и после повторной проверки родителя каждый подключ
+  // проверяется ещё раз на том же дескрипторе (изменение подключа, уже прочитанного раньше других, = СТОП).
+  // В 7.4 подключ не проверялся вовсе: значение, изменённое или удалённое во время чтения, давало смесь состояний,
+  // а удалённое значение выглядело как «значения нет». Результат: null = ключа нет; иначе массив Hashtable
+  // { Name = полный путь; Child = имя; View = 32/64; <имя значения> = значение (raw = FiRegRaw, иначе разобранное) или null }.
+  static Hashtable[] SubKeysCore(string root, string sub, int view, string[] values, bool raw) {
     string full = RootName(root) + "\\" + sub;
     IntPtr h = Open(root, sub, view);
     if (h == IntPtr.Zero) return null;
     List<Hashtable> o = new List<Hashtable>(); Exception prim = null;
+    List<IntPtr> ch = new List<IntPtr>(); List<string> cw = new List<string>();
+    List<long> ct = new List<long>(); List<int> csk = new List<int>(); List<int> cvc = new List<int>(); List<FiRegRaw[]> craw = new List<FiRegRaw[]>();
+    ch.Add(h); cw.Add(full);   // родитель закрывается последним (CloseAll идёт с конца)
     try {
       int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
       string[] kn = SubKeyNames(h, full);
+      /*HOOK:SubKeys.listed:full*/
       foreach (string n in kn) {
         string cf = full + "\\" + n;
-        IntPtr c = OpenChild(h, n, full, view); Exception cp = null;
-        try {
-          Hashtable e = new Hashtable(StringComparer.OrdinalIgnoreCase);
-          e["Name"] = cf; e["Child"] = n; e["View"] = view;
-          foreach (string v in values) e[v] = Value(c, v, cf);
-          o.Add(e);
-        } catch (Exception x) { cp = x; throw; }
-        finally { Close(c, cf, cp); }
+        IntPtr c = OpenChild(h, n, full, view);
+        ch.Add(c); cw.Add(cf);
+        int a1, b1, a2, b2; long c1 = Stamp(c, cf, out a1, out b1);
+        /*HOOK:SubKeys.child.stamped:cf*/
+        Hashtable e = new Hashtable(StringComparer.OrdinalIgnoreCase);
+        e["Name"] = cf; e["Child"] = n; e["View"] = view;
+        FiRegRaw[] rr = new FiRegRaw[values.Length];
+        for (int j = 0; j < values.Length; j++) { string v = values[j]; FiRegRaw r = Raw(c, v, cf); rr[j] = r; e[v] = (raw || r == null) ? (object)r : Decode(r, v, cf); }
+        /*HOOK:SubKeys.child.read:cf*/
+        Recheck(c, values, rr, cf, "между чтением и проверкой подключа");
+        long c2 = Stamp(c, cf, out a2, out b2);
+        if (c1 != c2 || a1 != a2 || b1 != b2) throw Changed("подключ изменился (время записи " + c1 + "/" + c2 + ", подключей " + a1 + "/" + a2 + ", значений " + b1 + "/" + b2 + ")", cf);
+        ct.Add(c2); csk.Add(a2); cvc.Add(b2); craw.Add(rr);
+        o.Add(e);
       }
+      /*HOOK:SubKeys.children.done:full*/
       long t2 = Stamp(h, full, out sk2, out vc2);
-      if (t1 != t2 || sk1 != sk2 || kn.Length != sk1) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + "/" + kn.Length + ")", full);
+      if (t1 != t2 || sk1 != sk2 || vc1 != vc2 || kn.Length != sk1) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + "/" + kn.Length + ", значений " + vc1 + "/" + vc2 + ")", full);
+      if (!SameNames(kn, SubKeyNames(h, full))) throw Changed("список подключей изменился", full);
+      for (int i = 0; i < ct.Count; i++) {
+        Recheck(ch[i + 1], values, craw[i], cw[i + 1], "после чтения, пока читались другие подключи");
+        int a3, b3; long c3 = Stamp(ch[i + 1], cw[i + 1], out a3, out b3);
+        if (c3 != ct[i] || a3 != csk[i] || b3 != cvc[i]) throw Changed("подключ изменился после чтения (время записи " + ct[i] + " -> " + c3 + ", подключей " + csk[i] + " -> " + a3 + ", значений " + cvc[i] + " -> " + b3 + ")", cw[i + 1]);
+      }
     } catch (Exception e) { prim = e; throw; }
-    finally { Close(h, full, prim); }
+    finally { CloseAll(ch, cw, prim); }
     return o.ToArray();
+  }
+  public static Hashtable[] SubKeys(string root, string sub, int view, string[] values) { return SubKeysCore(root, sub, view, values, false); }
+  // rev7.4.1: то же, но значения как есть (FiRegRaw: тип и байты), без разбора: строгий разбор делает вызывающий
+  // (StrictText для DisplayName/ProductName, Lossless для DisplayVersion)
+  public static Hashtable[] SubKeysRaw(string root, string sub, int view, string[] values) { return SubKeysCore(root, sub, view, values, true); }
+  // rev7.4.1 (дефект строгих типов): текст для сравнения. null = значения нет. Только REG_SZ (1) и REG_EXPAND_SZ (2,
+  // без подстановки переменных); правила строки те же, что у Decode (нечётная длина, 0 внутри = СТОП, завершающие
+  // нули отбрасываются). Любой другой тип = СТОП: байты не превращаются в текст (в 7.4 Decode возвращал byte[], и
+  // "$x" -match '^Python 3\.14' на массиве байтов молча давал «не найдено»).
+  public static string StrictText(FiRegRaw r, string name, string where) {
+    if (r == null) return null;
+    if (r.Type != 1 && r.Type != 2) throw Err("значение [" + name + "] типа " + r.Type + " (" + TypeName(r.Type) + "), ожидается строка REG_SZ или REG_EXPAND_SZ", where, ERROR_INVALID_DATA);
+    return (string)Decode(r, name, where);
+  }
+  // rev7.4.1: значение для списка программ без потерь: строка (REG_SZ/REG_EXPAND_SZ, строгий разбор) или, для любого
+  // другого типа, "\0type=<тип>;<base64 байтов>" (знак 0 в начале строгая строка содержать не может: обе формы различимы)
+  public static string Lossless(FiRegRaw r, string name, string where) {
+    if (r == null) return null;
+    if (r.Type == 1 || r.Type == 2) return (string)Decode(r, name, where);
+    return "\0type=" + r.Type + ";" + Convert.ToBase64String(r.Data);
+  }
+  public static string TypeName(int t) {
+    switch (t) { case 0: return "REG_NONE"; case 1: return "REG_SZ"; case 2: return "REG_EXPAND_SZ"; case 3: return "REG_BINARY"; case 4: return "REG_DWORD";
+      case 5: return "REG_DWORD_BIG_ENDIAN"; case 6: return "REG_LINK"; case 7: return "REG_MULTI_SZ"; case 8: return "REG_RESOURCE_LIST"; case 11: return "REG_QWORD"; default: return "неизвестный тип"; }
   }
   // Значения одного ключа: null = ключа нет; иначе Hashtable имя -> значение (null = значения нет).
   // Пустой список имён = все значения ключа (с проверкой, что ключ не менялся во время чтения).
+  // rev7.4.1: сравнивается и число подключей (в 7.4 только время записи и число значений).
   public static Hashtable Values(string root, string sub, int view, string[] names) {
     string full = RootName(root) + "\\" + sub;
     IntPtr h = Open(root, sub, view);
@@ -881,27 +984,61 @@ public static class FiReg74 {
     Hashtable r = new Hashtable(StringComparer.OrdinalIgnoreCase); Exception prim = null;
     try {
       int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
-      string[] list = (names != null && names.Length > 0) ? names : ValueNames(h, full);
-      if ((names == null || names.Length == 0) && list.Length != vc1) throw Changed("число значений " + vc1 + "/" + list.Length, full);
-      foreach (string v in list) {
-        object x = Value(h, v, full);
-        if (x == null && (names == null || names.Length == 0)) throw Changed("значение [" + v + "] исчезло", full);
-        r[v] = x;
+      /*HOOK:Values.stamped:full*/
+      bool all = names == null || names.Length == 0;
+      string[] list = all ? ValueNames(h, full) : names;
+      if (all && list.Length != vc1) throw Changed("число значений " + vc1 + "/" + list.Length, full);
+      FiRegRaw[] rr = new FiRegRaw[list.Length];
+      for (int j = 0; j < list.Length; j++) {
+        string v = list[j]; FiRegRaw x = Raw(h, v, full); rr[j] = x;
+        if (x == null && all) throw Changed("значение [" + v + "] исчезло", full);
+        r[v] = x == null ? null : Decode(x, v, full);
       }
+      /*HOOK:Values.read:full*/
+      Recheck(h, list, rr, full, "между чтением и проверкой ключа");
+      if (all && !SameNames(list, ValueNames(h, full))) throw Changed("список имён значений изменился", full);
       long t2 = Stamp(h, full, out sk2, out vc2);
-      if (t1 != t2 || vc1 != vc2) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ")", full);
+      if (t1 != t2 || sk1 != sk2 || vc1 != vc2) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + ", значений " + vc1 + "/" + vc2 + ")", full);
     } catch (Exception e) { prim = e; throw; }
     finally { Close(h, full, prim); }
     return r;
   }
-  // Сырые значения одного ключа (для снимка переменных окружения): null = ключа нет
+  // rev7.4.1 (дефект EnvRawLine): одна переменная окружения из реестра на ОДНОМ дескрипторе (64-бит; ключи Environment
+  // не перенаправляются). Ключа нет = исключение (ключ Environment есть всегда; в 7.4 его отсутствие давало «переменной
+  // нет»). Значения нет = null. RegQueryInfoKey до и после чтения на том же дескрипторе, расхождение = исключение.
+  // Закрытие с проверкой кода, исходная ошибка не теряется.
+  public static FiRegRaw EnvRaw(string root, string sub, string name) {
+    string full = RootName(root) + "\\" + sub;
+    IntPtr h = Open(root, sub, 64);
+    if (h == IntPtr.Zero) throw new FiRegError(ERROR_FILE_NOT_FOUND, "ключ " + full + " не найден (он есть всегда; переменную " + name + " проверить нельзя)");
+    Exception prim = null;
+    try {
+      int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
+      /*HOOK:EnvRaw.stamped:full*/
+      FiRegRaw r = Raw(h, name, full);
+      /*HOOK:EnvRaw.read:full*/
+      Recheck(h, new string[] { name }, new FiRegRaw[] { r }, full, "между чтением и проверкой переменной");
+      long t2 = Stamp(h, full, out sk2, out vc2);
+      if (t1 != t2 || sk1 != sk2 || vc1 != vc2) throw Changed("ключ изменился при чтении переменной " + name + " (время записи " + t1 + "/" + t2 + ", подключей " + sk1 + "/" + sk2 + ", значений " + vc1 + "/" + vc2 + ")", full);
+      return r;
+    } catch (Exception e) { prim = e; throw; }
+    finally { Close(h, full, prim); }
+  }
+  // Сырое значение одного ключа: null = ключа нет. rev7.4.1: инструкция им больше не пользуется (EnvRawLine = EnvRaw);
+  // оставлено для старых тестов, тоже со штампом до и после на одном дескрипторе.
   public static FiRegRaw RawOne(string root, string sub, int view, string name) {
     string full = RootName(root) + "\\" + sub;
     IntPtr h = Open(root, sub, view);
     if (h == IntPtr.Zero) return null;
     Exception prim = null;
-    try { return Raw(h, name, full); }
-    catch (Exception e) { prim = e; throw; }
+    try {
+      int sk1, vc1, sk2, vc2; long t1 = Stamp(h, full, out sk1, out vc1);
+      FiRegRaw r = Raw(h, name, full);
+      Recheck(h, new string[] { name }, new FiRegRaw[] { r }, full, "между чтением и проверкой");
+      long t2 = Stamp(h, full, out sk2, out vc2);
+      if (t1 != t2 || sk1 != sk2 || vc1 != vc2) throw Changed("ключ изменился (время записи " + t1 + "/" + t2 + ")", full);
+      return r;
+    } catch (Exception e) { prim = e; throw; }
     finally { Close(h, full, prim); }
   }
   // Строка снимка в читаемом виде (только для лога различий)
@@ -959,6 +1096,139 @@ public static class FiReg74 {
     return new string[] { "ok", p.fAutoDetect ? "1" : "0", pac, proxy, bypass };
   }
 }
+// rev7.4.1 (дефект TOCTOU входных файлов): requirements-py314.lock, package.json, package-lock.json, verify_locks.py.
+// Каждый файл открывается CreateFileW на чтение с FILE_SHARE_READ (без FILE_SHARE_WRITE и FILE_SHARE_DELETE) и
+// FILE_FLAG_OPEN_REPARSE_POINT (ссылка открывается как ссылка, а не как цель). Пока дескриптор открыт, Windows не даёт
+// никому другому открыть файл на запись, удалить или переименовать его (проверено на Windows, см. отчёт); читать
+// можно (pip, python, node читают с FILE_SHARE_READ). Проверки: обычный файл (не папка, не reparse point), одна
+// жёсткая ссылка, итоговый путь дескриптора (GetFinalPathNameByHandle) = ожидаемый путь в этой папке (junction или
+// подмена папки = другой путь), SHA-256 читается через ЭТОТ дескриптор. Повторная проверка перед каждым
+// использованием и после него: тот же файл (том, номер файла), тот же размер, тот же путь, тот же SHA-256.
+// Чего это НЕ даёт: защиты от ядра, драйвера, прямой записи в том администратором и от уже существующего отображения
+// файла в память на запись (его изменение видно только по SHA-256 при следующей проверке); между блоками (файлы
+// освобождены) защиты нет, есть только повторная сверка в начале следующего блока.
+public static class FiInput741 {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateFileW(string path, uint access, uint share, IntPtr sa, uint disposition, uint flags, IntPtr template);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern int GetFinalPathNameByHandleW(IntPtr h, StringBuilder buf, int len, int flags);
+  // BY_HANDLE_FILE_INFORMATION: FILETIME = два DWORD (выравнивание 4 байта; с полями long структура сдвигалась, найдено на Windows)
+  [StructLayout(LayoutKind.Sequential)] struct BHFI { public uint Attr; public uint CreatedLow, CreatedHigh, AccessedLow, AccessedHigh, WrittenLow, WrittenHigh; public uint Volume; public uint SizeHigh; public uint SizeLow; public uint Links; public uint IndexHigh; public uint IndexLow; }
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetFileInformationByHandle(IntPtr h, out BHFI info);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool ReadFile(IntPtr h, byte[] buf, int len, out int got, IntPtr overlapped);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetFilePointerEx(IntPtr h, long dist, out long pos, int method);
+  const uint GENERIC_READ = 0x80000000, FILE_SHARE_READ = 1, OPEN_EXISTING = 3, FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000;
+  const uint ATTR_DIRECTORY = 0x10, ATTR_REPARSE = 0x400;
+  sealed class Held { public string Name, Path, Sha; public IntPtr H; public uint Volume, IndexHigh, IndexLow; public long Size; }
+  static readonly List<Held> held = new List<Held>();
+  static string folder;
+  public static int Count { get { return held.Count; } }
+  public static string Folder { get { return folder; } }
+  static string Text(int code) { return new System.ComponentModel.Win32Exception(code).Message; }
+  static BHFI Info(Held x) {
+    BHFI i;
+    if (!GetFileInformationByHandle(x.H, out i)) { int c = Marshal.GetLastWin32Error(); throw new Exception("входной файл " + x.Path + ": GetFileInformationByHandle код " + c + " (" + Text(c) + ")"); }
+    return i;
+  }
+  static string Final(Held x) {
+    StringBuilder b = new StringBuilder(1024);
+    int n = GetFinalPathNameByHandleW(x.H, b, b.Capacity, 0);
+    if (n <= 0 || n >= b.Capacity) { int c = Marshal.GetLastWin32Error(); throw new Exception("входной файл " + x.Path + ": GetFinalPathNameByHandle код " + c + " (" + Text(c) + ")"); }
+    return b.ToString();
+  }
+  // SHA-256 содержимого, прочитанного через удерживаемый дескриптор (с начала файла до конца)
+  static string Hash(Held x, out long total) {
+    long pos;
+    if (!SetFilePointerEx(x.H, 0, out pos, 0)) { int c = Marshal.GetLastWin32Error(); throw new Exception("входной файл " + x.Path + ": SetFilePointerEx код " + c + " (" + Text(c) + ")"); }
+    using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create()) {
+      byte[] buf = new byte[65536]; int got; total = 0;
+      while (true) {
+        if (!ReadFile(x.H, buf, buf.Length, out got, IntPtr.Zero)) { int c = Marshal.GetLastWin32Error(); throw new Exception("входной файл " + x.Path + ": ReadFile код " + c + " (" + Text(c) + ")"); }
+        if (got == 0) break;
+        sha.TransformBlock(buf, 0, got, null, 0); total += got;
+      }
+      sha.TransformFinalBlock(new byte[0], 0, 0);
+      return BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
+    }
+  }
+  // Проверка одного удерживаемого файла; first = первая проверка (запомнить том, номер файла, размер)
+  static string Check(Held x, string expectSha, bool first, string why) {
+    BHFI i = Info(x);
+    if ((i.Attr & ATTR_DIRECTORY) != 0) throw new Exception("входной файл " + x.Path + " = папка");
+    if ((i.Attr & ATTR_REPARSE) != 0) throw new Exception("входной файл " + x.Path + " = ссылка (reparse point: symlink/junction/другое), а не обычный файл");
+    if (i.Links != 1) throw new Exception("у входного файла " + x.Path + " жёстких ссылок " + i.Links + " (нужна ровно 1: тот же файл доступен под другим именем)");
+    string fin = Final(x), want = "\\\\?\\" + x.Path;
+    if (!String.Equals(fin, want, StringComparison.OrdinalIgnoreCase)) throw new Exception("входной файл " + x.Path + " на самом деле " + fin + " (путь идёт через ссылку/junction или папку подменили)");
+    long size = ((long)i.SizeHigh << 32) | i.SizeLow, total;
+    string h = Hash(x, out total);
+    if (total != size) throw new Exception("входной файл " + x.Path + ": прочитано " + total + " байт при размере " + size);
+    if (first) { x.Volume = i.Volume; x.IndexHigh = i.IndexHigh; x.IndexLow = i.IndexLow; x.Size = size; x.Sha = h; }
+    else if (i.Volume != x.Volume || i.IndexHigh != x.IndexHigh || i.IndexLow != x.IndexLow) throw new Exception("входной файл " + x.Path + " " + why + ": это уже другой файл (том/номер файла)");
+    if (h != expectSha || (!first && (size != x.Size || h != x.Sha))) throw new Exception("входной файл " + x.Path + " " + why + ": SHA-256 " + h + " (" + size + " байт), ожидается " + expectSha);
+    return x.Name + " " + h + " (" + size + " байт, ссылок 1, " + fin + ")";
+  }
+  static string CloseAllText() {
+    List<string> bad = new List<string>();
+    for (int k = held.Count - 1; k >= 0; k--) {
+      if (!CloseHandle(held[k].H)) { int c = Marshal.GetLastWin32Error(); bad.Add("закрытие " + held[k].Path + ": код " + c + " (" + Text(c) + ")"); }
+    }
+    held.Clear(); folder = null;
+    return String.Join("; ", bad.ToArray());
+  }
+  static readonly Dictionary<string, string> expect = new Dictionary<string, string>(StringComparer.Ordinal);
+  // Открыть и проверить все входные файлы папки dir. Любая ошибка = исключение, уже открытые дескрипторы закрываются
+  // (ошибка закрытия добавляется к тексту исходной ошибки).
+  public static string[] Lock(string dir, string[] names, string[] shas) {
+    if (held.Count > 0) throw new Exception("входные файлы уже удерживаются (сначала Unlock)");
+    if (names == null || shas == null || names.Length == 0 || names.Length != shas.Length) throw new Exception("неверный список входных файлов");
+    if (String.IsNullOrEmpty(dir) || !System.IO.Path.IsPathRooted(dir)) throw new Exception("неверная папка входных файлов " + dir);
+    string d = System.IO.Path.GetFullPath(dir).TrimEnd('\\');
+    List<string> outp = new List<string>();
+    try {
+      expect.Clear(); folder = d;
+      for (int k = 0; k < names.Length; k++) {
+        if (names[k].IndexOfAny(new char[] { '\\', '/', ':' }) >= 0) throw new Exception("неверное имя входного файла " + names[k]);
+        string path = d + "\\" + names[k];
+        IntPtr h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, IntPtr.Zero);
+        if (h == new IntPtr(-1)) {
+          int c = Marshal.GetLastWin32Error();
+          if (c == 2 || c == 3) throw new Exception("нет входного файла " + path);
+          if (c == 32) throw new Exception("входной файл " + path + " открыт другой программой на запись или удаление (код 32): проверенный файл нельзя закрепить");
+          throw new Exception("входной файл " + path + " не открывается: код " + c + " (" + Text(c) + ")");
+        }
+        Held x = new Held(); x.Name = names[k]; x.Path = path; x.H = h; held.Add(x);
+        expect[names[k]] = shas[k];
+        outp.Add(Check(x, shas[k], true, "при закреплении"));
+      }
+    } catch (Exception e) {
+      string c = CloseAllText();
+      throw new Exception(e.Message + (c.Length > 0 ? "; кроме того, " + c : ""));
+    }
+    return outp.ToArray();
+  }
+  // Повторная проверка всех удерживаемых файлов (перед использованием why). Расхождение = исключение.
+  public static string Verify(string why) {
+    if (held.Count == 0) throw new Exception("входные файлы не удерживаются (проверка перед " + why + " невозможна)");
+    foreach (Held x in held) Check(x, expect[x.Name], false, "перед " + why);
+    return held.Count + " файла, SHA-256 и путь те же";
+  }
+  // Проверка после использования, затем закрытие всех дескрипторов (коды CloseHandle проверяются)
+  public static string[] Unlock() {
+    if (held.Count == 0) throw new Exception("входные файлы не удерживаются (проверка после использования невозможна)");
+    List<string> outp = new List<string>(); Exception prim = null;
+    try { foreach (Held x in held) outp.Add(Check(x, expect[x.Name], false, "после использования")); }
+    catch (Exception e) { prim = e; }
+    string c = CloseAllText();
+    if (prim != null) throw new Exception(prim.Message + (c.Length > 0 ? "; кроме того, " + c : ""));
+    if (c.Length > 0) throw new Exception(c);
+    return outp.ToArray();
+  }
+  // Для trap при остановке блока: закрыть всё без проверки, текст для журнала ("" = ничего не удерживалось)
+  public static string ReleaseAll() {
+    if (held.Count == 0) return "";
+    int n = held.Count; string c = CloseAllText();
+    return " (входные файлы освобождены: " + n + (c.Length > 0 ? "; " + c : "") + ")";
+  }
+}
 '@
   $global:REGVIEWS = @(64, 32)   # оба представления реестра; порядок фиксирован
   function global:RegSplit([string]$path) {
@@ -983,6 +1253,19 @@ public static class FiReg74 {
     if ($null -eq $r) { return $null }
     return ,$r
   }
+  function global:RegSubKeysRaw([string]$path, [string[]]$values, [int]$view) {
+    # rev7.4.1: то же, что RegSubKeysStrict, но значения как есть (FiRegRaw: тип и байты) для строгого разбора
+    # вызывающим ([FiReg74]::StrictText / [FiReg74]::Lossless). Каждый подключ проверяется на изменение во время чтения
+    $rs = RegSplit $path
+    try { $r = [FiReg74]::SubKeysRaw($rs[0], $rs[1], $view, (RegNames $values)) } catch { throw (RegFail $path $view $_) }
+    if ($null -eq $r) { return $null }
+    return ,$r
+  }
+  function global:RegText($raw, [string]$name, [string]$where) {
+    # rev7.4.1: строгий текст значения: $null = значения нет; строка REG_SZ/REG_EXPAND_SZ; любой другой тип,
+    # нечётная длина, 0 внутри строки = СТОП (байты в текст не превращаются)
+    try { return [FiReg74]::StrictText($raw, $name, $where) } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; throw "СТОП: $($x.Message)" }
+  }
   function global:RegValuesStrict([string]$path, [string[]]$values, [int]$view) {
     # Значения одного ключа в представлении $view: $null = ключа нет; иначе Hashtable имя -> значение
     # ($null = значения нет). Пустой список имён = все значения ключа. Любая другая ошибка = СТОП
@@ -999,22 +1282,63 @@ public static class FiReg74 {
   function global:EnvRegStrict([string]$name, [string]$scope) {
     # Постоянная переменная окружения пользователя (HKCU\Environment) или машины (Session Manager\Environment),
     # как она записана (без раскрытия %VAR%). $null = не задана. Ключи общие для 32/64 (не перенаправляются),
-    # читаются в 64-битном представлении. Ключа Environment нет = тоже СТОП (он есть всегда)
-    $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
-    $v = RegValuesStrict $k @($name) 64
-    if ($null -eq $v) { throw "СТОП: ключ $k не найден" }
-    return $v[$name]
-  }
-  function global:EnvRawLine([string]$name, [string]$scope) {
-    # Та же переменная для снимка без потерь: ENV|область|имя|тип|длина|base64 или ENV|область|имя|ABSENT
+    # читаются в 64-битном представлении. Ключа Environment нет = тоже СТОП (он есть всегда).
+    # rev7.4.1: через EnvRaw (один дескриптор, штамп до и после), как EnvRawLine. Только строка REG_SZ/REG_EXPAND_SZ
+    # (StrictText): в 7.4 Decode отдавал byte[] для REG_BINARY, и "$x" молча давал текст «System.Byte[]» = СТОП теперь
     $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
     $rs = RegSplit $k
-    try {
-      $null = [FiReg74]::Values($rs[0], $rs[1], 64, [string[]]@())   # ключ есть и читается целиком (иначе исключение/$null)
-      $r = [FiReg74]::RawOne($rs[0], $rs[1], 64, $name)
-    } catch { throw (RegFail $k 64 $_) }
+    try { $r = [FiReg74]::EnvRaw($rs[0], $rs[1], $name); if ($null -eq $r) { return $null }; return [FiReg74]::StrictText($r, $name, $k) } catch { throw (RegFail $k 64 $_) }
+  }
+  function global:EnvRawLine([string]$name, [string]$scope) {
+    # Та же переменная для снимка без потерь: ENV|область|имя|тип|длина|base64 или ENV|область|имя|ABSENT.
+    # rev7.4.1: один дескриптор (EnvRaw): ключа нет = СТОП (в 7.4: ложное ABSENT), значения нет = ABSENT,
+    # ключ изменился между двумя RegQueryInfoKey вокруг чтения = СТОП; тип и байты как есть (%VAR% не раскрывается)
+    $k = if ($scope -eq 'User') { 'HKCU:\Environment' } elseif ($scope -eq 'Machine') { 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' } else { throw "СТОП: неизвестная область $scope" }
+    $rs = RegSplit $k
+    try { $r = [FiReg74]::EnvRaw($rs[0], $rs[1], $name) } catch { throw (RegFail $k 64 $_) }
     if ($null -eq $r) { return "ENV|$scope|$name|ABSENT" }
     return "ENV|$scope|$name|$($r.Type)|$($r.Data.Length)|$([Convert]::ToBase64String($r.Data))"
+  }
+  # ---- rev7.4.1: входные файлы (дефект TOCTOU). Хеши, которые сверяет шаг 1 и которые держатся до конца каждого шага
+  $global:INPUTSHA = [ordered]@{
+    'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
+    'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
+    'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
+    'verify_locks.py'         = 'f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a'
+  }
+  function global:Lock-Inputs {
+    # В начале шага: 4 входных файла ТЕКУЩЕЙ папки открываются на чтение с запретом записи, удаления и переименования
+    # для всех остальных; обычный файл, одна ссылка, путь без ссылок, SHA-256 через этот же дескриптор. Иначе СТОП
+    $here = (Get-Location -PSProvider FileSystem).ProviderPath
+    if ([FiInput741]::Count -gt 0) { "  входные файлы ещё удерживались (блок был прерван): проверка и освобождение" | Log; Unlock-Inputs }
+    try { $l = [FiInput741]::Lock($here, [string[]]@($INPUTSHA.Keys), [string[]]@($INPUTSHA.Values)) } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; throw "СТОП: $($x.Message)" }
+    foreach ($x in $l) { "  вход закреплён: $x" | Log }
+  }
+  function global:Assert-Inputs([string]$why) {
+    # Прямо перед использованием: та же папка, те же файлы (том, номер, путь), тот же SHA-256 через удерживаемые дескрипторы
+    $here = (Get-Location -PSProvider FileSystem).ProviderPath
+    Need ([FiInput741]::Count -gt 0) "входные файлы не удерживаются (проверка перед $why невозможна)"
+    Need ($here.TrimEnd('\') -ieq [FiInput741]::Folder) "текущая папка $here, а входные файлы закреплены в $([FiInput741]::Folder)"
+    try { $r = [FiInput741]::Verify($why) } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; throw "СТОП: $($x.Message)" }
+    "  входы перед ${why}: $r" | Log
+  }
+  function global:Unlock-Inputs {
+    # В конце шага (до «ШАГ N: OK»): проверка после использования, затем освобождение
+    try { $l = [FiInput741]::Unlock() } catch { $x = $_.Exception; if ($x.InnerException) { $x = $x.InnerException }; throw "СТОП: $($x.Message)" }
+    foreach ($x in $l) { "  вход после использования: $x" | Log }
+  }
+  function global:VL {
+    # Единственный способ запустить verify_locks.py проверенным Python 3.12.10: сначала Assert-Inputs (тот же файл,
+    # те же байты). Вне шага (например, Assert-NodeNpm, вызванный отдельно) файлы закрепляются только на время запуска
+    $tmp = ([FiInput741]::Count -eq 0)
+    if ($tmp) { Lock-Inputs }
+    $err = $null
+    try { Assert-Inputs "verify_locks.py $($args[0])"; Run $CHKPY -I -B verify_locks.py @args } catch { $err = $_ }
+    if ($tmp) {
+      try { Unlock-Inputs }
+      catch { if ($null -ne $err) { throw "СТОП: $("$err" -replace '^СТОП: ', ''); кроме того, $("$_" -replace '^СТОП: ', '')" }; throw }
+    }
+    if ($null -ne $err) { throw $err }
   }
   function global:PathStrict([string]$path) {
     # $false = файла/папки нет; $true = есть (файл или папка); нет доступа, неверный путь, любая ошибка = СТОП
@@ -1054,6 +1378,15 @@ public static class FiReg74 {
       throw "СТОП: содержимое папки $path не читается: $($e.GetType().FullName): $($e.Message)"
     }
   }
+  function global:Py314Texts($raw, [string]$name, [string]$where) {
+    # rev7.4.1: тексты значения для сравнения с '^Python 3\.14': нет значения = ничего; REG_SZ = строка как записана;
+    # REG_EXPAND_SZ = строка как записана и (если в ней есть %) после подстановки переменных этого окна.
+    # Другой тип или испорченная строка = СТОП (RegText)
+    $t = RegText $raw $name $where
+    if ($null -eq $t) { return ,([string[]]@()) }
+    if ($raw.Type -eq 2 -and $t.Contains('%')) { return ,([string[]]@($t, [Environment]::ExpandEnvironmentVariables($t))) }
+    return ,([string[]]@($t))
+  }
   function global:Find-Python314 {
     # Все известные мне способы найти уже установленный Python 3.14 или его остатки. Только чтение.
     # Любая находка или невозможность проверить = неоднозначность = СТОП до установщика.
@@ -1081,8 +1414,11 @@ public static class FiReg74 {
     foreach ($view in $REGVIEWS) {
       foreach ($u in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
         try {
-          $es = RegSubKeysStrict $u @('DisplayName') $view     # массив целиком (не через конвейер); $null = ветки нет
-          if ($null -ne $es) { foreach ($e in $es) { if ("$($e.DisplayName)" -match '^Python 3\.14') { $f.Add("Uninstall ($view-бит): $($e.Name) = $($e.DisplayName)") } } }
+          $es = RegSubKeysRaw $u @('DisplayName') $view     # массив целиком (не через конвейер); $null = ветки нет
+          # rev7.4.1: DisplayName только строкой (REG_SZ/REG_EXPAND_SZ); другой тип, нечётная длина, 0 внутри = «проверить
+          # не удалось». Нет значения = запись не видна в «Программах и компонентах» (так у обновлений и компонентов),
+          # пропускается. REG_EXPAND_SZ сравнивается и как записан, и после подстановки переменных окна
+          if ($null -ne $es) { foreach ($e in $es) { foreach ($t in @(Py314Texts $e['DisplayName'] 'DisplayName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Uninstall ($view-бит): $($e.Name) = $t") } } } }
         } catch { $f.Add("Uninstall: $u ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
       }
     }
@@ -1101,14 +1437,21 @@ public static class FiReg74 {
       if ($nAll -eq 0) { $f.Add('Windows Installer: список продуктов пуст (так не бывает, проверка не сработала)') }
     } catch { $f.Add("Windows Installer: проверить не удалось: $($_.Exception.Message)") }
     # 4. То же через реестр Windows Installer (продукты машины и текущего пользователя)
+    $noPN = 0
     foreach ($view in $REGVIEWS) {
       foreach ($pr in 'HKLM:\SOFTWARE\Classes\Installer\Products', 'HKCU:\Software\Microsoft\Installer\Products') {
         try {
-          $es = RegSubKeysStrict $pr @('ProductName') $view
-          if ($null -ne $es) { foreach ($e in $es) { if ("$($e.ProductName)" -match '^Python 3\.14') { $f.Add("Installer\Products ($view-бит): $($e.Name) = $($e.ProductName)") } } }
+          $es = RegSubKeysRaw $pr @('ProductName') $view
+          # rev7.4.1: ProductName только строкой; нет значения = пропуск (имя продукта независимо проверяет источник 3,
+          # Windows Installer API; число таких ключей пишется в журнал)
+          if ($null -ne $es) { foreach ($e in $es) {
+            if ($null -eq $e['ProductName']) { $noPN++; continue }
+            foreach ($t in @(Py314Texts $e['ProductName'] 'ProductName' $e['Name'])) { if ($t -match '^Python 3\.14') { $f.Add("Installer\Products ($view-бит): $($e.Name) = $t") } }
+          } }
         } catch { $f.Add("Installer\Products: $pr ($view-бит) проверить не удалось: $($_.Exception.Message -replace '^СТОП: ', '')") }
       }
     }
+    LogW "  Find-Python314: ключей Installer\Products без ProductName (оба представления): $noPN"
     # 5. Кеш установщиков (Package Cache): папки v3.14.* с пакетами Python или сам установщик 3.14.
     #    Каждая папка кеша перечисляется строго: папка, которую прочитать не дали, = «проверить не удалось».
     $pyMsi = '^(core|exe|lib|dev|doc|tcltk|test|pip|launcher|path|appendpath|freethreaded|ucrt)(_d|_pdb)?\.msi$'
@@ -1287,20 +1630,18 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
-  $expected = [ordered]@{
-    'requirements-py314.lock' = '8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de'
-    'package.json'            = '1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2'
-    'package-lock.json'       = 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d'
-    'verify_locks.py'         = 'f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a'
-  }
+  $expected = $INPUTSHA     # таблица хешей в шаге 0 (те же 4 значения, что в разделе «Файлы»)
   foreach ($f in $expected.Keys) {
     Need (Test-Path -LiteralPath $f -PathType Leaf) "нет файла $f"
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower()
     Need ($h -eq $expected[$f]) "хеш $f = $h, ожидается $($expected[$f])"
     "OK  $f  $h" | Log
   }
+  # rev7.4.1: те же 4 файла закрепляются до конца шага (запись, удаление, переименование другими запрещены) и
+  # проверяются строже: обычный файл, не ссылка, одна жёсткая ссылка, путь без junction, SHA-256 через дескриптор
+  Lock-Inputs
   foreach ($p in '.npmrc', '.npm-cache', 'npm-logs', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
     Need (-not (PathStrict $p)) "в папке уже есть $p (папка должна быть чистой)"
   }
@@ -1328,6 +1669,7 @@ public static class FiReg74 {
       Need ([IO.Path]::GetFullPath($cand) -eq [IO.Path]::GetFullPath($NPMCLI)) "npm.cmd на этом ПК запустил бы другой npm: $cand (prefix $p), а не проверенный $NPMCLI"
     }
   }
+  Unlock-Inputs       # rev7.4.1: проверка после использования и освобождение
   Ok 1
 }
 ```
@@ -1340,15 +1682,17 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   # 2.1 Офлайн: только 'имя==версия' + sha256; в package-lock 114 скачиваемых записей строго
   #     https://registry.npmjs.org/<имя>/-/<имя>-<версия>.tgz + sha512; 6 inBundle без своих URL;
   #     нет link/git/file/псевдонимов/hasInstallScript; корень lock = package.json; в package.json нет scripts.
-  Run $CHKPY -I -B verify_locks.py locks . "--req=$REQ"
+  Lock-Inputs        # rev7.4.1: входные файлы закреплены до конца шага, каждый запуск verify_locks.py (VL) после Assert-Inputs
+  VL locks . "--req=$REQ"
   # 2.2 Онлайн, только чтение: каждый хеш = PyPI / npm registry; колёса подходят для CPython 3.14.11 win_amd64;
   #     нет отозванных файлов и известных уязвимостей по PyPI; os/cpu и отсутствие install-скриптов по registry.
-  Run $CHKPY -I -B verify_locks.py registry . "--req=$REQ" "--py=$PYVER"
+  VL registry . "--req=$REQ" "--py=$PYVER"
+  Unlock-Inputs
   Ok 2
 }
 ```
@@ -1359,8 +1703,9 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Lock-Inputs        # rev7.4.1
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
   # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
   # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено;
@@ -1380,13 +1725,14 @@ public static class FiReg74 {
   $required | ForEach-Object { "  обязательный путь: $_" } | Log
   $optional | ForEach-Object { "  необязательный путь: $_" } | Log
   $optArgs = @($optional | ForEach-Object { "--optional=$_" })
-  Run $CHKPY -I -B verify_locks.py snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
+  VL snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
   (NpmOut ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
   (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
   (ProductList) | Set-Content -Encoding UTF8 products_before.txt
   (CertState) | Set-Content -Encoding UTF8 certs_before.txt   # rev7.4: хранилища сертификатов до установки
   "  сертификаты: $(@(Get-Content -Encoding UTF8 certs_before.txt).Count) строк в снимке" | Log
+  Unlock-Inputs
   Ok 3
 }
 ```
@@ -1399,7 +1745,7 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   $exe = 'python-3.14.11-amd64.exe'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -1455,8 +1801,9 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Lock-Inputs                      # rev7.4.1: requirements-py314.lock и verify_locks.py закреплены до конца шага
   # Окружение pip. Унаследованные PIP_* (PIP_TARGET, PIP_PREFIX, PIP_USER, PIP_ROOT, PIP_INDEX_URL, ...)
   # уже убраны в шаге 0 и в начале этого шага.
   # Файлы настроек pip (глобальный ProgramData\pip\pip.ini, пользовательский, pip.ini внутри venv):
@@ -1489,20 +1836,27 @@ public static class FiReg74 {
 
   # 5.1 Доказательство полноты: сухой прогон БЕЗ --no-deps. pip сам разрешает зависимости по метаданным;
   #     в режиме --require-hashes любая зависимость не из lock (или не та версия/хеш) = ошибка.
+  #     rev7.4.1: прямо перед запуском pip тот же файл lock (путь, номер файла, SHA-256 через удерживаемый дескриптор)
+  Assert-Inputs 'pip dry-run'
   Run $vpy @pipargs --dry-run --report pip_dryrun_report.json --log pip_dryrun.log
-  Run $CHKPY -I -B verify_locks.py pip-report . pip_dryrun_report.json "--req=$REQ" "--py=$PYVER"
-  Run $CHKPY -I -B verify_locks.py log-hosts pip_dryrun.log pypi.org files.pythonhosted.org
+  Assert-Inputs 'pip dry-run (после)'
+  VL pip-report . pip_dryrun_report.json "--req=$REQ" "--py=$PYVER"
+  VL log-hosts pip_dryrun.log pypi.org files.pythonhosted.org
 
   # 5.2 Установка теми же флагами (тоже без --no-deps)
+  Assert-Inputs 'pip install'
   Run $vpy @pipargs --log pip_install.log
-  Run $CHKPY -I -B verify_locks.py log-hosts pip_install.log pypi.org files.pythonhosted.org
+  Assert-Inputs 'pip install (после)'
+  VL log-hosts pip_install.log pypi.org files.pythonhosted.org
 
   # 5.3 Обязательные условия успеха
   Run $vpy @pipbase check
+  Assert-Inputs 'verify_locks.py venv-match'     # здесь verify_locks.py запускает python.exe из .venv
   Run $vpy -I -B verify_locks.py venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET"
   Run $vpy -I -B -c "import fastapi, starlette, uvicorn, pydantic, sqlalchemy, psycopg, alembic, httpx, websockets, numpy, pandas, pytest; print('imports ok')"
   $impl = RunOne $vpy -I -B -c "import psycopg; print(psycopg.pq.__impl__)"
   Need ($impl -eq 'binary') "psycopg.pq.__impl__ = $impl, ожидается binary"
+  Unlock-Inputs
   Ok 5
 }
 ```
@@ -1513,8 +1867,9 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Lock-Inputs                      # rev7.4.1: package.json, package-lock.json, verify_locks.py закреплены до конца шага
   Assert-NodeNpm                   # node.exe и все файлы npm те же, что проверены (запускается именно npm-cli.js)
   $nv = RunOne $NODEEXE --version
   Need ($nv -eq 'v24.24.0') "Node $nv, нужен v24.24.0"
@@ -1534,7 +1889,7 @@ public static class FiReg74 {
   }
   (NpmOut config ls -l --json @NPMBASE) | Set-Content -Encoding UTF8 npm_config.json
   (NpmOut config ls @NPMBASE) | Set-Content -Encoding UTF8 npm_config_ls.txt
-  Run $CHKPY -I -B verify_locks.py npm-config npm_config.json npm_config_ls.txt "--userconfig=$NPMUSER" "--globalconfig=$NPMGLOBAL" `
+  VL npm-config npm_config.json npm_config_ls.txt "--userconfig=$NPMUSER" "--globalconfig=$NPMGLOBAL" `
       '--project=D:\crypto_platform\.npmrc' '--cache=D:\crypto_platform\.npm-cache' "--builtin=$NPMBUILTIN"
   # Те же ключевые значения ещё раз, прямо у npm
   Need ((NpmOne config get strict-ssl @NPMBASE) -eq 'true') "strict-ssl не true"
@@ -1549,20 +1904,23 @@ public static class FiReg74 {
 
   # 6.1 Установка строго по package-lock.json; npm сверяет sha512 каждого архива; при расхождении
   #     package.json и lock npm ci останавливается и lock не меняет
+  Assert-Inputs 'npm ci'           # rev7.4.1: package.json и package-lock.json те же байты прямо перед npm ci
   NpmRun ci @NPMBASE --ignore-scripts --strict-ssl=true --include=dev --include=optional --no-audit --no-fund --logs-dir .\npm-logs --registry=https://registry.npmjs.org/
 
+  Assert-Inputs 'npm ci (после)'
   # 6.2 Проверки
   $logs = @(Get-ChildItem -LiteralPath .\npm-logs -Filter *.log)
   Need ($logs.Count -ge 1) "нет лога npm"
-  foreach ($l in $logs) { Run $CHKPY -I -B verify_locks.py log-hosts $l.FullName registry.npmjs.org }
-  Run $CHKPY -I -B verify_locks.py npm-tree . --os=win32 --cpu=x64 "--node=$($nv.TrimStart('v'))" `
+  foreach ($l in $logs) { VL log-hosts $l.FullName registry.npmjs.org }
+  VL npm-tree . --os=win32 --cpu=x64 "--node=$($nv.TrimStart('v'))" `
       --require=@next/swc-win32-x64-msvc --require=@next/safe-image-optimization-win32-x64-msvc `
       --require=@tailwindcss/oxide-win32-x64-msvc --require=lightningcss-win32-x64-msvc --require=@img/sharp-win32-x64
-  Run $CHKPY -I -B verify_locks.py npm-scripts .
+  VL npm-scripts .
   NpmRun ls --all @NPMBASE
   NpmRun ls next postcss @NPMBASE               # next@16.5.2 со своим postcss@8.5.23; корневой postcss@8.5.34
   $h = (Get-FileHash -Algorithm SHA256 -LiteralPath package-lock.json).Hash.ToLower()
   Need ($h -eq 'b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d') "package-lock.json изменился: $h"
+  Unlock-Inputs
   Ok 6
 }
 ```
@@ -1575,12 +1933,13 @@ public static class FiReg74 {
 & {
   $ErrorActionPreference = 'Stop'
   # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
-  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Lock-Inputs        # rev7.4.1
   $required = @(Get-Content -Encoding UTF8 snapshot_required.txt)
   $optArgs = @(Get-Content -Encoding UTF8 snapshot_optional.txt | ForEach-Object { "--optional=$_" })
-  Run $CHKPY -I -B verify_locks.py snapshot snapshot_after.json @required @optArgs '--exclude=D:\crypto_paper\data'
-  Run $CHKPY -I -B verify_locks.py diff snapshot_before.json snapshot_after.json      # любое отличие = СТОП
+  VL snapshot snapshot_after.json @required @optArgs '--exclude=D:\crypto_paper\data'
+  VL diff snapshot_before.json snapshot_after.json      # любое отличие = СТОП
   Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
@@ -1590,6 +1949,7 @@ public static class FiReg74 {
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
   Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
   Assert-NpmByName    # по имени npm по-прежнему только официальные npm, npm.cmd, npm.ps1 из папки node.exe
+  Unlock-Inputs
   Ok 7
 }
 ```
