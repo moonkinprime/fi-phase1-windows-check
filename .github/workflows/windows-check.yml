@@ -2,7 +2,7 @@ name: windows-check
 on:
   workflow_dispatch:
   push:
-    branches: [main, rev74, rev741, rev743, rev744]
+    branches: [main, rev74, rev741, rev743, rev744, rev75]
     paths: ['payload/**', 'ci/**']
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.24.0'
+          node-version: '24.18.1'   # rev7.5: общий Node как на ПК kaneki; свою копию 24.24.0 ставит сама инструкция
       - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
         run: |
           $os = Get-CimInstance Win32_OperatingSystem
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.24.0'
+          node-version: '24.18.1'   # rev7.5: общий Node как на ПК kaneki; свою копию 24.24.0 ставит сама инструкция
       - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
         run: |
           $os = Get-CimInstance Win32_OperatingSystem

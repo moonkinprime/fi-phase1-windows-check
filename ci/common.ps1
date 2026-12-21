@@ -83,6 +83,16 @@ function global:Remove-Python314 {
   }
 }
 
+function global:Tree-Digest([string]$root) {
+  # rev7.5: независимый от инструкции отпечаток папки: число файлов и SHA-256 списка «путь|размер|SHA-256»
+  $sha = [Security.Cryptography.SHA256]::Create(); $l = New-Object System.Collections.Generic.List[string]
+  foreach ($f in [IO.Directory]::GetFiles($root, '*', 'AllDirectories')) {
+    $s = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite'); try { $h = [BitConverter]::ToString($sha.ComputeHash($s)); $n = $s.Length } finally { $s.Dispose() }
+    $l.Add("$f|$n|$h")
+  }
+  $l.Sort([StringComparer]::Ordinal)
+  return "$($l.Count) файлов, " + [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($l -join "`n")))).Replace('-', '').ToLower().Substring(0, 32)
+}
 function global:Use-SingleNode {
   # Только VM: у раннера кроме выбранного Node есть предустановленный Node в C:\Program Files\nodejs со своим npm в PATH.
   # На ПК kaneki Node один. Из PATH ЭТОГО процесса убираются папки с npm, кроме папки выбранного node.exe
@@ -95,5 +105,6 @@ function global:Use-SingleNode {
     if ($hasNpm -and $pp.TrimEnd('\') -ine $nd) { $dropped += $pp } else { $k2 += $pp }
   }
   $env:Path = $k2 -join ';'
-  S "  VM: Node для проверки $nd; убраны из PATH процесса папки с другим npm: $($dropped -join ', ')"
+  $global:SHARED_CI = $nd   # rev7.5: это общий Node «как на ПК» (24.18.1); инструкция должна поставить свой и не тронуть этот
+  S "  VM: общий Node $nd; убраны из PATH процесса папки с другим npm: $($dropped -join ', ')"
 }

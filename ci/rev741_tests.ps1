@@ -867,16 +867,236 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
   foreach ($x in $res) { S "    $x" }
   Need ((-not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) -and ($HKCU73 -is [Microsoft.Win32.RegistryKey]) -and ($HKCU73.Name -eq 'HKEY_CURRENT_USER')) 'Snap73 ведёт себя не так' } $false '' 'R741'
 
+# ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========
+# Install-OwnNode и Set-StepPath берутся из текста инструкции как есть. В копии Install-OwnNode заменена ровно одна строка:
+# вместо скачивания архив берётся из файла (настоящее скачивание и распаковку выполнил шаг 1 основного прогона).
+$ownSeg = Cut741 $b741[0] '  function global:Install-OwnNode {' '  function global:Set-StepPath {'
+$dlLine = 'Invoke-WebRequest -UseBasicParsing -Uri $NODEURL -OutFile $NODEZIP'
+$main75 = @(Get-Content -Encoding UTF8 -LiteralPath $global:MAIN_LOG)
+$e75 = -1; for ($i = 0; $i -lt $main75.Count; $i++) { if ($main75[$i] -like '*ШАГ 7: OK*') { $e75 = $i; break } }
+$main75 = if ($e75 -gt 0) { @($main75[0..$e75]) } else { @() }
+D741 "общий Node: $SHARED_CI; в PATH окна до шага 0 папок с node/npm: $(@($NODESHARED).Count) ($(@($NODESHARED) -join ' ; ')); своя копия: $NODEEXE"
+Add-Type -AssemblyName System.IO.Compression
+function global:Zip75([string]$path, $entries) {   # $entries = массив пар (имя в архиве, текст); имя с / на конце = папка
+  if (Test-Path -LiteralPath $path) { Remove-Item -Force -LiteralPath $path }
+  $fs = [IO.File]::Open($path, 'CreateNew'); $z = New-Object System.IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
+  try { foreach ($e in $entries) { $x = $z.CreateEntry($e[0]); if (-not $e[0].EndsWith('/')) { $s = $x.Open(); $b = [Text.Encoding]::UTF8.GetBytes($e[1]); $s.Write($b, 0, $b.Length); $s.Dispose() } } }
+  finally { $z.Dispose(); $fs.Dispose() }
+  return (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower()
+}
+# Выполнить копию Install-OwnNode с архивом $src в папке D:\wt\own_<name>; $anchor/$code = вставка кода теста перед строкой инструкции
+function global:Own75([string]$name, [string]$src, [string]$sha, [string]$anchor = '', [string]$code = '') {
+  $d = "D:\wt\own_$name"; if (Test-Path -LiteralPath $d) { Remove-Item -Recurse -Force -LiteralPath $d }; New-Item -ItemType Directory -Force $d | Out-Null
+  $b = $ownSeg; Once741 $b $dlLine; $b = $b.Replace($dlLine, "Copy-Item -LiteralPath '$src' -Destination `$NODEZIP")
+  if ($anchor) { Once741 $b $anchor; $b = $b.Replace($anchor, "$code`n$anchor") }
+  $b = $b.Replace('function global:Install-OwnNode', 'function global:Install-OwnNode75')
+  $keep = @($global:NODEDIR, $global:NODEZIP, $global:NODEZIPSHA); $m = ''
+  try {
+    $global:NODEDIR = "$d\node-v24.24.0-win-x64"; $global:NODEZIP = "$d\node.zip"; if ($sha) { $global:NODEZIPSHA = $sha }
+    Invoke-Expression $b
+    try { $null = Install-OwnNode75 } catch { $m = "$_" }
+  } finally { $global:NODEDIR = $keep[0]; $global:NODEZIP = $keep[1]; $global:NODEZIPSHA = $keep[2] }
+  $files = if (Test-Path -LiteralPath "$d\node-v24.24.0-win-x64") { @([IO.Directory]::GetFiles("$d\node-v24.24.0-win-x64", '*', 'AllDirectories')).Count } else { -1 }
+  $lock = ''; if (Test-Path -LiteralPath "$d\node.zip") { try { ([IO.File]::Open("$d\node.zip", 'Open', 'ReadWrite', 'None')).Dispose() } catch { $lock = "архив остался открыт: $($_.Exception.Message)" } }
+  return [pscustomobject]@{ Msg = $m; Files = $files; Dir = "$d\node-v24.24.0-win-x64"; Root = $d; Lock = $lock }
+}
+$T75 = 'node-v24.24.0-win-x64/'
+$good75 = @(@($T75, ''), @("${T75}node.exe", 'fake node'), @("${T75}npm.cmd", '@echo x'), @("${T75}node_modules/", ''), @("${T75}node_modules/npm/bin/npm-cli.js", '// x'), @("${T75}LICENSE", 'text'))
+$gz75 = 'D:\wt\good75.zip'; $gs75 = Zip75 $gz75 $good75
+
+WT 'SEPNODE-01 основной прогон: шаг 1 скачал официальный архив Node 24.24.0 (SHA-256 97cde0e6…), распаковал 1995 файлов в D:\crypto_platform, node.exe подписан OpenJS; все запуски node в шагах 0-7 только из своей копии' {
+  $a = @($main75 | Where-Object { $_ -like '  архив Node: *' -or $_ -like '  своя копия Node: *' -or $_ -like '  node.exe: *' }); foreach ($x in $a) { S "    $($x.Trim().Substring(0, [Math]::Min(230, $x.Trim().Length)))" }
+  Need (@($main75 | Where-Object { $_ -ceq '  архив Node: https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip | SHA-256 97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc (официальный)' }).Count -eq 1) 'нет строки об официальном архиве'
+  Need (@($main75 | Where-Object { $_ -ceq '  своя копия Node: D:\crypto_platform\node-v24.24.0-win-x64 | файлов 1995, каждый совпал с архивом' }).Count -eq 1) 'нет строки о распаковке 1995 файлов'
+  $runs = @($main75 | Where-Object { $_ -match '^> (\S*node(\.exe)?|.*\\node\.exe) ' }); $own = @($runs | Where-Object { $_.StartsWith('> D:\crypto_platform\node-v24.24.0-win-x64\node.exe ') })
+  $sharedRuns = @($main75 | Where-Object { $_.StartsWith('> ') -and $_.Substring(2).StartsWith($SHARED_CI, [StringComparison]::OrdinalIgnoreCase) })
+  S "    запусков node: $($runs.Count), из своей копии: $($own.Count); запусков чего-либо из папки общего Node: $($sharedRuns.Count)"
+  Need ($runs.Count -ge 17 -and $own.Count -eq $runs.Count -and $sharedRuns.Count -eq 0) 'запускался не тот node' } $false '' 'R741'
+WT 'SEPNODE-02 независимая сверка (Python zipfile, не код инструкции): файлы своей копии на диске = файлы архива, лишних и пропущенных нет, SHA-256 архива официальный' {
+  [IO.File]::WriteAllText('D:\wt\zipcmp75.py', @"
+import hashlib, os, sys, zipfile
+z, d = sys.argv[1], sys.argv[2]
+top = 'node-v24.24.0-win-x64/'
+print('zip', hashlib.sha256(open(z, 'rb').read()).hexdigest())
+a = {}
+with zipfile.ZipFile(z) as f:
+    for i in f.infolist():
+        if not i.is_dir():
+            assert i.filename.startswith(top), i.filename
+            a[i.filename[len(top):]] = hashlib.sha256(f.read(i)).hexdigest()
+b = {}
+for r, _, fs in os.walk(d):
+    for n in fs:
+        p = os.path.join(r, n)
+        b[os.path.relpath(p, d).replace(os.sep, '/')] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+print('files', len(a), len(b), 'diff', len(set(a.items()) ^ set(b.items())))
+"@, (New-Object System.Text.UTF8Encoding $false))
+  $o = @(& $CHKPY -I -B D:\wt\zipcmp75.py $NODEZIP $NODEDIR); foreach ($x in $o) { S "    $x" }
+  Need ($o.Count -eq 2 -and $o[0] -ceq 'zip 97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc' -and $o[1] -ceq 'files 1995 1995 diff 0') 'не совпало' } $false '' 'R741'
+WT 'SEPNODE-03 общий Node ПК под контролем: его папка в обязательном снимке шага 3, глобальные пакеты (%APPDATA%\npm, в том числе по его встроенному npmrc) в снимке, SHA-256 и версия 24.18.1 его node.exe в shared_node_before.txt' {
+  $rq = @(Get-Content -Encoding UTF8 "$CP741\snapshot_required.txt"); $op = @(Get-Content -Encoding UTF8 "$CP741\snapshot_optional.txt"); $sn = @(Get-Content -Encoding UTF8 "$CP741\shared_node_before.txt")
+  foreach ($x in $sn) { S "    $x" }
+  $h = (Get-FileHash -Algorithm SHA256 -LiteralPath "$SHARED_CI\node.exe").Hash.ToLower()
+  Need ($rq -contains $SHARED_CI -and $rq -contains $NODEDIR) "в обязательных нет общего Node или своей копии: $($rq -join ' ; ')"
+  Need ($op -contains "$env:APPDATA\npm") "в необязательных нет $env:APPDATA\npm: $($op -join ' ; ')"
+  Need ($sn -contains "FILE|$SHARED_CI\node.exe|$h|24.18.1") 'нет строки node.exe 24.18.1'
+  # снимок: JSON, по строке на путь, обратная коса записана двумя
+  $snap = [IO.File]::ReadAllText("$CP741\snapshot_before.json", [Text.Encoding]::UTF8); $q = { param($p) [regex]::Escape($p.Replace('\', '\\')) }
+  $ks = [regex]::Matches($snap, '(?im)^"' + (& $q "$SHARED_CI\") + '[^"]+": ').Count; $kg = [regex]::Matches($snap, '(?im)^"' + (& $q "$env:APPDATA\npm\node_modules\wt-global\package.json") + '": ').Count
+  $disk = @([IO.Directory]::GetFiles($SHARED_CI, '*', 'AllDirectories')).Count
+  S "    в снимке путей внутри общего Node: $ks (файлов на диске $disk); глобальный пакет wt-global: $kg"
+  Need ($ks -ge $disk -and $kg -eq 1) 'снимок неполный'
+  if (Test-Path -LiteralPath "$SHARED_CI\node_modules\npm\npmrc") {
+    $r = @($main75 | Where-Object { $_ -like "> $NODEEXE $NPMCLI config get prefix --userconfig=$SHARED_CI\node_modules\npm\npmrc *" }); S "    запусков своего npm с npmrc общего Node: $($r.Count)"; Need ($r.Count -eq 1) 'встроенный npmrc общего Node не прочитан' } } $false '' 'R741'
+WT 'SEPNODE-04 ДОКАЗАТЕЛЬСТВО: на этой же машине с общим Node 24.18.1 первым в PATH шаг 0 редакции 7.4.3 -> СТОП (нужен 24.24.0 на весь ПК), шаг 0 редакции 7.5 -> ШАГ 0: OK' {
+  $md743 = [IO.File]::ReadAllText("$PSScriptRoot\proof\INSTALL_CHECK.rev743.md", [Text.Encoding]::UTF8); $sh = (Get-FileHash -Algorithm SHA256 -LiteralPath "$PSScriptRoot\proof\INSTALL_CHECK.rev743.md").Hash.ToLower()
+  Need ($sh -eq '63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf') "доказательство не та редакция: $sh"
+  $res = @{}; $oldP = $env:Path
+  foreach ($c in @(@('743', (Blocks741 $md743)[0]), @('75', $b741[0]))) {
+    $d = "D:\wt\p75_$($c[0])"; if (Test-Path -LiteralPath $d) { Remove-Item -Recurse -Force -LiteralPath $d }; New-Item -ItemType Directory -Force $d | Out-Null
+    [IO.File]::WriteAllText("$d.ps1", $c[1].Replace('D:\crypto_platform', $d), (New-Object System.Text.UTF8Encoding $true))
+    try { $env:Path = $global:PATH_ORIG; $null = Quiet741 { & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$d.ps1" 2>&1 | ForEach-Object { "$_" } } } finally { $env:Path = $oldP }
+    $lg = @(Get-ChildItem -LiteralPath $d -Filter 'install_log_*.txt'); $t = if ($lg.Count) { [IO.File]::ReadAllText($lg[0].FullName, [Text.Encoding]::UTF8) } else { '' }
+    $res[$c[0]] = $t; S "    редакция $($c[0]): $(@($t -split "`r?`n" | Where-Object { $_ -match '^СТОП|^ШАГ 0: OK|общий Node' }) -join ' || ')"
+  }
+  Need ($res['743'] -match 'СТОП: .*node\.exe не из официального Node 24\.24\.0' -and $res['743'] -notmatch 'ШАГ 0: OK') '7.4.3 не остановилась на общем Node'
+  Need ($res['75'] -match '(?m)^ШАГ 0: OK' -and $res['75'] -match [regex]::Escape($SHARED_CI) -and $res['75'] -notmatch 'СТОП') '7.5 не прошла' } $false '' 'R741'
+function global:Path75([string[]]$dirs, [scriptblock]$sb) {   # Set-StepPath на подставном PATH; переменные окна возвращаются
+  $k = @($env:Path, $global:PATH_ORIG, $global:PATH_STEPS, $global:NODESHARED)
+  try { $env:Path = $dirs -join ';'; $global:PATH_STEPS = ''; & $sb } finally { $env:Path = $k[0]; $global:PATH_ORIG = $k[1]; $global:PATH_STEPS = $k[2]; $global:NODESHARED = $k[3] }
+}
+$P75 = 'D:\wt\path75'; if (Test-Path -LiteralPath $P75) { Remove-Item -Recurse -Force -LiteralPath $P75 }
+foreach ($n in 'a', 'b', 'tools', 'd e', 'nope_later', 'py') { New-Item -ItemType Directory -Force "$P75\$n" | Out-Null }
+Copy-Item -LiteralPath "$SHARED_CI\node.exe" -Destination "$P75\a\node.exe"; Set-Content -Encoding ASCII "$P75\b\npm.cmd" '@echo x'; Set-Content -Encoding ASCII "$P75\tools\tool.cmd" '@echo tool'
+Set-Content -Encoding ASCII "$P75\d e\node.bat" '@echo x'; Set-Content -Encoding ASCII "$P75\py\npm.cmd" '@echo x'; Copy-Item -LiteralPath "$env:WINDIR\System32\whoami.exe" -Destination "$P75\py\python3.14t.exe"
+WT 'SEPNODE-05 Set-StepPath: несколько общих Node в PATH (node.exe, npm.cmd, node.bat, кавычки, повтор в другом регистре) -> все убраны из окна и запомнены, остальные папки на месте и в том же порядке; cmd.exe и поиск по имени находят только свою копию' {
+  $sys = "$env:WINDIR\System32"
+  Path75 @("$P75\a", $sys, "$P75\tools", "$P75\b\", "`"$P75\d e`"", ($P75.ToUpper() + '\A\'), "$P75\missing", '') {
+    $null = Set-StepPath
+    S "    PATH окна: $env:Path"; S "    общий Node: $($NODESHARED -join ' ; ')"
+    Need ($env:Path -ceq "$NODEDIR;$sys;$P75\tools;$P75\missing") 'PATH окна не тот'
+    Need ((@($NODESHARED) -join '|') -ieq "$P75\a|$P75\b|$P75\d e") 'папки общего Node не те'
+    $v = @(cmd.exe /c 'node --version'); $w = @(where.exe node); $g = @(Get-Command node, node.exe, npm -CommandType Application, ExternalScript -All -ErrorAction SilentlyContinue | ForEach-Object { Split-Path $_.Source } | Select-Object -Unique)
+    S "    cmd node --version: $v; where node: $($w -join ' ; '); Get-Command node/npm: $($g -join ' ; ')"
+    Need ("$v" -ceq 'v24.24.0' -and $w.Count -eq 1 -and $w[0] -ieq $NODEEXE -and $g.Count -eq 1 -and $g[0] -ieq $NODEDIR) 'по имени находится чужой node'
+    Need ($global:PATH_ORIG -like "$P75\a;*") 'исходный PATH не запомнен' } } $false '' 'R741'
+WT 'SEPNODE-06 шаг 0 вставлен в то же окно ещё раз: PATH и список общих Node те же, что в первый раз' {
+  Path75 @("$P75\a", "$env:WINDIR\System32", "$P75\b") {
+    $null = Set-StepPath; $p1 = $env:Path; $s1 = @($NODESHARED) -join '|'; $o1 = $global:PATH_ORIG
+    $null = Set-StepPath; S "    общий Node: $s1 -> $(@($NODESHARED) -join '|')"
+    Need ($env:Path -ceq $p1 -and (@($NODESHARED) -join '|') -ceq $s1 -and $s1 -and $global:PATH_ORIG -ceq $o1) 'второй раз иначе' } } $false '' 'R741'
+WT 'SEPNODE-06b PATH окна изменён между двумя шагами 0 -> СТОП (общий Node нельзя потерять из снимка)' {
+  Path75 @("$P75\a", "$env:WINDIR\System32") { $null = Set-StepPath; $env:Path += ";$P75\b"; $null = Set-StepPath } } $true 'PATH окна изменился после прошлого шага 0' 'R741'
+WT 'SEPNODE-07 папка из PATH не читается (запрет чтения) -> СТОП, а не «общего Node нет»' {
+  $q = "$P75\deny"; New-Item -ItemType Directory -Force $q | Out-Null; icacls $q /deny "${me}:(OI)(CI)(RX)" | Out-Null
+  try { Path75 @("$env:WINDIR\System32", $q) { $null = Set-StepPath } } finally { icacls $q /remove:d $me | Out-Null } } $true 'не читается' 'R741'
+WT 'SEPNODE-08 общего Node нет вовсе -> работает: список пуст, снимок общего Node = «папок 0», обязательные пути шага 3 без пустых строк' {
+  Path75 @("$env:WINDIR\System32", "$P75\tools") {
+    $null = Set-StepPath; $st = SharedNodeState; $rq = @('x', $NODEDIR) + @($NODESHARED)
+    S "    общих: $(@($NODESHARED).Count); состояние: $($st -join ' | '); обязательных: $($rq.Count)"
+    Need (@($NODESHARED).Count -eq 0 -and $st.Count -eq 1 -and $st[0] -ceq 'папок с общим Node в PATH: 0' -and $rq.Count -eq 2) 'не пусто' } } $false '' 'R741'
+WT 'SEPNODE-09 архив Node подменён на байт, обрезан или вместо него страница HTML -> СТОП на SHA-256, ничего не распаковано, архив закрыт' {
+  $o = [IO.File]::ReadAllBytes($NODEZIP); $res = @()
+  $f1 = [byte[]]$o.Clone(); $f1[1000000] = $f1[1000000] -bxor 1; [IO.File]::WriteAllBytes('D:\wt\z75_flip.zip', $f1)
+  $f2 = New-Object byte[] ($o.Length - 1); [Array]::Copy($o, $f2, $f2.Length); [IO.File]::WriteAllBytes('D:\wt\z75_cut.zip', $f2); [IO.File]::WriteAllText('D:\wt\z75_html.zip', '<html>502</html>')
+  foreach ($n in 'flip', 'cut', 'html') { $r = Own75 "z$n" "D:\wt\z75_$n.zip" ''; $res += ($r.Msg -like 'СТОП: архив Node не официальный: SHA-256 *' -and $r.Files -eq -1 -and -not $r.Lock); S "    ${n}: $($r.Msg) | файлов $($r.Files) $($r.Lock)"; Remove-Item -Force "D:\wt\z75_$n.zip" }
+  Need ($res.Count -eq 3 -and $res -notcontains $false) 'подменённый архив не остановлен' } $false '' 'R741'
+WT 'SEPNODE-10 архив с опасными именами (хеш в тесте подставлен) -> СТОП до записи этого файла, вне папки ничего не создано: .., диск, обратная коса, пустая часть, чужая папка, абсолютное имя, точка в конце, поток NTFS, повтор имени в другом регистре' {
+  $bad = @(); $n = 0
+  foreach ($c in @(@('../evil75.txt', 'имя вне папки'), @("${T75}../evil75.txt", 'недопустимое имя'), @("${T75}a/../../evil75.txt", 'недопустимое имя'), @("${T75}C:/evil75.txt", 'недопустимое имя'), @("${T75}a\..\..\evil75.txt", 'недопустимое имя'),
+      @("${T75}a//evil75.txt", 'недопустимое имя'), @('other/evil75.txt', 'имя вне папки'), @('/evil75.txt', 'имя вне папки'), @('NODE-v24.24.0-win-x64/evil75.txt', 'имя вне папки'), @("${T75}evil75.txt.", 'недопустимое имя'), @("${T75}LICENSE:evil75", 'недопустимое имя'), @("${T75}license", 'имя встречается дважды'))) {
+    $n++; $z = 'D:\wt\evil75.zip'; $h = Zip75 $z ($good75 + , @($c[0], 'evil')); $r = Own75 'evil' $z $h
+    $made = @([IO.Directory]::GetFileSystemEntries($r.Root) | ForEach-Object { Split-Path -Leaf $_ } | Sort-Object); $out = @('D:\wt\evil75.txt', 'D:\evil75.txt', 'C:\evil75.txt', "$($r.Root)\evil75.txt", "$($r.Dir)\evil75.txt" | Where-Object { Test-Path -LiteralPath $_ })
+    $ok = ($r.Msg -like "СТОП: архив Node: $($c[1])*" -and ($made -join '|') -eq 'node-v24.24.0-win-x64|node.zip' -and $out.Count -eq 0 -and $r.Files -eq 4 -and -not $r.Lock)
+    S "    $($c[0]) -> $($r.Msg)$(if (-not $ok) { " НЕ ТАК: $($made -join ',') | $($out -join ',') | файлов $($r.Files) $($r.Lock)" })"; if (-not $ok) { $bad += $c[0] }
+  }
+  Need ($n -eq 12 -and $bad.Count -eq 0) "не остановлено: $($bad -join ' | ')" } $false '' 'R741'
+WT 'SEPNODE-11 во время распаковки в папку подложен файл, изменён или удалён распакованный -> СТОП (сверка диска с архивом)' {
+  $an = '      $disk = [IO.Directory]::GetFiles($NODEDIR,'; $res = @()
+  foreach ($c in @(@('extra', '[IO.File]::WriteAllText("$NODEDIR\node_modules\npm\bin\evil.js", "x")', 'СТОП: в папке своей копии Node лишний файл: *evil.js'), @('alter', '[IO.File]::AppendAllText("$NODEDIR\npm.cmd", " ")', 'СТОП: файл распакован с искажением: *npm.cmd'), @('gone', '[IO.File]::Delete("$NODEDIR\LICENSE")', 'СТОП: распаковано файлов 3, в архиве 4'))) {
+    $r = Own75 "inj_$($c[0])" $gz75 $gs75 $an $c[1]; S "    $($c[0]): $($r.Msg)"; $res += ($r.Msg -like $c[2] -and -not $r.Lock) }
+  Need ($res.Count -eq 3 -and $res -notcontains $false) 'подмена не замечена' } $false '' 'R741'
+WT 'SEPNODE-12 архив или папка своей копии уже есть -> СТОП, чужие файлы не тронуты' {
+  $an = '    Need (-not (PathStrict $NODEZIP)) "уже есть $NODEZIP"'
+  $r1 = Own75 'have1' $gz75 $gs75 $an '[IO.File]::WriteAllText($NODEZIP, "mine")'; $t1 = [IO.File]::ReadAllText("$($r1.Root)\node.zip")
+  $r2 = Own75 'have2' $gz75 $gs75 $an '$null = [IO.Directory]::CreateDirectory($NODEDIR); [IO.File]::WriteAllText("$NODEDIR\mine.txt", "mine")'; $t2 = [IO.File]::ReadAllText("$($r2.Dir)\mine.txt")
+  S "    архив: $($r1.Msg) | папка: $($r2.Msg)"
+  Need ($r1.Msg -like 'СТОП: уже есть *node.zip' -and $r1.Files -eq -1 -and $t1 -ceq 'mine' -and $r2.Msg -like 'СТОП: уже есть *node-v24.24.0-win-x64' -and $r2.Files -eq 1 -and $t2 -ceq 'mine' -and -not (Test-Path -LiteralPath "$($r2.Root)\node.zip")) 'не остановлено или тронуто' } $false '' 'R741'
+WT 'SEPNODE-13 архив закреплён от проверки SHA-256 до конца распаковки: запись, удаление и переименование отклонены; если архив уже открыт на запись другой программой -> СТОП' {
+  $global:TRY75 = @()
+  $r = Own75 'hold' $gz75 $gs75 '      $fs.Position = 0' 'foreach ($op in "write", "delete", "rename") { try { if ($op -eq "write") { ([IO.File]::Open($NODEZIP, "Open", "Write", "ReadWrite, Delete")).Dispose() } elseif ($op -eq "delete") { [IO.File]::Delete($NODEZIP) } else { [IO.File]::Move($NODEZIP, "$NODEZIP.x") }; $global:TRY75 += "$op прошло" } catch { $global:TRY75 += "$op отклонено" } }'
+  $global:W75 = $null
+  try { $r2 = Own75 'busy' $gz75 $gs75 '    $fs = [IO.File]::Open($NODEZIP,' '$global:W75 = [IO.File]::Open($NODEZIP, "Open", "ReadWrite", "ReadWrite, Delete")' } finally { if ($global:W75) { $global:W75.Dispose() } }
+  S "    при закреплении: $($global:TRY75 -join ', '); итог [$($r.Msg)] файлов $($r.Files) | открыт на запись: $($r2.Msg) файлов $($r2.Files)"
+  Need (($global:TRY75 -join ',') -ceq 'write отклонено,delete отклонено,rename отклонено' -and $r.Msg -ceq '' -and $r.Files -eq 4 -and $r2.Msg -ne '' -and $r2.Files -eq -1) 'архив не закреплён' } $false '' 'R741'
+WT 'SEPNODE-14 контроль: тот же код на правильном маленьком архиве -> без остановки, 4 файла с тем же содержимым, пустая папка создана, архив закрыт' {
+  $r = Own75 'ok' $gz75 $gs75
+  $t = [IO.File]::ReadAllText("$($r.Dir)\node_modules\npm\bin\npm-cli.js"); S "    [$($r.Msg)] файлов $($r.Files), npm-cli.js = $t $($r.Lock)"
+  Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $t -ceq '// x' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
+WT 'SEPNODE-15 общий Node или его глобальный пакет изменился между шагом 3 и шагом 7 -> СТОП шага 7; без изменений тот же шаг 7 -> ШАГ 7: OK' {
+  $sd = 'D:\wt\shared75'; if (Test-Path -LiteralPath $sd) { Remove-Item -Recurse -Force -LiteralPath $sd }
+  New-Item -ItemType Directory -Force "$sd\node_modules\npm\lib", "$sd\node_modules\some-global" | Out-Null
+  Copy-Item -LiteralPath "$SHARED_CI\node.exe", "$SHARED_CI\npm.cmd" -Destination $sd; Set-Content -Encoding ASCII "$sd\node_modules\npm\lib\cli.js" '// shared npm'; Set-Content -Encoding ASCII "$sd\node_modules\some-global\index.js" '// global'
+  $gp = "$env:APPDATA\npm\node_modules\wt-global\package.json"; $keepS = $global:NODESHARED; $res = @()
+  $d = Fresh741 'sep15'
+  try {
+    $global:NODESHARED = @($keepS) + $sd
+    Push-Location -LiteralPath $d
+    try {
+      Invoke-Expression $b741[3] | Out-Null
+      foreach ($c in @(@("$sd\node_modules\npm\lib\cli.js", 'файл npm общего Node'), @("$sd\node.exe", 'node.exe общего Node'), @($gp, 'глобальный пакет'))) {
+        $w = (Get-Item -LiteralPath $c[0]).LastWriteTimeUtc; $m = ''; $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+        $f = [IO.File]::Open($c[0], 'Open', 'ReadWrite'); $len = $f.Length; $null = $f.Seek(0, 'End'); $f.WriteByte(32); $f.Dispose()   # дописан один байт
+        try { try { Invoke-Expression $b741[7] | Out-Null } catch { $m = "$_" } } finally { $f = [IO.File]::Open($c[0], 'Open', 'ReadWrite'); $f.SetLength($len); $f.Dispose(); [IO.File]::SetLastWriteTimeUtc($c[0], $w) }
+        $lg = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like "*$($c[0])*" })
+        S "    $($c[1]): $m | в логе: $(@($lg | Select-Object -Last 1) -join '')"; $res += ($m -ne '' -and $lg.Count -ge 1); Remove-Item -Force snapshot_after.json
+      }
+      $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count; $m = ''
+      try { Invoke-Expression $b741[7] | Out-Null } catch { $m = "$_" }
+      $okl = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like 'ШАГ 7: OK*' }).Count
+      S "    без изменений: [$m], строк ШАГ 7: OK $okl"; $res += ($m -eq '' -and $okl -eq 1)
+    } finally { Pop-Location }
+  } finally { $global:NODESHARED = $keepS; if ([FiInput741]::Count -ne 0) { $null = [FiInput741]::ReleaseAll() } }
+  Need ($res.Count -eq 4 -and $res -notcontains $false) 'шаг 7 ведёт себя не так' } $false '' 'R741'
+WT 'SEPNODE-16 SharedNodeState: заменён node.exe общего Node, добавлен npm.ps1, папка общего Node исчезла -> сравнение шага 7 останавливает; ничего из этой папки не запускается' {
+  $keepS = $global:NODESHARED; $res = @(); $sd = 'D:\wt\shared75b'; if (Test-Path -LiteralPath $sd) { Remove-Item -Recurse -Force -LiteralPath $sd }; New-Item -ItemType Directory -Force $sd | Out-Null
+  Copy-Item -LiteralPath "$SHARED_CI\node.exe" -Destination $sd; Set-Content -Encoding ASCII "$sd\npm.cmd" "@echo ran>D:\wt\ran75.txt"
+  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+  try {
+    $global:NODESHARED = @($sd); $b0 = SharedNodeState; foreach ($x in $b0) { S "    $x" }
+    $res += ((Msg741 { Compare-Lines $b0 (SharedNodeState) $null $null 'общий Node этого ПК' }) -eq '')
+    Copy-Item -Force -LiteralPath $NODEEXE -Destination "$sd\node.exe"; $m1 = Msg741 { Compare-Lines $b0 (SharedNodeState) $null $null 'общий Node этого ПК' }
+    Copy-Item -Force -LiteralPath "$SHARED_CI\node.exe" -Destination "$sd\node.exe"; Set-Content -Encoding ASCII "$sd\npm.ps1" 'x'; $m2 = Msg741 { Compare-Lines $b0 (SharedNodeState) $null $null 'общий Node этого ПК' }
+    [IO.Directory]::Move($sd, "${sd}_x"); $m3 = Msg741 { Compare-Lines $b0 (SharedNodeState) $null $null 'общий Node этого ПК' }
+  } finally { $global:NODESHARED = $keepS; if (Test-Path -LiteralPath "${sd}_x") { Remove-Item -Recurse -Force -LiteralPath "${sd}_x" } }
+  S "    заменён node.exe: $m1 | добавлен npm.ps1: $m2 | папки нет: $m3"
+  $runs = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like "> $sd*" }).Count
+  Need ($res[0] -and $m1 -like '*общий Node этого ПК изменилось*' -and $m2 -like '*общий Node этого ПК изменилось*' -and $m3 -like 'СТОП: содержимое папки *не читается*' -and $runs -eq 0 -and -not (Test-Path D:\wt\ran75.txt)) 'не остановлено' } $false '' 'R741'
+WT 'SEPNODE-17 python3.14t.exe в папке PATH, которую Set-StepPath убрал из окна (там лежит npm.cmd) -> Find-Python314 всё равно его находит (исходный PATH)' {
+  Path75 @("$env:WINDIR\System32", "$P75\py") {
+    $null = Set-StepPath; $f = @(Find-Python314 | Where-Object { $_ -like "*$P75\py\*" }); S "    PATH окна: $env:Path"; S "    находка: $($f -join ' | ')"
+    Need (-not ($env:Path -like "*$P75\py*") -and $f.Count -eq 1 -and $f[0] -ceq "PATH: $P75\py\python3.14t.exe") 'не найден' } } $false '' 'R741'
+WT 'SEPNODE-18 текст всех блоков: Node не ставится в систему (нет msiexec, setx, SetEnvironmentVariable, записи в реестр из-за Node), единственный Start-Process = установщик Python, адрес Node один и официальный' {
+  $t = $b741 -join "`n"; $r = @()
+  foreach ($w in 'msiexec', 'setx', 'SetEnvironmentVariable', 'Set-ItemProperty', 'New-ItemProperty', 'reg.exe add', 'corepack') { $c = ([regex]::Matches(($t -replace '(?m)#.*$', ''), [regex]::Escape($w), 'IgnoreCase')).Count; $r += "${w}: $c"; if ($c -ne 0) { throw "в коде инструкции есть $w" } }
+  $sp = @([regex]::Matches($t, '(?m)^.*Start-Process -FilePath.*$') | ForEach-Object { $_.Value.Trim() }); $u = @([regex]::Matches($t, "https://nodejs\.org[^'""\s]*") | ForEach-Object Value | Sort-Object -Unique)
+  S "    $($r -join ', '); Start-Process: $($sp -join ' || '); адреса nodejs.org: $($u -join ' , ')"
+  Need ($sp.Count -eq 1 -and $sp[0] -like '*$exe*' -and ($u -join '|') -ceq 'https://nodejs.org/dist/|https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip') 'лишнее действие' } $false '' 'R741'
+WT 'SEPNODE-19 после всех тестов: Assert-OwnNode снова OK, PATH окна как после шага 0, своя копия полная' {
+  Need ($env:Path -ceq $global:PATH_STEPS) 'PATH окна не возвращён'
+  Push-Location -LiteralPath $CP741; try { Assert-OwnNode | Out-Null; Assert-NodeNpm | Out-Null } finally { Pop-Location }
+  $n = @([IO.Directory]::GetFiles($NODEDIR, '*', 'AllDirectories')).Count; S "    файлов в своей копии: $n"; Need ($n -eq 1995) "файлов $n" } $false '' 'R741'
+
 # ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========
 $man741 = $null; $manErr = ''
 try { $man741 = [IO.File]::ReadAllText("$PSScriptRoot\manifest741.json", [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $manErr = "$_" }
 $repo741 = (Resolve-Path "$PSScriptRoot\..").Path
 # SHA-256 файла репозитория так, как он лежит в git (манифест считается в git): payload/** и
-# ci/proof/INSTALL_CHECK.rev74.md помечены -text (байты как есть); остальные файлы git на Windows выдаёт с CRLF
+# ci/proof/INSTALL_CHECK.rev74*.md помечены -text (байты как есть); остальные файлы git на Windows выдаёт с CRLF
 # (core.autocrlf раннера), поэтому для них CRLF -> LF перед хешем. Одиночный CR не трогается (изменение было бы видно)
 function global:RepoSha741([string]$rel, [string]$f) {
   $b = [IO.File]::ReadAllBytes($f)
-  if (-not ($rel -like 'payload/*' -or $rel -ceq 'ci/proof/INSTALL_CHECK.rev74.md')) {
+  if (-not ($rel -like 'payload/*' -or $rel -ceq 'ci/proof/INSTALL_CHECK.rev74.md' -or $rel -ceq 'ci/proof/INSTALL_CHECK.rev743.md')) {
     $l1 = [Text.Encoding]::GetEncoding(28591)   # Latin-1: байт = символ, без потерь
     $b = $l1.GetBytes($l1.GetString($b).Replace("`r`n", "`n"))
   }

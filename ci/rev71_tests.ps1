@@ -9,7 +9,8 @@ function Frag71($block, $from, $to) {
   if ($i -lt 0 -or $j -le $i) { throw "фрагмент '$from' не найден в блоке" }
   return $block.Substring($i, $j - $i)
 }
-$frag = Frag71 $global:blocks[0] '  $global:NODESHA = ' '  $global:NPMBUILTIN'
+# rev7.5: точный текст таблицы NPMWRAP и функции Assert-NpmByName из шага 0 + её вызов (раньше вызов стоял в шаге 0 сразу за функцией)
+$frag = (Frag71 $global:blocks[0] '  $global:NPMWRAP = @{' '  function global:Assert-OwnNode {') + "`n  Assert-NpmByName`n"
 function global:RunByName71 { Push-Location D:\crypto_platform; try { Invoke-Expression $frag } finally { Pop-Location } }
 function global:RunByNameWith71($f) { Push-Location D:\crypto_platform; try { Invoke-Expression $f } finally { Pop-Location } }
 function global:Skip-Check71 { }
@@ -61,8 +62,8 @@ WT 'S6 основной прогон: КАЖДОМУ запуску npm (npm-cli
   S "    лог текущего основного прогона: $mainLog ($((Get-Item -LiteralPath $mainLog).CreationTime.ToString('s')), старт CI $($global:RUN_START.ToString('s')))"
   $m = Measure-NpmPrecheck -LogPath $mainLog -NodeExe $NODEEXE -NpmCli $NPMCLI -NpmPfx $NPMPFX
   S "    запусков npm в основном прогоне: $($m.Runs), без проверки прямо перед ним: $($m.Bad.Count)"
-  Need ($m.Runs -eq 15 -and $m.Bad.Count -eq 0) "запусков $($m.Runs) (ожидается 15: шаг 1 — 1, шаг 3 — 2, шаг 6 — 11, шаг 7 — 1); $($m.Bad -join ' || ')" } $false '' 'R71'
-WT 'S7 основной прогон: шаг 0 записал проверку команд окна и поиск по имени npm (имена из PATHEXT)' {
+  Need ($m.Runs -eq 16 -and $m.Bad.Count -eq 0) "запусков $($m.Runs) (ожидается 16: шаг 1 — 1, шаг 3 — 3 (rev7.5: + prefix общего Node), шаг 6 — 11, шаг 7 — 1); $($m.Bad -join ' || ')" } $false '' 'R71'
+WT 'S7 основной прогон: шаги 0 и 1 записали проверку команд окна и поиск по имени npm (имена из PATHEXT)' {
   $t = [IO.File]::ReadAllText($mainLog)
   Need ($t -match 'команды окна: \d+ функций инструкции и \d+ команд PowerShell' -and $t -match 'поиск по имени npm: имён \d+, найдено \d+') 'строк нет' } $false '' 'R71'
 
@@ -156,12 +157,12 @@ try {
 } finally { Pop-Location }
 
 # ---- G. Шаг 0 целиком в отдельном окне powershell.exe (как у пользователя), с подготовкой «профиля»
-function Child71([string]$md, [string]$prelude, [bool]$noProfile) {
+function Child71([string]$md, [string]$prelude, [bool]$noProfile, [string]$after = '') {
   $dir = 'D:\wt\g71'
   Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force $dir | Out-Null
   $b = @([regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```'))[0].Groups[1].Value -replace [regex]::Escape('D:\crypto_platform'), $dir
-  [IO.File]::WriteAllText("$dir\child.ps1", $prelude + "`r`n" + $b, $U8B)
+  [IO.File]::WriteAllText("$dir\child.ps1", $prelude + "`r`n" + $b + "`r`n" + $after, $U8B)
   $a = @(); if ($noProfile) { $a += '-NoProfile' }; $a += @('-ExecutionPolicy', 'Bypass', '-File', "$dir\child.ps1")
   $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
   try { $o = @(& "$PSHOME\powershell.exe" @a 2>&1 | ForEach-Object { "$_" }) } finally { $ErrorActionPreference = $old }
@@ -185,9 +186,12 @@ WT 'P1 ДОКАЗАТЕЛЬСТВО: редакция 7 с тем же «про�
 WT 'G3 перехват поиска команд PreCommandLookupAction -> СТОП' { Child71 $md71 '$ExecutionContext.InvokeCommand.PreCommandLookupAction = [EventHandler[System.Management.Automation.CommandLookupEventArgs]] { param($n, $e) }' $true } $true 'перехват' 'R71'
 $preNodeAlias = "try { Set-Alias -Name '$NODEEXE' -Value Write-Output -Scope Global -ErrorAction Stop; [IO.File]::WriteAllText('D:\wt\alias71.txt', [string][bool](`$ExecutionContext.InvokeCommand.GetCommand('$NODEEXE', 'Alias'))) } catch { [IO.File]::WriteAllText('D:\wt\alias71.txt', 'ошибка: ' + `$_) }"
 WT 'G4 псевдоним с именем полного пути node.exe -> редакция 7.1 всё равно запускает настоящий node.exe (OK)' {
-  Remove-Item D:\wt\alias71.txt -ErrorAction SilentlyContinue
-  Child71 $md71 $preNodeAlias $true
-  S "    псевдоним создан: $(Get-Content D:\wt\alias71.txt)" } $false '' 'R71'
+  Remove-Item D:\wt\alias71.txt, D:\wt\alias71run.txt -ErrorAction SilentlyContinue
+  # rev7.5: шаг 0 больше не запускает node.exe (это делает шаг 1), поэтому запуск добавлен сразу после блока шага 0
+  Child71 $md71 $preNodeAlias $true "[IO.File]::WriteAllText('D:\wt\alias71run.txt', (RunOne '$NODEEXE' -p 'process.execPath'))"
+  $ran = "$(Get-Content D:\wt\alias71run.txt -ErrorAction SilentlyContinue)"
+  S "    псевдоним создан: $(Get-Content D:\wt\alias71.txt); ответил: $ran"
+  Need ($ran -eq $NODEEXE) "настоящий node.exe не запускался: '$ran'" } $false '' 'R71'
 WT 'P2 ДОКАЗАТЕЛЬСТВО: в редакции 7 такой псевдоним перехватывал запуск node.exe (шаг 0 СТОП, программа не запускалась)' {
   Remove-Item D:\wt\alias71.txt -ErrorAction SilentlyContinue
   $threw = $false; $m = ''

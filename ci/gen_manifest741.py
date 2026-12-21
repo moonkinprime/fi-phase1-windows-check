@@ -18,6 +18,7 @@ FUNCS = {
  'CI-AUDIT': 'прогон CI (ci/manifest741.json, ci/harness72.ps1, ci/run_meta.txt)',
  'TESTFIX': 'тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)',
  'P741': 'код 7.4 без изменений (ci/proof/INSTALL_CHECK.rev74.md)',
+ 'SEPNODE': 'Install-OwnNode, Assert-OwnNode, Set-StepPath, SharedNodeState, StreamSha (шаги 0, 1, 3, 7)',
 }
 PROB = {
  'REGRACE': 'дефект 1: подключ не проверялся на изменение во время чтения (смесь состояний, удалённое значение = «нет значения»); время записи ключа не меняется при правке в пределах ~2 мс',
@@ -26,6 +27,7 @@ PROB = {
  'INPUT-HASH': 'дефект 4: входные файлы проверялись в шаге 1 и использовались в шагах 2, 5, 6 без повторной проверки (TOCTOU); 7.4.3 AUDIT-004: неудачное закрытие дескриптора терялось',
  'CI-AUDIT': 'раздел 8: доказательства прогона должны сверяться машинно, без ручного пересказа',
  'TESTFIX': 'AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал не все правильные остановки гонки, а проверка текста была нестрогой; Snap73 падал при исчезновении ключа во время снимка)',
+ 'SEPNODE': 'rev7.5 (выбор владельца 21.12 22:05): 7.4.3 требовала один Node 24.24.0 на весь ПК и остановилась бы на общем Node 24.18; своя копия не должна трогать общий Node',
  'P741': 'доказательство, что исходная проблема была в 7.4 (тот же сценарий на коде 7.4)',
 }
 META = {
@@ -78,16 +80,39 @@ META = {
  'TESTFIX-01': ('26 заданных текстов остановки: 5 правильных (3 настоящих из прогонов №49, №50 и win11 №19), 21 неправильный (в том числе «во время чтения» вместе с кодом 5)', 'Verdict03_74 -> принята (какой вид) / неожиданная', 'нет'),
  'TESTFIX-03': ('HKCU\\Software\\wt74race: подключ удаляется до открытия, до RegQueryInfoKey, до чтения значения', 'настоящие FiReg74.OpenChild/Stamp/Raw + RegFail -> Verdict03_74', 'удаление подключа'),
  'TESTFIX-02': ('подставной объект вместо $HKCU73: GetValueKind бросает IOException код 2 / 1018 / 0x80070002 / код 5 или UnauthorizedAccessException N раз', 'Snap73 -> результат или исключение, число открытий ключа', 'нет'),
+ 'SEPNODE-01': ('лог основного прогона до «ШАГ 7: OK»', 'разбор: строки об архиве, распаковке, подписи node.exe; каждый запуск node', 'нет'),
+ 'SEPNODE-02': ('архив и папка своей копии после основного прогона', 'Python zipfile + SHA-256: архив против диска', 'нет'),
+ 'SEPNODE-03': ('snapshot_required/optional.txt, snapshot_before.json, shared_node_before.txt основного прогона', 'сверка с папкой общего Node 24.18.1 и %APPDATA%\\npm на диске', 'нет'),
+ 'SEPNODE-04': ('исходный PATH окна, общий Node 24.18.1 первым', 'шаг 0 редакции 7.4.3 и шаг 0 редакции 7.5 в новых окнах powershell.exe -NoProfile', 'нет'),
+ 'SEPNODE-05': ('PATH: 3 папки с node.exe/npm.cmd/node.bat (одна в кавычках, одна дважды), System32, обычная папка, несуществующая, пустая часть', 'Set-StepPath -> cmd.exe node, where.exe, Get-Command', 'нет'),
+ 'SEPNODE-06': ('PATH с двумя общими Node', 'Set-StepPath два раза подряд в одном окне', 'нет'),
+ 'SEPNODE-06b': ('PATH с общим Node', 'Set-StepPath -> дописана папка в PATH -> Set-StepPath', 'нет'),
+ 'SEPNODE-07': ('папка в PATH с запретом чтения', 'Set-StepPath', 'нет'),
+ 'SEPNODE-08': ('PATH без node и npm', 'Set-StepPath, SharedNodeState, сборка обязательных путей', 'нет'),
+ 'SEPNODE-09': ('официальный архив с изменённым байтом; без последнего байта; страница HTML', 'копия Install-OwnNode (скачивание заменено копированием файла)', 'нет'),
+ 'SEPNODE-10': ('12 архивов: 4 обычных файла и 1 запись с опасным именем (SHA-256 подставлен)', 'копия Install-OwnNode -> остановка -> поиск файлов вне папки', 'нет'),
+ 'SEPNODE-11': ('маленький правильный архив', 'распаковка -> (вставка: лишний файл / изменён / удалён) -> сверка диска с архивом', 'нет'),
+ 'SEPNODE-12': ('файл архива или папка своей копии уже есть', 'копия Install-OwnNode', 'нет'),
+ 'SEPNODE-13': ('маленький правильный архив', 'после SHA-256: попытки записи, удаления, переименования; отдельно: архив открыт на запись до закрепления', 'нет'),
+ 'SEPNODE-14': ('маленький правильный архив', 'копия Install-OwnNode без вмешательства', 'нет'),
+ 'SEPNODE-15': ('подставной общий Node D:\\wt\\shared75 (node.exe 24.18.1) и глобальный пакет wt-global', 'шаг 3 -> дописан байт в файл -> шаг 7 (три файла по очереди) -> откат -> шаг 7', 'нет'),
+ 'SEPNODE-16': ('подставной общий Node D:\\wt\\shared75b', 'SharedNodeState -> замена node.exe / новый npm.ps1 / папка убрана -> Compare-Lines, как в шаге 7', 'нет'),
+ 'SEPNODE-17': ('папка PATH с npm.cmd и python3.14t.exe', 'Set-StepPath -> Find-Python314', 'нет'),
+ 'SEPNODE-18': ('текст 8 блоков инструкции', 'поиск команд установки в систему и адресов nodejs.org', 'нет'),
+ 'SEPNODE-19': ('состояние после всех тестов', 'Assert-OwnNode, Assert-NodeNpm, число файлов', 'нет'),
  'CI-AUDIT-01': ('файлы репозитория на машине прогона', 'SHA-256 каждого файла манифеста', 'нет'),
  'CI-AUDIT-02': ('ci/rev741_tests.ps1, REQ741_* харнесса', 'ID в исходнике = манифест = обязательные', 'нет'),
  'CI-AUDIT-03': ('ci/run_meta.txt', 'коммит, workflow, номер прогона', 'нет'),
  'CI-AUDIT-04': ('старые файлы тестов', 'число WT не меньше, чем в 9a70d48; изменённые = перечисленные с причиной', 'нет'),
 }
 LEGACY_REASON = {
- 'ci/fault_tests.ps1': 'F2: шаг 2 теперь останавливается раньше, на SHA-256 входного package-lock (Lock-Inputs); ожидание то же (СТОП); проверка verify_locks.py на чужой адрес сохранена новым тестом F2v',
- 'ci/rev7_tests.ps1': 'фрагмент шага 1 для тестов prefix заканчивается перед новой строкой Unlock-Inputs (вне шага файлы не закреплены); код фрагмента тот же',
- 'ci/harness72.ps1': 'добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; старые списки и правила без изменений',
- 'ci/all.ps1': 'добавлен файл rev741_tests.ps1 в конец списка тестов',
+ 'ci/fault_tests.ps1': 'F2: шаг 2 теперь останавливается раньше, на SHA-256 входного package-lock (Lock-Inputs); ожидание то же (СТОП); проверка verify_locks.py на чужой адрес сохранена новым тестом F2v; rev7.5: F0 и F0b проверяют чужой node.exe на месте своей копии и чужой npm.cmd первым в PATH окна через Assert-OwnNode (шаг 1), ожидание то же (СТОП); первый в PATH чужой node.exe теперь убирается из окна, это проверяет SEPNODE-05',
+ 'ci/rev7_tests.ps1': 'фрагмент шага 1 для тестов prefix заканчивается перед новой строкой Unlock-Inputs (вне шага файлы не закреплены); код фрагмента тот же; rev7.5: обёртки npm проверяет функция Assert-OwnNode (раньше тот же код был фрагментом шага 0), подмены и ожидаемые остановки A1-A7, C4 те же',
+ 'ci/rev71_tests.ps1': 'rev7.5: фрагмент N0-N16 = таблица NPMWRAP и Assert-NpmByName из шага 0 плюс вызов (в 7.4.3 вызов стоял в шаге 0); S6 ждёт 16 запусков npm (в шаге 3 добавлен prefix общего Node); G4: шаг 0 больше не запускает node.exe, поэтому запуск добавлен сразу после блока; подмены и ожидания те же; N8, N9 теперь выполняются и у обычного пользователя',
+ 'ci/common.ps1': 'rev7.5: Tree-Digest (независимый отпечаток папки) и запоминание папки общего Node; остальное без изменений',
+ 'ci/hostile.ps1': 'rev7.5: общему Node на VM добавлен встроенный npmrc как после MSI (prefix=${APPDATA}\\npm); остальное без изменений',
+ 'ci/harness72.ps1': 'добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; rev7.5: группа SEPNODE, минимум CI 9 и R741 73/63, N8 и N9 обязательны и обычному пользователю; остальные списки и правила без изменений',
+ 'ci/all.ps1': 'добавлен файл rev741_tests.ps1 в конец списка тестов; rev7.5: проверка CI, что общий Node 24.18.1 и глобальные npm-пакеты не изменились ни на байт',
  'ci/rev73_tests.ps1': 'rev7.4.4 (AUDIT-005): Snap73 повторяет снимок (не больше 5 раз), если ключ/значение исчезли во время снимка (IOException код 2/1018); другие ошибки как раньше; сами тесты и ожидания не менялись (сбой: windows-check №49, попытка 2, W3)',
  'ci/rev74_tests.ps1': 'rev7.4.4 (AUDIT-005): REGRACE-03 принимает только полные тексты правильных остановок этой гонки, включая код 1018 (Verdict03_74, тесты TESTFIX-01 и TESTFIX-03); любая другая остановка и отсутствие остановки = FAIL; остальные тесты не менялись (сбой: windows-check №49, попытка 1)',
 }
@@ -95,7 +120,8 @@ LEGACY = ['ci/win_tests.ps1', 'ci/isolation_tests.ps1', 'ci/fault_tests.ps1', 'c
           'ci/rev73_tests.ps1', 'ci/rev74_tests.ps1', 'ci/selftest72.ps1', 'ci/harness72.ps1', 'ci/all.ps1', 'ci/common.ps1', 'ci/py314_scenarios.ps1',
           'ci/nonadmin_setup.ps1', 'ci/nonadmin_run.ps1', 'ci/prepare_base.ps1', 'ci/hostile.ps1', 'ci/check_manifest74.py', 'ci/manifest74.json']
 FILES = ['payload/INSTALL_CHECK.md', 'payload/requirements-py314.lock', 'payload/package.json', 'payload/package-lock.json', 'payload/verify_locks.py',
-         'ci/rev741_tests.ps1', 'ci/check_manifest741.py', 'ci/gen_manifest741.py', 'ci/proof/INSTALL_CHECK.rev74.md'] + LEGACY
+         'ci/rev741_tests.ps1', 'ci/check_manifest741.py', 'ci/gen_manifest741.py', 'ci/proof/INSTALL_CHECK.rev74.md',
+         'ci/proof/INSTALL_CHECK.rev743.md'] + LEGACY
 WT_RE = re.compile(r"(?m)^\s*WT ['\"]")
 
 
@@ -124,12 +150,12 @@ def main(root):
     for p in LEGACY:
         old = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (BASE, p)], capture_output=True, check=True).stdout
         legacy[p] = {'sha74': sha(old), 'wt74': len(WT_RE.findall(old.decode('utf-8-sig'))), 'reason': LEGACY_REASON.get(p, '')}
-    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.4.4', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
+    m = {'schema': 'fi-phase1-manifest/1', 'revision': '7.5', 'base_commit': BASE, 'instruction': 'payload/INSTALL_CHECK.md',
          'proof_previous': 'ci/proof/INSTALL_CHECK.rev74.md',
          'status_rule': 'MISSING или SKIP обязательного теста = FAIL; тест только для администратора в прогоне обычного пользователя = N/A',
          'runs_required': [{'os': 'Windows 11', 'mode': 'admin'}, {'os': 'Windows 11', 'mode': 'nonadmin'},
                            {'os': 'Windows Server 2025', 'mode': 'admin'}, {'os': 'Windows Server 2025', 'mode': 'nonadmin'}],
-         'groups_required': ['REGRACE', 'PY314-TYPE', 'ENV-RACE', 'INPUT-HASH', 'CI-AUDIT', 'P741', 'TESTFIX'],
+         'groups_required': ['REGRACE', 'PY314-TYPE', 'ENV-RACE', 'INPUT-HASH', 'CI-AUDIT', 'P741', 'TESTFIX', 'SEPNODE'],
          'files': files, 'legacy': legacy, 'tests': tests}
     with open(os.path.join(root, 'ci', 'manifest741.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(m, f, ensure_ascii=False, indent=1); f.write('\n')

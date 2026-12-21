@@ -66,11 +66,14 @@ $b0 = $global:blocks[0] -replace [regex]::Escape('D:\crypto_platform'), 'D:\wt\f
 New-Item -ItemType Directory -Force D:\wt\ft0, D:\wt\fakenode, D:\wt\fakenpm | Out-Null
 $oldPath = $env:Path
 Copy-Item $CHKPY D:\wt\fakenode\node.exe
-$env:Path = "D:\wt\fakenode;$oldPath"
-WT 'F0 шаг 0: первым в PATH чужой node.exe (подписан, но не OpenJS) -> СТОП' { Invoke-Expression $b0 } $true 'node.exe' 'FT'
+# rev7.5: Node берётся не из PATH, а из своей копии; чужой node.exe подставляется на её место (в PATH: SEPNODE-05)
+function FtOwn { & { $ErrorActionPreference = 'Stop'; trap { "СТОП: $($_.Exception.Message -replace '^СТОП: ', '')" | Log; break }; Assert-OwnNode } }
+$nd0 = $global:NODEDIR; $ne0 = $global:NODEEXE; $global:NODEDIR = 'D:\wt\fakenode'; $global:NODEEXE = 'D:\wt\fakenode\node.exe'
+WT 'F0 шаг 1: на месте своей копии чужой node.exe (подписан, но не OpenJS) -> СТОП' { FtOwn } $true 'node.exe D:\wt\fakenode\node.exe: подпись' 'FT'
+$global:NODEDIR = $nd0; $global:NODEEXE = $ne0
 Set-Content -Encoding ASCII D:\wt\fakenpm\npm.cmd '@echo 11.21.3'
 $env:Path = "D:\wt\fakenpm;$oldPath"
-WT 'F0b шаг 0: первым в PATH чужой npm.cmd -> СТОП' { Invoke-Expression $b0 } $true 'npm.cmd' 'FT'
+WT 'F0b шаг 1: первым в PATH окна чужой npm.cmd -> СТОП' { FtOwn } $true 'по имени npm находится D:\wt\fakenpm\npm.cmd' 'FT'
 $env:Path = $oldPath; $env:NODE_OPTIONS = '--inspect'
 WT 'F0c шаг 0: NODE_OPTIONS -> СТОП' { Invoke-Expression $b0 } $true 'NODE_OPTIONS' 'FT'
 Remove-Item Env:NODE_OPTIONS

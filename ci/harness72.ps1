@@ -40,9 +40,9 @@ function global:Measure-NpmPrecheck {
 
 # Обязательные тесты. ID = первое слово названия теста. Пропуск обязательного теста (SKIP, ранний выход,
 # падение файла) = FAIL. Разрешённые по режиму исключения перечислены явно.
-$global:REQ71_ALL = @('S1','S2','S3','S4','S5','S6','S7','N0','N1','N2','N3','N4','N5','N6','N7','N10','N11','N12','N13','N14','N15',
+$global:REQ71_ALL = @('S1','S2','S3','S4','S5','S6','S7','N0','N1','N2','N3','N4','N5','N6','N7','N8','N9','N10','N11','N12','N13','N14','N15',
   'W1','W2','W2b','W3','W4','W5','W6','W7','G0','G1','G2','P1','G3','G4','P2','G5','G5b','G6')
-$global:REQ71_ADMIN = @('N8', 'N9', 'N16')   # обычному пользователю папка node.exe недоступна на запись, MSI-копии Node нет (явный SKIP)
+$global:REQ71_ADMIN = @('N16')   # MSI-копии Node у обычного пользователя нет (явный SKIP). rev7.5: N8, N9 обязательны всем (своя папка Node доступна на запись)
 $global:REQ72_ALL = @('A0','B1','A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','H1','P3','H2',
   'F1','P4','F2','F3b','P5','F3','F4','P6','F5','F6','F7','F8','F9','F10','P7','F11','F12','F13','F15','F16',
   'X0','X1','X2','P8','X3','X4','X5','X6','P9','X7','X8','P10','X13','U1','U2','U3','U4','U5')
@@ -60,9 +60,11 @@ $global:REQ741_ALL = @('REGRACE-08','REGRACE-09','REGRACE-10','REGRACE-11','REGR
   'PY314-TYPE-01','PY314-TYPE-02','PY314-TYPE-03','PY314-TYPE-04','PY314-TYPE-05','PY314-TYPE-06','PY314-TYPE-07','PY314-TYPE-08','P741-02',
   'ENV-RACE-01','P741-03','ENV-RACE-02','ENV-RACE-03','ENV-RACE-04','ENV-RACE-05','ENV-RACE-06','ENV-RACE-07','ENV-RACE-08',
   'INPUT-HASH-01','INPUT-HASH-01b','INPUT-HASH-02','INPUT-HASH-03','INPUT-HASH-04','INPUT-HASH-05','INPUT-HASH-06','INPUT-HASH-07','INPUT-HASH-08','INPUT-HASH-09','INPUT-HASH-10',
-  'TESTFIX-01','TESTFIX-02','TESTFIX-03','CI-AUDIT-01','CI-AUDIT-02','CI-AUDIT-03','CI-AUDIT-04')
+  'TESTFIX-01','TESTFIX-02','TESTFIX-03',
+  'SEPNODE-01','SEPNODE-02','SEPNODE-03','SEPNODE-04','SEPNODE-05','SEPNODE-06','SEPNODE-06b','SEPNODE-07','SEPNODE-08','SEPNODE-09','SEPNODE-10','SEPNODE-11','SEPNODE-12','SEPNODE-13','SEPNODE-14','SEPNODE-15','SEPNODE-16','SEPNODE-17','SEPNODE-18','SEPNODE-19',
+  'CI-AUDIT-01','CI-AUDIT-02','CI-AUDIT-03','CI-AUDIT-04')
 $global:REQ741_ADMIN = @('REGRACE-08M','REGRACE-09M','REGRACE-10M','REGRACE-11M','PY314-TYPE-08M','PY314-TYPE-06M','ENV-RACE-03M','ENV-RACE-04M','ENV-RACE-05M','INPUT-HASH-05S')
-$global:MIN_TAG = @{ admin = @{ CI = 8; WT = 42; ISO = 19; FT = 18; R7 = 50; PY314 = 10; R74 = 83; R741 = 53 }; nonadmin = @{ CI = 8; WT = 42; ISO = 18; FT = 18; R7 = 44; R74 = 74; R741 = 43 } }
+$global:MIN_TAG = @{ admin = @{ CI = 9; WT = 42; ISO = 19; FT = 18; R7 = 50; PY314 = 10; R74 = 83; R741 = 73 }; nonadmin = @{ CI = 9; WT = 42; ISO = 18; FT = 18; R7 = 44; R74 = 74; R741 = 63 } }
 
 function global:Assert-Required {
   # $Req71/$Req72 = обязательные ID (по умолчанию по режиму); $Min = минимальное число тестов по тегам

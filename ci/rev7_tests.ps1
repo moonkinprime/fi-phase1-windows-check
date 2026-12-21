@@ -9,49 +9,48 @@ function Frag($block, $from, $to) {
   if ($i -lt 0 -or $j -le $i) { throw "фрагмент '$from' не найден в блоке" }
   return $block.Substring($i, $j - $i)
 }
-$fragWrap = Frag $global:blocks[0] '  $global:NODESHA = ' '  $global:NPMBUILTIN'
 $fragPfx = Frag $global:blocks[1] '  $pfx = @(' '  Unlock-Inputs'   # rev7.4.1: тот же фрагмент (проверка prefix); конец перед Unlock-Inputs, т.к. вне шага файлы не закреплены
-S "  фрагмент шага 0 (npm.cmd/npm.ps1/поиск по имени): $(@($fragWrap -split "`n").Count) строк; шага 1 (prefix): $(@($fragPfx -split "`n").Count) строк"
-function RunWrap { $nodeh = $global:NODESHA; Invoke-Expression $fragWrap }
+S "  проверка своей копии Node: функция Assert-OwnNode из шага 0 как есть (rev7.5: её вызывает шаг 1); фрагмент шага 1 (prefix): $(@($fragPfx -split "`n").Count) строк"
+function RunWrap { Assert-OwnNode }   # rev7.5: та же проверка обёрток и имени npm, но в функции (раньше фрагмент шага 0)
 function RunPfx { Push-Location D:\crypto_platform; try { Invoke-Expression $fragPfx } finally { Pop-Location } }
 function Bytes($p) { [IO.File]::ReadAllBytes($p) }
 function Restore($p, $b) { [IO.File]::WriteAllBytes($p, $b) }
 
-# ---- A. npm.cmd / npm.ps1 / всё, что находится по имени npm (шаг 0)
+# ---- A. npm.cmd / npm.ps1 / всё, что находится по имени npm (rev7.5: Assert-OwnNode, шаг 1)
 $NCMD = Join-Path $NODEDIR 'npm.cmd'; $NPS1 = Join-Path $NODEDIR 'npm.ps1'
 S "  npm.cmd на VM: $NCMD SHA-256 $((Get-FileHash $NCMD).Hash.ToLower())"
 S "  npm.ps1 на VM: $NPS1 SHA-256 $((Get-FileHash $NPS1).Hash.ToLower())"
-WT 'A1 шаг 0: npm.cmd и npm.ps1 официальные, по имени npm только папка node.exe -> OK' { RunWrap } $false '' 'R7'
+WT 'A1 шаг 1: npm.cmd и npm.ps1 официальные, по имени npm только папка node.exe -> OK' { RunWrap } $false '' 'R7'
 $b = Bytes $NCMD
 try {
   [IO.File]::AppendAllText($NCMD, "`r`nrem x`r`n")
-  WT 'A2 шаг 0: в npm.cmd дописана строка -> СТОП' { RunWrap } $true 'не из официального' 'R7'
+  WT 'A2 шаг 1: в npm.cmd дописана строка -> СТОП' { RunWrap } $true 'не из официального' 'R7'
 } finally { Restore $NCMD $b }
 $b = Bytes $NPS1
 try {
   [IO.File]::AppendAllText($NPS1, "`r`n# x`r`n")
-  WT 'A3 шаг 0: изменён npm.ps1 -> СТОП' { RunWrap } $true 'не из официального' 'R7'
+  WT 'A3 шаг 1: изменён npm.ps1 -> СТОП' { RunWrap } $true 'не из официального' 'R7'
 } finally { Restore $NPS1 $b }
 function global:npm { 'fake' }
-WT 'A4 шаг 0: функция npm в окне (как из профиля) -> СТОП' { RunWrap } $true 'переопределён' 'R7'
+WT 'A4 шаг 1: функция npm в окне (как из профиля) -> СТОП' { RunWrap } $true 'переопределён' 'R7'
 Remove-Item Function:\npm
 Set-Alias -Name npm -Value cmd.exe -Scope Global
-WT 'A5 шаг 0: псевдоним npm -> СТОП' { RunWrap } $true 'переопределён' 'R7'
+WT 'A5 шаг 1: псевдоним npm -> СТОП' { RunWrap } $true 'переопределён' 'R7'
 Remove-Item Alias:\npm -Force
 New-Item -ItemType Directory -Force D:\wt\npm_later | Out-Null
 Copy-Item $NCMD D:\wt\npm_later\npm.cmd
 $oldPath = $env:Path
 $env:Path = "$oldPath;D:\wt\npm_later"
-WT 'A6 шаг 0: ВТОРОЙ npm.cmd (точная копия) в конце PATH -> СТОП (проверка не только первого и не только рядом с node.exe)' { RunWrap } $true 'не из папки node.exe' 'R7'
+WT 'A6 шаг 1: ВТОРОЙ npm.cmd (точная копия) в конце PATH -> СТОП (проверка не только первого и не только рядом с node.exe)' { RunWrap } $true 'не из папки node.exe' 'R7'
 $env:Path = $oldPath
 if ($ADM) {
   $b = Bytes $NCMD
   Copy-Item $NCMD D:\wt\npm_later\npm_copy.cmd
   Remove-Item $NCMD; cmd /c mklink "$NCMD" D:\wt\npm_later\npm_copy.cmd | Out-Null
-  WT 'A7 шаг 0: npm.cmd = символическая ссылка на точную копию -> СТОП' { RunWrap } $true 'не обычный файл' 'R7'
+  WT 'A7 шаг 1: npm.cmd = символическая ссылка на точную копию -> СТОП' { RunWrap } $true 'не обычный файл' 'R7'
   Remove-Item $NCMD; Restore $NCMD $b
 } else { S 'R7 SKIP A7: символическую ссылку обычному пользователю создать нельзя' }
-WT 'A8 после откатов шаг 0 снова OK' { RunWrap } $false '' 'R7'
+WT 'A8 после откатов проверка шага 1 снова OK' { RunWrap } $false '' 'R7'
 
 # ---- B. npm.cmd выбирает чужой npm-cli.js (уязвимость редакции 6) и проверка шага 1
 $EP = 'D:\wt\evilpfx'
@@ -92,7 +91,7 @@ try { [IO.File]::AppendAllText($cli, ' '); WT 'C2 изменён байт в ф�
 $b = Bytes $NPMCLI
 try { [IO.File]::AppendAllText($NPMCLI, ' '); WT 'C3 изменён сам npm-cli.js -> СТОП' { Assert-NodeNpm } $true 'отпечаток npm' 'R7' } finally { Restore $NPMCLI $b }
 $b = Bytes $NODEEXE
-try { $fs = [IO.File]::Open($NODEEXE, 'Append'); $fs.WriteByte(0); $fs.Close(); WT 'C4 изменён node.exe после шага 0 -> СТОП' { Assert-NodeNpm } $true 'node.exe изменился' 'R7' } finally { Restore $NODEEXE $b }
+try { $fs = [IO.File]::Open($NODEEXE, 'Append'); $fs.WriteByte(0); $fs.Close(); WT 'C4 изменён node.exe после шага 1 -> СТОП' { Assert-NodeNpm } $true 'node.exe изменился' 'R7' } finally { Restore $NODEEXE $b }
 WT 'C5 после откатов Assert-NodeNpm -> OK' { Assert-NodeNpm } $false '' 'R7'
 Pop-Location
 WT 'C6 в инструкции нет ни одного запуска npm.cmd/npm.ps1/npm по имени' {

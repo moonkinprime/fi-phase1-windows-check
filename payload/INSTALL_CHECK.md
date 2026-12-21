@@ -1,8 +1,18 @@
-# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.4.3, 21.12.2026)
+# Инструкция: проверка и установка зависимостей Фазы 1 (редакция 7.5, 21.12.2026)
 
 **Выполнять только после твоего отдельного «да» на установку.** До этого ничего из этого файла не запускается: ни проверки, ни скачивания.
 
-Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), Node 24.24.0 (официальный, с npm 11.21.3; в редакции 7.4 вместо 24.18.1), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+Выбрано: Python 3.14.11 (вариант B, 17.12 20:08), своя копия Node 24.24.0 (официальный архив, с npm 11.21.3) внутри `D:\crypto_platform`, общий Node этого ПК не меняется (твой выбор 21.12 22:05), lock-файлы `requirements-py314.lock` и `package-lock.json` (не менялись с редакции 5).
+
+Что изменилось в редакции 7.5 против редакции 7.4.3 (твой выбор 21.12, 22:05: «Сначала отдельный Node»; версии и lock-файлы те же):
+
+1. **У платформы своя копия Node 24.24.0, общий Node ПК не участвует.** Редакции до 7.4.3 включительно требовали, чтобы на всём ПК стоял ровно Node 24.24.0; у тебя стоит 24.18, и его пришлось бы заменить для всех проектов. Теперь шаг 1 скачивает официальный архив `node-v24.24.0-win-x64.zip` с nodejs.org, сверяет его SHA-256 и распаковывает в `D:\crypto_platform\node-v24.24.0-win-x64` (`Install-OwnNode`). Установщик MSI не запускается: реестр, PATH системы и пользователя, «Программы и компоненты» из-за Node не меняются. Удалить свою копию = удалить папку.
+2. **Архив проверяется и распаковывается через один открытый дескриптор**, запись в файл архива другим программам на это время запрещена. Имена в архиве проверяются до записи (только внутри папки архива, без `..`, дисков, обратных косых и повторов), затем каждый файл на диске сравнивается с архивом: лишний, пропущенный или искажённый файл = СТОП.
+3. **PATH меняется только у окна инструкции (`Set-StepPath`).** Первой стоит своя копия, папки с общим `node`/`npm` из PATH окна убраны, чтобы ни одна дочерняя программа не взяла чужой Node. После закрытия окна ничего не остаётся. Следы Python 3.14 по-прежнему ищутся во всём исходном PATH.
+4. **Общий Node под контролем «до и после».** Его папки входят в обязательный снимок шага 3 (каждый файл), дополнительно записываются SHA-256 и версия файлов `node.*`, `npm`, `npm.*` (`SharedNodeState`, `shared_node_before.txt`); шаг 7 сравнивает. Папки глобальных пакетов общего Node (`%APPDATA%\npm` и то, что задано его встроенным `npmrc`) тоже в снимке. Любое изменение = СТОП. Сам общий Node инструкция не запускает.
+5. Проверки `node.exe` и `npm.cmd`/`npm.ps1` (подпись, SHA-256, поиск по имени) те же, что в 7.4.3, но идут в шаге 1 сразу после распаковки (`Assert-OwnNode`), а не в шаге 0: до этого своей копии ещё нет.
+
+Что стоит знать про свою копию. Папка `D:\crypto_platform` доступна на запись твоему пользователю (в отличие от `C:\Program Files\nodejs`), поэтому любая программа, запущенная от твоего имени, технически может изменить в ней файлы. Инструкция сверяет `node.exe` и все файлы npm перед каждым запуском npm; после установки такой постоянной проверки нет, это задача Фазы 2.
 
 Что изменилось в редакции 7.4.3 против редакции 7.4.1 (аудит ChatGPT, замечание AUDIT-004 LOW; редакция 7.4.2 меняла только проверку прогонов CI, не эту инструкцию; версии, lock-файлы и шаги те же):
 
@@ -79,7 +89,7 @@
 7. Найден любой след Python 3.14 (до запуска установщика) или проверить это не удалось (нет доступа к ключу реестра или папке, ключ удалён во время чтения, ошибка перечисления или чтения, любой код ошибки реестра, кроме «ключа нет»).
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
 9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.; включён системный прокси Windows в любом источнике (пользователь, машина, политики, PAC, WinHTTP, WinHTTP Advanced Proxy для user и machine, итоговый прокси .NET) или его не удалось проверить.
-10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 `npm.cmd`/`npm.ps1` не как в официальном Node 24.24.0; цепочка подписи не строится или её корень не из разрешённого списка; по имени `npm` нашлось что-то не из папки `node.exe` или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
+10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 архива Node или `npm.cmd`/`npm.ps1` не как в официальном Node 24.24.0; в архиве Node недопустимое имя, на диске лишний, пропущенный или искажённый файл; изменился общий Node этого ПК или его глобальные пакеты; цепочка подписи не строится или её корень не из разрешённого списка; по имени `npm` или `node.exe` в окне инструкции нашлось что-то не из папки своей копии или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
 11. Окно PowerShell открыто без `-NoProfile`, установлен перехват поиска команд, или команда инструкции перекрыта псевдонимом, функцией окна или командой модуля не из `$PSHOME`.
 12. Ключ или подключ реестра изменился во время чтения (время последней записи, число подключей и значений, список имён или байты повторного чтения на том же дескрипторе не совпали; ключ исчез), значение не разбирается без потерь (строка нечётной длины, `NUL` внутри, DWORD/QWORD неверной длины), путь реестра указывает на `WOW6432Node` или представление не 32/64.
 13. Изменилось любое из хранилищ сертификатов `Root`, `AuthRoot`, `CA`, `TrustedPublisher`, `TrustedPeople`, `Disallowed` (пользователь или машина) между шагом 3 и шагами 4/7, или хранилище не удалось прочитать.
@@ -117,17 +127,19 @@
 | 114 npm-архивов | sha512 `integrity` в `package-lock.json` | npm ci в шаге 6 + сверка с registry в шаге 2 | npm registry |
 | Установщик Python 3.14.11 | `6151191b…dabae` + подпись PSF | инструкция, шаг 4 | python.org (ты подтвердил независимо) |
 | `python.exe` 3.14.11 после установки | `fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6` + подпись PSF | инструкция, шаг 4 | **только из прогонов на Windows VM** (тот же установщик); третьей стороной не публикуется |
-| `node.exe` 24.24.0 | `48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e` + подпись OpenJS (цепочка до корня Microsoft Identity Verification Root CA 2020) | инструкция, шаг 0 и повторно в шагах 1, 3, 6, 7 | из официальных `node-v24.24.0-win-x64.zip` (`97cde0e6…561fc`) и `node-v24.24.0-x64.msi` (`50f26ad6…622c6`); их SHA-256 сверены с `SHASUMS256.txt`, подпись которого проверена ключом выпуска Node.js `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` (Antoine du Hamel, есть в nodejs/release-keys) |
+| архив `node-v24.24.0-win-x64.zip` | `97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc` | инструкция, шаг 1, до распаковки; затем каждый файл на диске против архива | `SHASUMS256.txt` на nodejs.org, подпись списка проверена ключом выпуска (строка ниже) |
+| `node.exe` 24.24.0 | `48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e` + подпись OpenJS (цепочка до корня Microsoft Identity Verification Root CA 2020) | инструкция, шаг 1 и повторно в шагах 3, 6, 7 перед каждым запуском npm | из официальных `node-v24.24.0-win-x64.zip` (`97cde0e6…561fc`) и `node-v24.24.0-x64.msi` (`50f26ad6…622c6`); их SHA-256 сверены с `SHASUMS256.txt`, подпись которого проверена ключом выпуска Node.js `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` (Antoine du Hamel, есть в nodejs/release-keys) |
 | файлы npm 11.21.3 в Node | отпечаток `1bf3a748…6174c` (1927 файлов, включая `bin\npm-cli.js`, который запускается) | инструкция, шаги 1, 3, 6, 7 (`npm-self`) | из тех же zip и MSI (совпадают); отличие от `npm-11.21.3.tgz` разобрано пофайлово в отчёте 7.4 |
-| `npm.cmd`, `npm.ps1` рядом с `node.exe` | `21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8`, `e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe` | инструкция, шаг 0 (не запускаются) | не изменились с 24.18.1; из официального `node-v24.24.0-win-x64.zip` (SHA-256 архива сверен с подписанным `SHASUMS256.txt`); из MSI: см. отчёт редакции 7 |
-| `npm` (без расширения) рядом с `node.exe`, если есть | `13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb` | инструкция, шаги 0 и 7, `Assert-NpmByName` (не запускается) | из того же официального zip |
+| `npm.cmd`, `npm.ps1` рядом с `node.exe` | `21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8`, `e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe` | инструкция, шаг 1 (не запускаются) | не изменились с 24.18.1; из официального `node-v24.24.0-win-x64.zip` (SHA-256 архива сверен с подписанным `SHASUMS256.txt`); из MSI: см. отчёт редакции 7 |
+| `npm` (без расширения) рядом с `node.exe`, если есть | `13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb` | инструкция, шаги 1 и 7, `Assert-NpmByName` (не запускается) | из того же официального zip |
+| общий Node этого ПК | любой; SHA-256 и версия пишутся в лог и сравниваются | инструкция, шаги 3 и 7 (не запускается) | что стоит на ПК |
 | `py.exe`, Python 3.12.10 | только подпись PSF (хеш пишется в лог) | инструкция, шаг 0 | уже стоят на ПК |
 | Состав `node_modules`, RECORD в venv, снимки, реестр | — | инструкция, шаги 5–7 | вычисляется на месте |
 | Всё остальное в отчёте (тесты, сценарии) | — | **только CI** (одноразовая VM), не инструкция | — |
 
 Установщик Python: `https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe`, официальный SHA-256 `6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae` (ты подтвердил его независимо), подпись Authenticode «Python Software Foundation».
 
-Node.js (если ещё не стоит; это отдельный пункт списка установок и отдельное «да»): официальный `node-v24.24.0-x64.msi` с nodejs.org, SHA-256 `50f26ad6f4edf20c2e85800d344addc9c8173b174c2920cb926d4514282622c6`. Если на ПК уже стоит другой Node (например, 24.18.1), шаг 0 остановится: нужен ровно 24.24.0. Инструкция проверяет уже установленный Node и не ставит его.
+Node.js: `https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip`, официальный SHA-256 `97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc`. Архив скачивает и распаковывает сама инструкция в шаге 1, только внутрь `D:\crypto_platform`; отдельно ставить Node не нужно. Общий Node этого ПК может быть любой версии или отсутствовать: он не запускается и не меняется.
 
 ---
 
@@ -448,7 +460,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     # умолчанию этого окна (defaultProxy из powershell.exe.config/machine.config или заданный в сессии).
     try {
       $sp = [System.Net.WebRequest]::GetSystemWebProxy(); $dp = [System.Net.WebRequest]::DefaultWebProxy
-      foreach ($u in 'https://pypi.org/simple/', 'https://files.pythonhosted.org/packages/', 'https://registry.npmjs.org/', 'https://www.python.org/ftp/python/') {
+      foreach ($u in 'https://pypi.org/simple/', 'https://files.pythonhosted.org/packages/', 'https://registry.npmjs.org/', 'https://www.python.org/ftp/python/', 'https://nodejs.org/dist/') {
         $uri = [System.Uri]$u
         if (-not $sp.IsBypassed($uri) -or $sp.GetProxy($uri).AbsoluteUri -ne $uri.AbsoluteUri) { $px.Add("системный прокси для ${u}: $($sp.GetProxy($uri))") }
         if ($null -ne $dp -and (-not $dp.IsBypassed($uri) -or $dp.GetProxy($uri).AbsoluteUri -ne $uri.AbsoluteUri)) { $px.Add("прокси по умолчанию окна для ${u}: $($dp.GetProxy($uri))") }
@@ -543,7 +555,8 @@ Node.js (если ещё не стоит; это отдельный пункт �
     'ProductList', 'Clear-ToolEnv', 'Assert-NetEnv', 'Assert-Signed', 'Assert-Commands', 'Assert-NodeNpm', 'Assert-NpmByName',
     'NpmRun', 'NpmOut', 'NpmOne', 'NpmPrefix', 'Find-Python314', 'RegSubKeysStrict', 'RegValuesStrict', 'PathStrict', 'DirStrict', 'ListStrict',
     'RegTreeStrict', 'EnvRegStrict', 'RegSplit', 'RegNames', 'RegFail', 'EnvRawLine', 'Parse-AdvProxy', 'ChainStrict', 'CertState',
-    'RegSubKeysRaw', 'RegText', 'Py314Texts', 'Lock-Inputs', 'Assert-Inputs', 'Unlock-Inputs', 'VL')   # rev7.4.1
+    'RegSubKeysRaw', 'RegText', 'Py314Texts', 'Lock-Inputs', 'Assert-Inputs', 'Unlock-Inputs', 'VL',   # rev7.4.1
+    'Set-StepPath', 'SharedNodeState', 'StreamSha', 'Install-OwnNode', 'Assert-OwnNode')   # rev7.5
   $global:PSCMDS = @('Add-Type', 'ConvertFrom-Json', 'ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
     'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path', 'Start-Process',
@@ -582,7 +595,7 @@ Node.js (если ещё не стоит; это отдельный пункт �
     $ni = Get-Item -LiteralPath $NODEEXE -Force -ErrorAction Stop
     Need (-not ($ni.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$NODEEXE является ссылкой"
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $NODEEXE).Hash.ToLower()
-    Need ($h -eq $NODESHA) "node.exe изменился с шага 0: SHA-256 $h"
+    Need ($h -eq $NODESHA) "node.exe изменился с шага 1: SHA-256 $h"
     $ci = Get-Item -LiteralPath $NPMCLI -Force -ErrorAction Stop
     Need (-not ($ci.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$NPMCLI является ссылкой"
     VL npm-self $NPMDIR "--expect=$NPMSELF"     # rev7.4.1: verify_locks.py только после Assert-Inputs
@@ -1515,7 +1528,8 @@ public static class FiInput741 {
     } catch { $f.Add("Microsoft Store: проверить не удалось: $($_.Exception.Message)") }
     # 8. Что видит лаунчер py и что лежит в PATH (каждая существующая папка PATH читается строго)
     foreach ($l in @(RunOut $PYL -0p)) { if ($l -match '^\s*-V:3\.14') { $f.Add("py -0p: $($l.Trim())") } }
-    foreach ($pp in @("$env:Path" -split ';')) {
+    # rev7.5: и исходный PATH окна: Set-StepPath убирает из PATH окна папки с общим Node
+    foreach ($pp in @("$env:Path;$PATH_ORIG" -split ';' | Select-Object -Unique)) {
       $q = $pp.Trim().Trim('"')
       if ($q -eq '') { continue }
       try { if (DirStrict $q) { foreach ($x in (ListStrict $q 'python3.14*.exe' 'files')) { $f.Add("PATH: $x") } } }
@@ -1552,16 +1566,17 @@ public static class FiInput741 {
   Need ($v -eq '3.12.10 64') "Python для проверок: '$v', ожидается '3.12.10 64'"
   $null = Assert-Signed $CHKPY '^CN=Python Software Foundation,' 'Python для проверок' $ROOTS_PSF
 
-  # Node и npm: какие именно файлы будут запускаться
-  $n = Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
-  $global:NODEEXE = $n.Source
-  $global:NODEDIR = Split-Path -Parent $NODEEXE
-  $nodeh = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe' $ROOTS_OPENJS
-  # rev7.4: node.exe из официального node-v24.24.0-win-x64.zip (= из node-v24.24.0-x64.msi, сверено пофайлово);
-  # SHA-256 архивов сверены с SHASUMS256.txt, подписанным ключом выпуска Node.js 5BE8A3F6…B168D356
-  Need ($nodeh -eq '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e') "node.exe не из официального Node 24.24.0 win-x64: SHA-256 $nodeh"
-  Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
-  $global:NODESHA = '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e'   # = $nodeh, проверено строкой выше
+  # rev7.5: Node и npm: какие именно файлы будут запускаться. Только СВОЯ копия официального Node 24.24.0 внутри
+  # D:\crypto_platform (её скачивает, распаковывает и проверяет шаг 1). Общий Node этого ПК, любой версии,
+  # инструкция не запускает, не меняет и версию у него не требует; его папки только попадают в снимок «до/после».
+  $global:NODEDIR = 'D:\crypto_platform\node-v24.24.0-win-x64'
+  $global:NODEEXE = Join-Path $NODEDIR 'node.exe'
+  $global:NODEZIP = 'D:\crypto_platform\node-v24.24.0-win-x64.zip'
+  $global:NODEURL = 'https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip'
+  # SHA-256 архива из SHASUMS256.txt, подписанного ключом выпуска Node.js 5BE8A3F6…B168D356 (подпись проверена при
+  # подготовке инструкции); node.exe из этого архива = node.exe из node-v24.24.0-x64.msi (сверено пофайлово)
+  $global:NODEZIPSHA = '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'
+  $global:NODESHA = '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e'
   # npm запускается ТОЛЬКО через NpmRun/NpmOut/NpmOne/NpmPrefix (Assert-NodeNpm, затем $NODEEXE $NPMCLI).
   # npm.cmd и npm.ps1 не запускаются никогда:
   # они сами выбирают npm-cli.js (если в <prefix>\node_modules\npm есть другой npm, запускают его).
@@ -1569,22 +1584,9 @@ public static class FiInput741 {
   $global:NPMCLI = Join-Path $NPMDIR 'bin\npm-cli.js'
   $global:NPMPFX = Join-Path $NPMDIR 'bin\npm-prefix.js'
   $global:NPMSELF = '1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174c'   # rev7.4: npm 11.21.3 из Node 24.24.0, 1927 файлов
-  # npm.cmd и npm.ps1 рядом с node.exe: обычные файлы (не ссылки) и SHA-256 = официальный Node 24.24.0 win-x64 (те же, что в 24.18.1)
   $global:NPMCMD = Join-Path $NODEDIR 'npm.cmd'
-  $wrappers = [ordered]@{
-    'npm.cmd' = '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'
-    'npm.ps1' = 'e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe'
-  }
-  foreach ($w in $wrappers.Keys) {
-    $wp = Join-Path $NODEDIR $w
-    $wi = Get-Item -LiteralPath $wp -Force -ErrorAction Stop
-    Need (-not $wi.PSIsContainer -and -not ($wi.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$wp не обычный файл (ссылка/каталог)"
-    $wh = (Get-FileHash -Algorithm SHA256 -LiteralPath $wp).Hash.ToLower()
-    Need ($wh -eq $wrappers[$w]) "$wp не из официального Node 24.24.0: SHA-256 $wh, ожидается $($wrappers[$w])"
-    "  ${w}: $wp | SHA-256 $wh (официальный)" | Log
-  }
-  # Что PowerShell и cmd.exe найдут по имени npm (см. Assert-NpmByName): только официальные npm, npm.cmd,
-  # npm.ps1 из папки node.exe. Псевдоним, функция, любой другой файл или ошибка поиска = СТОП.
+  # Что PowerShell и cmd.exe найдут по имени npm в этом окне (см. Assert-NpmByName): только официальные npm, npm.cmd,
+  # npm.ps1 из папки своей копии node.exe. Псевдоним, функция, любой другой файл или ошибка поиска = СТОП.
   $global:NPMWRAP = @{
     'npm'     = '13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb'
     'npm.cmd' = '21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8'
@@ -1631,7 +1633,121 @@ public static class FiInput741 {
     Need ($seen.ContainsKey('npm.cmd') -and $seen.ContainsKey('npm.ps1')) "по имени npm не нашлись npm.cmd и npm.ps1 из папки node.exe ($NODEDIR); найдено: $($found.Count)"
     "  поиск по имени npm: имён $($names.Count), найдено $($found.Count), всё из $NODEDIR и официальное" | Log
   }
-  Assert-NpmByName
+  function global:Assert-OwnNode {
+    # rev7.5: своя копия Node целиком: подпись и SHA-256 node.exe, обёртки npm, что находится по имени.
+    # Вызывает шаг 1 сразу после распаковки; дальше перед КАЖДЫМ запуском npm работает Assert-NodeNpm.
+    $nodeh = Assert-Signed $NODEEXE '^CN=OpenJS Foundation, O=OpenJS Foundation,' 'node.exe' $ROOTS_OPENJS
+    Need ($nodeh -eq $NODESHA) "node.exe не из официального Node 24.24.0 win-x64: SHA-256 $nodeh"
+    Need ((RunOne $NODEEXE -p "process.execPath") -eq $NODEEXE) "node.exe сообщает другой путь"
+    # npm.cmd и npm.ps1 рядом с node.exe: обычные файлы (не ссылки) и SHA-256 = официальный Node 24.24.0 win-x64
+    foreach ($w in 'npm.cmd', 'npm.ps1') {
+      $wp = Join-Path $NODEDIR $w
+      $wi = Get-Item -LiteralPath $wp -Force -ErrorAction Stop
+      Need (-not $wi.PSIsContainer -and -not ($wi.Attributes -band [IO.FileAttributes]::ReparsePoint)) "$wp не обычный файл (ссылка/каталог)"
+      $wh = (Get-FileHash -Algorithm SHA256 -LiteralPath $wp).Hash.ToLower()
+      Need ($wh -eq $NPMWRAP[$w]) "$wp не из официального Node 24.24.0: SHA-256 $wh, ожидается $($NPMWRAP[$w])"
+      "  ${w}: $wp | SHA-256 $wh (официальный)" | Log
+    }
+    Assert-NpmByName
+    # Дочерние программы, которые ищут node по имени, в этом окне тоже найдут только свою копию
+    $nn = @(Microsoft.PowerShell.Core\Get-Command -Name node.exe -CommandType Application -All -ErrorAction Stop | ForEach-Object { "$($_.Source)" } | Select-Object -Unique)
+    Need ($nn.Count -eq 1 -and [IO.Path]::GetFullPath($nn[0]) -ieq $NODEEXE) "по имени node.exe в этом окне находится не только своя копия: $($nn -join ', ')"
+  }
+  function global:StreamSha($stream) {
+    # SHA-256 потока от текущего места до конца
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash([IO.Stream]$stream)).Replace('-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+  }
+  function global:Install-OwnNode {
+    # rev7.5: скачать официальный архив Node 24.24.0, сверить SHA-256, распаковать в $NODEDIR, сверить каждый файл.
+    # Пишет только в D:\crypto_platform: ни установщика, ни реестра, ни PATH, ни «Программ и компонентов».
+    Need (-not (PathStrict $NODEZIP)) "уже есть $NODEZIP"
+    Need (-not (PathStrict $NODEDIR)) "уже есть $NODEDIR"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -UseBasicParsing -Uri $NODEURL -OutFile $NODEZIP
+    Add-Type -AssemblyName System.IO.Compression
+    # Архив открыт до конца распаковки (другим можно только читать): SHA-256 и распаковка идут через один дескриптор
+    $fs = [IO.File]::Open($NODEZIP, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    $za = $null
+    try {
+      $h = StreamSha $fs
+      Need ($h -ceq $NODEZIPSHA) "архив Node не официальный: SHA-256 $h, ожидается $NODEZIPSHA"
+      "  архив Node: $NODEURL | SHA-256 $h (официальный)" | Log
+      $fs.Position = 0
+      $za = New-Object System.IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Read, $true)
+      $top = 'node-v24.24.0-win-x64/'
+      $want = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
+      $null = [IO.Directory]::CreateDirectory($NODEDIR)
+      foreach ($e in $za.Entries) {
+        $n = $e.FullName
+        # Имена только внутри папки архива: без «..», диска, обратной косой и пустых частей
+        Need ($n.StartsWith($top, [StringComparison]::Ordinal)) "архив Node: имя вне папки ${top}: $n"
+        $rel = $n.Substring($top.Length)
+        $isDir = $rel -eq '' -or $rel.EndsWith('/')
+        $parts = @($rel.TrimEnd('/').Split('/'))
+        if ($rel -ne '') { foreach ($p in $parts) { Need ($p -ne '' -and $p -cmatch '^[^\\/:*?"<>|\x00-\x1f]+$' -and $p -cnotmatch '[. ]$') "архив Node: недопустимое имя $n" } }
+        $dst = [IO.Path]::Combine($NODEDIR, $rel.TrimEnd('/').Replace('/', '\'))
+        if ($isDir) { $null = [IO.Directory]::CreateDirectory($dst); continue }
+        Need (-not $want.ContainsKey($dst)) "архив Node: имя встречается дважды: $n"
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
+        $in = $e.Open(); $out = $null
+        try { $out = [IO.File]::Open($dst, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None); $in.CopyTo($out) }
+        finally { if ($null -ne $out) { $out.Dispose() }; $in.Dispose() }
+        $in = $e.Open(); try { $want[$dst] = StreamSha $in } finally { $in.Dispose() }
+      }
+      # На диске ровно файлы архива с тем же содержимым: ни одного лишнего, ни одного пропущенного
+      $disk = [IO.Directory]::GetFiles($NODEDIR, '*', [IO.SearchOption]::AllDirectories)
+      foreach ($f in $disk) {
+        Need ($want.ContainsKey($f)) "в папке своей копии Node лишний файл: $f"
+        $r = [IO.File]::OpenRead($f); try { $fh = StreamSha $r } finally { $r.Dispose() }
+        Need ($fh -ceq $want[$f]) "файл распакован с искажением: $f"
+      }
+      Need ($disk.Length -eq $want.Count -and $want.Count -gt 0) "распаковано файлов $($disk.Length), в архиве $($want.Count)"
+      "  своя копия Node: $NODEDIR | файлов $($want.Count), каждый совпал с архивом" | Log
+    } finally { if ($null -ne $za) { $za.Dispose() }; $fs.Dispose() }
+  }
+  function global:Set-StepPath {
+    # rev7.5: PATH ТОЛЬКО этого окна (в системе и у пользователя ничего не меняется): первой своя копия Node, затем
+    # исходный PATH без папок, где лежит другой node или npm. Папки с общим Node запоминаются в $NODESHARED: они
+    # войдут в снимок «до/после». Папка PATH не читается = СТОП. Папки внутри Windows не убираются: если npm
+    # лежит там, остановит Assert-NpmByName.
+    if ("$($global:PATH_STEPS)" -ne '') {   # шаг 0 вставлен в то же окно ещё раз: начать с исходного PATH окна
+      Need ($env:Path -ceq $global:PATH_STEPS) 'PATH окна изменился после прошлого шага 0: закрой окно и открой новое (powershell.exe -NoProfile)'
+      $env:Path = $global:PATH_ORIG
+    }
+    $global:PATH_ORIG = $env:Path
+    $win = [Environment]::GetFolderPath('Windows').TrimEnd('\') + '\'
+    $keep = New-Object System.Collections.Generic.List[string]
+    $shared = New-Object System.Collections.Generic.List[string]
+    foreach ($pp in @("$env:Path" -split ';')) {
+      $q = $pp.Trim().Trim('"')
+      if ($q -eq '' -or $q.TrimEnd('\') -ieq $NODEDIR) { continue }
+      $has = 0
+      if (DirStrict $q) { foreach ($m in 'node.*', 'npm', 'npm.*') { $has += (ListStrict $q $m 'files').Length } }
+      if ($has -gt 0 -and -not ($q.TrimEnd('\') + '\').StartsWith($win, [StringComparison]::OrdinalIgnoreCase)) {
+        if (-not @($shared | Where-Object { $_ -ieq $q.TrimEnd('\') }).Count) { $shared.Add($q.TrimEnd('\')) }
+      } else { $keep.Add($pp) }
+    }
+    $global:NODESHARED = $shared.ToArray()
+    $env:Path = (@($NODEDIR) + $keep.ToArray()) -join ';'
+    $global:PATH_STEPS = $env:Path
+    "  общий Node этого ПК (не используется, только снимок): $(if ($shared.Count) { $shared -join ' ; ' } else { 'в PATH не найден' })" | Log
+  }
+  function global:SharedNodeState {
+    # rev7.5: общий Node до и после: папки PATH с node/npm, SHA-256 этих файлов и версия node.exe. Ничего не запускает.
+    $l = New-Object System.Collections.Generic.List[string]
+    $l.Add("папок с общим Node в PATH: $($NODESHARED.Length)")
+    foreach ($d in $NODESHARED) {
+      $l.Add("DIR|$d")
+      foreach ($m in 'node.*', 'npm', 'npm.*') {
+        foreach ($x in (ListStrict $d $m 'files')) {
+          $l.Add("FILE|$x|$((Get-FileHash -Algorithm SHA256 -LiteralPath $x).Hash.ToLower())|$((Get-Item -LiteralPath $x -Force -ErrorAction Stop).VersionInfo.FileVersion)")
+        }
+      }
+    }
+    return ,@($l | Sort-Object -Unique -CaseSensitive)
+  }
+  Set-StepPath
   $global:NPMBUILTIN = Join-Path $NPMDIR 'npmrc'
   # Свои пустые файлы настроек npm вместо пользовательского и глобального (их содержимое npm не прочитает)
   $global:NPMUSER = 'D:\crypto_platform\isolated_user.npmrc'
@@ -1652,7 +1768,7 @@ public static class FiInput741 {
 }
 ```
 
-## Шаг 1. SHA-256 файлов и пустая папка
+## Шаг 1. SHA-256 файлов, пустая папка и своя копия Node
 
 ```powershell
 & {
@@ -1670,7 +1786,7 @@ public static class FiInput741 {
   # rev7.4.1: те же 4 файла закрепляются до конца шага (запись, удаление, переименование другими запрещены) и
   # проверяются строже: обычный файл, не ссылка, одна жёсткая ссылка, путь без junction, SHA-256 через дескриптор
   Lock-Inputs
-  foreach ($p in '.npmrc', '.npm-cache', 'npm-logs', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
+  foreach ($p in '.npmrc', '.npm-cache', 'npm-logs', '.venv', 'node_modules', 'python-3.14.11-amd64.exe', 'node-v24.24.0-win-x64', 'node-v24.24.0-win-x64.zip', 'snapshot_before.json', 'snapshot_after.json', 'snapshot_required.txt') {
     Need (-not (PathStrict $p)) "в папке уже есть $p (папка должна быть чистой)"
   }
   Need (-not (PathStrict $PYTARGET)) "папка $PYTARGET уже существует"   # rev7.2: нет доступа = СТОП, а не «папки нет»
@@ -1680,12 +1796,16 @@ public static class FiInput741 {
   foreach ($x in $found) { "  найдено: $x" | Log }
   Need ($found.Count -eq 0) "найдены следы Python 3.14 ($($found.Count)), см. строки «найдено» выше"
 
+  # rev7.5: своя копия Node 24.24.0 внутри D:\crypto_platform (общий Node ПК не участвует)
+  Install-OwnNode
+  Assert-OwnNode
+
   # npm, который будет работать: все 1927 файлов совпадают с npm из официального Node 24.24.0 win-x64
   # (сам этот npm = npm-11.21.3.tgz с точностью до концов строк CRLF, пробелов и пустой строки в конце, 18 удалённых
-  # тестовых файлов и пустого .npmrc; сверено пофайлово, rev7.4). Файл npmrc в корне npm (его кладёт установщик MSI)
+  # тестовых файлов и пустого .npmrc; сверено пофайлово, rev7.4). Файл npmrc в корне npm (его кладёт установщик MSI, в архиве его нет)
   # в отпечаток не входит, его содержимое проверяет шаг 6. Плюс повторная сверка SHA-256 node.exe.
   Assert-NodeNpm
-  # Какой npm-cli.js выбрал бы npm.cmd/npm.ps1 на этом ПК. Они берут prefix у npm-prefix.js (настройки
+  # Какой npm-cli.js выбрал бы npm.cmd/npm.ps1 своей копии на этом ПК. Они берут prefix у npm-prefix.js (настройки
   # %USERPROFILE%\.npmrc, глобальный npmrc, встроенный npmrc) или из переменной npm_config_prefix и,
   # если <prefix>\node_modules\npm\bin\npm-cli.js существует, запускают ЕГО. npm-prefix.js входит в
   # проверенный выше отпечаток; запускается проверенным node.exe; ничего не меняет, только печатает prefix.
@@ -1701,6 +1821,8 @@ public static class FiInput741 {
   Ok 1
 }
 ```
+
+Если шаг 1 остановился уже после скачивания Node, перед повтором удалить из `D:\crypto_platform` только `node-v24.24.0-win-x64.zip` и папку `node-v24.24.0-win-x64` (их создал сам шаг 1); до этого прислать мне лог.
 
 Запасной способ сверки: `certutil -hashfile <файл> SHA256`, сравнить глазами с таблицей.
 
@@ -1727,6 +1849,8 @@ public static class FiInput741 {
 
 ## Шаг 3. Снимок «до»
 
+С начала шага 3 до конца шага 7 не запускать `npm`, `npx` и обновления Node в других проектах: их кеш и глобальные папки входят в снимок, и любое изменение честно остановит шаг 7.
+
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
@@ -1735,19 +1859,24 @@ public static class FiInput741 {
   Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
   Lock-Inputs        # rev7.4.1
   $py312base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
-  # Здесь npm намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой он
-  # реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено;
+  # Здесь npm (своя копия) намеренно читает обычные настройки пользователя: нужна та глобальная папка, которой
+  # пользователь реально пользуется. Команды только читают; уведомление об обновлении (сетевой запрос) выключено;
   # --logs-max=0 и свой кеш: npm не пишет журнал в %LOCALAPPDATA%\npm-cache (найдено на VM: иначе
   # каждая команда npm оставляет там файл _logs\*.log, и снимок «после» честно останавливается).
   $global:NPMRO = @('--update-notifier=false', '--audit=false', '--fund=false', '--logs-max=0', '--cache=D:\crypto_platform\.npm-cache')
   Assert-NodeNpm
   $npmPrefix = NpmOne config get prefix @NPMRO
-  # Обязательные пути: должны существовать, иначе СТОП
-  $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', $NODEDIR)
+  # rev7.5: глобальные пакеты общего Node лежат там, куда указывает его встроенный npmrc (у MSI это %APPDATA%\npm).
+  # Файл разбирает npm своей копии (как обычный файл настроек); сам общий npm не запускается.
+  $sharedPfx = @(foreach ($d in $NODESHARED) { $bi = Join-Path $d 'node_modules\npm\npmrc'; if (PathStrict $bi) { NpmOne config get prefix "--userconfig=$bi" @NPMRO } })
+  # Обязательные пути: должны существовать, иначе СТОП. rev7.5: и своя копия Node, и все папки общего Node
+  $required = @($py312base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot', $NODEDIR) + @($NODESHARED)
   # Необязательные: могут отсутствовать (запишутся как MISSING; появление = отличие в шаге 7)
   $optional = @("$env:APPDATA\Python", "$env:APPDATA\pip", "$env:ProgramData\pip", "$env:LOCALAPPDATA\pip",
                 "$env:USERPROFILE\.npmrc", "$env:WINDIR\py.exe", "$env:WINDIR\pyw.exe",
-                "$env:LOCALAPPDATA\Programs\Python\Launcher", $npmPrefix, "$env:LOCALAPPDATA\npm-cache")
+                "$env:LOCALAPPDATA\Programs\Python\Launcher", $npmPrefix, "$env:LOCALAPPDATA\npm-cache",
+                "$env:APPDATA\npm", "$env:ProgramFiles\nodejs") + @($sharedPfx)
+  $optional = @($optional | Where-Object { $required -notcontains $_ } | Select-Object -Unique)
   $required | Set-Content -Encoding UTF8 snapshot_required.txt
   $optional | Set-Content -Encoding UTF8 snapshot_optional.txt
   $required | ForEach-Object { "  обязательный путь: $_" } | Log
@@ -1756,6 +1885,8 @@ public static class FiInput741 {
   VL snapshot snapshot_before.json @required @optArgs '--exclude=D:\crypto_paper\data'
   (RegState) | Set-Content -Encoding UTF8 reg_before.txt
   (NpmOut ls -g --depth=0 @NPMRO) | Set-Content -Encoding UTF8 npm_global_before.txt
+  $sn = SharedNodeState; $sn | Set-Content -Encoding UTF8 shared_node_before.txt   # rev7.5
+  $sn | ForEach-Object { "  общий Node: $_" } | Log
   (RunOut $PYL -0p) | Set-Content -Encoding UTF8 py_list_before.txt
   (ProductList) | Set-Content -Encoding UTF8 products_before.txt
   (CertState) | Set-Content -Encoding UTF8 certs_before.txt   # rev7.4: хранилища сертификатов до установки
@@ -1815,7 +1946,7 @@ public static class FiInput741 {
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
   Need ((RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
-  foreach ($pp in @("$env:Path" -split ';')) {   # rev7.2: каждая существующая папка PATH читается строго
+  foreach ($pp in @("$env:Path" -split ';') + @("$PATH_ORIG" -split ';')) {   # rev7.2: каждая существующая папка PATH читается строго; rev7.5: и исходный PATH
     $q = $pp.Trim().Trim('"')
     if ($q -ne '' -and (DirStrict $q)) { $px = ListStrict $q 'python3.14*.exe' 'files'; Need ($px.Count -eq 0) "python3.14 появился в PATH: $($px -join ', ')" }
   }
@@ -1976,7 +2107,8 @@ public static class FiInput741 {
   Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (NpmOut ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
   $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
   Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) ('^-V:3\.14 ' + [regex]::Escape($PYEXE) + '$') $null 'список Python у лаунчера'
-  Assert-NpmByName    # по имени npm по-прежнему только официальные npm, npm.cmd, npm.ps1 из папки node.exe
+  Compare-Lines (Get-Content -Encoding UTF8 shared_node_before.txt) (SharedNodeState) $null $null 'общий Node этого ПК'   # rev7.5
+  Assert-NpmByName    # по имени npm в этом окне по-прежнему только официальные npm, npm.cmd, npm.ps1 из папки своей копии node.exe
   Unlock-Inputs
   Ok 7
 }
@@ -1986,4 +2118,4 @@ public static class FiInput741 {
 
 ## Шаг 8. Результат
 
-Прислать мне `install_log_*.txt`, `python_install.log*`, `pip_dryrun.log`, `pip_install.log`, `pip_dryrun_report.json`, `npm-logs\*.log`, `snapshot_*.json`, `reg_before.txt`. Установка закончена, только если в логе есть все строки `ШАГ 0: OK` … `ШАГ 7: OK`. Фаза 2 (код) начинается только после твоего отдельного «да».
+Прислать мне `install_log_*.txt`, `python_install.log*`, `pip_dryrun.log`, `pip_install.log`, `pip_dryrun_report.json`, `npm-logs\*.log`, `snapshot_*.json`, `reg_before.txt`, `shared_node_before.txt`. Установка закончена, только если в логе есть все строки `ШАГ 0: OK` … `ШАГ 7: OK`. Фаза 2 (код) начинается только после твоего отдельного «да».

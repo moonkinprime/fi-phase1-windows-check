@@ -16,6 +16,8 @@ if (-not $UserOnly) {
   foreach ($f in 'C:\npm\prefix\etc\npmrc', "$nd\etc\npmrc") { New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; [IO.File]::AppendAllText($f, "`r`n$evilNpm"); Write-Host "hostile file: $f" }
 }
 if (-not $UserOnly) {
+  # rev7.5: общий Node как после MSI: встроенный npmrc направляет глобальные пакеты в %APPDATA%\npm
+  [IO.File]::WriteAllText("$nd\node_modules\npm\npmrc", "prefix=`${APPDATA}\npm`r`n"); Write-Host "MSI-like npmrc: $nd\node_modules\npm\npmrc"
   [IO.File]::WriteAllText('C:\evil_pip.ini', $evilPip)
   [IO.File]::WriteAllText('C:\evil_user.npmrc', $evilNpm)
   [IO.File]::WriteAllText('C:\evil_global.npmrc', $evilNpm)

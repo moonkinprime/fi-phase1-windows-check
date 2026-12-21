@@ -23,6 +23,11 @@ for ($k = 0; $k -lt $blocks.Count; $k++) {
 }
 S ("CI {0} | разбор всех {1} блоков парсером Windows PowerShell {2}: ошибок {3} | {4}" -f $(if ($perr.Count -eq 0 -and $PSVersionTable.PSVersion.Major -eq 5) {'PASS'} else {'FAIL'}), $blocks.Count, $PSVersionTable.PSVersion, $perr.Count, ($perr -join ' || '))
 Use-SingleNode
+# rev7.5: глобальный npm-пакет пользователя (как от «npm i -g»): инструкция не должна его тронуть
+New-Item -ItemType Directory -Force "$env:APPDATA\npm\node_modules\wt-global" | Out-Null
+[IO.File]::WriteAllText("$env:APPDATA\npm\node_modules\wt-global\package.json", '{"name":"wt-global","version":"1.0.0"}')
+$sharedVer = "$(& "$SHARED_CI\node.exe" --version)"; $sharedBefore = Tree-Digest $SHARED_CI; $globBefore = Tree-Digest "$env:APPDATA\npm"
+S "общий Node на VM: $SHARED_CI $sharedVer; $sharedBefore; глобальные пакеты: $globBefore"
 $sysBefore = Sys-State
 $sysBefore | Set-Content -Encoding UTF8 "$R\sys_before.txt"
 
@@ -95,6 +100,11 @@ print('OK' if not bad else '; '.join(bad))"
   $badA = @($added | Where-Object { $_ -notmatch $okAdd })
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
   CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
+}
+if ($global:MAIN_OK) {
+  # rev7.5: независимо от инструкции: общий Node и глобальные пакеты побайтно те же, версия та же, своя копия = 24.24.0
+  $sv2 = "$(& "$SHARED_CI\node.exe" --version)"; $sharedAfter = Tree-Digest $SHARED_CI; $globAfter = Tree-Digest "$env:APPDATA\npm"; $ownVer = "$(& $NODEEXE --version)"
+  CI 'общий Node ПК (24.18.1) и глобальные npm-пакеты не изменились ни на байт; своя копия 24.24.0 внутри D:\crypto_platform' ($sharedVer -eq 'v24.18.1' -and $sv2 -eq $sharedVer -and $sharedAfter -eq $sharedBefore -and $globAfter -eq $globBefore -and $ownVer -eq 'v24.24.0' -and $NODEEXE -like 'D:\crypto_platform\*') "общий $sharedVer -> $sv2; $sharedBefore -> $sharedAfter; пакеты $globBefore -> $globAfter; своя $ownVer $NODEEXE"
 }
 # rev7.2: файл тестов, упавший с исключением, = строка CRASH FAIL (входит в счёт FAIL); раньше было «упал» вне счёта
 $global:TESTFILES = @('win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1', 'rev72_tests.ps1')
