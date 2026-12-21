@@ -1,0 +1,18 @@
+{
+  "schema": "runs742/1",
+  "purpose": "Требования к каждому прогону для check_runs742.py (замечания аудитора AUDIT-001..003 к 7.4.1). Не часть инструкции.",
+  "required": [
+    {"os": "Windows 11", "mode": "admin"},
+    {"os": "Windows 11", "mode": "nonadmin"},
+    {"os": "Windows Server 2025", "mode": "admin"},
+    {"os": "Windows Server 2025", "mode": "nonadmin"}
+  ],
+  "os": {
+    "Windows 11": {"name_regex": "^Microsoft Windows 11 ", "product_type": "1", "workflow": "win11"},
+    "Windows Server 2025": {"name_regex": "^Microsoft Windows Server 2025 ", "product_type": "3", "workflow": "windows-check"}
+  },
+  "ps_regex": "^5\\.1\\.\\d+\\.\\d+$",
+  "defender": {"realtime": "True", "on-access": "True", "служба": "True"},
+  "exclusions_admin": "[]",
+  "exclusions_nonadmin_na_prefix": "[N/A: "
+}
