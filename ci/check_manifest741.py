@@ -19,6 +19,7 @@ LINE = re.compile(r'^(WT|CI|ISO|FT|R7|R71|R72|R73|R74|R741|PY314|REQ|H72|CRASH) 
 COUNT = re.compile(r'^(WT|CI|ISO|FT|R7|R71|R72|R73|R74|R741|PY314|REQ|H72|CRASH) (PASS|FAIL|SKIP)')   # = Finish-Run
 WT_RE = re.compile(r"(?m)^\s*WT ['\"]")
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True   # без __pycache__ в репозитории
 
 
 def m74():

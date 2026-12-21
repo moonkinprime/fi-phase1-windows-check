@@ -38,7 +38,7 @@
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
   "ci/rev741_tests.ps1": "1e5da87bc8df6bce801a46557357acf09fcc04e41fdcb439df60b67458596180",
-  "ci/check_manifest741.py": "f8a65dd6dd7b59cdb7c24fe02de858125d811a8e8805a3097d59983face74724",
+  "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
   "ci/gen_manifest741.py": "eed824e8bdd35bd725b357fae451d654c21643cd104526338128543f6ecda05f",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/win_tests.ps1": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
