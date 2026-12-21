@@ -789,20 +789,49 @@ WT 'INPUT-HASH-10 (AUDIT-004) CloseHandle вернул ошибку: файл н
 Remove-Item -Recurse -Force D:\wt\ih_* -ErrorAction SilentlyContinue
 
 # ======== TESTFIX (rev7.4.4, AUDIT-005): устойчивость старых тестов к гонкам, детерминированно ========
-# TESTFIX-01: разбор остановки REGRACE-03 (функция Verdict03_74 из ci/rev74_tests.ps1) на заданных текстах
-WT 'TESTFIX-01 REGRACE-03 принимает ровно две правильные остановки («во время чтения»; СТОП с NTSTATUS 0xC000017C и кодом 1018), всё остальное (код 5, код 10180, 1018 без СТОП, пусто) = неожиданная остановка' {
-  $real1018 = 'СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC000017C) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 1018 (Illegal operation attempted on a registry key that has been marked for deletion)'
+# TESTFIX-01: разбор остановки REGRACE-03 (Verdict03_74 из ci/rev74_tests.ps1) на заданных текстах
+WT 'TESTFIX-01 REGRACE-03 принимает только полные тексты правильных остановок гонки (5 видов); «во время чтения» вместе с кодом 5, добавка «закрытие ключа: код 6», чужой ключ, код 5, код 10180, 1018 без СТОП, пусто = неожиданная остановка' {
+  $r = 'СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: '; $f = 'HKEY_CURRENT_USER\Software\wt74race'; $e = ' во время чтения (проверить нельзя)'
+  $d = 'Illegal operation attempted on a registry key that has been marked for deletion'
+  $chg = "${r}${f}: ключ изменился (время записи 134423514417785108/134423514418120261, подключей 1500/1501/1500, значений 1/1)$e"   # настоящий, windows-check №50
+  $van = "${r}${f}: подключ [tmp1] исчез$e"                                                                                          # настоящий, win11 №19
+  $del = "${r}чтение размера значения [v] (NTSTATUS 0xC000017C) $f\tmp0: код 1018 ($d)"                                             # настоящий, windows-check №49, попытка 1
+  $sfx = "; кроме того, закрытие ключа ${f}: код 6 (The handle is invalid)"
   $cases = @(
-    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: HKEY_CURRENT_USER\Software\wt74race: ключ изменился во время чтения', 'принята (во время чтения)'),
-    @($real1018, 'принята (код 1018'),
-    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC0000022) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 5 (Access is denied)', 'НЕОЖИДАННАЯ'),
-    @('СТОП: реестр HKCU:\Software\wt74race (64-бит) не читается: чтение размера значения [v] (NTSTATUS 0xC000017C) HKEY_CURRENT_USER\Software\wt74race\tmp0: код 10180 (x)', 'НЕОЖИДАННАЯ'),
-    @($real1018.Substring(6), 'НЕОЖИДАННАЯ'),
-    @('', 'НЕОЖИДАННАЯ'))
+    @($chg, 'ключ изменился во время чтения'), @($van, 'подключ исчез во время чтения'), @("${r}${f}: список подключей изменился$e", 'список подключей изменился во время чтения'),
+    @("${r}RegQueryInfoKey $f\tmp2: код 1018 ($d)", 'код 1018 RegQueryInfoKey, подключ удалён'), @($del, 'код 1018 NtQueryValueKey, подключ удалён'),
+    @("${r}открытие подключа (64-бит) $f\tmp1: код 5 (Access is denied) во время чтения", ''), @("${r}${f}: код 5 (Access is denied)$e", ''),
+    @("${r}${f}: подключ [tmp1] исчез: код 5 (Access is denied)$e", ''), @("$chg код 5 (Access is denied)", ''),
+    @("$chg$sfx", ''), @("$van$sfx", ''), @("$del$sfx", ''), @("$chg`n", ''),
+    @("${r}${f}: подключ [k7] исчез$e", ''), @($van.Replace('wt74race', 'wt74other'), ''), @($del.Replace('\tmp0', ''), ''),
+    @($del.Replace('0xC000017C', '0xC0000022').Replace('код 1018', 'код 5'), ''), @($del.Replace('0xC000017C', '0xC0000022'), ''), @($del.Replace('код 1018', 'код 5'), ''), @($del.Replace('код 1018', 'код 10180'), ''),
+    @("${r}RegQueryInfoKey $f\tmp2: код 5 (Access is denied)", ''), @("${r}RegQueryInfoKey ${f}: код 1018 ($d)", ''),
+    @($del.Substring(6), ''), @($van.Substring(6), ''), @('СТОП: во время чтения', ''), @('', ''))
   $bad = @()
-  foreach ($c in $cases) { $v = Verdict03_74 $c[0]; $ok = if ($c[1] -eq 'НЕОЖИДАННАЯ') { $v -like 'НЕОЖИДАННАЯ ОСТАНОВКА:*' } else { $v -like "СТОП: REGRACE-03 остановка $($c[1])*" }; if (-not $ok) { $bad += "$($c[0].Substring(0, [Math]::Min(60, $c[0].Length))) -> $($v.Substring(0, [Math]::Min(80, $v.Length)))" } }
-  S "    случаев $($cases.Count), расхождений $($bad.Count)"; foreach ($x in $bad) { S "    расхождение: $x" }
-  Need ($bad.Count -eq 0) 'разбор не тот' } $false '' 'R741'
+  foreach ($c in $cases) { $v = Verdict03_74 $c[0]; $want = if ($c[1]) { "СТОП: REGRACE-03 остановка принята ($($c[1])): $($c[0])" } else { "НЕОЖИДАННАЯ ОСТАНОВКА: $($c[0])" }; if ($v -cne $want) { $bad += "$($c[0]) -> $v" } }
+  S "    случаев $($cases.Count): принимаются $(@($cases | Where-Object { $_[1] }).Count), отклоняются $(@($cases | Where-Object { -not $_[1] }).Count), расхождений $($bad.Count)"; foreach ($x in $bad) { S "    расхождение: $x" }
+  Need ($bad.Count -eq 0 -and $cases.Count -eq 26) 'разбор не тот' } $false '' 'R741'
+# TESTFIX-03: те же остановки настоящие, от Windows, без гонки: подключ удаляется ровно в нужный момент
+WT 'TESTFIX-03 настоящие остановки: подключ удалён до открытия (OpenChild), после открытия до RegQueryInfoKey (код 1018), до чтения значения (NtQueryValueKey 0xC000017C, код 1018) -> RegFail даёт текст, который REGRACE-03 принимает как свой вид' {
+  $sub = 'Software\wt74race'; $f = 'HKEY_CURRENT_USER\Software\wt74race'; $res = @()
+  DelTree741 'HKCU' 64 $sub
+  $kr3 = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($sub); $h = [IntPtr]::Zero
+  try {
+    $h = [FiReg74]::Open('HKCU', $sub, 64)
+    foreach ($c in @(@('tmp0', 'подключ исчез во время чтения'), @('tmp1', 'код 1018 RegQueryInfoKey, подключ удалён'), @('tmp2', 'код 1018 NtQueryValueKey, подключ удалён'))) {
+      $n = $c[0]; $kr3.CreateSubKey($n).Close(); $ch = [IntPtr]::Zero; $m = ''
+      try {
+        if ($n -ne 'tmp0') { $ch = [FiReg74]::OpenChild($h, $n, $f, 64) }
+        $kr3.DeleteSubKey($n)
+        $a = 0; $b = 0
+        if ($n -eq 'tmp0') { $ch = [FiReg74]::OpenChild($h, $n, $f, 64) } elseif ($n -eq 'tmp1') { $null = [FiReg74]::Stamp($ch, "$f\$n", [ref]$a, [ref]$b) } else { $null = [FiReg74]::Raw($ch, 'v', "$f\$n") }
+      } catch { $m = RegFail "HKCU:\$sub" 64 $_ } finally { [FiReg74]::Close($ch, "$f\$n") }
+      $v = Verdict03_74 $m; $ok = $m -and ($v -ceq "СТОП: REGRACE-03 остановка принята ($($c[1])): $m")
+      $res += "${n}: $v$(if (-not $ok) { ' НЕ ТАК' })"
+    }
+  } finally { [FiReg74]::Close($h, $f); $kr3.Close(); DelTree741 'HKCU' 64 $sub }
+  foreach ($x in $res) { S "    $x" }
+  Need ($res.Count -eq 3 -and -not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) 'настоящая остановка не принята' } $false '' 'R741'
 # TESTFIX-02: Snap73 (ci/rev73_tests.ps1) на подставном ключе: исчезновение (код 2/1018) = повтор снимка, не больше 5 попыток;
 # другая ошибка = исключение сразу. Подставной объект вместо $HKCU73 на время теста, потом настоящий возвращается
 function global:FakeHive744([int]$failTimes, $ex) {
