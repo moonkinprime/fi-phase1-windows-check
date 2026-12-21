@@ -7,7 +7,7 @@
 Что изменилось в редакции 7.5 против редакции 7.4.3 (твой выбор 21.12, 22:05: «Сначала отдельный Node»; версии и lock-файлы те же):
 
 1. **У платформы своя копия Node 24.24.0, общий Node ПК не участвует.** Редакции до 7.4.3 включительно требовали, чтобы на всём ПК стоял ровно Node 24.24.0; у тебя стоит 24.18, и его пришлось бы заменить для всех проектов. Теперь шаг 1 скачивает официальный архив `node-v24.24.0-win-x64.zip` с nodejs.org, сверяет его SHA-256 и распаковывает в `D:\crypto_platform\node-v24.24.0-win-x64` (`Install-OwnNode`). Установщик MSI не запускается: реестр, PATH системы и пользователя, «Программы и компоненты» из-за Node не меняются. Удалить свою копию = удалить папку.
-2. **Архив проверяется и распаковывается через один открытый дескриптор**, запись в файл архива другим программам на это время запрещена. Имена в архиве проверяются до записи (только внутри папки архива, без `..`, дисков, обратных косых и повторов), затем каждый файл на диске сравнивается с архивом: лишний, пропущенный или искажённый файл = СТОП.
+2. **Архив проверяется и распаковывается через один открытый дескриптор**, запись в файл архива другим программам на это время запрещена. Имена в архиве проверяются до записи (только внутри папки архива, без `..`, дисков, обратных косых и повторов), до записи первого байта сверяется настоящий путь файла по дескриптору (папку не подменили ссылкой), после распаковки во всём дереве не должно быть ни одной ссылки (junction, symlink), затем каждый файл на диске сравнивается с архивом: лишний, пропущенный или искажённый файл = СТОП.
 3. **PATH меняется только у окна инструкции (`Set-StepPath`).** Первой стоит своя копия, папки с общим `node`/`npm` из PATH окна убраны, чтобы ни одна дочерняя программа не взяла чужой Node. После закрытия окна ничего не остаётся. Следы Python 3.14 по-прежнему ищутся во всём исходном PATH.
 4. **Общий Node под контролем «до и после».** Его папки входят в обязательный снимок шага 3 (каждый файл), дополнительно записываются SHA-256 и версия файлов `node.*`, `npm`, `npm.*` (`SharedNodeState`, `shared_node_before.txt`); шаг 7 сравнивает. Папки глобальных пакетов общего Node (`%APPDATA%\npm` и то, что задано его встроенным `npmrc`) тоже в снимке. Любое изменение = СТОП. Сам общий Node инструкция не запускает.
 5. Проверки `node.exe` и `npm.cmd`/`npm.ps1` (подпись, SHA-256, поиск по имени) те же, что в 7.4.3, но идут в шаге 1 сразу после распаковки (`Assert-OwnNode`), а не в шаге 0: до этого своей копии ещё нет.
@@ -1166,6 +1166,14 @@ public static class FiInput741 {
     if (n <= 0 || n >= b.Capacity) { int c = Marshal.GetLastWin32Error(); throw new Exception("входной файл " + x.Path + ": GetFinalPathNameByHandle код " + c + " (" + Text(c) + ")"); }
     return b.ToString();
   }
+  // rev7.5 (AUDIT-006): настоящий путь открытого файла по дескриптору, без префикса \\?\ (Install-OwnNode сверяет его до записи)
+  public static string PathOf(IntPtr h) {
+    StringBuilder b = new StringBuilder(1024);
+    int n = GetFinalPathNameByHandleW(h, b, b.Capacity, 0);
+    if (n <= 0 || n >= b.Capacity) { int c = Marshal.GetLastWin32Error(); throw new Exception("GetFinalPathNameByHandle код " + c + " (" + Text(c) + ")"); }
+    string p = b.ToString();
+    return p.StartsWith("\\\\?\\", StringComparison.Ordinal) ? p.Substring(4) : p;
+  }
   // SHA-256 содержимого, прочитанного через удерживаемый дескриптор (с начала файла до конца)
   static string Hash(Held x, out long total) {
     long pos;
@@ -1691,9 +1699,19 @@ public static class FiInput741 {
         Need (-not $want.ContainsKey($dst)) "архив Node: имя встречается дважды: $n"
         $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
         $in = $e.Open(); $out = $null
-        try { $out = [IO.File]::Open($dst, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None); $in.CopyTo($out) }
+        try {
+          $out = [IO.File]::Open($dst, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+          # AUDIT-006: до записи первого байта путь по дескриптору = ожидаемый (папку не подменили ссылкой/junction)
+          $real = [FiInput741]::PathOf($out.SafeFileHandle.DangerousGetHandle())
+          Need ($real -ieq $dst) "файл своей копии Node $dst на самом деле $real (папку подменили ссылкой); ничего не записано, там мог остаться пустой файл"
+          $in.CopyTo($out)
+        }
         finally { if ($null -ne $out) { $out.Dispose() }; $in.Dispose() }
         $in = $e.Open(); try { $want[$dst] = StreamSha $in } finally { $in.Dispose() }
+      }
+      # AUDIT-006: в дереве нет ни одной ссылки (junction, symlink), в том числе на пустую папку
+      foreach ($f in @($NODEDIR) + [IO.Directory]::GetFileSystemEntries($NODEDIR, '*', [IO.SearchOption]::AllDirectories)) {
+        Need (([IO.File]::GetAttributes($f) -band [IO.FileAttributes]::ReparsePoint) -eq 0) "в своей копии Node ссылка вместо файла или папки: $f"
       }
       # На диске ровно файлы архива с тем же содержимым: ни одного лишнего, ни одного пропущенного
       $disk = [IO.Directory]::GetFiles($NODEDIR, '*', [IO.SearchOption]::AllDirectories)

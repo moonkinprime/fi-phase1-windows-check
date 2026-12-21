@@ -887,7 +887,7 @@ function global:Zip75([string]$path, $entries) {   # $entries = массив п�
 # Выполнить копию Install-OwnNode с архивом $src в папке D:\wt\own_<name>; $anchor/$code = вставка кода теста перед строкой инструкции
 function global:Own75([string]$name, [string]$src, [string]$sha, [string]$anchor = '', [string]$code = '') {
   $d = "D:\wt\own_$name"; if (Test-Path -LiteralPath $d) { Remove-Item -Recurse -Force -LiteralPath $d }; New-Item -ItemType Directory -Force $d | Out-Null
-  $b = $ownSeg; Once741 $b $dlLine; $b = $b.Replace($dlLine, "Copy-Item -LiteralPath '$src' -Destination `$NODEZIP")
+  $b = $ownSeg.Replace("`r`n", "`n"); Once741 $b $dlLine; $b = $b.Replace($dlLine, "Copy-Item -LiteralPath '$src' -Destination `$NODEZIP")
   if ($anchor) { Once741 $b $anchor; $b = $b.Replace($anchor, "$code`n$anchor") }
   $b = $b.Replace('function global:Install-OwnNode', 'function global:Install-OwnNode75')
   $keep = @($global:NODEDIR, $global:NODEZIP, $global:NODEZIPSHA); $m = ''
@@ -1033,6 +1033,20 @@ WT 'SEPNODE-14 контроль: тот же код на правильном м
   $r = Own75 'ok' $gz75 $gs75
   $t = [IO.File]::ReadAllText("$($r.Dir)\node_modules\npm\bin\npm-cli.js"); S "    [$($r.Msg)] файлов $($r.Files), npm-cli.js = $t $($r.Lock)"
   Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $t -ceq '// x' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
+WT 'SEPNODE-20 папка назначения подменена ссылкой (junction) во время распаковки -> СТОП до записи содержимого (снаружи только пустой файл); подложенная ссылка на пустую папку -> СТОП; то же с папкой всей копии' {
+  $res = @(); $o = 'D:\wt\out75'; if (Test-Path -LiteralPath $o) { Remove-Item -Recurse -Force -LiteralPath $o }; New-Item -ItemType Directory -Force "$o\a", "$o\b", "$o\c" | Out-Null
+  $jn = { param($link, $to) "[IO.Directory]::Delete($link, `$true); `$null = cmd.exe /c mklink /J $link $to" }
+  $a1 = '        $in = $e.Open(); $out = $null'
+  $r1 = Own75 'jn1' $gz75 $gs75 $a1 ('if ($rel -ceq "node_modules/npm/bin/npm-cli.js") { $L75 = "$NODEDIR\node_modules\npm\bin"; ' + (& $jn '$L75' "$o\a") + ' }')
+  $r2 = Own75 'jn2' $gz75 $gs75 '      foreach ($e in $za.Entries) {' (& $jn '$NODEDIR' "$o\b")
+  $r3 = Own75 'jn3' $gz75 $gs75 "      foreach (`$f in @(`$NODEDIR) + [IO.Directory]::GetFileSystemEntries(" "`$null = cmd.exe /c mklink /J `"`$NODEDIR\node_modules\extra`" $o\c"
+  foreach ($x in @(@('папка внутри', $r1, "$o\a\npm-cli.js"), @('папка всей копии', $r2, "$o\b\node.exe"))) {
+    $n = @([IO.Directory]::GetFiles((Split-Path $x[2]), '*', 'AllDirectories')); $len = if (Test-Path -LiteralPath $x[2]) { (Get-Item -LiteralPath $x[2]).Length } else { -1 }
+    S "    $($x[0]): $($x[1].Msg) | снаружи файлов $($n.Count), длина $len"; $res += ($x[1].Msg -like "СТОП: файл своей копии Node * на самом деле $($x[2]) (папку подменили ссылкой)*" -and $n.Count -eq 1 -and $len -eq 0)
+  }
+  S "    ссылка на пустую папку: $($r3.Msg)"; $res += ($r3.Msg -like 'СТОП: в своей копии Node ссылка вместо файла или папки: *\node_modules\extra')
+  cmd.exe /c rmdir "$($r1.Dir)\node_modules\npm\bin" | Out-Null; cmd.exe /c rmdir "$($r2.Dir)" | Out-Null; cmd.exe /c rmdir "$($r3.Dir)\node_modules\extra" | Out-Null
+  Need ($res.Count -eq 3 -and $res -notcontains $false) 'подмена папки не остановлена' } $false '' 'R741'
 WT 'SEPNODE-15 общий Node или его глобальный пакет изменился между шагом 3 и шагом 7 -> СТОП шага 7; без изменений тот же шаг 7 -> ШАГ 7: OK' {
   $sd = 'D:\wt\shared75'; if (Test-Path -LiteralPath $sd) { Remove-Item -Recurse -Force -LiteralPath $sd }
   New-Item -ItemType Directory -Force "$sd\node_modules\npm\lib", "$sd\node_modules\some-global" | Out-Null
