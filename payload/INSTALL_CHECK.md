@@ -2119,3 +2119,5 @@ public static class FiInput741 {
 ## Шаг 8. Результат
 
 Прислать мне `install_log_*.txt`, `python_install.log*`, `pip_dryrun.log`, `pip_install.log`, `pip_dryrun_report.json`, `npm-logs\*.log`, `snapshot_*.json`, `reg_before.txt`, `shared_node_before.txt`. Установка закончена, только если в логе есть все строки `ШАГ 0: OK` … `ШАГ 7: OK`. Фаза 2 (код) начинается только после твоего отдельного «да».
+
+После установки команда `node` в обычном окне по-прежнему запускает общий Node этого ПК. Своя копия запускается только по полному пути `D:\crypto_platform\node-v24.24.0-win-x64\node.exe`. Файлы `node_modules\.bin\*.cmd` берут `node` из PATH, то есть общий, поэтому для платформы их напрямую не запускать: как запускать сервер и сборку своей копией, решается в Фазе 2.

@@ -34,14 +34,14 @@
   "SEPNODE"
  ],
  "files": {
-  "payload/INSTALL_CHECK.md": "cf3039ff99c3c0378e4ee1167bd5c772a203286a55bca9f404d109c2ffbd1d07",
+  "payload/INSTALL_CHECK.md": "96b3541312b1ee084b142df5f2d39be8e6907e20145f64bb4133d6ae607679bc",
   "payload/requirements-py314.lock": "8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de",
   "payload/package.json": "1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2",
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
-  "ci/rev741_tests.ps1": "45dd7d82eeee061d4693b0364d7e5f7a3938e5159ae820fd12ac74efff706cdd",
+  "ci/rev741_tests.ps1": "f610e524eb3f08b19a63785f5ce1a1d504d386510936269e16ebf7ca3e5e73bd",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "9c2bd16bbe57675803f0a427a5d41bec420104b94cae5a18a6a883b2320ff058",
+  "ci/gen_manifest741.py": "eb9fa108f4f86dabccf21963ec2510af561bb546c6280c16746cb029e93d9d7c",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
   "ci/win_tests.ps1": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
@@ -52,7 +52,7 @@
   "ci/rev72_tests.ps1": "4c0362f7d3316eda07b30a5047854ef1c61d14ffdd25d11fb0f8598f1c7801f0",
   "ci/rev73_tests.ps1": "3e39e0452d3e71761ca62cdec500503cbd2a4801e7bb7848ea15ef38dbb8e0d5",
   "ci/rev74_tests.ps1": "900ce85705bd30e8e08bac88c4add29d9e7dc181fb3b8963d27655d2e58fe81a",
-  "ci/selftest72.ps1": "93f125dad9f948282899ebe10bd7eee8cc144012a15f6eb54db20d15eaae9e2b",
+  "ci/selftest72.ps1": "c67e227c19dd9a114c516642bca61edf5e3ec6dd4ecf63d218b93b1c142cb012",
   "ci/harness72.ps1": "4b5d31b34f461fa7d7a6eaa1e3f2f706d30dc6f46aeb0d198bd32c0d3e4b9c17",
   "ci/all.ps1": "e5968758b4f63ff3ea84ba0f5b934261d9789fff310b5f3a76fe3fc2ca286a1e",
   "ci/common.ps1": "1a9fa47b71d7c82091fbb83b66ade0fdeb1108dcf53bb5207e67a7d8f713a972",
@@ -108,7 +108,7 @@
   "ci/selftest72.ps1": {
    "sha74": "93f125dad9f948282899ebe10bd7eee8cc144012a15f6eb54db20d15eaae9e2b",
    "wt74": 0,
-   "reason": ""
+   "reason": "rev7.5: искусственный правильный лог для S6 содержит 16 запусков npm вместо 15 (S6 ждёт 16)"
   },
   "ci/harness72.ps1": {
    "sha74": "2862088a691475e80814d2c8d2e6c0be2761d535e2befe923b9190eacc60c983",

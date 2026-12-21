@@ -58,7 +58,7 @@ switch ($Case) {
     $u8 = New-Object System.Text.UTF8Encoding $false
     function GoodLog([string]$p) {
       $l = @('ШАГ 0: начало 2026-12-18T19:00:00; PowerShell 5.1')
-      for ($k = 0; $k -lt 15; $k++) { $l += '> C:\py\python.exe -I -B verify_locks.py npm-self C:\n\node_modules\npm --expect=x'; $l += 'RESULT npm-self: OK'; $l += "> $NODEEXE $NPMCLI ci" }
+      for ($k = 0; $k -lt 16; $k++) { $l += '> C:\py\python.exe -I -B verify_locks.py npm-self C:\n\node_modules\npm --expect=x'; $l += 'RESULT npm-self: OK'; $l += "> $NODEEXE $NPMCLI ci" }
       $l += 'ШАГ 7: OK'; [IO.File]::WriteAllText($p, ($l -join "`r`n") + "`r`n", $u8)
     }
     function BadLog([string]$p) { [IO.File]::WriteAllText($p, "ШАГ 0: начало 2026-12-18T19:30:00`r`nШАГ 1: OK`r`nСТОП: хеш package.json не совпал`r`n", $u8) }

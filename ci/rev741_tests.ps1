@@ -1006,8 +1006,8 @@ WT 'SEPNODE-10 архив с опасными именами (хеш в тест
   foreach ($c in @(@('../evil75.txt', 'имя вне папки'), @("${T75}../evil75.txt", 'недопустимое имя'), @("${T75}a/../../evil75.txt", 'недопустимое имя'), @("${T75}C:/evil75.txt", 'недопустимое имя'), @("${T75}a\..\..\evil75.txt", 'недопустимое имя'),
       @("${T75}a//evil75.txt", 'недопустимое имя'), @('other/evil75.txt', 'имя вне папки'), @('/evil75.txt', 'имя вне папки'), @('NODE-v24.24.0-win-x64/evil75.txt', 'имя вне папки'), @("${T75}evil75.txt.", 'недопустимое имя'), @("${T75}LICENSE:evil75", 'недопустимое имя'), @("${T75}license", 'имя встречается дважды'))) {
     $n++; $z = 'D:\wt\evil75.zip'; $h = Zip75 $z ($good75 + , @($c[0], 'evil')); $r = Own75 'evil' $z $h
-    $made = @([IO.Directory]::GetFileSystemEntries($r.Root) | ForEach-Object { Split-Path -Leaf $_ } | Sort-Object); $out = @('D:\wt\evil75.txt', 'D:\evil75.txt', 'C:\evil75.txt', "$($r.Root)\evil75.txt", "$($r.Dir)\evil75.txt" | Where-Object { Test-Path -LiteralPath $_ })
-    $ok = ($r.Msg -like "СТОП: архив Node: $($c[1])*" -and ($made -join '|') -eq 'node-v24.24.0-win-x64|node.zip' -and $out.Count -eq 0 -and $r.Files -eq 4 -and -not $r.Lock)
+    $made = @([IO.Directory]::GetFileSystemEntries($r.Root) | ForEach-Object { Split-Path -Leaf $_ }); $out = @('D:\wt\evil75.txt', 'D:\evil75.txt', 'C:\evil75.txt', "$($r.Root)\evil75.txt", "$($r.Dir)\evil75.txt" | Where-Object { Test-Path -LiteralPath $_ })
+    $ok = ($r.Msg -like "СТОП: архив Node: $($c[1])*" -and $made.Count -eq 2 -and $made -ccontains 'node-v24.24.0-win-x64' -and $made -ccontains 'node.zip' -and $out.Count -eq 0 -and $r.Files -eq 4 -and -not $r.Lock)
     S "    $($c[0]) -> $($r.Msg)$(if (-not $ok) { " НЕ ТАК: $($made -join ',') | $($out -join ',') | файлов $($r.Files) $($r.Lock)" })"; if (-not $ok) { $bad += $c[0] }
   }
   Need ($n -eq 12 -and $bad.Count -eq 0) "не остановлено: $($bad -join ' | ')" } $false '' 'R741'
