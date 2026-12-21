@@ -1047,6 +1047,46 @@ WT 'SEPNODE-20 папка назначения подменена ссылкой
   S "    ссылка на пустую папку: $($r3.Msg)"; $res += ($r3.Msg -like 'СТОП: в своей копии Node ссылка вместо файла или папки: *\node_modules\extra')
   cmd.exe /c rmdir "$($r1.Dir)\node_modules\npm\bin" | Out-Null; cmd.exe /c rmdir "$($r2.Dir)" | Out-Null; cmd.exe /c rmdir "$($r3.Dir)\node_modules\extra" | Out-Null
   Need ($res.Count -eq 3 -and $res -notcontains $false) 'подмена папки не остановлена' } $false '' 'R741'
+WT 'SEPNODE-21 после сверки пути и до записи содержимого папку с открытым файлом не переименовать (обычное переименование и POSIX): отказ для bin, node_modules, папки копии и папки над ней; файл записан на своё место; контроль: без открытого файла тот же вызов переименовывает' {
+  if (-not ('FiRen75' -as [type])) { Add-Type -TypeDefinition @'
+using System; using System.IO; using System.Runtime.InteropServices;
+public static class FiRen75 {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool MoveFileExW(string a, string b, uint f);
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateFileW(string p, uint acc, uint share, IntPtr sa, uint disp, uint flags, IntPtr t);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetFileInformationByHandle(IntPtr h, int cls, IntPtr buf, uint len);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  // код Windows, 0 = переименовано
+  public static int Plain(string a, string b) { return MoveFileExW(a, b, 0) ? 0 : Marshal.GetLastWin32Error(); }
+  // FileRenameInfoEx (22), флаг FILE_RENAME_POSIX_SEMANTICS (2); дескриптор папки с правом DELETE, общий доступ разрешён весь
+  public static int Posix(string a, string b) {
+    IntPtr h = CreateFileW(a, 0x00110000, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+    if (h == new IntPtr(-1)) return 100000 + Marshal.GetLastWin32Error();
+    byte[] n = System.Text.Encoding.Unicode.GetBytes(b); int o = IntPtr.Size == 8 ? 20 : 12; int len = o + n.Length + 2;
+    IntPtr p = Marshal.AllocHGlobal(len);
+    try {
+      for (int i = 0; i < len; i++) Marshal.WriteByte(p, i, 0);
+      Marshal.WriteInt32(p, 0, 2); Marshal.WriteInt32(p, o - 4, n.Length); Marshal.Copy(n, 0, new IntPtr(p.ToInt64() + o), n.Length);
+      return SetFileInformationByHandle(h, 22, p, (uint)len) ? 0 : Marshal.GetLastWin32Error();
+    } finally { Marshal.FreeHGlobal(p); CloseHandle(h); }
+  }
+}
+'@ }
+  $c = 'D:\wt\ren75'; if (Test-Path -LiteralPath $c) { Remove-Item -Recurse -Force -LiteralPath $c }; New-Item -ItemType Directory -Force "$c\p\in", "$c\q\in" | Out-Null; [IO.File]::WriteAllText("$c\p\in\f.txt", 'x'); [IO.File]::WriteAllText("$c\q\in\f.txt", 'x')
+  $k1 = [FiRen75]::Plain("$c\p", "$c\p2"); $k2 = [FiRen75]::Posix("$c\q", "$c\q2"); $ctl = ($k1 -eq 0 -and $k2 -eq 0 -and (Test-Path -LiteralPath "$c\p2\in\f.txt") -and (Test-Path -LiteralPath "$c\q2\in\f.txt") -and -not (Test-Path -LiteralPath "$c\p") -and -not (Test-Path -LiteralPath "$c\q"))
+  S "    контроль, файл закрыт: обычное код $k1, POSIX код $k2; обе папки переименованы: $ctl"
+  $global:REN75 = @(); $global:LEN75 = @()
+  $r = Own75 'ren' $gz75 $gs75 '          $in.CopyTo($out)' @'
+          if ($rel -ceq 'node_modules/npm/bin/npm-cli.js') {
+            foreach ($q in "$NODEDIR\node_modules\npm\bin", "$NODEDIR\node_modules", $NODEDIR, [IO.Path]::GetDirectoryName($NODEDIR)) {
+              $global:REN75 += [pscustomobject]@{ P = $q; Plain = [FiRen75]::Plain($q, "${q}_moved"); Posix = [FiRen75]::Posix($q, "${q}_moved"); Moved = [IO.Directory]::Exists("${q}_moved"); Real = [FiInput741]::PathOf($out.SafeFileHandle.DangerousGetHandle()); Want = $dst }
+            }
+            $global:LEN75 += $out.Length
+          }
+'@
+  foreach ($x in $global:REN75) { S "    $($x.P): обычное код $($x.Plain), POSIX код $($x.Posix), переименована: $($x.Moved), путь файла прежний: $($x.Real -ceq $x.Want)" }
+  $no = @($global:REN75 | Where-Object { $_.Plain -in 5, 32 -and $_.Posix -in 5, 32 -and -not $_.Moved -and $_.Real -ceq $_.Want })
+  $t = [IO.File]::ReadAllText("$($r.Dir)\node_modules\npm\bin\npm-cli.js"); S "    итог [$($r.Msg)] файлов $($r.Files), npm-cli.js = $t, длина файла в момент попыток: $($global:LEN75 -join ',') $($r.Lock)"
+  Need ($ctl -and $global:REN75.Count -eq 4 -and $no.Count -eq 4 -and ($global:LEN75 -join ',') -ceq '0' -and $r.Msg -ceq '' -and $r.Files -eq 4 -and $t -ceq '// x' -and -not $r.Lock) 'папку с открытым файлом удалось переименовать, или файл не на месте' } $false '' 'R741'
 WT 'SEPNODE-15 общий Node или его глобальный пакет изменился между шагом 3 и шагом 7 -> СТОП шага 7; без изменений тот же шаг 7 -> ШАГ 7: OK' {
   $sd = 'D:\wt\shared75'; if (Test-Path -LiteralPath $sd) { Remove-Item -Recurse -Force -LiteralPath $sd }
   New-Item -ItemType Directory -Force "$sd\node_modules\npm\lib", "$sd\node_modules\some-global" | Out-Null
