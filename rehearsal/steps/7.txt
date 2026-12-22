@@ -1,0 +1,25 @@
+& {
+  $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Lock-Inputs        # rev7.4.1
+  $required = @(Get-Content -Encoding UTF8 snapshot_required.txt)
+  $optArgs = @(Get-Content -Encoding UTF8 snapshot_optional.txt | ForEach-Object { "--optional=$_" })
+  VL snapshot snapshot_after.json @required @optArgs '--exclude=D:\crypto_paper\data'
+  VL diff snapshot_before.json snapshot_after.json      # любое отличие = СТОП
+  Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
+  Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
+  Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt) (Py314State) $null $null 'следы чужого Python 3.14'   # rev7.6
+  Assert-OwnPyFiles   # rev7.6: своя копия Python не изменилась, лишних файлов нет
+  # npm с теми же настройками, что в шаге 3
+  Assert-NodeNpm
+  Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (NpmOut ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'
+  $norm = { param($x) @($x | ForEach-Object { ($_ -replace '\*', ' ' -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
+  Compare-Lines (& $norm (Get-Content -Encoding UTF8 py_list_before.txt)) (& $norm (RunOut $PYL -0p)) $null $null 'список Python у лаунчера'   # rev7.6: своя копия не регистрируется
+  Compare-Lines (Get-Content -Encoding UTF8 shared_node_before.txt) (SharedNodeState) $null $null 'общий Node этого ПК'   # rev7.5
+  Assert-NpmByName    # по имени npm в этом окне по-прежнему только официальные npm, npm.cmd, npm.ps1 из папки своей копии node.exe
+  Unlock-Inputs
+  Ok 7
+}

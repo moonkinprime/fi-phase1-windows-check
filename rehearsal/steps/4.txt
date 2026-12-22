@@ -1,0 +1,17 @@
+& {
+  $ErrorActionPreference = 'Stop'
+  # Любая остановка (СТОП или ошибка PowerShell) пишется и в лог, затем блок прерывается
+  trap { $m = 'СТОП: ' + ($_.Exception.Message -replace '^СТОП: ', ''); if ('FiInput741' -as [type]) { $m += [FiInput741]::ReleaseAll() }; try { [System.IO.File]::AppendAllText($global:LOG, $m + "`r`n", [System.Text.UTF8Encoding]::new($false)) } catch { [System.Console]::WriteLine($m + ' [ЖУРНАЛ НЕ ЗАПИСАН: ' + $global:LOG + ': ' + $_.Exception.Message + ']') }; break }
+  Clear-ToolEnv; Assert-NetEnv     # перед каждым шагом: окружение окна не изменилось
+  Install-OwnPython      # rev7.6: своя копия внутри D:\crypto_platform, установщик не запускается
+  Assert-OwnPython
+
+  # На ПК не изменилось ничего: реестр, PATH, список программ, сертификаты, чужие следы Python 3.14, старый Python
+  Compare-Lines (Get-Content -Encoding UTF8 reg_before.txt) (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр/PATH'
+  Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
+  Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
+  Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt) (Py314State) $null $null 'следы чужого Python 3.14'   # rev7.6: и python3.14*.exe в папках PATH
+  Need ((RunOne $PYL -3.12 -I -c "import sys; print(sys.executable)") -eq $CHKPY) "py -3.12 теперь указывает не туда"
+  Need ($env:Path -ceq $PATH_STEPS) 'PATH этого окна изменился'
+  Ok 4
+}
