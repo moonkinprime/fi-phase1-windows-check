@@ -1,0 +1,28 @@
+name: recon
+# Проверка файла разведки ПК (rehearsal/steps/recon.txt). НЕ часть инструкции.
+on:
+  push:
+    branches: [rehearsal75]
+    paths: ['rehearsal/steps/recon.txt', 'rehearsal/recon_test.ps1', '.github/workflows/recon.yml']
+permissions:
+  contents: write
+jobs:
+  recon:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.1'
+      - run: .\ci\prepare_base.ps1
+      - name: Recon
+        run: |
+          New-Item -ItemType Directory -Force D:\crypto_steps | Out-Null; Copy-Item rehearsal\steps\*.txt D:\crypto_steps\
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\rehearsal\recon_test.ps1
+      - name: Push results
+        if: always()
+        run: .\ci\push_results.ps1 recon

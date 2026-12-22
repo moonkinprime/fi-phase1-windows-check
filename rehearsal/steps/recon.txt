@@ -1,0 +1,100 @@
+& {
+  # РАЗВЕДКА ПК для версии 7.6. Только чтение: ничего не ставит, не удаляет и не меняет в системе. Запускается в окне, где прошёл шаг 0.
+  # Пишет два своих файла в D:\crypto_platform: recon_<дата>.txt (результат) и recon_snapshot_<дата>.json (пробный снимок файлов).
+  $ErrorActionPreference = 'Stop'
+  $stamp = [DateTime]::Now.ToString('yyyy-MM-dd_HHmmss'); $file = "D:\crypto_platform\recon_$stamp.txt"
+  function Put([string]$s) { [IO.File]::AppendAllText($file, $s + "`r`n", (New-Object Text.UTF8Encoding $false)) }
+  function Part([string]$name, [scriptblock]$body) {
+    [Console]::WriteLine("  $name ..."); Put "== $name"; $t = [Diagnostics.Stopwatch]::StartNew()
+    try { & $body } catch { $x = $_.Exception; while ($x.InnerException) { $x = $x.InnerException }; Put "!! $name | $($x.GetType().Name) | $($x.Message)" }
+    Put ("-- {0:n1} с" -f $t.Elapsed.TotalSeconds)
+  }
+  function Show($raw) {
+    # значение реестра без разбора: тип, длина, текст с видимым нулевым символом
+    if ($null -eq $raw) { return 'нет значения' }
+    $txt = if ($raw.Type -eq 1 -or $raw.Type -eq 2) { [Text.Encoding]::Unicode.GetString($raw.Data).Replace([string][char]0, '<0>') } else { [Convert]::ToBase64String($raw.Data) }
+    return "тип $($raw.Type), байт $($raw.Data.Length), <$txt>"
+  }
+  if (-not (Get-Command Find-Python314 -CommandType Function -ErrorAction SilentlyContinue)) { throw 'сначала шаг 0 в этом же окне' }
+
+  Part 'Windows и окно' {
+    $o = Get-CimInstance Win32_OperatingSystem; Put "$($o.Caption) $($o.Version) сборка $($o.BuildNumber), язык $((Get-Culture).Name), PowerShell $($PSVersionTable.PSVersion)"
+    $pr = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent()); Put "права администратора у окна: $($pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+    foreach ($d in [IO.DriveInfo]::GetDrives()) { if ($d.IsReady) { Put "диск $($d.Name) $($d.DriveFormat) $($d.DriveType) свободно $([math]::Round($d.AvailableFreeSpace / 1GB, 1)) ГБ" } }
+    foreach ($e in (Get-ExecutionPolicy -List)) { Put "политика скриптов $($e.Scope) = $($e.ExecutionPolicy)" }
+  }
+  Part 'Антивирусы' { foreach ($a in @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct)) { Put "$($a.displayName) состояние $($a.productState)" } }
+  Part 'PATH по папкам' {
+    $src = [ordered]@{ 'окно' = $PATH_ORIG; 'пользователь' = [Environment]::GetEnvironmentVariable('Path', 'User'); 'машина' = [Environment]::GetEnvironmentVariable('Path', 'Machine') }
+    foreach ($k in $src.Keys) {
+      foreach ($p in "$($src[$k])".Split(';')) {
+        $q = $p.Trim().Trim('"'); if ($q -eq '') { Put "$k | пустая запись"; continue }
+        try { $ok = DirStrict $q; $n = @(); if ($ok) { foreach ($m in 'node.*', 'npm', 'npm.*', 'python*.exe', 'py.exe') { $n += @((ListStrict $q $m 'files') | ForEach-Object { [IO.Path]::GetFileName($_) }) } }
+          Put "$k | $(if ($ok) { 'читается' } else { 'нет папки' }) | $q | $($n -join ', ')" }
+        catch { Put "$k | НЕ ЧИТАЕТСЯ | $q | $($_.Exception.Message)" }
+      }
+    }
+  }
+  Part 'Записи программ и MSI' {
+    foreach ($view in $REGVIEWS) {
+      foreach ($s in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'DisplayName'), @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'DisplayName'),
+                     @('HKLM:\SOFTWARE\Classes\Installer\Products', 'ProductName'), @('HKCU:\Software\Microsoft\Installer\Products', 'ProductName')) {
+        try { $es = RegSubKeysRaw $s[0] @($s[1], 'DisplayVersion') $view } catch { Put "$view | $($s[0]) | НЕ ЧИТАЕТСЯ | $($_.Exception.Message)"; continue }
+        if ($null -eq $es) { Put "$view | $($s[0]) | ключа нет"; continue }
+        $bad = 0
+        foreach ($e in $es) {
+          foreach ($vn in $s[1], 'DisplayVersion') {
+            $raw = $e[$vn]; if ($null -eq $raw) { continue }
+            try { $t = [FiReg74]::Lossless($raw, $vn, $e['Name']); if ($vn -eq $s[1]) { $t = RegText $raw $vn $e['Name'] }; if ("$t" -match 'Python') { Put "$view | Python | $($e['Name']) | [$vn] = $t" } }
+            catch { $bad++; Put "$view | ИСПОРЧЕНО | $($e['Name']) | [$vn] $(Show $raw)" }
+          }
+        }
+        Put "$view | $($s[0]) | записей $($es.Length), испорченных $bad"
+      }
+    }
+  }
+  Part 'Следы Python 3.14 (функция инструкции)' { foreach ($x in @(Find-Python314)) { Put $x } }
+  Part 'Остатки Python 3.14 на диске' {
+    foreach ($d in "$env:SystemDrive\Python314", "$env:ProgramData\chocolatey\lib\python314", "$env:ProgramData\chocolatey\lib\python3", "$env:ProgramData\chocolatey\lib\python") {
+      if (-not [IO.Directory]::Exists($d)) { Put "$d | нет"; continue }
+      $f = @(Get-ChildItem -LiteralPath $d -Recurse -File -Force -ErrorAction SilentlyContinue); Put "$d | файлов $($f.Count), создана $([IO.Directory]::GetCreationTime($d).ToString('s'))"
+      foreach ($x in @($f | Select-Object -First 12)) { Put "    $($x.FullName) $($x.Length)" }
+    }
+    foreach ($n in @(Get-ChildItem -Path "$env:ProgramData\chocolatey\lib\python*\*.nuspec" -File -ErrorAction SilentlyContinue)) { Put "$($n.FullName) | $(([xml][IO.File]::ReadAllText($n.FullName)).package.metadata.version)" }
+    foreach ($n in @(Get-ChildItem -LiteralPath "$env:ProgramData\chocolatey\bin" -Filter 'py*.exe' -File -ErrorAction SilentlyContinue)) { Put "$($n.FullName) $($n.Length)" }
+    foreach ($n in @(Get-ChildItem -LiteralPath "$env:ProgramData\Package Cache" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'v3\.1[0-9]\.' })) { Put "$($n.FullName) | $(@(Get-ChildItem -LiteralPath $n.FullName -File -Force | ForEach-Object { $_.Name }) -join ', ')" }
+  }
+  Part 'Снимок реестра по веткам' {
+    foreach ($scope in 'User', 'Machine') { foreach ($v in 'Path', 'PATHEXT', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PIP_CONFIG_FILE', 'NODE_OPTIONS', 'NODE_PATH') { try { $l = EnvRawLine $v $scope; if ($l -notlike '*|ABSENT') { Put "$scope $v : есть, $($l.Length) знаков" } } catch { Put "НЕ ЧИТАЕТСЯ | $scope $v | $($_.Exception.Message)" } } }
+    $roots = @('HKCU:\Software\Python', 'HKLM:\SOFTWARE\Python')
+    foreach ($h in 'HKCU:\Software\Classes', 'HKLM:\SOFTWARE\Classes') { foreach ($c in '.py', '.pyw', '.pyz', '.pyzw', '.pyc', 'Python.File', 'Python.NoConFile', 'Python.ArchiveFile', 'Python.NoConArchiveFile', 'Python.CompiledFile') { $roots += "$h\$c" } }
+    foreach ($h in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths') { foreach ($c in 'python.exe', 'pythonw.exe', 'py.exe', 'node.exe') { $roots += "$h\$c" } }
+    foreach ($r in $roots) { foreach ($view in $REGVIEWS) { try { $t = RegTreeStrict $r $view; if ($null -ne $t) { Put "$view | $r | строк $(@($t).Count)" } } catch { Put "$view | НЕ ЧИТАЕТСЯ | $r | $($_.Exception.Message)" } } }
+    $a = RegState; $b = RegState; Put "RegState целиком: строк $(@($a).Count), два раза подряд одинаково: $((@($a) -join "`n") -ceq (@($b) -join "`n"))"
+  }
+  Part 'Сертификаты' { $a = CertState; $b = CertState; Put "строк $(@($a).Count), два раза подряд одинаково: $((@($a) -join "`n") -ceq (@($b) -join "`n"))" }
+  Part 'Общий Node' { foreach ($x in (SharedNodeState)) { Put $x } }
+  Part 'Лаунчер py' { foreach ($x in @(RunOut $PYL -0p)) { Put $x } }
+  Part 'Файлы настроек (только наличие)' {
+    foreach ($x in "$env:USERPROFILE\.npmrc", "$env:APPDATA\npm\etc\npmrc", "$env:ProgramFiles\nodejs\node_modules\npm\npmrc", "$env:ProgramData\pip\pip.ini", "$env:APPDATA\pip\pip.ini", "$env:LOCALAPPDATA\pip\pip.ini", "$env:USERPROFILE\pip\pip.ini", "$env:USERPROFILE\pip.ini", "$env:APPDATA\Python", "$env:LOCALAPPDATA\Python") {
+      Put "$x | $(try { if (PathStrict $x) { 'есть' } else { 'нет' } } catch { $_.Exception.Message })" }
+  }
+  Part 'Сайты загрузки и чей у них сертификат' {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    foreach ($u in 'https://api.nuget.org/v3/index.json', 'https://nodejs.org/dist/index.json', 'https://pypi.org/simple/pip/', 'https://files.pythonhosted.org/', 'https://registry.npmjs.org/semver') {
+      try { $q = [Net.HttpWebRequest]::Create($u); $q.Method = 'HEAD'; $q.Timeout = 15000; $q.UserAgent = 'recon'; $code = ''; try { $r = $q.GetResponse(); $code = [int]$r.StatusCode; $r.Close() } catch [Net.WebException] { if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } else { throw } }
+        Put "$u | $code | $($q.ServicePoint.Certificate.Issuer)" } catch { Put "$u | НЕ ОТВЕЧАЕТ | $($_.Exception.Message)" }
+    }
+  }
+  Part 'Пробный снимок файлов (как в шаге 3)' {
+    $base = RunOne $PYL -3.12 -I -c "import sys; print(sys.base_prefix)"
+    $req = @($base, 'D:\crypto_paper', 'D:\crypto_paper\.venv', 'D:\crypto_paper\bot') + @($NODESHARED)
+    $opt = @("$env:APPDATA\Python", "$env:APPDATA\pip", "$env:ProgramData\pip", "$env:LOCALAPPDATA\pip", "$env:USERPROFILE\.npmrc", "$env:WINDIR\py.exe", "$env:WINDIR\pyw.exe", "$env:LOCALAPPDATA\Programs\Python\Launcher",
+             "$env:LOCALAPPDATA\npm-cache", "$env:APPDATA\npm", "$env:ProgramFiles\nodejs")
+    $opt = @($opt | Where-Object { $req -notcontains $_ } | Select-Object -Unique | ForEach-Object { "--optional=$_" })
+    $n = [IO.File]::ReadAllText($LOG).Length
+    try { VL snapshot "recon_snapshot_$stamp.json" @req @opt '--exclude=D:\crypto_paper\data' } finally { Put ([IO.File]::ReadAllText($LOG).Substring($n)) }
+  }
+  Put 'РАЗВЕДКА: конец'
+  [Console]::WriteLine("РАЗВЕДКА: ГОТОВО. Файл $file")
+}
