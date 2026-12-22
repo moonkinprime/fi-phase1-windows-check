@@ -1,0 +1,2 @@
+System.Exception: AttachConsole: 6
+   at P.Main(String[] a)
