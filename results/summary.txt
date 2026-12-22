@@ -1,0 +1,45 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+пользователь ciuser S-1-5-21-1326781838-1725453237-3268527573-1003; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+  как на ПК kaneki: C:\Python314 (только Lib), C:\ProgramData\Package Cache\{0B1B5000-3C0E-41C0-83C4-4C914420AE93}v3.14.6150.0, C:\ProgramData\chocolatey\bin\python3.14.exe
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+предел ожидания прогона пользователя: начало 4 мин, всего 40 мин
+Start-Process -Credential: PID 8396 18:02:11
+процесс пользователя завершён: код , 21 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 7
+  CI FAIL | шаги 0-7 прошли с особенностями ПК kaneki (остатки Python 3.14.6, имя Roblox с нулём, закрытая папка в PATH): каждая записана | нет: py314_before.txt; следов чужого Python 3.14: 7
+  WT FAIL | после отката снова только 3.14 | ожидалось OK, получено СТОП | СТОП: реестр изменилось (см. строки выше)
+  CRASH FAIL | rev72_tests.ps1 упал | icacls C:\Users\ciuser\AppData\Local\Programs\Python -> 3 | at DenyDir72, C:\ci_share\ci\rev72_tests.ps1: line 118 <- at <ScriptBlock>, C:\ci_share\ci\rev72_tests.ps1: line 167 <- at <ScriptBlock>, C:\ci_share\ci\all.ps1: line 145 <- at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 33
+  CRASH FAIL | rev741_tests.ps1 упал | нет конца фрагмента    # Единственное ожидаемое изменение реестра | at Cut741, C:\ci_share\ci\rev741_tests.ps1: line 16 <- at <ScriptBlock>, C:\ci_share\ci\rev741_tests.ps1: line 100 <- at <ScriptBlock>, C:\ci_share\ci\all.ps1: line 145 <- at <ScriptBlock>, C:\ci_share\ci\nonadmin_run.ps1: line 33
+  REQ FAIL | обязательные тесты R71/R72/R73/R74 (nonadmin): выполнено 184 из 216 | не выполнены (пропуск = FAIL): R72 F4, R72 P6, R72 F5, R72 F6, R72 F7, R72 F8, R72 F9, R72 F10, R72 P7, R72 F11, R72 F12, R72 F13, R72 F15, R72 F16, R72 X0, R72 X1, R72 X2, R72 P8, R72 X3, R72 X4, R72 X5, R72 X6, R72 P9, R72 X7, R72 X8, R72 P10, R72 X13, R72 U1, R72 U2, R72 U3, R72 U4, R72 U5
+  REQ FAIL | обязательные тесты R741 (nonadmin): выполнено 0 из 80 | не выполнены (пропуск = FAIL): REGRACE-08, REGRACE-09, REGRACE-10, REGRACE-11, REGRACE-13, REGRACE-12, P741-01, PY314-TYPE-01, PY314-TYPE-02, PY314-TYPE-03, PY314-TYPE-04, PY314-TYPE-05, PY314-TYPE-06, PY314-TYPE-07, PY314-TYPE-08, P741-02, ENV-RACE-01, P741-03, ENV-RACE-02, ENV-RACE-03, ENV-RACE-04, ENV-RACE-05, ENV-RACE-06, ENV-RACE-07, ENV-RACE-08, INPUT-HASH-01, INPUT-HASH-01b, INPUT-HASH-02, INPUT-HASH-03, INPUT-HASH-04, INPUT-HASH-05, INPUT-HASH-06, INPUT-HASH-07, INPUT-HASH-08, INPUT-HASH-09, INPUT-HASH-10, TESTFIX-01, TESTFIX-02, TESTFIX-03, SEPNODE-01, SEPNODE-02, SEPNODE-03, SEPNODE-04, SEPNODE-05, SEPNODE-06, SEPNODE-06b, SEPNODE-07, SEPNODE-07b, SEPNODE-08, SEPNODE-09, SEPNODE-10, SEPNODE-11, SEPNODE-12, SEPNODE-13, SEPNODE-14, SEPNODE-15, SEPNODE-16, SEPNODE-17, SEPNODE-18, SEPNODE-19, SEPNODE-20, SEPNODE-21, OWNPY-01, OWNPY-02, OWNPY-03, OWNPY-04, OWNPY-05, OWNPY-06, OWNPY-07, OWNPY-08, OWNPY-09, OWNPY-10, OWNPY-11, OWNPY-12, OWNPY-13, OWNPY-14, CI-AUDIT-01, CI-AUDIT-02, CI-AUDIT-03, CI-AUDIT-04
+  REQ FAIL | тестов R741: 0 (не меньше 80)
