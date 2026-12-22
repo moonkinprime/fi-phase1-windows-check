@@ -49,6 +49,7 @@ $global:HOSTILE = [ordered]@{
   npm_config_prefix = 'C:\evil_npm_prefix'; npm_config_omit = 'dev'; npm_config_before = '2020-01-01'; npm_config_script_shell = 'C:\evil_shell.cmd'
   Npm_Config_Https_Proxy = 'http://127.0.0.1:9'; npm_config_cache = 'C:\evil_npm_cache'
   NODE_ENV = 'production'; PYTHONPATH = 'C:\evil_pythonpath'; PYTHONSTARTUP = 'C:\evil_startup.py'; PYTHONUSERBASE = 'C:\evil_userbase'
+  PYTHONPYCACHEPREFIX = 'C:\evil_pycache'; PYTHONWARNINGS = 'error'   # rev7.6: шаг 0 убирает все PYTHON*
 }
 function global:Set-Hostile { foreach ($k in $HOSTILE.Keys) { Set-Item -LiteralPath "Env:$k" -Value $HOSTILE[$k] } }
 Set-Hostile
@@ -78,9 +79,9 @@ S "ОСНОВНОЙ ПРОГОН: $(if ($global:MAIN_OK) {'ВСЕ ШАГИ OK'} 
 function CI($name, [bool]$ok, $detail = '') { S ("CI {0} | {1} | {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), $name, $detail) }
 if ($global:MAIN_OK) {
   $removed = @(Select-String -Path $global:LOG -Pattern 'удалена переменная окна: (\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value })
-  $miss = @($HOSTILE.Keys | Where-Object { $_ -match '^(PIP_|npm_config_|NODE_ENV|PYTHONPATH|PYTHONSTARTUP|PYTHONUSERBASE)' -and $removed -notcontains $_ })
+  $miss = @($HOSTILE.Keys | Where-Object { $_ -match '^(PIP_|npm_config_|NODE_ENV|PYTHON)' -and $removed -notcontains $_ })
   CI 'шаг 0 убрал все враждебные PIP_*/npm_config_*/NODE_ENV/PYTHON* из окна' ($miss.Count -eq 0) "убрано $($removed.Count): $($removed -join ', '); не убрано: $($miss -join ', ')"
-  $evil = @('C:\evil_pip_target', 'C:\evil_pip_prefix', 'C:\evil_pip_root', 'C:\evil_ini_target', 'C:\evil_npm_prefix', 'C:\evil_npm_cache', 'C:\evil_userbase', 'C:\evil_src') | Where-Object { Test-Path $_ }
+  $evil = @('C:\evil_pip_target', 'C:\evil_pip_prefix', 'C:\evil_pip_root', 'C:\evil_ini_target', 'C:\evil_npm_prefix', 'C:\evil_npm_cache', 'C:\evil_userbase', 'C:\evil_src', 'C:\evil_pycache') | Where-Object { Test-Path $_ }
   CI 'ни одна враждебная папка (target/prefix/root/cache) не создана' ($evil.Count -eq 0) ($evil -join ', ')
   $hits = @(Get-ChildItem D:\crypto_platform -Recurse -File -Include *.log, *.txt, *.json -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(node_modules|\.venv)\\' -and $_.Name -notlike 'snapshot_*' } | Select-String -Pattern 'evil\.invalid|evil2\.invalid|C:\\evil_|127\.0\.0\.1:9' | Where-Object { $_.Line -notmatch 'удалена переменная окна|  prefix npm: C:\\evil_npm_prefix -> ' })  # rev7: строка лога шага 1 о проверенном (несуществующем) пути, только Test-Path
   CI 'в логах установки нет обращений к evil-адресам/путям' ($hits.Count -eq 0) (@($hits | Select-Object -First 3 | ForEach-Object { "$($_.Filename):$($_.LineNumber) $($_.Line)" }) -join ' || ')
@@ -130,7 +131,7 @@ if ($global:MAIN_OK) {
   $pyListAfter76 = @(& py.exe -0p 2>&1 | ForEach-Object { "$_" }); $own76 = @([IO.Directory]::GetFiles('D:\crypto_platform\python-3.14.11', '*', 'AllDirectories')); $pyc76 = @($own76 | Where-Object { $_ -like '*\__pycache__\*.pyc' })
   $reg76 = @('HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14', "$env:LOCALAPPDATA\Programs\Python\Python314" | Where-Object { Test-Path -LiteralPath $_ })
   $v76 = "$(& D:\crypto_platform\python-3.14.11\python.exe -I -B -c 'import sys; print(sys.version.split()[0], sys.base_prefix)')"
-  CI 'свой Python 3.14.11 только в папке платформы: 1413 файлов пакета и кеш .pyc; py -0p тот же; в реестре и папке Programs Python 3.14 нет' ((($pyListBefore76 -join '|') -ceq ($pyListAfter76 -join '|')) -and $reg76.Count -eq 0 -and ($own76.Count - $pyc76.Count) -eq 1413 -and $v76 -ceq '3.14.11 D:\crypto_platform\python-3.14.11') "файлов $($own76.Count), из них .pyc $($pyc76.Count); $v76; найдено $($reg76 -join ', '); py -0p: $($pyListAfter76 -join ' ; ')"
+  CI 'свой Python 3.14.11 только в папке платформы: ровно 1413 файлов пакета, кеша .pyc нет; py -0p тот же; в реестре и папке Programs Python 3.14 нет' ((($pyListBefore76 -join '|') -ceq ($pyListAfter76 -join '|')) -and $reg76.Count -eq 0 -and $own76.Count -eq 1413 -and $pyc76.Count -eq 0 -and $v76 -ceq '3.14.11 D:\crypto_platform\python-3.14.11') "файлов $($own76.Count), из них .pyc $($pyc76.Count); $v76; найдено $($reg76 -join ', '); py -0p: $($pyListAfter76 -join ' ; ')"
 }
 # дальше тесты прежних редакций и новые: на чистой VM, как раньше. Set-StepPath заново берёт исходный PATH без особенностей
 Clear-PcQuirks

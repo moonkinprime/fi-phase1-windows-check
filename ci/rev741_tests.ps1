@@ -1198,22 +1198,21 @@ function global:Own76([string]$name, [string]$src, [string]$sha, [int]$len, [str
 }
 $good76 = @(@('_rels/.rels', 'rels'), @('python.nuspec', 'spec'), @('tools/python.exe', 'fake python'), @('tools/LICENSE.txt', 'text'), @('tools/Lib/os.py', '# os'), @('tools/Lib/venv/__init__.py', '# venv'), @('[Content_Types].xml', 'types'), @('.signature.p7s', 'sig'))
 $gz76 = 'D:\wt\good76.nupkg'; $gs76 = Zip75 $gz76 $good76; $gl76 = [int](Get-Item -LiteralPath $gz76).Length
-$chk76 = '      OwnPyCheck $want $false'
+$chk76 = '      OwnPyCheck $want'
 
 WT 'OWNPY-01 основной прогон: шаг 4 скачал официальный пакет Python 3.14.11 (SHA-256 8a4fa1ea…), распаковал 1413 файлов в D:\crypto_platform, python.exe и python314.dll подписаны PSF; шаги 5 и 7 сверили их снова; sys.path только из своих папок; чужой Python 3.14 не запускался' {
   $a = @($main75 | Where-Object { $_ -like '  пакет Python: *' -or $_ -like '  своя копия Python: *' -or $_ -like '  python.exe 3.14.11: *' -or $_ -like '  python314.dll 3.14.11: *' -or $_ -like '  sys.path *' }); foreach ($x in $a) { S "    $($x.Trim().Substring(0, [Math]::Min(260, $x.Trim().Length)))" }
   Need (@($main75 | Where-Object { $_ -ceq '  пакет Python: https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg | SHA-256 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae (официальный)' }).Count -eq 1) 'нет строки об официальном пакете'
-  Need (@($main75 | Where-Object { $_ -ceq '  своя копия Python: D:\crypto_platform\python-3.14.11 | файлов 1413, каждый совпал с пакетом' }).Count -eq 1) 'нет строки о распаковке 1413 файлов'
-  Need (@($main75 | Where-Object { $_ -cmatch '^  своя копия Python: D:\\crypto_platform\\python-3\.14\.11 \| файлов 1413, каждый совпал с пакетом, кеш \.pyc: \d+$' }).Count -eq 2) 'нет повторной сверки в шагах 5 и 7'
+  Need (@($main75 | Where-Object { $_ -ceq '  своя копия Python: D:\crypto_platform\python-3.14.11 | файлов 1413, каждый совпал с пакетом, лишних нет' }).Count -eq 3) 'нет трёх сверок 1413 файлов (шаги 4, 5 и 7)'
   foreach ($x in 'python.exe', 'python314.dll') { Need (@($main75 | Where-Object { $_ -like "  $x 3.14.11: *Python Software Foundation*" }).Count -ge 1) "нет строки о подписи $x" }
   $sp = @($main75 | Where-Object { $_ -like '  sys.path *' }); $alien = @($sp | ForEach-Object { ($_ -replace '^.*?\): ', '') -split ' \| ' } | Where-Object { $_ -notlike 'D:\crypto_platform\python-3.14.11*' -and $_ -notlike 'D:\crypto_platform\.venv*' })
-  Need ($sp.Count -eq 2 -and $alien.Count -eq 0) "sys.path: строк $($sp.Count), чужих папок: $($alien -join ', ')"
+  Need ($sp.Count -eq 3 -and $alien.Count -eq 0) "sys.path: строк $($sp.Count), чужих папок: $($alien -join ', ')"
   $runs = @($main75 | Where-Object { $_ -match '^> .*python' }); $own = @($runs | Where-Object { $_ -match '^> D:\\crypto_platform\\(python-3\.14\.11|\.venv\\Scripts)\\python\.exe ' }); $bad = @($runs | Where-Object { $_ -match '^> \S*3\.?14' -and $_ -notmatch '^> D:\\crypto_platform\\' })
   S "    запусков python: $($runs.Count), из них своя копия и .venv: $($own.Count), чужой 3.14: $($bad.Count)"
   Need ($own.Count -ge 8 -and $bad.Count -eq 0) 'запускался не тот Python' } $false '' 'R741'
-WT 'OWNPY-02 независимая сверка (Python 3.12 zipfile, не код инструкции): файлы своей копии на диске = файлы tools пакета, пропущенных нет, лишние только кеш __pycache__ от файлов .py пакета, SHA-256 пакета официальный' {
+WT 'OWNPY-02 независимая сверка (Python 3.12 zipfile, не код инструкции): файлы своей копии на диске = файлы tools пакета, пропущенных и лишних нет, кеша __pycache__ нет, SHA-256 пакета официальный' {
   [IO.File]::WriteAllText('D:\wt\zipcmp76.py', @"
-import hashlib, os, re, sys, zipfile
+import hashlib, os, sys, zipfile
 z, d = sys.argv[1], sys.argv[2]
 print('zip', hashlib.sha256(open(z, 'rb').read()).hexdigest(), os.path.getsize(z))
 a, rest = {}, 0
@@ -1223,21 +1222,16 @@ with zipfile.ZipFile(z) as f:
             rest += 1
             continue
         a[i.filename[6:]] = hashlib.sha256(f.read(i)).hexdigest()
-b, pyc = {}, 0
+b = {}
 for r, _, fs in os.walk(d):
     for n in fs:
         p = os.path.join(r, n)
         k = os.path.relpath(p, d).replace(os.sep, '/')
-        m = re.fullmatch(r'(.*/)?__pycache__/([^/]+)\.cpython-314(\.opt-[12])?\.pyc', k)
-        if m and (m.group(1) or '') + m.group(2) + '.py' in a:
-            pyc += 1
-            continue
         b[k] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
 print('files', len(a), len(b), 'diff', len(set(a.items()) ^ set(b.items())), 'not tools', rest)
-print('pyc', pyc)
 "@, (New-Object System.Text.UTF8Encoding $false))
   $o = @(& $CHKPY -I -B D:\wt\zipcmp76.py $PYZIP $PYTARGET); foreach ($x in $o) { S "    $x" }
-  Need ($o.Count -eq 3 -and $o[0] -ceq 'zip 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae 15875752' -and $o[1] -ceq 'files 1413 1413 diff 0 not tools 7') 'не совпало' } $false '' 'R741'
+  Need ($o.Count -eq 2 -and $o[0] -ceq 'zip 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae 15875752' -and $o[1] -ceq 'files 1413 1413 diff 0 not tools 7') 'не совпало' } $false '' 'R741'
 WT 'OWNPY-03 пакет Python подменён на байт, обрезан, удлинён или вместо него страница HTML -> СТОП на размере или SHA-256, ничего не распаковано, пакет закрыт' {
   $o = [IO.File]::ReadAllBytes($PYZIP); $res = @()
   $f1 = [byte[]]$o.Clone(); $f1[1000000] = $f1[1000000] -bxor 1; [IO.File]::WriteAllBytes('D:\wt\p76_flip.nupkg', $f1)
@@ -1291,20 +1285,19 @@ WT 'OWNPY-08 контроль: тот же код на правильном ма
   $r = Own76 'ok' $gz76 $gs76 $gl76
   $t = [IO.File]::ReadAllText("$($r.Dir)\Lib\venv\__init__.py"); $all = @([IO.Directory]::GetFiles($r.Root, '*', 'AllDirectories') | ForEach-Object { $_.Substring($r.Root.Length + 1) } | Sort-Object); S "    [$($r.Msg)] $($all -join ' ; ') | venv\__init__.py = $t $($r.Lock)"
   Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $all.Count -eq 5 -and $t -ceq '# venv' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
-WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): кеш __pycache__ от своих файлов допустим; изменённый байт при тех же размере и времени, лишний файл, чужой .pyc, удалённый файл, ссылка, подменённый пакет -> СТОП' {
+WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): без изменений -> OK; любой .pyc (и кеш своих файлов), изменённый байт при тех же размере и времени, лишний файл, удалённый файл, ссылка, подменённый пакет -> СТОП' {
   $r = Own76 'later' $gz76 $gs76 $gl76; $res = @(); $d = $r.Dir; Need ($r.Msg -ceq '') $r.Msg
   $go = { $m = ''; try { With76 $r { Assert-OwnPyFiles76 } } catch { $m = "$_" }; $m }
   $m0 = & $go; S "    без изменений: [$m0]"; $res += ($m0 -ceq '')
-  $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__"); [IO.File]::WriteAllText("$d\Lib\__pycache__\os.cpython-314.pyc", 'x'); [IO.File]::WriteAllText("$d\Lib\__pycache__\os.cpython-314.opt-1.pyc", 'x')
-  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count; $m1 = & $go; $l1 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0) -join ' / '; S "    свой кеш: [$m1] $l1"; $res += ($m1 -ceq '' -and $l1 -like '*файлов 4, каждый совпал с пакетом, кеш .pyc: 2*')
-  foreach ($c in 'Lib\evil.py', 'Lib\os.pyc', 'Lib\__pycache__\evil.cpython-314.pyc', 'Lib\__pycache__\os.cpython-313.pyc', 'Lib\__pycache__\os.py', 'python314._pth', 'pyvenv.cfg') {
+  $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__")
+  foreach ($c in 'Lib\__pycache__\os.cpython-314.pyc', 'Lib\__pycache__\os.cpython-314.opt-1.pyc', 'Lib\evil.py', 'Lib\os.pyc', 'Lib\__pycache__\evil.cpython-314.pyc', 'Lib\__pycache__\os.cpython-313.pyc', 'Lib\__pycache__\os.py', 'python314._pth', 'pyvenv.cfg') {
     [IO.File]::WriteAllText("$d\$c", 'x'); $m = & $go; [IO.File]::Delete("$d\$c"); S "    лишний ${c}: $m"; $res += ($m -like "СТОП: в папке своей копии Python лишний файл: *\$c") }
   $p = "$d\Lib\os.py"; $w = [IO.File]::GetLastWriteTimeUtc($p); [IO.File]::WriteAllText($p, '# oS'); [IO.File]::SetLastWriteTimeUtc($p, $w); $m = & $go; [IO.File]::WriteAllText($p, '# os'); S "    байт изменён, размер и время те же: $m"; $res += ($m -like 'СТОП: файл своей копии Python не как в пакете: *\Lib\os.py')
   [IO.File]::Move("$d\LICENSE.txt", "$($r.Root)\L.txt"); $m = & $go; [IO.File]::Move("$($r.Root)\L.txt", "$d\LICENSE.txt"); S "    файл удалён: $m"; $res += ($m -like 'СТОП: в своей копии Python файлов 3, в пакете 4')
   $null = cmd.exe /c mklink /J "$d\Lib\j76" D:\wt\out76\c; $m = & $go; cmd.exe /c rmdir "$d\Lib\j76" | Out-Null; S "    ссылка: $m"; $res += ($m -like 'СТОП: в своей копии Python ссылка вместо файла или папки: *\Lib\j76')
   $z = [IO.File]::ReadAllBytes($r.Zip); $z2 = [byte[]]$z.Clone(); $z2[40] = $z2[40] -bxor 1; [IO.File]::WriteAllBytes($r.Zip, $z2); $m = & $go; [IO.File]::WriteAllBytes($r.Zip, $z); S "    пакет подменён: $m"; $res += ($m -like 'СТОП: пакет Python не официальный: SHA-256 *')
   $m9 = & $go; S "    всё возвращено: [$m9]"; $res += ($m9 -ceq '')
-  Need ($res.Count -eq 14 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
+  Need ($res.Count -eq 15 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
 WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\PythonPath: ДОКАЗАТЕЛЬСТВО, что при обычном запуске своей копии чужой код срабатывает уже при старте и модуль берётся оттуда, а с -I нет; Assert-PyPath -> СТОП по реестру, не запуская Python (своя копия, .venv, Assert-OwnPython); вторая проверка по sys.path тоже СТОП; ключ убран -> OK' {
   $e = 'D:\wt\evilpy76'; $ran = 'D:\wt\ran76.txt'; New-Item -ItemType Directory -Force $e | Out-Null; [IO.File]::WriteAllText("$e\colorsys.py", '# foreign'); [IO.File]::WriteAllText("$e\sitecustomize.py", "open(r'$ran', 'a').write('x')"); [IO.File]::WriteAllText("$e\wtmod76.py", '# registry module')
   $vpy = "$CP741\.venv\Scripts\python.exe"; $hadPy = Test-Path 'HKCU:\Software\Python'; $hadCore = Test-Path 'HKCU:\Software\Python\PythonCore'; Need (-not (Test-Path 'HKCU:\Software\Python\PythonCore\3.14')) 'ключ HKCU PythonCore\3.14 уже есть: тест его не трогает'

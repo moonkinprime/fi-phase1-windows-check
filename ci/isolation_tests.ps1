@@ -15,7 +15,7 @@ $hostilePip = @($HOSTILE.Keys | Where-Object { $_ -like 'PIP_*' })
 function PipHostile { foreach ($k in $hostilePip) { Set-Item "Env:$k" $HOSTILE[$k] } }
 function PipClean { Get-ChildItem Env: | Where-Object { $_.Name -like 'PIP_*' } | ForEach-Object { Remove-Item "Env:$($_.Name)" } }
 $vpy = 'D:\crypto_platform\.venv\Scripts\python.exe'
-$pipbase = @('-I', '-m', 'pip', '--isolated', '--require-virtualenv', '--disable-pip-version-check', '--no-input')
+$pipbase = @('-I', '-B', '-m', 'pip', '--isolated', '--require-virtualenv', '--disable-pip-version-check', '--no-input')
 
 # P1/P2: настоящий pip 26 из Python 3.14.11 и враждебный ProgramData\pip.ini (+ %APPDATA%)
 PipClean
@@ -29,7 +29,7 @@ Remove-Item Env:PIP_CONFIG_FILE
 
 # P3: все враждебные PIP_* в окружении + PIP_CONFIG_FILE=nul, флаги как в шаге 5 -> ставит в venv, с pypi
 Remove-Item -Recurse -Force D:\wt\iso\v -ErrorAction SilentlyContinue
-Run $PYEXE -I -B -m venv D:\wt\iso\v
+$env:PYTHONDONTWRITEBYTECODE = '1'; Run $PYEXE -I -B -m venv D:\wt\iso\v; Remove-Item Env:PYTHONDONTWRITEBYTECODE   # rev7.6: как в шаге 5, без кеша в своей копии Python
 $ivpy = 'D:\wt\iso\v\Scripts\python.exe'
 EvilClean; PipHostile; $env:PIP_CONFIG_FILE = 'nul'
 S "    задано PIP_*: $((Get-ChildItem Env: | Where-Object { $_.Name -like 'PIP_*' } | ForEach-Object Name) -join ', ')"
@@ -38,11 +38,11 @@ WT 'P3 враждебные PIP_TARGET/PREFIX/USER/ROOT/INDEX_URL/... + --isolat
   NoEvil
   Need (Test-Path 'D:\wt\iso\v\Lib\site-packages\iniconfig\__init__.py') 'iniconfig не в site-packages venv'
   Run $CHKPY -I -B $VL log-hosts D:\wt\iso\p3.log pypi.org files.pythonhosted.org
-  $loc = RunOne $ivpy -I -c "import iniconfig,sys;print(iniconfig.__file__.startswith(sys.prefix))"; Need ($loc -eq 'True') "iniconfig не из venv: $loc" } $false '' 'ISO'
+  $loc = RunOne $ivpy -I -B -c "import iniconfig,sys;print(iniconfig.__file__.startswith(sys.prefix))"; Need ($loc -eq 'True') "iniconfig не из venv: $loc" } $false '' 'ISO'
 # P4: те же переменные, но БЕЗ --isolated (как сделал бы обычный pip): поведение меняется -> доказательство, что флаг нужен
 PipClean; PipHostile
 WT 'P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не туда (ошибка/evil)' {
-  Run $ivpy -I -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log
+  Run $ivpy -I -B -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log
   NoEvil } $true '' 'ISO'
 S "    P4 лог: $((Get-Content D:\wt\iso\p4.log -ErrorAction SilentlyContinue | Select-String -Pattern 'evil|Looking in|Target|ERROR' | Select-Object -First 4 | ForEach-Object { $_.Line.Trim() }) -join ' || ')"
 EvilClean; PipClean
@@ -51,7 +51,7 @@ WT 'P5 --require-virtualenv: pip базового Python 3.14.11 вне venv о�
   $env:PIP_CONFIG_FILE = 'nul'
   Run $PYEXE @pipbase install --no-cache-dir --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r D:\wt\iso\one.lock } $true '' 'ISO'
 Remove-Item Env:PIP_CONFIG_FILE -ErrorAction SilentlyContinue
-WT 'P5b базовый Python 3.14.11 остался без iniconfig' { $x = RunOne $PYEXE -I -c "import importlib.util;print(importlib.util.find_spec('iniconfig') is None)"; Need ($x -eq 'True') "найден" } $false '' 'ISO'
+WT 'P5b базовый Python 3.14.11 остался без iniconfig' { $x = RunOne $PYEXE -I -B -c "import importlib.util;print(importlib.util.find_spec('iniconfig') is None)"; Need ($x -eq 'True') "найден" } $false '' 'ISO'
 
 # npm: проверка npm-config ловит каждую враждебную настройку
 Push-Location D:\crypto_platform

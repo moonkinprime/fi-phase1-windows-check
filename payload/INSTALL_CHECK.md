@@ -11,9 +11,10 @@
 3. **Чужой Python 3.14 и его остатки не мешают.** Раньше находка была СТОП, потому что официальный установщик мог удалить или заменить чужой 3.14. Теперь `Find-Python314` пишет находки в лог, шаг 3 сохраняет их список (`py314_before.txt`), шаги 4 и 7 проверяют, что он не изменился.
 4. **Чужая испорченная запись в списке программ не СТОП.** Имя или версия неправильного вида (не строка, нечётная длина, ноль внутри, как у Roblox) хранятся типом и байтами без потерь (`RegTextRaw`) и сравниваются «до/после». Ошибка чтения реестра и изменение во время чтения по-прежнему СТОП.
 5. **Папка PATH, в которую Windows тебя не пускает, не СТОП.** Инструкция убирает её из PATH своего окна и пишет в лог: что внутри, узнать нельзя, поэтому по имени из неё ничего не запустится. Любая другая ошибка чтения папки = СТОП.
-6. **Проверка `sys.path` (`Assert-PyPath`).** Python, запущенный без `-I`, подмешивает папки из реестра `Software\Python\PythonCore\3.14\PythonPath` (подключи), причём раньше своей библиотеки. Если чужой Python 3.14 или его дополнение такие ключи создал, своя копия брала бы чужие модули = СТОП. Сначала инструкция читает реестр, не запуская Python (чужой код из такой папки сработал бы уже при его старте), и только потом смотрит настоящий `sys.path`. Проверяются своя копия (шаг 4) и `.venv` (шаг 5). После установки такой проверки нет: запускать платформу с `-I` или повторять проверку при старте решается в Фазе 2.
+6. **Проверка `sys.path` (`Assert-PyPath`).** Python, запущенный без `-I`, подмешивает папки из реестра `Software\Python\PythonCore\3.14\PythonPath` (подключи), причём раньше своей библиотеки. Если чужой Python 3.14 или его дополнение такие ключи создал, своя копия брала бы чужие модули = СТОП. Сначала инструкция читает реестр, не запуская Python (чужой код из такой папки сработал бы уже при его старте), и только потом смотрит настоящий `sys.path`. Проверяются своя копия (шаг 4 и перед созданием `.venv` в шаге 5) и сам `.venv` (шаг 5). После установки такой проверки нет: запускать платформу с `-I` или повторять проверку при старте решается в Фазе 2.
+7. **В своей копии Python не остаётся ни одного файла не из пакета, даже кеша.** Python сохраняет рядом с библиотекой готовый код `.pyc` и в следующий раз выполняет его вместо `.py`, а сверить такой файл с пакетом нельзя. Поэтому все запуски инструкции идут без записи кеша (`-B`; для вложенных запусков `venv` на одну команду задаётся `PYTHONDONTWRITEBYTECODE`), и шаги 4, 5 и 7 требуют ровно 1413 файлов пакета. Из окна убираются все переменные `PYTHON*`, а не пять имён, как раньше: например, `PYTHONPYCACHEPREFIX` заставила бы Python брать готовый код из чужой папки.
 
-Что стоит знать. Папка `D:\crypto_platform\python-3.14.11` доступна на запись твоему пользователю, как и своя копия Node. Шаги 5 и 7 снова сверяют каждый её файл с пакетом; после установки такой постоянной проверки нет.
+Что стоит знать. Папка `D:\crypto_platform\python-3.14.11` доступна на запись твоему пользователю, как и своя копия Node. Шаги 5 и 7 снова сверяют каждый её файл с пакетом; после установки такой постоянной проверки нет. Когда платформа начнёт работать, Python сам создаст там кеш `__pycache__`: это обычное поведение, решение по нему в Фазе 2.
 
 Что изменилось в редакции 7.5 против редакции 7.4.3 (твой выбор 21.12, 22:05: «Сначала отдельный Node»; версии и lock-файлы те же):
 
@@ -335,16 +336,18 @@ Node.js: `https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip`, офиц�
   $global:PROD_ADD_OK = $null     # rev7.6: установщика нет, в списке программ не должно измениться ничего
 
   function global:Clear-ToolEnv {
-    # Все унаследованные переменные pip (PIP_*) и npm (npm_config_*, без учёта регистра) удаляются
+    # Все унаследованные переменные pip (PIP_*), npm (npm_config_*) и Python (PYTHON*, без учёта регистра) удаляются
     # из окружения ЭТОГО окна PowerShell (не из системы). Имена пишутся в лог, значения нет.
-    foreach ($e in @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_)' })) {
+    # rev7.6: PYTHON* целиком, а не пять имён: venv внутри запускает Python без -I, и, например, PYTHONPYCACHEPREFIX
+    # заставила бы его брать готовые .pyc из чужой папки
+    foreach ($e in @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_|PYTHON)' })) {
       "  удалена переменная окна: $($e.Name)" | Log
       Remove-Item -LiteralPath "Env:$($e.Name)"
     }
-    foreach ($n in 'NODE_ENV', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONUSERBASE') {
+    foreach ($n in @('NODE_ENV')) {
       if (Test-Path -LiteralPath "Env:$n") { "  удалена переменная окна: $n" | Log; Remove-Item -LiteralPath "Env:$n" }
     }
-    $left = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_)' })
+    $left = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(PIP_|NPM_CONFIG_|PYTHON)' })
     Need ($left.Count -eq 0) "не удалось убрать переменные: $(@($left | ForEach-Object Name) -join ', ')"
   }
   function global:Parse-AdvProxy([string]$text) {
@@ -1592,7 +1595,7 @@ public static class FiInput741 {
   # rev7.3: netsh.exe для проверки WinHTTP Advanced Proxy: путь из API Windows (не из переменных окружения), подпись Microsoft
   $global:NETSHEXE = [System.IO.Path]::Combine([Environment]::GetFolderPath('System'), 'netsh.exe')
   $null = Assert-Signed $NETSHEXE '^CN=Microsoft Windows,' 'netsh.exe' $ROOTS_WINDOWS 'Catalog'
-  # Окружение этого окна: убрать унаследованные PIP_* и npm_config_*, остановиться на прокси/сертификатах
+  # Окружение этого окна: убрать унаследованные PIP_*, npm_config_* и PYTHON*, остановиться на прокси/сертификатах
   Clear-ToolEnv
   Assert-NetEnv
 
@@ -1786,26 +1789,22 @@ public static class FiInput741 {
     Need ($want.Count -gt 0) 'в пакете Python нет папки tools'
     return ,$want
   }
-  function global:OwnPyCheck($want, [bool]$pyc) {
-    # На диске ровно файлы пакета с тем же содержимым и ни одной ссылки. $pyc: после запусков Python допустим только его
-    # собственный кеш __pycache__\<имя>.cpython-314*.pyc рядом с файлом <имя>.py из пакета
+  function global:OwnPyCheck($want) {
+    # На диске ровно файлы пакета с тем же содержимым: ни одного лишнего файла, ни одной ссылки. Кеш __pycache__ тоже
+    # лишний: Python выполняет .pyc вместо .py, а сверить .pyc с пакетом нельзя. Поэтому все запуски идут без записи кеша
     foreach ($f in @($PYTARGET) + [IO.Directory]::GetFileSystemEntries($PYTARGET, '*', [IO.SearchOption]::AllDirectories)) {
       Need (([IO.File]::GetAttributes($f) -band [IO.FileAttributes]::ReparsePoint) -eq 0) "в своей копии Python ссылка вместо файла или папки: $f"
     }
-    $n = 0; $c = 0
+    $n = 0
     foreach ($f in [IO.Directory]::GetFiles($PYTARGET, '*', [IO.SearchOption]::AllDirectories)) {
-      if (-not $want.ContainsKey($f)) {
-        $m = [regex]::Match($f, '^(.*)\\__pycache__\\([^\\]+)\.cpython-314(\.opt-[12])?\.pyc$')
-        Need ($pyc -and $m.Success -and $want.ContainsKey("$($m.Groups[1].Value)\$($m.Groups[2].Value).py")) "в папке своей копии Python лишний файл: $f"
-        $c++; continue
-      }
+      Need ($want.ContainsKey($f)) "в папке своей копии Python лишний файл: $f"
       $r = [IO.File]::OpenRead($f); try { $fh = StreamSha $r } finally { $r.Dispose() }
       $in = $want[$f].Open(); try { $ah = StreamSha $in } finally { $in.Dispose() }
       Need ($fh -ceq $ah) "файл своей копии Python не как в пакете: $f"
       $n++
     }
     Need ($n -eq $want.Count) "в своей копии Python файлов $n, в пакете $($want.Count)"
-    "  своя копия Python: $PYTARGET | файлов $n, каждый совпал с пакетом$(if ($pyc) { ", кеш .pyc: $c" })" | Log
+    "  своя копия Python: $PYTARGET | файлов $n, каждый совпал с пакетом, лишних нет" | Log
   }
   function global:Install-OwnPython {
     # rev7.6: скачать официальный пакет Python 3.14.11 (издатель Python Software Foundation, nuget.org), сверить размер и
@@ -1835,7 +1834,7 @@ public static class FiInput741 {
         }
         finally { if ($null -ne $out) { $out.Dispose() }; $in.Dispose() }
       }
-      OwnPyCheck $want $false
+      OwnPyCheck $want
     } finally { if ($null -ne $za) { $za.Dispose() }; $fs.Dispose() }
   }
   function global:Assert-OwnPyFiles {
@@ -1845,7 +1844,7 @@ public static class FiInput741 {
     $za = $null
     try {
       $za = New-Object System.IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Read, $true)
-      OwnPyCheck (OwnPyEntries $za) $true
+      OwnPyCheck (OwnPyEntries $za)
     } finally { if ($null -ne $za) { $za.Dispose() }; $fs.Dispose() }
   }
   function global:Assert-PyPath([string]$exe, [string[]]$roots) {
@@ -2133,15 +2132,19 @@ public static class FiInput741 {
   }
 
   Assert-OwnPyFiles                       # rev7.6: своя копия Python та же, что распакована в шаге 4
+  Assert-PyPath $PYEXE @($PYTARGET)       # venv ниже сам запускает .venv\Scripts\python.exe без -I: реестр проверен до этого
+  # Без записи кеша .pyc в свою копию: -B действует только на сам запуск, а venv и ensurepip запускают Python ещё раз
+  $env:PYTHONDONTWRITEBYTECODE = '1'
   Run $PYEXE -I -B -m venv .venv          # venv создаёт именно 3.14.11 по полному пути
+  Remove-Item -LiteralPath Env:PYTHONDONTWRITEBYTECODE
   $vpy = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
   $vi = @(RunOut $vpy -I -B -c "import sys, platform; print(platform.python_version()); print(sys.base_prefix); print(sys.prefix)")
   "  venv: $($vi -join ' | ')" | Log
   Need ($vi[0] -eq $PYVER -and $vi[1] -eq $PYTARGET) "venv создан не тем интерпретатором: $($vi -join ' | ')"
   Assert-PyPath $vpy @($PYTARGET, $vi[2]) # rev7.6: и при обычном запуске только своя копия и .venv
-  # Общие флаги каждого вызова pip: -I (Python без PYTHON* и пользовательского site-packages),
+  # Общие флаги каждого вызова pip: -I (Python без PYTHON* и пользовательского site-packages), -B (без кеша .pyc в своей копии),
   # --isolated (pip без PIP_* и пользовательского файла), --require-virtualenv (только внутри venv)
-  $pipbase = @('-I', '-m', 'pip', '--isolated', '--require-virtualenv', '--disable-pip-version-check', '--no-input')
+  $pipbase = @('-I', '-B', '-m', 'pip', '--isolated', '--require-virtualenv', '--disable-pip-version-check', '--no-input')
   Run $vpy @pipbase --version             # pip из комплекта 3.14.11, НЕ обновлять
   # Доказательство изоляции до установки: pip не видит ни одной настройки ни из файлов, ни из окружения
   $cfg = @(RunOut $vpy @pipbase config list | Where-Object { "$_".Trim() -ne '' })
@@ -2263,7 +2266,7 @@ public static class FiInput741 {
   Compare-Lines (Get-Content -Encoding UTF8 products_before.txt) (ProductList) $PROD_ADD_OK $null 'список установленных программ'
   Compare-Lines (Get-Content -Encoding UTF8 certs_before.txt) (CertState) $null $null 'хранилища сертификатов'   # rev7.4: любое изменение = СТОП
   Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt) (Py314State) $null $null 'следы чужого Python 3.14'   # rev7.6
-  Assert-OwnPyFiles   # rev7.6: своя копия Python не изменилась (добавился только её кеш .pyc)
+  Assert-OwnPyFiles   # rev7.6: своя копия Python не изменилась, лишних файлов нет
   # npm с теми же настройками, что в шаге 3
   Assert-NodeNpm
   Compare-Lines (Get-Content -Encoding UTF8 npm_global_before.txt) (NpmOut ls -g --depth=0 @NPMRO) $null $null 'глобальные npm-пакеты'

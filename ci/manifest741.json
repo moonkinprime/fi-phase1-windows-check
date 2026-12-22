@@ -35,18 +35,18 @@
   "OWNPY"
  ],
  "files": {
-  "payload/INSTALL_CHECK.md": "1e406f640a3909ccc4f4625d8c86d166f72b321a927e89c4d0163f9ad24173ab",
+  "payload/INSTALL_CHECK.md": "2ed1dbf4199d113191bea5140782a523ef507cdda75627397a4dd341e4a51d19",
   "payload/requirements-py314.lock": "8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de",
   "payload/package.json": "1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2",
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
-  "ci/rev741_tests.ps1": "f7db0b13688be58cd5d2eb7b841047831da6e830761e3bb8504c2a99be842727",
+  "ci/rev741_tests.ps1": "3af10bef01bf9573806fcc03ac8a55830f26122f2e7bb48816a7195dd1a1c2bb",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "14bff29dc0a499d06949cde735e939c1ee3c65769b3733c6f15eba3c9f6b480e",
+  "ci/gen_manifest741.py": "477f8d909fc2e95c95f5348d62f4317cf1625629b591614d639b4a37c29aff68",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
   "ci/win_tests.ps1": "eeffc30f5a5855096b2870984a660b0e7703dd93e89e16058dda03f2537b5849",
-  "ci/isolation_tests.ps1": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
+  "ci/isolation_tests.ps1": "39abed112086da458c23b92a9b466cb15a1ba63661f64b6ee8897c64628c4c65",
   "ci/fault_tests.ps1": "b2e88b0f0ab6e8836258a4167e69cba0f97d7bd319842e991662d5bb1fd89e31",
   "ci/rev7_tests.ps1": "1337553e021a6ffb46521c2e5b62125a6cd41cf372b3880534dc647d9eed7495",
   "ci/rev71_tests.ps1": "ef2fd4be1d1389d9e155f6ad6d886febc7c40ebf586980e12553db2f886ff4a7",
@@ -55,7 +55,7 @@
   "ci/rev74_tests.ps1": "ea7bbaa251317c201293b25d64cbd1750264e7e844ea805eba97c38d89a535cb",
   "ci/selftest72.ps1": "c67e227c19dd9a114c516642bca61edf5e3ec6dd4ecf63d218b93b1c142cb012",
   "ci/harness72.ps1": "ef7c09582e25d82480280ca4f18ef458282acfe2eb26ac8b084c4835fc49f756",
-  "ci/all.ps1": "ea74c2688b82aa3f320f3c5c042f5d800b93e1c39e31951863670b777d8a0260",
+  "ci/all.ps1": "4872018c4f2dc1d3fa47f8f7737cb6c167d274daebda3e8efb34745a5bdb5aa4",
   "ci/common.ps1": "3726158df222c7402abf5aea71e5bc45d6fe05bbdbb1ef8b0c83ca4f8fe293e1",
   "ci/py314_scenarios.ps1": "52bfdee1251762028c7902d74813efbedc39d6556c833b5c0ccd8d589b6596f3",
   "ci/nonadmin_setup.ps1": "3ff4bc9af156a59148faea2eb8014eecee97db2494f29f882034ae55846ce575",
@@ -74,7 +74,7 @@
   "ci/isolation_tests.ps1": {
    "sha74": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
    "wt74": 21,
-   "reason": ""
+   "reason": "rev7.6: своя копия Python обязана остаться без кеша .pyc, поэтому те же команды запускаются с -B, а venv теста с PYTHONDONTWRITEBYTECODE (как в шаге 5); тесты, их условия и ожидания те же"
   },
   "ci/fault_tests.ps1": {
    "sha74": "5e417ed6af21e77b186b97fdf3dc182fcb9352a38791a9465e2b6e08715ee770",
@@ -119,7 +119,7 @@
   "ci/all.ps1": {
    "sha74": "7857aebb81152f9d4d88567290404c0a48e86c9aac3a852fc66f0145d68d24fe",
    "wt74": 0,
-   "reason": "добавлен файл rev741_tests.ps1 в конец списка тестов; rev7.5: проверка CI, что общий Node 24.18.1 и глобальные npm-пакеты не изменились ни на байт; rev7.6: основной прогон идёт с особенностями ПК владельца (остатки Python 3.14.6, имя Roblox с нулём, закрытая папка в PATH), три новые проверки CI; системные настройки теперь не должны измениться совсем (раньше разрешались записи Python 3.14.11)"
+   "reason": "добавлен файл rev741_tests.ps1 в конец списка тестов; rev7.5: проверка CI, что общий Node 24.18.1 и глобальные npm-пакеты не изменились ни на байт; rev7.6: основной прогон идёт с особенностями ПК владельца (остатки Python 3.14.6, имя Roblox с нулём, закрытая папка в PATH), три новые проверки CI, две новые враждебные переменные PYTHON*; системные настройки теперь не должны измениться совсем (раньше разрешались записи Python 3.14.11)"
   },
   "ci/common.ps1": {
    "sha74": "b802a2ad28bdd6fd71445816af1f96b48b67f738743259539522e5863f50bfb3",
@@ -1337,7 +1337,7 @@
    "mode": "all",
    "expect": "OK",
    "stop_text": "",
-   "title": "независимая сверка (Python 3.12 zipfile, не код инструкции): файлы своей копии на диске = файлы tools пакета, пропущенных нет, лишние только кеш __pycache__ от файлов .py пакета, SHA-256 пакета официальный",
+   "title": "независимая сверка (Python 3.12 zipfile, не код инструкции): файлы своей копии на диске = файлы tools пакета, пропущенных и лишних нет, кеша __pycache__ нет, SHA-256 пакета официальный",
    "function": "Open-OwnPyZip, OwnPyEntries, OwnPyCheck, Install-OwnPython, Assert-OwnPyFiles, Assert-PyPath, Assert-OwnPython, Py314State, RegTextRaw (шаги 0, 1, 3, 4, 5, 7)",
    "problem": "rev7.6 (выбор владельца 22.12 17:39): на его ПК шаг 1 редакции 7.5 остановился на остатках чужого Python 3.14.6 и на записи Roblox с нулём в имени; своя копия Python внутри папки платформы не должна трогать ни их, ни реестр",
    "input": "пакет и папка своей копии после основного прогона",
@@ -1449,11 +1449,11 @@
    "mode": "all",
    "expect": "OK",
    "stop_text": "",
-   "title": "Assert-OwnPyFiles (шаги 5 и 7): кеш __pycache__ от своих файлов допустим; изменённый байт при тех же размере и времени, лишний файл, чужой .pyc, удалённый файл, ссылка, подменённый пакет -> СТОП",
+   "title": "Assert-OwnPyFiles (шаги 5 и 7): без изменений -> OK; любой .pyc (и кеш своих файлов), изменённый байт при тех же размере и времени, лишний файл, удалённый файл, ссылка, подменённый пакет -> СТОП",
    "function": "Open-OwnPyZip, OwnPyEntries, OwnPyCheck, Install-OwnPython, Assert-OwnPyFiles, Assert-PyPath, Assert-OwnPython, Py314State, RegTextRaw (шаги 0, 1, 3, 4, 5, 7)",
    "problem": "rev7.6 (выбор владельца 22.12 17:39): на его ПК шаг 1 редакции 7.5 остановился на остатках чужого Python 3.14.6 и на записи Roblox с нулём в имени; своя копия Python внутри папки платформы не должна трогать ни их, ни реестр",
    "input": "своя маленькая копия после распаковки",
-   "sequence": "изменение (11 видов) -> Assert-OwnPyFiles -> откат",
+   "sequence": "изменение (13 видов, в том числе кеш .pyc своих файлов) -> Assert-OwnPyFiles -> откат",
    "views": "нет",
    "rights": "обычный пользователь и администратор",
    "os": "Windows 11, Windows Server 2025",
