@@ -24,19 +24,47 @@ function Con([string]$mode, [string]$file) {
 function Screen([string]$name) { Con 'screen' "$R\$name"; return @([IO.File]::ReadAllLines("$R\$name")) }
 function AtPrompt { $l = @(Screen 'screen_now.txt' | Where-Object { $_.Trim() }); return ($l.Count -gt 0 -and $l[-1] -match '^PS [A-Z]:\\.*>\s*$') }
 # Как Win+R -> powershell.exe -NoProfile: новое окно консоли, начальная папка = профиль пользователя
-$win = Start-Process powershell.exe -ArgumentList '-NoProfile' -WorkingDirectory $env:USERPROFILE -PassThru
-$t = Get-Date; while (-not (AtPrompt)) { Start-Sleep 1; if (((Get-Date) - $t).TotalSeconds -gt 90) { Bad 'окно не дошло до приглашения'; break } }
-Copy-Item "$R\screen_now.txt" "$R\screen_start.txt"
-S "окно: PID $($win.Id); $((Get-CimInstance Win32_Process -Filter "ProcessId=$($win.Id)").CommandLine)"
+function Open-Window([string]$shot) {
+  $script:win = Start-Process powershell.exe -ArgumentList '-NoProfile' -WorkingDirectory $env:USERPROFILE -PassThru
+  Start-Sleep 3
+  $t = Get-Date; while (-not (AtPrompt)) { Start-Sleep 1; if (((Get-Date) - $t).TotalSeconds -gt 90) { Bad 'окно не дошло до приглашения'; break } }
+  Copy-Item "$R\screen_now.txt" "$R\$shot"
+  S "окно: PID $($win.Id); $((Get-CimInstance Win32_Process -Filter "ProcessId=$($win.Id)").CommandLine)"
+}
+function Send([string]$line) { [IO.File]::WriteAllText("$R\line.txt", $line); Con 'send' "$R\line.txt"; Start-Sleep 2 }
+function LastLog {
+  $log = Get-ChildItem D:\crypto_platform\install_log_*.txt -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+  if (-not $log) { return '' }
+  $fs = [IO.File]::Open($log.FullName, 'Open', 'Read', 'ReadWrite'); try { return (New-Object IO.StreamReader($fs, $U8)).ReadToEnd() } finally { $fs.Dispose() }
+}
+# 22.12 17:33: на ПК шаг 0 остановился: в PATH папка учётки SYSTEM, закрытая для пользователя. Повторяем ТО ЖЕ САМОЕ.
+$bad = 'C:\WINDOWS\system32\config\systemprofile\AppData\Local\Microsoft\WindowsApps'
+$env:Path = "$env:Path;$bad"
+try { $null = [IO.File]::GetAttributes($bad); S "папка $bad читается этим пользователем"; Bad 'условие ПК не воспроизведено: папка читается' }
+catch { S "папка ${bad}: $($_.Exception.InnerException.GetType().Name)" }
+Open-Window 'screen_start1.txt'
+Send "iex ([IO.File]::ReadAllText('D:\crypto_steps\0.txt'))"
+$t0 = Get-Date; while (-not ((AtPrompt) -and (LastLog) -match '(?m)^(СТОП|ШАГ 0: OK).*$') -and ((Get-Date) - $t0).TotalSeconds -lt 120) { Start-Sleep 2 }
+$null = Screen 'screen_stop.txt'
+$m1 = if ((LastLog) -match '(?m)^(СТОП|ШАГ 0: OK).*$') { $Matches[0] } else { 'нет ни СТОП, ни OK' }
+S "без новой строки, шаг 0: $m1"
+if ($m1 -notlike "СТОП: $bad не читается: System.UnauthorizedAccessException*") { Bad 'остановка не такая, как на ПК' }
+S "после остановки в D:\crypto_platform: $((Get-ChildItem D:\crypto_platform -Force | ForEach-Object { $_.Name }) -join ', ')"
+Stop-Process -Id $win.Id -Force; Start-Sleep 2
+# Новое окно, как на ПК; первой идёт строка, которая убирает ТОЛЬКО эту папку из PATH ТОЛЬКО этого окна
+Open-Window 'screen_start.txt'
+$fix = [IO.File]::ReadAllText("$PSScriptRoot\path_line.txt").Trim()
+S "строка: $fix"
+Send $fix
+$null = Screen 'screen_fix.txt'
 for ($i = 0; $i -lt 8 -and $fail -eq 0; $i++) {
   $line = "iex ([IO.File]::ReadAllText('D:\crypto_steps\$i.txt'))"
-  [IO.File]::WriteAllText("$R\line.txt", $line)
-  $t0 = Get-Date; Con 'send' "$R\line.txt"; Start-Sleep 2
+  $t0 = Get-Date; Send $line
+  if ($i -eq 0) { Start-Sleep 2 }
   $state = ''
   while (-not $state) {
     Start-Sleep 2
-    $log = Get-ChildItem D:\crypto_platform\install_log_*.txt -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
-    $txt = if ($log) { $fs = [IO.File]::Open($log.FullName, 'Open', 'Read', 'ReadWrite'); try { (New-Object IO.StreamReader($fs, $U8)).ReadToEnd() } finally { $fs.Dispose() } } else { '' }
+    $txt = LastLog
     if ($win.HasExited) { $state = 'ОКНО ЗАКРЫЛОСЬ' }
     elseif ($txt -match '(?m)^СТОП.*$') { $state = $Matches[0] }
     elseif ($txt.Contains("ШАГ ${i}: OK") -and (AtPrompt)) { $state = 'OK' }

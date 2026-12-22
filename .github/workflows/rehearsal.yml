@@ -36,7 +36,9 @@ jobs:
           if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
       - name: Rehearsal files (live window driver instead of the test run)
         run: |
-          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs ci\
+          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs, rehearsal\path_line.txt ci\
+          # as on the PC: the WindowsApps folder of the SYSTEM account exists, with the ACL of system32\config (closed to a standard user)
+          New-Item -ItemType Directory -Force C:\Windows\System32\config\systemprofile\AppData\Local\Microsoft\WindowsApps | Out-Null
           New-Item -ItemType Directory -Force D:\crypto_steps | Out-Null; Copy-Item rehearsal\steps\*.txt D:\crypto_steps\
           icacls D:\crypto_steps /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
       - name: Base like kaneki's PC (NOT part of the instruction)
@@ -80,7 +82,9 @@ jobs:
           if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
       - name: Rehearsal files (live window driver instead of the test run)
         run: |
-          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs ci\
+          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs, rehearsal\path_line.txt ci\
+          # as on the PC: the WindowsApps folder of the SYSTEM account exists, with the ACL of system32\config (closed to a standard user)
+          New-Item -ItemType Directory -Force C:\Windows\System32\config\systemprofile\AppData\Local\Microsoft\WindowsApps | Out-Null
           New-Item -ItemType Directory -Force D:\crypto_steps | Out-Null; Copy-Item rehearsal\steps\*.txt D:\crypto_steps\
           icacls D:\crypto_steps /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
       - name: Run everything as a standard (non-admin) local user

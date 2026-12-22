@@ -17,7 +17,7 @@ static class P {
   static IntPtr Open(string n) { IntPtr h = CreateFileW(n, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero); if (h == new IntPtr(-1)) throw E(n); return h; }
   static int Main(string[] a) {   // <pid> send|screen <файл> <файл ошибок>
     try {
-      FreeConsole(); if (!AttachConsole(uint.Parse(a[0]))) throw E("AttachConsole");
+      FreeConsole(); int n = 0; while (!AttachConsole(uint.Parse(a[0]))) { if (++n > 40) throw E("AttachConsole"); System.Threading.Thread.Sleep(250); }
       if (a[1] == "send") {
         IntPtr h = Open("CONIN$"); string s = File.ReadAllText(a[2]).TrimEnd('\r', '\n') + "\r"; uint w;
         foreach (char c in s) {

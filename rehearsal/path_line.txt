@@ -1,0 +1,1 @@
+$env:Path = (($env:Path -split ';') | ? { $_.TrimEnd('\') -ine 'C:\WINDOWS\system32\config\systemprofile\AppData\Local\Microsoft\WindowsApps' }) -join ';'
