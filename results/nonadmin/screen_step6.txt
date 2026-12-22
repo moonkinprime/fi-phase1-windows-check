@@ -1,0 +1,1079 @@
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\ciuser> iex ([IO.File]::ReadAllText('D:\crypto_steps\0.txt'))
+  netsh.exe: C:\Windows\system32\netsh.exe | подпись Valid Catalog | цепочка CN=Microsoft Windows [
+AD714D3C4B2B794A95441375C954130E9109EF4C] <- CN=Microsoft Windows Production PCA 2026 RSA2048-SHA25
+6 [5729E4C3DD4DB546929CA8760097E5FA49896AB5] <- CN=Microsoft Root Certificate Authority 2010 [3B1EF
+D3A66EA28B16697394703A72CA340A05BD5] | метка времени CN=Microsoft Time-Stamp Service [1E179ADB8B542
+72493C7AD622194C5276917A053] <- CN=Microsoft Time-Stamp PCA 2010 [36056A5662DCADECF82CC14C8B80EC5E0
+BCC59A6] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5]
+ | SHA-256 0fbb280ccb403e51bd9b798f5f1159981f6d575248aaea656fa7982b6f454e3e
+  удалена переменная окна: npm_config_prefix
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  лаунчер py: C:\Windows\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundatio
+n [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2A
+CDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6
+370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F400
+42E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authori
+ty [97BF33C8C2BD4964F3E22D63AD095162A3754237] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0
+ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Author
+ity 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9
+cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe | подпись Valid Aut
+henticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=
+Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Ve
+rified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Ve
+rification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка време
+ни CN=Microsoft Public RSA Time Stamping Authority [AC3199ABB3D05D51499E1A5342738297D8110FA9] <- CN
+=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microso
+ft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2]
+ | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  общий Node этого ПК (не используется, только снимок): C:\hostedtoolcache\windows\node\24.18.1\x64
+PYL=C:\Windows\py.exe CHKPY=C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe NODEEXE=D:\cry
+pto_platform\node-v24.24.0-win-x64\node.exe NPMCLI=D:\crypto_platform\node-v24.24.0-win-x64\node_mo
+dules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\ciuser\AppData\Local\Programs\Python\Pytho
+n314 REQ=requirements-py314.lock
+  команды окна: 48 функций инструкции и 28 команд PowerShell из C:\Windows\System32\WindowsPowerShe
+ll\v1.0, перекрытий нет
+ШАГ 0: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\1.txt'))
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+OK  requirements-py314.lock  8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de
+OK  package.json  1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2
+OK  package-lock.json  b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d
+OK  verify_locks.py  f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c4
+27271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (66
+6 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74
+d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+(79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  архив Node: https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip | SHA-256 97cde0e6f2bfc444
+22cdb37ea507ca06f257b8bd70852ee532d44684e46561fc (официальный)
+  своя копия Node: D:\crypto_platform\node-v24.24.0-win-x64 | файлов 1995, каждый совпал с архивом
+  node.exe: D:\crypto_platform\node-v24.24.0-win-x64\node.exe | подпись Valid Authenticode | цепочк
+а CN=OpenJS Foundation [7FFDDEF0E34EFEB05B7E98960EE4DC27AAAF4070] <- CN=Microsoft ID Verified CS EO
+C CA 03 [C1E16A2011AA98EAA598F759A13BDA2E742D8881] <- CN=Microsoft ID Verified Code Signing PCA 202
+1 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate
+ Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA
+Time Stamping Authority [71093ADEF0BCBB98CBAF0088F2534BEE86F2EC6F] <- CN=Microsoft Public RSA Times
+tamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Ro
+ot Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 48d1892809ac34d2
+1aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e
+  npm.cmd: D:\crypto_platform\node-v24.24.0-win-x64\npm.cmd | SHA-256 21b46c69ad6e2f231f02a9e120f4b
+a6c8e75fef5a45637103002eab99f888ab8 (официальный)
+  npm.ps1: D:\crypto_platform\node-v24.24.0-win-x64\npm.ps1 | SHA-256 e8aedc8c76d6cb9423b70ede07122
+8f7cb1644094c114b8721ae6d121100d4fe (официальный)
+  по имени npm найдено: ExternalScript npm.ps1 D:\crypto_platform\node-v24.24.0-win-x64\npm.ps1
+  по имени npm найдено: Application npm.cmd D:\crypto_platform\node-v24.24.0-win-x64\npm.cmd
+  по имени npm найдено: Application npm D:\crypto_platform\node-v24.24.0-win-x64\npm
+  по имени npm найдено: ExternalScript npm.ps1 D:\crypto_platform\node-v24.24.0-win-x64\npm.ps1
+  по имени npm найдено: Application npm.cmd D:\crypto_platform\node-v24.24.0-win-x64\npm.cmd
+  поиск по имени npm: имён 14, найдено 5, всё из D:\crypto_platform\node-v24.24.0-win-x64 и официал
+ьное
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  prefix npm: D:\crypto_platform\node-v24.24.0-win-x64 -> D:\crypto_platform\node-v24.24.0-win-x64\
+node_modules\npm\bin\npm-cli.js
+  prefix npm: C:\npm\prefix -> C:\npm\prefix\node_modules\npm\bin\npm-cli.js
+  prefix npm: C:\npm\prefix -> C:\npm\prefix\node_modules\npm\bin\npm-cli.js
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e
+1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0
+ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d79
+05ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7a
+d716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+ШАГ 1: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\2.txt'))
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c4
+27271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (66
+6 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74
+d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+(79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  входы перед verify_locks.py locks: 4 файла, SHA-256 и путь те же
+requirements-py314.lock: 34 пакетов, у всех ==версия и sha256; хешей на пакет: {1: 34}
+  по комментариям (справочно, не доказательство): {'any.whl': 27, 'win_amd64.whl': 7}
+package-lock.json: 114 скачиваемых записей, 6 inBundle (внутри архива родителя)
+хосты resolved: {'https://registry.npmjs.org/': 114}
+RESULT locks: OK
+  входы перед verify_locks.py registry: 4 файла, SHA-256 и путь те же
+ok  [опубликован] pypi alembic==1.20.1 sha256 9970712cfb81… = alembic-1.20.1-py3-none-any.whl
+ok  [совместим] alembic-1.20.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-doc==0.0.7 sha256 6bc31bbbec6d… = annotated_doc-0.0.7-py3-none-any
+.whl
+ok  [совместим] annotated_doc-0.0.7-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi annotated-types==0.8.0 sha256 f072f4d804ea… = annotated_types-0.8.0-py3-none
+-any.whl
+ok  [совместим] annotated_types-0.8.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi anyio==4.16.0 sha256 c66ae634e0b8… = anyio-4.16.0-py3-none-any.whl
+ok  [совместим] anyio-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi certifi==2026.11.20 sha256 7422df252437… = certifi-2026.11.20-py3-none-any.w
+hl
+ok  [совместим] certifi-2026.11.20-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi click==8.5.1 sha256 8bb5376d2006… = click-8.5.1-py3-none-any.whl
+ok  [совместим] click-8.5.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi colorama==0.4.6 sha256 4f1d9991f5ac… = colorama-0.4.6-py2.py3-none-any.whl
+ok  [совместим] colorama-0.4.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi fastapi==0.167.0 sha256 22199e232db1… = fastapi-0.167.0-py3-none-any.whl
+ok  [совместим] fastapi-0.167.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi h11==0.16.0 sha256 63cf8bbe7522… = h11-0.16.0-py3-none-any.whl
+ok  [совместим] h11-0.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpcore==1.0.9 sha256 2d400746a406… = httpcore-1.0.9-py3-none-any.whl
+ok  [совместим] httpcore-1.0.9-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi httpx==0.29.0 sha256 6734dcf742ce… = httpx-0.29.0-py3-none-any.whl
+ok  [совместим] httpx-0.29.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi idna==3.22 sha256 31a31af1332d… = idna-3.22-py3-none-any.whl
+ok  [совместим] idna-3.22-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi iniconfig==2.3.1 sha256 9121e2c1fdb3… = iniconfig-2.3.1-py3-none-any.whl
+ok  [совместим] iniconfig-2.3.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi mako==1.4.3 sha256 723296007c87… = mako-1.4.3-py3-none-any.whl
+ok  [совместим] mako-1.4.3-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi markupsafe==3.0.4 sha256 c1bc67752d5f… = markupsafe-3.0.4-cp314-cp314-win_am
+d64.whl
+ok  [совместим] markupsafe-3.0.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi numpy==2.5.5 sha256 20145b11776d… = numpy-2.5.5-cp314-cp314-win_amd64.whl
+ok  [совместим] numpy-2.5.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi opentelemetry-api==1.46.1 sha256 d1250d198381… = opentelemetry_api-1.46.1-py
+3-none-any.whl
+ok  [совместим] opentelemetry_api-1.46.1-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi packaging==26.4 sha256 81383611a09c… = packaging-26.4-py3-none-any.whl
+ok  [совместим] packaging-26.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pandas==3.1.2 sha256 0849f0025cac… = pandas-3.1.2-cp314-cp314-win_amd64.whl
+ok  [совместим] pandas-3.1.2-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pluggy==1.7.0 sha256 7dd7b0d8832b… = pluggy-1.7.0-py3-none-any.whl
+ok  [совместим] pluggy-1.7.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg==3.3.10 sha256 a0c6910e905c… = psycopg-3.3.10-py3-none-any.whl
+ok  [совместим] psycopg-3.3.10-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi psycopg-binary==3.3.10 sha256 9440af15b23e… = psycopg_binary-3.3.10-cp314-cp
+314-win_amd64.whl
+ok  [совместим] psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_am
+d64
+ok  [опубликован] pypi pydantic==2.14.4 sha256 653a2ad9f6d8… = pydantic-2.14.4-py3-none-any.whl
+ok  [совместим] pydantic-2.14.4-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pydantic-core==2.50.5 sha256 887424ba7c21… = pydantic_core-2.50.5-cp314-cp31
+4-win_amd64.whl
+ok  [совместим] pydantic_core-2.50.5-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd
+64
+ok  [опубликован] pypi pygments==2.21.0 sha256 2363c69b61c4… = pygments-2.21.0-py3-none-any.whl
+ok  [совместим] pygments-2.21.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi pytest==9.2.0 sha256 07acdcf88ec1… = pytest-9.2.0-py3-none-any.whl
+ok  [совместим] pytest-9.2.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi python-dateutil==4.0.0 sha256 a5e246f79eb8… = python_dateutil-4.0.0-py3-none
+-any.whl
+ok  [совместим] python_dateutil-4.0.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi sqlalchemy==2.1.10 sha256 0d02373b0353… = sqlalchemy-2.1.10-cp314-cp314-win_
+amd64.whl
+ok  [совместим] sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi starlette==1.10.0 sha256 478c0ab3b4ce… = starlette-1.10.0-py3-none-any.whl
+ok  [совместим] starlette-1.10.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-extensions==4.16.0 sha256 481caa481374… = typing_extensions-4.16.0-py
+3-none-any.whl
+ok  [совместим] typing_extensions-4.16.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi typing-inspection==0.4.5 sha256 bc210535442b… = typing_inspection-0.4.5-py3-
+none-any.whl
+ok  [совместим] typing_inspection-0.4.5-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi tzdata==2026.6 sha256 0a10eec6e13e… = tzdata-2026.6-py2.py3-none-any.whl
+ok  [совместим] tzdata-2026.6-py2.py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi uvicorn==0.56.0 sha256 978b4f27e795… = uvicorn-0.56.0-py3-none-any.whl
+ok  [совместим] uvicorn-0.56.0-py3-none-any.whl подходит для CPython 3.14.11 win_amd64
+ok  [опубликован] pypi websockets==17.4 sha256 70293c25d79d… = websockets-17.4-cp314-cp314-win_amd6
+4.whl
+ok  [совместим] websockets-17.4-cp314-cp314-win_amd64.whl подходит для CPython 3.14.11 win_amd64
+ok  npm  @alloc/quick-lru@5.3.0
+ok  npm  @emnapi/runtime@1.11.3
+ok  npm  @img/colour@1.1.0
+ok  npm  @img/sharp-darwin-arm64@0.35.6
+ok  npm  @img/sharp-darwin-x64@0.35.6
+ok  npm  @img/sharp-freebsd-wasm32@0.35.6
+ok  npm  @img/sharp-libvips-darwin-arm64@1.3.5
+ok  npm  @img/sharp-libvips-darwin-x64@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm@1.3.5
+ok  npm  @img/sharp-libvips-linux-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linux-ppc64@1.3.5
+ok  npm  @img/sharp-libvips-linux-riscv64@1.3.5
+ok  npm  @img/sharp-libvips-linux-s390x@1.3.5
+ok  npm  @img/sharp-libvips-linux-x64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-arm64@1.3.5
+ok  npm  @img/sharp-libvips-linuxmusl-x64@1.3.5
+ok  npm  @img/sharp-linux-arm@0.35.6
+ok  npm  @img/sharp-linux-arm64@0.35.6
+ok  npm  @img/sharp-linux-ppc64@0.35.6
+ok  npm  @img/sharp-linux-riscv64@0.35.6
+ok  npm  @img/sharp-linux-s390x@0.35.6
+ok  npm  @img/sharp-linux-x64@0.35.6
+ok  npm  @img/sharp-linuxmusl-arm64@0.35.6
+ok  npm  @img/sharp-linuxmusl-x64@0.35.6
+ok  npm  @img/sharp-wasm32@0.35.6
+ok  npm  @img/sharp-webcontainers-wasm32@0.35.6
+ok  npm  @img/sharp-win32-arm64@0.35.6
+ok  npm  @img/sharp-win32-ia32@0.35.6
+ok  npm  @img/sharp-win32-x64@0.35.6
+ok  npm  @jridgewell/gen-mapping@0.3.13
+ok  npm  @jridgewell/remapping@2.3.5
+ok  npm  @jridgewell/resolve-uri@3.1.3
+ok  npm  @jridgewell/sourcemap-codec@1.6.0
+ok  npm  @jridgewell/trace-mapping@0.3.31
+ok  npm  @next/env@16.5.2
+ok  npm  @next/safe-image-optimization@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-arm64@0.0.5
+ok  npm  @next/safe-image-optimization-darwin-x64@0.0.5
+ok  npm  @next/safe-image-optimization-freebsd-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-arm64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-gnu@0.0.5
+ok  npm  @next/safe-image-optimization-linux-x64-musl@0.0.5
+ok  npm  @next/safe-image-optimization-webcontainers-wasm@0.0.5
+ok  npm  @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+ok  npm  @next/safe-image-optimization-win32-x64-msvc@0.0.5
+ok  npm  @next/swc-darwin-arm64@16.5.2
+ok  npm  @next/swc-darwin-x64@16.5.2
+ok  npm  @next/swc-linux-arm64-gnu@16.5.2
+ok  npm  @next/swc-linux-arm64-musl@16.5.2
+ok  npm  @next/swc-linux-x64-gnu@16.5.2
+ok  npm  @next/swc-linux-x64-musl@16.5.2
+ok  npm  @next/swc-win32-arm64-msvc@16.5.2
+ok  npm  @next/swc-win32-x64-msvc@16.5.2
+ok  npm  @swc/helpers@0.5.24
+ok  npm  @tailwindcss/node@4.3.5
+ok  npm  @tailwindcss/oxide@4.3.5
+ok  npm  @tailwindcss/oxide-android-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-arm64@4.3.5
+ok  npm  @tailwindcss/oxide-darwin-x64@4.3.5
+ok  npm  @tailwindcss/oxide-freebsd-x64@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-arm64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-gnu@4.3.5
+ok  npm  @tailwindcss/oxide-linux-x64-musl@4.3.5
+ok  npm  @tailwindcss/oxide-wasm32-wasi@4.3.5
+ok  npm  @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+ok  npm  @tailwindcss/oxide-win32-x64-msvc@4.3.5
+ok  npm  @tailwindcss/postcss@4.3.5
+ok  npm  @types/node@24.19.4
+ok  npm  @types/react@19.3.3
+ok  npm  @types/react-dom@19.3.0
+ok  npm  baseline-browser-mapping@2.11.43
+ok  npm  caniuse-lite@1.0.30001832
+ok  npm  client-only@0.0.1
+ok  npm  csstype@3.2.4
+ok  npm  detect-libc@2.1.2
+ok  npm  enhanced-resolve@5.27.2
+ok  npm  fancy-canvas@2.1.0
+ok  npm  graceful-fs@4.2.12
+ok  npm  jiti@2.7.0
+ok  npm  lightningcss@1.33.0
+ok  npm  lightningcss-android-arm64@1.33.0
+ok  npm  lightningcss-darwin-arm64@1.33.0
+ok  npm  lightningcss-darwin-x64@1.33.0
+ok  npm  lightningcss-freebsd-x64@1.33.0
+ok  npm  lightningcss-linux-arm-gnueabihf@1.33.0
+ok  npm  lightningcss-linux-arm64-gnu@1.33.0
+ok  npm  lightningcss-linux-arm64-musl@1.33.0
+ok  npm  lightningcss-linux-x64-gnu@1.33.0
+ok  npm  lightningcss-linux-x64-musl@1.33.0
+ok  npm  lightningcss-win32-arm64-msvc@1.33.0
+ok  npm  lightningcss-win32-x64-msvc@1.33.0
+ok  npm  lightweight-charts@5.4.0
+ok  npm  magic-string@1.4.5
+ok  npm  nanoid@3.3.20
+ok  npm  next@16.5.2
+ok  npm  postcss@8.5.23
+ok  npm  picocolors@1.1.1
+ok  npm  postcss@8.5.34
+ok  npm  react@19.3.1
+ok  npm  react-dom@19.3.1
+ok  npm  scheduler@0.28.0
+ok  npm  semver@7.8.6
+ok  npm  sharp@0.35.6
+ok  npm  source-map-js@1.3.0
+ok  npm  styled-jsx@5.1.6
+ok  npm  tailwindcss@4.3.5
+ok  npm  tapable@2.3.6
+ok  npm  tslib@2.9.1
+ok  npm  typescript@6.0.3
+ok  npm  undici-types@7.24.6
+RESULT registry: OK
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e
+1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0
+ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d79
+05ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7a
+d716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+ШАГ 2: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\3.txt'))
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c4
+27271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (66
+6 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74
+d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+(79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  обязательный путь: C:\hostedtoolcache\windows\Python\3.12.10\x64
+  обязательный путь: D:\crypto_paper
+  обязательный путь: D:\crypto_paper\.venv
+  обязательный путь: D:\crypto_paper\bot
+  обязательный путь: D:\crypto_platform\node-v24.24.0-win-x64
+  обязательный путь: C:\hostedtoolcache\windows\node\24.18.1\x64
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\Python
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\pip
+  необязательный путь: C:\ProgramData\pip
+  необязательный путь: C:\Users\ciuser\AppData\Local\pip
+  необязательный путь: C:\Users\ciuser\.npmrc
+  необязательный путь: C:\Windows\py.exe
+  необязательный путь: C:\Windows\pyw.exe
+  необязательный путь: C:\Users\ciuser\AppData\Local\Programs\Python\Launcher
+  необязательный путь: C:\Users\ciuser\AppData\Local\npm-cache
+  необязательный путь: C:\Users\ciuser\AppData\Roaming\npm
+  необязательный путь: C:\Program Files\nodejs
+  входы перед verify_locks.py snapshot: 4 файла, SHA-256 и путь те же
+  c:\hostedtoolcache\windows\python\3.12.10\x64: 6772
+  d:\crypto_paper: 977
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  d:\crypto_platform\node-v24.24.0-win-x64: 2460
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 2453
+  c:\users\ciuser\appdata\roaming\python: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\pip: 2
+  c:\programdata\pip: 2
+  c:\users\ciuser\appdata\local\pip: нет (необязательный)
+  c:\users\ciuser\.npmrc: 1
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\ciuser\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\ciuser\appdata\local\npm-cache: нет (необязательный)
+  c:\users\ciuser\appdata\roaming\npm: нет (необязательный)
+  c:\program files\nodejs: 2537
+снимок snapshot_before.json: 15211 записей {'DIR': 2173, 'F': 13030, 'LINK': 2, 'EXCLUDED': 1, 'MIS
+SING': 5}
+RESULT snapshot: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  общий Node: DIR|C:\hostedtoolcache\windows\node\24.18.1\x64
+  общий Node: FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe|ac51903c4c111815d52280b1fdc
+c8da067cbb37e2fe1a765097b85c3292c8582|24.18.1
+  общий Node: FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd|21b46c69ad6e2f231f02a9e120f4
+ba6c8e75fef5a45637103002eab99f888ab8|
+  общий Node: FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1|e8aedc8c76d6cb9423b70ede0712
+28f7cb1644094c114b8721ae6d121100d4fe|
+  общий Node: FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm|13372aa943f8eb32c9a8b6f946ed6a49
+118edd60051321953288b1f35611aefb|
+  общий Node: папок с общим Node в PATH: 1
+  сертификаты: 1145 строк в снимке
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e
+1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0
+ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d79
+05ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7a
+d716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+ШАГ 3: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\4.txt'))
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  установщик Python 3.14.11: D:\crypto_platform\python-3.14.11-amd64.exe | подпись Valid Authentico
+de | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microso
+ft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified
+Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verificat
+ion Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=M
+icrosoft Public RSA Time Stamping Authority [BDA7BAB5B5B180CF0768C06C0F11C49ACC9690F5] <- CN=Micros
+oft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Iden
+tity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-
+256 6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae
+  python.exe 3.14.11: C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | подпись
+Valid Authenticode | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD
+5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Micros
+oft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Id
+entity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | ме
+тка времени CN=Microsoft Public RSA Time Stamping Authority [DEAE1DD9B03C7C70D88D763F0BE6AE36F1FFE8
+05] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- C
+N=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE
+42C3BFA2] | SHA-256 fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6
+  3.14.11 | 64 | C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe | C:\Users\cius
+er\AppData\Local\Programs\Python\Python314
+  удалено: MISSING|32|HKEY_CURRENT_USER\Software\Python
+  удалено: MISSING|64|HKEY_CURRENT_USER\Software\Python
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python\PythonCore
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+  добавлено: KEY|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python\PythonCore
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath
+  добавлено: KEY|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|dev|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [dev] (32-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|exe|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [exe] (32-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|lib|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [lib] (32-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|pip|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [pip] (32-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath||1|114|QwA6AFwAVQ
+BzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGEAbQBzAFwAUAB5A
+HQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [] (32-бит, тип 1) = C:\Users\c
+iuser\AppData\Local\Programs\Python\Python314\
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath|ExecutablePath|1|
+134|QwA6AFwAVQBzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGE
+AbQBzAFwAUAB5AHQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAHAAeQB0AGgAbwBuAC4AZQB4AGUAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [ExecutablePath] (32-бит, тип 1
+) = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath|WindowedExecutabl
+ePath|1|136|QwA6AFwAVQBzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8
+AZwByAGEAbQBzAFwAUAB5AHQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAHAAeQB0AGgAbwBuAHcALgBlAHgAZQAAAA==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [WindowedExecutablePath] (32-би
+т, тип 1) = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\pythonw.exe
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath||1|246|QwA6AFwAVQB
+zAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGEAbQBzAFwAUAB5AH
+QAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAEwAaQBiAFwAOwBDADoAXABVAHMAZQByAHMAXABjAGkAdQBzAGUAcgBcAEEAc
+ABwAEQAYQB0AGEAXABMAG8AYwBhAGwAXABQAHIAbwBnAHIAYQBtAHMAXABQAHkAdABoAG8AbgBcAFAAeQB0AGgAbwBuADMAMQA0
+AFwARABMAEwAcwBcAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath [] (32-бит, тип 1) = C:\Users\ci
+user\AppData\Local\Programs\Python\Python314\Lib\;C:\Users\ciuser\AppData\Local\Programs\Python\Pyt
+hon314\DLLs\
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|DisplayName|1|42|UAB5AHQAaABv
+AG4AIAAzAC4AMQA0ACAAKAA2ADQALQBiAGkAdAApAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [DisplayName] (32-бит, тип 1) = Python 3.14
+ (64-bit)
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SupportUrl|1|48|aAB0AHQAcABzA
+DoALwAvAHcAdwB3AC4AcAB5AHQAaABvAG4ALgBvAHIAZwAvAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SupportUrl] (32-бит, тип 1) = https://www.
+python.org/
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SysArchitecture|1|12|NgA0AGIA
+aQB0AAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysArchitecture] (32-бит, тип 1) = 64bit
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SysVersion|1|10|MwAuADEANAAAA
+A==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysVersion] (32-бит, тип 1) = 3.14
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|Version|1|16|MwAuADEANAAuADEA
+MQAAAA==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [Version] (32-бит, тип 1) = 3.14.11
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore|DisplayName|1|54|UAB5AHQAaABvAG4AI
+ABTAG8AZgB0AHcAYQByAGUAIABGAG8AdQBuAGQAYQB0AGkAbwBuAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore [DisplayName] (32-бит, тип 1) = Python Software
+Foundation
+  добавлено: VAL|32|HKEY_CURRENT_USER\Software\Python\PythonCore|SupportUrl|1|48|aAB0AHQAcABzADoALw
+AvAHcAdwB3AC4AcAB5AHQAaABvAG4ALgBvAHIAZwAvAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore [SupportUrl] (32-бит, тип 1) = https://www.pytho
+n.org/
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|dev|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [dev] (64-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|exe|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [exe] (64-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|lib|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [lib] (64-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures|pip|1|26|Mw
+AuADEANAAuADEAMQAxADUAMAAuADAAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstalledFeatures [pip] (64-бит, тип 1) = 3
+.14.11150.0
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath||1|114|QwA6AFwAVQ
+BzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGEAbQBzAFwAUAB5A
+HQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [] (64-бит, тип 1) = C:\Users\c
+iuser\AppData\Local\Programs\Python\Python314\
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath|ExecutablePath|1|
+134|QwA6AFwAVQBzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGE
+AbQBzAFwAUAB5AHQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAHAAeQB0AGgAbwBuAC4AZQB4AGUAAAA=
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [ExecutablePath] (64-бит, тип 1
+) = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\python.exe
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath|WindowedExecutabl
+ePath|1|136|QwA6AFwAVQBzAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8
+AZwByAGEAbQBzAFwAUAB5AHQAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAHAAeQB0AGgAbwBuAHcALgBlAHgAZQAAAA==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\InstallPath [WindowedExecutablePath] (64-би
+т, тип 1) = C:\Users\ciuser\AppData\Local\Programs\Python\Python314\pythonw.exe
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath||1|246|QwA6AFwAVQB
+zAGUAcgBzAFwAYwBpAHUAcwBlAHIAXABBAHAAcABEAGEAdABhAFwATABvAGMAYQBsAFwAUAByAG8AZwByAGEAbQBzAFwAUAB5AH
+QAaABvAG4AXABQAHkAdABoAG8AbgAzADEANABcAEwAaQBiAFwAOwBDADoAXABVAHMAZQByAHMAXABjAGkAdQBzAGUAcgBcAEEAc
+ABwAEQAYQB0AGEAXABMAG8AYwBhAGwAXABQAHIAbwBnAHIAYQBtAHMAXABQAHkAdABoAG8AbgBcAFAAeQB0AGgAbwBuADMAMQA0
+AFwARABMAEwAcwBcAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14\PythonPath [] (64-бит, тип 1) = C:\Users\ci
+user\AppData\Local\Programs\Python\Python314\Lib\;C:\Users\ciuser\AppData\Local\Programs\Python\Pyt
+hon314\DLLs\
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|DisplayName|1|42|UAB5AHQAaABv
+AG4AIAAzAC4AMQA0ACAAKAA2ADQALQBiAGkAdAApAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [DisplayName] (64-бит, тип 1) = Python 3.14
+ (64-bit)
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SupportUrl|1|48|aAB0AHQAcABzA
+DoALwAvAHcAdwB3AC4AcAB5AHQAaABvAG4ALgBvAHIAZwAvAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SupportUrl] (64-бит, тип 1) = https://www.
+python.org/
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SysArchitecture|1|12|NgA0AGIA
+aQB0AAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysArchitecture] (64-бит, тип 1) = 64bit
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|SysVersion|1|10|MwAuADEANAAAA
+A==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [SysVersion] (64-бит, тип 1) = 3.14
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore\3.14|Version|1|16|MwAuADEANAAuADEA
+MQAAAA==
+    = HKEY_CURRENT_USER\Software\Python\PythonCore\3.14 [Version] (64-бит, тип 1) = 3.14.11
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore|DisplayName|1|54|UAB5AHQAaABvAG4AI
+ABTAG8AZgB0AHcAYQByAGUAIABGAG8AdQBuAGQAYQB0AGkAbwBuAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore [DisplayName] (64-бит, тип 1) = Python Software
+Foundation
+  добавлено: VAL|64|HKEY_CURRENT_USER\Software\Python\PythonCore|SupportUrl|1|48|aAB0AHQAcABzADoALw
+AvAHcAdwB3AC4AcAB5AHQAaABvAG4ALgBvAHIAZwAvAAAA
+    = HKEY_CURRENT_USER\Software\Python\PythonCore [SupportUrl] (64-бит, тип 1) = https://www.pytho
+n.org/
+  добавлено: MSI|32|Python 3.14.11 Core Interpreter (64-bit)
+  добавлено: MSI|32|Python 3.14.11 Development Libraries (64-bit)
+  добавлено: MSI|32|Python 3.14.11 Executables (64-bit)
+  добавлено: MSI|32|Python 3.14.11 pip Bootstrap (64-bit)
+  добавлено: MSI|32|Python 3.14.11 Standard Library (64-bit)
+  добавлено: MSI|64|Python 3.14.11 Core Interpreter (64-bit)
+  добавлено: MSI|64|Python 3.14.11 Development Libraries (64-bit)
+  добавлено: MSI|64|Python 3.14.11 Executables (64-bit)
+  добавлено: MSI|64|Python 3.14.11 pip Bootstrap (64-bit)
+  добавлено: MSI|64|Python 3.14.11 Standard Library (64-bit)
+  добавлено: UNINSTALL|32|Python 3.14.11 (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 Core Interpreter (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 Development Libraries (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 Executables (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 pip Bootstrap (64-bit)|3.14.11150.0
+  добавлено: UNINSTALL|64|Python 3.14.11 Standard Library (64-bit)|3.14.11150.0
+ШАГ 4: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\5.txt'))
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c4
+27271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (66
+6 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74
+d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+(79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  существует C:\ProgramData\pip\pip.ini (не читается: PIP_CONFIG_FILE=nul)
+  существует C:\Users\ciuser\AppData\Roaming\pip\pip.ini (не читается: PIP_CONFIG_FILE=nul)
+  venv: 3.14.11 | C:\Users\ciuser\AppData\Local\Programs\Python\Python314 | D:\crypto_platform\.ven
+v
+pip 26.3 from D:\crypto_platform\.venv\Lib\site-packages\pip (python 3.14)
+
+  pip config debug: env_var:
+  pip config debug:   PIP_CONFIG_FILE='nul'
+  pip config debug:   PIP_NO_INPUT='1'
+  pip config debug: env:
+  pip config debug:   nul, exists: True
+  pip config debug: global:
+  pip config debug:   C:\ProgramData\pip\pip.ini, exists: True
+  pip config debug: site:
+  pip config debug:   D:\crypto_platform\.venv\pip.ini, exists: False
+  входы перед pip dry-run: 4 файла, SHA-256 и путь те же
+Collecting alembic==1.20.1 (from -r requirements-py314.lock (line 6))
+  Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+Collecting annotated-doc==0.0.7 (from -r requirements-py314.lock (line 9))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r requirements-py314.lock (line 12))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r requirements-py314.lock (line 15))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r requirements-py314.lock (line 18))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting click==8.5.1 (from -r requirements-py314.lock (line 21))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting colorama==0.4.6 (from -r requirements-py314.lock (line 24))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Collecting fastapi==0.167.0 (from -r requirements-py314.lock (line 27))
+  Downloading fastapi-0.167.0-py3-none-any.whl (161 kB)
+Collecting h11==0.16.0 (from -r requirements-py314.lock (line 30))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r requirements-py314.lock (line 33))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r requirements-py314.lock (line 36))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting idna==3.22 (from -r requirements-py314.lock (line 39))
+  Downloading idna-3.22-py3-none-any.whl (70 kB)
+Collecting iniconfig==2.3.1 (from -r requirements-py314.lock (line 42))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting mako==1.4.3 (from -r requirements-py314.lock (line 45))
+  Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+Collecting markupsafe==3.0.4 (from -r requirements-py314.lock (line 48))
+  Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+Collecting numpy==2.5.5 (from -r requirements-py314.lock (line 51))
+  Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Collecting opentelemetry-api==1.46.1 (from -r requirements-py314.lock (line 54))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Collecting packaging==26.4 (from -r requirements-py314.lock (line 57))
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pandas==3.1.2 (from -r requirements-py314.lock (line 60))
+  Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+Collecting pluggy==1.7.0 (from -r requirements-py314.lock (line 63))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting psycopg==3.3.10 (from -r requirements-py314.lock (line 66))
+  Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Collecting psycopg-binary==3.3.10 (from -r requirements-py314.lock (line 69))
+  Downloading psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl (3.0 MB)
+Collecting pydantic==2.14.4 (from -r requirements-py314.lock (line 72))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic_core==2.50.5 (from -r requirements-py314.lock (line 75))
+  Downloading pydantic_core-2.50.5-cp314-cp314-win_amd64.whl (2.3 MB)
+Collecting pygments==2.21.0 (from -r requirements-py314.lock (line 78))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting pytest==9.2.0 (from -r requirements-py314.lock (line 81))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting python-dateutil==4.0.0 (from -r requirements-py314.lock (line 84))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting sqlalchemy==2.1.10 (from -r requirements-py314.lock (line 87))
+  Downloading sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl (2.5 MB)
+Collecting starlette==1.10.0 (from -r requirements-py314.lock (line 90))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements-py314.lock (line 93))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements-py314.lock (line 96))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting tzdata==2026.6 (from -r requirements-py314.lock (line 99))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Collecting uvicorn==0.56.0 (from -r requirements-py314.lock (line 102))
+  Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Collecting websockets==17.4 (from -r requirements-py314.lock (line 105))
+  Downloading websockets-17.4-cp314-cp314-win_amd64.whl (219 kB)
+Would install Mako-1.4.3 MarkupSafe-3.0.4 Pygments-2.21.0 SQLAlchemy-2.1.10 alembic-1.20.1 annotate
+d-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 colorama-0.4.6 fastap
+i-0.167.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 numpy-2.5.5 opentelemetr
+y-api-1.46.1 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic
+-2.14.4 pydantic_core-2.50.5 pytest-9.2.0 python-dateutil-4.0.0 starlette-1.10.0 typing-inspection-
+0.4.5 typing_extensions-4.16.0 tzdata-2026.6 uvicorn-0.56.0 websockets-17.4
+  входы перед pip dry-run (после): 4 файла, SHA-256 и путь те же
+  входы перед verify_locks.py pip-report: 4 файла, SHA-256 и путь те же
+pip report: 34 пакетов, lock: 34, среда 3.14.11 win32
+RESULT pip-report: OK
+  входы перед verify_locks.py log-hosts: 4 файла, SHA-256 и путь те же
+хосты в логе: {'pypi.org': 42430, 'files.pythonhosted.org': 42226}
+RESULT log-hosts: OK
+  входы перед pip install: 4 файла, SHA-256 и путь те же
+Collecting alembic==1.20.1 (from -r requirements-py314.lock (line 6))
+  Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+Collecting annotated-doc==0.0.7 (from -r requirements-py314.lock (line 9))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r requirements-py314.lock (line 12))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r requirements-py314.lock (line 15))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r requirements-py314.lock (line 18))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting click==8.5.1 (from -r requirements-py314.lock (line 21))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting colorama==0.4.6 (from -r requirements-py314.lock (line 24))
+  Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Collecting fastapi==0.167.0 (from -r requirements-py314.lock (line 27))
+  Downloading fastapi-0.167.0-py3-none-any.whl (161 kB)
+Collecting h11==0.16.0 (from -r requirements-py314.lock (line 30))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r requirements-py314.lock (line 33))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r requirements-py314.lock (line 36))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting idna==3.22 (from -r requirements-py314.lock (line 39))
+  Downloading idna-3.22-py3-none-any.whl (70 kB)
+Collecting iniconfig==2.3.1 (from -r requirements-py314.lock (line 42))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting mako==1.4.3 (from -r requirements-py314.lock (line 45))
+  Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+Collecting markupsafe==3.0.4 (from -r requirements-py314.lock (line 48))
+  Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+Collecting numpy==2.5.5 (from -r requirements-py314.lock (line 51))
+  Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Collecting opentelemetry-api==1.46.1 (from -r requirements-py314.lock (line 54))
+  Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Collecting packaging==26.4 (from -r requirements-py314.lock (line 57))
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pandas==3.1.2 (from -r requirements-py314.lock (line 60))
+  Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+Collecting pluggy==1.7.0 (from -r requirements-py314.lock (line 63))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting psycopg==3.3.10 (from -r requirements-py314.lock (line 66))
+  Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Collecting psycopg-binary==3.3.10 (from -r requirements-py314.lock (line 69))
+  Downloading psycopg_binary-3.3.10-cp314-cp314-win_amd64.whl (3.0 MB)
+Collecting pydantic==2.14.4 (from -r requirements-py314.lock (line 72))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic_core==2.50.5 (from -r requirements-py314.lock (line 75))
+  Downloading pydantic_core-2.50.5-cp314-cp314-win_amd64.whl (2.3 MB)
+Collecting pygments==2.21.0 (from -r requirements-py314.lock (line 78))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting pytest==9.2.0 (from -r requirements-py314.lock (line 81))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting python-dateutil==4.0.0 (from -r requirements-py314.lock (line 84))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting sqlalchemy==2.1.10 (from -r requirements-py314.lock (line 87))
+  Downloading sqlalchemy-2.1.10-cp314-cp314-win_amd64.whl (2.5 MB)
+Collecting starlette==1.10.0 (from -r requirements-py314.lock (line 90))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements-py314.lock (line 93))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements-py314.lock (line 96))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting tzdata==2026.6 (from -r requirements-py314.lock (line 99))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Collecting uvicorn==0.56.0 (from -r requirements-py314.lock (line 102))
+  Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Collecting websockets==17.4 (from -r requirements-py314.lock (line 105))
+  Downloading websockets-17.4-cp314-cp314-win_amd64.whl (219 kB)
+Installing collected packages: websockets, tzdata, typing_extensions, pygments, psycopg-binary, plu
+ggy, packaging, numpy, markupsafe, iniconfig, idna, h11, colorama, click, certifi, annotated-types,
+ annotated-doc, uvicorn, typing-inspection, sqlalchemy, python-dateutil, pytest, pydantic_core, psy
+copg, opentelemetry-api, mako, httpcore, anyio, starlette, pydantic, pandas, httpx, alembic, fastap
+i
+Successfully installed alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certif
+i-2026.11.20 click-8.5.1 colorama-0.4.6 fastapi-0.167.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna
+-3.22 iniconfig-2.3.1 mako-1.4.3 markupsafe-3.0.4 numpy-2.5.5 opentelemetry-api-1.46.1 packaging-26
+.4 pandas-3.1.2 pluggy-1.7.0 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic_core-2.5
+0.5 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 sqlalchemy-2.1.10 starlette-1.10.0 typing-in
+spection-0.4.5 typing_extensions-4.16.0 tzdata-2026.6 uvicorn-0.56.0 websockets-17.4
+  входы перед pip install (после): 4 файла, SHA-256 и путь те же
+  входы перед verify_locks.py log-hosts: 4 файла, SHA-256 и путь те же
+хосты в логе: {'pypi.org': 42430, 'files.pythonhosted.org': 42226}
+RESULT log-hosts: OK
+No broken requirements found.
+  входы перед verify_locks.py venv-match: 4 файла, SHA-256 и путь те же
+venv: 35 дистрибутивов; файлов в RECORD: 9210
+  содержимое сверено по SHA-256 из RECORD: 5432
+  .pyc из RECORD (без хеша) сверены с исходником перекомпиляцией: 3743
+  .pyc-кеш, созданный Python после установки, сверен с исходником: 0
+  только наличие (в RECORD без хеша, содержимое НЕ проверено): 35 {'RECORD': 35}
+  файлы самого venv (pyvenv.cfg, интерпретатор, activate-скрипты): 9
+  лишних файлов: 0
+Python 3.14.11 D:\crypto_platform\.venv\Scripts\python.exe
+RESULT venv-match: OK
+imports ok
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e
+1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0
+ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d79
+05ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7a
+d716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+ШАГ 5: OK
+PS D:\crypto_platform> iex ([IO.File]::ReadAllText('D:\crypto_steps\6.txt'))
+  удалена переменная окна: PIP_CONFIG_FILE
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружен
+ие 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, Aut
+oConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено
+(WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c4
+27271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (66
+6 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74
+d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a
+(79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  существует C:\Users\ciuser\.npmrc (не читается: --userconfig/--globalconfig на свои пустые файлы)
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-config: 4 файла, SHA-256 и путь те же
+источник настроек npm: project D:\crypto_platform\.npmrc
+источник настроек npm: cli command line options
+npm config: проверено 36 ключей; registry https://registry.npmjs.org/, strict-ssl True, ignore-scri
+pts True
+RESULT npm-config: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+  входы перед npm ci: 4 файла, SHA-256 и путь те же
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+
+added 50 packages in 1m
+  входы перед npm ci (после): 4 файла, SHA-256 и путь те же
+  входы перед verify_locks.py log-hosts: 4 файла, SHA-256 и путь те же
+хосты в логе: {'registry.npmjs.org': 151}
+RESULT log-hosts: OK
+  входы перед verify_locks.py npm-tree: 4 файла, SHA-256 и путь те же
+платформа win32/x64, Node 24.24.0: ожидается 56, на диске 56, пропущено 64
+  пропущен без os/cpu: node_modules/@emnapi/runtime: нужен только для пропущенного node_modules/@im
+g/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/@img/sharp-wasm32: нужен только для пропущенного node_modules/@
+img/sharp-webcontainers-wasm32
+  пропущен без os/cpu: node_modules/tslib: нужен только для пропущенного node_modules/@img/sharp-we
+bcontainers-wasm32
+платформенные пакеты, которые должны стоять: @img/sharp-win32-x64, @next/safe-image-optimization-wi
+n32-x64-msvc, @next/swc-win32-x64-msvc, @tailwindcss/oxide-win32-x64-msvc, lightningcss-win32-x64-m
+svc
+необязательных зависимостей нет в lock (npm их не ставит, это не ошибка): 5
+  node_modules/@next/safe-image-optimization -> @next/safe-image-optimization-wasm32 (peerDependenc
+ies (optional))
+  node_modules/next -> @opentelemetry/api (peerDependencies (optional))
+  node_modules/next -> @playwright/test (peerDependencies (optional))
+  node_modules/next -> babel-plugin-react-compiler (peerDependencies (optional))
+  node_modules/next -> sass (peerDependencies (optional))
+RESULT npm-tree: OK
+  входы перед verify_locks.py npm-scripts: 4 файла, SHA-256 и путь те же
+проверено пакетов: 56
+RESULT npm-scripts: OK
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
++-- @tailwindcss/postcss@4.3.5
+| +-- @alloc/quick-lru@5.3.0
+| +-- @tailwindcss/node@4.3.5
+| | +-- @jridgewell/remapping@2.3.5
+| | | +-- @jridgewell/gen-mapping@0.3.13
+| | | | +-- @jridgewell/sourcemap-codec@1.6.0 deduped
+| | | | `-- @jridgewell/trace-mapping@0.3.31 deduped
+| | | `-- @jridgewell/trace-mapping@0.3.31
+| | |   +-- @jridgewell/resolve-uri@3.1.3
+| | |   `-- @jridgewell/sourcemap-codec@1.6.0 deduped
+| | +-- enhanced-resolve@5.27.2 overridden
+| | | +-- graceful-fs@4.2.12
+| | | `-- tapable@2.3.6
+| | +-- jiti@2.7.0
+| | +-- lightningcss@1.33.0
+| | | +-- detect-libc@2.1.2 deduped
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-android-arm64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-darwin-arm64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-darwin-x64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-freebsd-x64@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm-gnueabihf@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-gnu@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-arm64-musl@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-gnu@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-linux-x64-musl@1.33.0
+| | | +-- UNMET OPTIONAL DEPENDENCY lightningcss-win32-arm64-msvc@1.33.0
+| | | `-- lightningcss-win32-x64-msvc@1.33.0
+| | +-- magic-string@1.4.5 overridden
+| | | `-- @jridgewell/sourcemap-codec@1.6.0
+| | +-- source-map-js@1.3.0 deduped
+| | `-- tailwindcss@4.3.5 deduped
+| +-- @tailwindcss/oxide@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-android-arm64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-darwin-arm64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-darwin-x64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-freebsd-x64@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-arm64-musl@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-x64-gnu@4.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-linux-x64-musl@4.3.5
+| | +-- @tailwindcss/oxide-wasm32-wasi@4.3.5
+| | | +-- @emnapi/core@1.11.3
+| | | | +-- @emnapi/wasi-threads@1.2.3 deduped
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @emnapi/runtime@1.11.3
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @emnapi/wasi-threads@1.2.3
+| | | | `-- tslib@2.8.1 deduped
+| | | +-- @napi-rs/wasm-runtime@1.2.2
+| | | | +-- @emnapi/core@1.11.3 deduped
+| | | | +-- @emnapi/runtime@1.11.3 deduped
+| | | | `-- @tybys/wasm-util@0.10.3 deduped
+| | | +-- @tybys/wasm-util@0.10.3
+| | | | `-- tslib@2.8.1 deduped
+| | | `-- tslib@2.8.1
+| | +-- UNMET OPTIONAL DEPENDENCY @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+| | `-- @tailwindcss/oxide-win32-x64-msvc@4.3.5
+| +-- postcss@8.5.34 deduped
+| `-- tailwindcss@4.3.5 deduped
++-- @types/node@24.19.4
+| `-- undici-types@7.24.6
++-- @types/react-dom@19.3.0
+| `-- @types/react@19.3.3 deduped
++-- @types/react@19.3.3
+| `-- csstype@3.2.4
++-- lightweight-charts@5.4.0
+| `-- fancy-canvas@2.1.0
++-- next@16.5.2
+| +-- @next/env@16.5.2
+| +-- @next/safe-image-optimization@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-arm64@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-darwin-x64@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-freebsd-wasm@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-arm64-musl@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-riscv64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-gnu@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-linux-x64-musl@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-wasm32@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-webcontainers-wasm@0.0.5
+| | +-- UNMET OPTIONAL DEPENDENCY @next/safe-image-optimization-win32-arm64-msvc@0.0.5
+| | `-- @next/safe-image-optimization-win32-x64-msvc@0.0.5
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-darwin-arm64@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-darwin-x64@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-gnu@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-arm64-musl@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-gnu@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-linux-x64-musl@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @next/swc-win32-arm64-msvc@16.5.2
+| +-- @next/swc-win32-x64-msvc@16.5.2
+| +-- UNMET OPTIONAL DEPENDENCY @opentelemetry/api@^1.1.0
+| +-- UNMET OPTIONAL DEPENDENCY @playwright/test@^1.51.1
+| +-- @swc/helpers@0.5.24
+| +-- UNMET OPTIONAL DEPENDENCY babel-plugin-react-compiler@*
+| +-- baseline-browser-mapping@2.11.43 overridden
+| +-- caniuse-lite@1.0.30001832 overridden
+| +-- postcss@8.5.23
+| | +-- nanoid@3.3.20 deduped
+| | +-- picocolors@1.1.1 deduped
+| | `-- source-map-js@1.3.0 deduped
+| +-- react-dom@19.3.1 deduped
+| +-- react@19.3.1 deduped
+| +-- UNMET OPTIONAL DEPENDENCY sass@^1.3.0
+| +-- sharp@0.35.6
+| | +-- @img/colour@1.1.0
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-darwin-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-freebsd-wasm32@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-darwin-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-ppc64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-riscv64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-s390x@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linux-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-arm64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-libvips-linuxmusl-x64@1.3.5
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-ppc64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-riscv64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-s390x@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linux-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-linuxmusl-x64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-webcontainers-wasm32@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-win32-arm64@0.35.6
+| | +-- UNMET OPTIONAL DEPENDENCY @img/sharp-win32-ia32@0.35.6
+| | +-- @img/sharp-win32-x64@0.35.6
+| | +-- detect-libc@2.1.2
+| | `-- semver@7.8.6
+| `-- styled-jsx@5.1.6
+|   +-- client-only@0.0.1
+|   `-- react@19.3.1 deduped
++-- postcss@8.5.34
+| +-- nanoid@3.3.20
+| +-- picocolors@1.1.1
+| `-- source-map-js@1.3.0
++-- react-dom@19.3.1
+| +-- react@19.3.1 deduped
+| `-- scheduler@0.28.0
++-- react@19.3.1
++-- tailwindcss@4.3.5
+`-- typescript@6.0.3
+
+  входы перед verify_locks.py npm-self: 4 файла, SHA-256 и путь те же
+npm 11.21.3: файлов 1927, отпечаток 1bf3a748f79d19337a52b9116cd2438bf960deb2cd5366b7a7dad7b77326174
+c
+RESULT npm-self: OK
+futures-intelligence-dashboard@0.0.0 D:\crypto_platform
++-- @tailwindcss/postcss@4.3.5
+| `-- postcss@8.5.34 deduped
++-- next@16.5.2
+| `-- postcss@8.5.23
+`-- postcss@8.5.34
+
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e
+1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0
+ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d79
+05ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7a
+d716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+ШАГ 6: OK
+PS D:\crypto_platform>

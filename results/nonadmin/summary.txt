@@ -1,0 +1,19 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 07:44:38
+установщик 3.12.10 висит 5 мин: остановлен
+py3.12.10 (обычный пользователь) exit -1 07:49:38
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+РЕПЕТИЦИЯ: PowerShell 5.1.26100.34029; runnervm8z2it\ciuser; администратор: False
+  VM: общий Node C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+окно: PID 3280; "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile 
+шаг 0: OK; 9 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\0.txt'))
+шаг 1: OK; 23 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\1.txt'))
+шаг 2: OK; 21 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\2.txt'))
+шаг 3: OK; 145 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\3.txt'))
+шаг 4: OK; 19 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\4.txt'))
+шаг 5: OK; 94 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\5.txt'))
+шаг 6: OK; 110 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\6.txt'))
+шаг 7: OK; 39 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\7.txt'))
+общий Node не изменился: 1987 файлов, c34a2ba42e61c9012a93008c54013e60
+ИТОГ CI: OK (репетиция, 8 шагов в живом окне)
