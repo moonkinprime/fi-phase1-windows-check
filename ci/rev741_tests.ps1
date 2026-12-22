@@ -938,10 +938,13 @@ WT 'TESTFIX-04 WT при ожидаемом СТОП: провал провер�
     WT 'C' { try { Run cmd.exe /c 'exit 3' } finally { Log76 $m } } $true $m 'T'
     WT 'D' { Invoke-Expression "function Invoke-Checked { LogW '> C:\x.exe a'; LogW '$m'; throw 'СТОП: C:\x.exe a -> код 3' }; Invoke-Checked" } $true $m 'T'
     WT 'E' { Compare-Lines @() @($m) '.' $null 'первое'; Compare-Lines @('a') @('b') $null $null 'другое' } $true $m 'T'
+    WT 'F' { Compare-Lines @() @($m) '.' $null 'разрешено' } $false $m 'T'
+    WT 'G' { Compare-Lines @() @('a') '.' $null 'разрешено' } $false $m 'T'
+    WT 'H' { Compare-Lines @('a') @($m) $null $null 'другое' } $false $m 'T'
   } finally { ${function:global:S} = $keepS }
   $rows = @($global:CAP76 | Where-Object { $_ -match '^T (PASS|FAIL) ' }); foreach ($x in $rows) { S "    вложенный: $($x -replace '^T (PASS|FAIL) \|', '$1:')" }
   $got = @($rows | ForEach-Object { $_ -replace '^T (PASS|FAIL) \| (\w) \|.*$', '$2=$1' }) -join ' '
-  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL r=FAIL s=FAIL t=FAIL u=FAIL v=FAIL w=FAIL x=FAIL y=PASS z=FAIL 1=FAIL 2=FAIL 3=FAIL 4=FAIL 5=FAIL 6=FAIL 7=FAIL 8=FAIL 9=PASS A=FAIL B=FAIL C=FAIL D=FAIL E=FAIL'
+  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL r=FAIL s=FAIL t=FAIL u=FAIL v=FAIL w=FAIL x=FAIL y=PASS z=FAIL 1=FAIL 2=FAIL 3=FAIL 4=FAIL 5=FAIL 6=FAIL 7=FAIL 8=FAIL 9=PASS A=FAIL B=FAIL C=FAIL D=FAIL E=FAIL F=PASS G=FAIL H=FAIL'
   Need ($got -ceq $want) "получено $got, ожидается $want" } $false '' 'R741'
 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========

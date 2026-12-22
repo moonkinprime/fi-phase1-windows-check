@@ -27,8 +27,9 @@ function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike 
   if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
   if ($expectStop -and $newLog -match 'ШАГ \d: OK') { $msg = "НОВАЯ СТРОКА ШАГ OK ПОСЛЕ ОСТАНОВКИ; $msg"; $threw = $false }
-  # в логе причина ищется только в строках, которые написала сама остановившаяся функция
-  $why = if ($wtSrc -eq 'see-log') { @(WtOwnLog $msg0 $wtRec) -join "`n" } else { '' }
+  # ожидается СТОП: в логе причина ищется только в строках, которые написала сама остановившаяся функция.
+  # ожидается OK: остановки нет, образец = строка, которую шаг обязан записать в лог (строки запуска «> » не в счёт)
+  $why = if (-not $expectStop) { @($newLog -split '\r?\n' | Where-Object { $_ -notlike '> *' }) -join "`n" } elseif ($wtSrc -eq 'see-log') { @(WtOwnLog $msg0 $wtRec) -join "`n" } else { '' }
   $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $txt -like "*$msgLike*" -or ($why -and $why -like "*$msgLike*"))
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
   S ("{5} {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m, $tag)
