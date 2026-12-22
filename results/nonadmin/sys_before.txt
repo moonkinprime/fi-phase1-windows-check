@@ -1,0 +1,541 @@
+﻿ASSOC .py=Python.File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.cmd = cmdfile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.js = JSFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.ps1 = Microsoft.PowerShellScript.1
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.py = Python.File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyc = Python.CompiledFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyd = Python.Extension
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyo = Python.CompiledFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyproj = 
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyw = Python.NoConFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyz = Python.ArchiveFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyzw = Python.NoConArchiveFile
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile = JavaScript File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Microsoft.PowerShellScript.1 = 
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.ArchiveFile = Python Zip Application File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.CompiledFile = Compiled Python File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.Extension = Python Extension Module
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File = Python File
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConArchiveFile = Python Zip Application File (no console)
+CLASS HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile = Python File (no console)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.cmd\PersistentHandler [] = {5e941d80-bf96-11cd-b579-08002b30bfeb}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.js\OpenWithProgids [VisualStudio.js.5a125ac1] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.js\PersistentHandler [] = {5e941d80-bf96-11cd-b579-08002b30bfeb}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.py\OpenWithProgids [VisualStudio.py.5a125ac1] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyproj\OpenWithProgids [VisualStudio.Launcher.pyproj.5a125ac1] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\.pyw\OpenWithProgids [VisualStudio.py.5a125ac1] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\DefaultIcon [] = C:\Windows\System32\WScript.exe,3
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ScriptEngine [] = JScript
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ScriptHostEncode [] = {85131630-480C-11D2-B1F9-00C04F86C324}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell [] = Open
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Edit\Command [] = C:\Windows\System32\Notepad.exe %1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open\Command [] = C:\Windows\System32\WScript.exe "%1" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2 [] = Open &with Command Prompt
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2 [MUIVerb] = @C:\Windows\System32\wshext.dll,-4511
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Open2\Command [] = C:\Windows\System32\CScript.exe "%1" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\Shell\Print\Command [] = C:\Windows\System32\Notepad.exe /p %1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ShellEx\DropHandler [] = {60254CA5-953B-11CF-8C96-00AA00B8708C}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\JSFile\ShellEx\PropertySheetHandlers\WSHProps [] = {60254CA5-953B-11CF-8C96-00AA00B8708C}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Microsoft.PowerShellScript.1\DefaultIcon [] = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe",1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Microsoft.PowerShellScript.1\Shell\Open\Command [] = "C:\Windows\System32\notepad.exe" "%1"
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.ArchiveFile\DefaultIcon [] = "C:\Windows\py.exe",5
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.ArchiveFile\shell\open\command [] = "C:\Windows\py.exe" "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.ArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.CompiledFile\DefaultIcon [] = "C:\Windows\py.exe",2
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.CompiledFile\shell\open\command [] = "C:\Windows\py.exe" "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.CompiledFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.Extension\DefaultIcon [] = "C:\Windows\py.exe",3
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\DefaultIcon [] = "C:\Windows\py.exe",1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle [Subcommands] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit311 [MUIVerb] = Edit with IDLE 3.11 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit311\command [] = "C:\hostedtoolcache\windows\Python\3.11.9\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit312\command [] = "C:\hostedtoolcache\windows\Python\3.12.10\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit313 [MUIVerb] = Edit with IDLE 3.13 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit313\command [] = "C:\hostedtoolcache\windows\Python\3.13.17\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit315 [MUIVerb] = Edit with IDLE 3.15 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\editwithidle\shell\edit315\command [] = "C:\hostedtoolcache\windows\Python\3.15.3\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\Shell\open\command [] = "C:\Windows\py.exe" "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.File\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConArchiveFile\DefaultIcon [] = "C:\Windows\py.exe",5
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConArchiveFile\shell\open\command [] = "C:\Windows\pyw.exe" "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConArchiveFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\DefaultIcon [] = "C:\Windows\py.exe",1
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle [MUIVerb] = &Edit with IDLE
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle [Subcommands] = 
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit311 [MUIVerb] = Edit with IDLE 3.11 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit311\command [] = "C:\hostedtoolcache\windows\Python\3.11.9\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312 [MUIVerb] = Edit with IDLE 3.12 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit312\command [] = "C:\hostedtoolcache\windows\Python\3.12.10\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit313 [MUIVerb] = Edit with IDLE 3.13 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit313\command [] = "C:\hostedtoolcache\windows\Python\3.13.17\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit315 [MUIVerb] = Edit with IDLE 3.15 (64-bit)
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\editwithidle\shell\edit315\command [] = "C:\hostedtoolcache\windows\Python\3.15.3\x64\pythonw.exe" -m idlelib "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\Shell\open\command [] = "C:\Windows\pyw.exe" "%L" %*
+CLASSVAL HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Python.NoConFile\shellex\DropHandler [] = {BEA218D2-6950-497B-9434-61683EC065FE}
+ENV Machine NODE_OPTIONS = 
+ENV Machine NPM_CONFIG_PREFIX = C:\npm\prefix
+ENV Machine Path = C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\
+ENV Machine PATHEXT = .COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC
+ENV Machine PIP_CONFIG_FILE = 
+ENV Machine PYTHONPATH = 
+ENV User NODE_OPTIONS = 
+ENV User NPM_CONFIG_PREFIX = 
+ENV User Path = C:\Users\ciuser\.dotnet\tools;C:\Users\ciuser\.cargo\bin;C:\Users\ciuser\AppData\Local\Microsoft\WindowsApps;
+ENV User PATHEXT = 
+ENV User PIP_CONFIG_FILE = 
+ENV User PYTHONPATH = 
+FILE C:\Windows\py.exe DF87ADA4AC5356805F7CC0665EBCB7239F0B9CEF75C2A7057C5B2252529EC87F
+FILE C:\Windows\pyw.exe 06A9AAA9F87D715FAC2724D45AE78B62EB2AA0B6CF544EE6AF55376C5B9B22B9
+FTYPE Python.File="C:\Windows\py.exe" "%L" %*
+NPMGLOBAL C:\npm\prefix\node_modules\@bazel
+NPMGLOBAL C:\npm\prefix\node_modules\grunt-cli
+NPMGLOBAL C:\npm\prefix\node_modules\gulp-cli
+NPMGLOBAL C:\npm\prefix\node_modules\lerna
+NPMGLOBAL C:\npm\prefix\node_modules\newman
+NPMGLOBAL C:\npm\prefix\node_modules\yarn
+NPMGLOBAL C:\Program Files\nodejs\node_modules\corepack
+NPMGLOBAL C:\Program Files\nodejs\node_modules\npm
+NPMGLOBAL C:\Users\ciuser\AppData\Roaming\npm\node_modules\wt-global
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\Help
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\Help\Main Python Documentation
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\Idle
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\IdleShortcuts
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\InstalledFeatures
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\InstallPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.11\PythonPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\Help
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\Help\Main Python Documentation
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\Idle
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\IdleShortcuts
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\InstalledFeatures
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\InstallPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.12\PythonPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\Help
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\Help\Main Python Documentation
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\Idle
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\IdleShortcuts
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\InstalledFeatures
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\InstallPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.13\PythonPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\Help
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\Help\Main Python Documentation
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\Idle
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\IdleShortcuts
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\InstalledFeatures
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\InstallPath
+PYKEY HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.15\PythonPath
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall .NET for Android Templates (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall .NET MAUI SDK (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall .NET MAUI Templates (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall 7-Zip 26.06 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Application Verifier x64 External Package (DesktopEditions)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Application Verifier x64 External Package (OnecoreUAP)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall AWS Command Line Interface v2
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall AWS SAM Command Line Interface
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Azure Cosmos DB Emulator
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall CMake
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall DiagnosticsHub_CollectionService
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Git
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall GitHub CLI
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Google Chrome
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall IIS 10.0 Express
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall IIS Express Application Compatibility Database for x64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall IIS Express Application Compatibility Database for x86
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall ImageMagick 7.1.2-25 Q16-HDRI (64-bit) (2026-06-04)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall IntelliTraceProfilerProxy
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET 10.0 Templates 10.0.405 x64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET 11.0 Templates 11.0.101 x64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET 8.0 Templates 8.0.428 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 10.0.16 (x64_arm64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 10.0.16 (x64_x86)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 11.0.1 (x64_arm64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 11.0.1 (x64_x86)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 8.0.34 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 8.0.34 (x64_arm64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET AppHost Pack - 8.0.34 (x64_x86)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Host - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Host FX Resolver - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 8.0.34 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET SDK 11.0.101 (x64) from Visual Studio
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Standard Targeting Pack - 2.1.0 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 8.0.34 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Toolset 11.0.101 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core 8.0.34 Shared Framework (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core 8.0.34 Targeting Pack (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Module for IIS Express
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Module V2 for IIS Express
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Runtime - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Runtime - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Azure CLI (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Azure Service Fabric
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Azure Service Fabric SDK
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Command Line Utilities 15 for SQL Server
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ODBC Driver 17 for SQL Server
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft OLE DB Driver 19 for SQL Server
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft OLE DB Driver for SQL Server
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft SQL Server 2016 Management Objects  (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft SQL Server 2025 LocalDB 
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft SQL Server Data-Tier Application Framework
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft System CLR Types for SQL Server 2016
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft System CLR Types for SQL Server 2019
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40660
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40660
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X64 Debug Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Installer
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Tools for Applications 2022 x64 Hosting Support
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Web Deploy 4.0
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Web Platform Installer 5.1
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Application Compatibility Fix Database
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 8.0.34 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 10.0.16 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 11.0.1 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 8.0.34 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Workflow Debugger v1.0 for amd64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Ref.37 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.37.android (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.CoreCLR.37.android-arm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.CoreCLR.37.android-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.CoreCLR.37.android-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.Mono.37.android-arm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.Mono.37.android-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.Mono.37.android-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.Mono.37.android-x86 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.NativeAOT.37.android-arm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.NativeAOT.37.android-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Runtime.NativeAOT.37.android-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Android.Sdk.Windows (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.AspNetCore.Components.WebView.Maui (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Ref.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Runtime.ios.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Runtime.ios-arm64.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Runtime.iossimulator-arm64.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Runtime.iossimulator-x64.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Sdk.net10.0_26.0 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Sdk.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Templates (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Windows.Sdk.net10.0_26.0 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.iOS.Windows.Sdk.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Ref.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Runtime.maccatalyst.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Runtime.maccatalyst-arm64.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Runtime.maccatalyst-x64.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Sdk.net10.0_26.0 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Sdk.net11.0_27.2 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.MacCatalyst.Templates (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Controls (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Controls.Build.Tasks (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Controls.Core (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Controls.Xaml (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Core (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Essentials (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Graphics (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Graphics.Win2D.WinUI.Desktop (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.Maui.Resizetizer (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.Emscripten.Cache (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.Emscripten.Node (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.Emscripten.Python (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.Emscripten.Sdk (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.MonoAOTCompiler.Task (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.MonoTargets.Sdk (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Runtime.WebAssembly.Sdk (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.Android.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.iOS.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.MacCatalyst.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.macOS.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.Maui.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.tvOS.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Sdk.WebAssembly.Pack (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.Current.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.net10.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.net6.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.net7.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.net8.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Emscripten.net9.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.Current.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.net10.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.net6.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.net7.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.net8.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NET.Workload.Mono.Toolchain.net9.Manifest-11.0.100 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.android-x86 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.AOT.win-x64.Cross.browser-wasm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.browser-wasm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.android-arm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.android-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.android-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.browser-wasm (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.ios-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.iossimulator-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.iossimulator-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.maccatalyst-arm64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Microsoft.NETCore.App.Runtime.Mono.maccatalyst-x64 (x64)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall MongoDB 7.0.50 2008R2Plus SSL (64 bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall MongoDB Shell
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Mozilla Firefox (x64 en-US)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Mozilla Maintenance Service
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall MySQL Server 8.4
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Node.js
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall OpenSSL 3.6.5 (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall PostgreSQL 17 
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall PowerShell 7-x64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall PowerShell Extensions for SQL Server 2016 
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Core Interpreter (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Development Libraries (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Documentation (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Executables (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 pip Bootstrap (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Standard Library (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Tcl/Tk Support (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Test Suite (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.11.9 Utility Scripts (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Core Interpreter (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Development Libraries (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Documentation (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Executables (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 pip Bootstrap (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Standard Library (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Tcl/Tk Support (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.12.10 Test Suite (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Core Interpreter (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Development Libraries (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Documentation (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Executables (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 pip Bootstrap (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Standard Library (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Tcl/Tk Support (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.13.17 Test Suite (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Core Interpreter (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Development Libraries (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Documentation (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Executables (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 pip Bootstrap (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Standard Library (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Tcl/Tk Support (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Python 3.15.3 Test Suite (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall R for Windows 4.6.2
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Rtools 4.5 (6768-6492)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Session Manager Plugin
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall SQL Server Integration Services 2016
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall SQL Server Integration Services Singleton
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Strawberry Perl (64-bit)
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Universal CRT Tools x64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall VS JIT Debugger
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall VS Script Debugging Common
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall VS WCF Debugging
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall vs_communityx64msi
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall vs_devenx64vmsi
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall vs_minshellinteropx64msi
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall vs_minshellx64msi
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Windows App Certification Kit Native Components
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK DirectX x64 Remote
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Windows Subsystem for Linux
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 X64
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Workflow Manager Client 1.0
+UNINSTALL HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall Workflow Manager Tools 1.0 for Visual Studio
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall ClickOnce Bootstrapper Package for Microsoft .NET Framework
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Entity Framework 6.5.0 Tools  for Visual Studio 2022
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall icecap_collection_neutral
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall icecap_collection_x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Inno Setup version 6.7.1
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall IntelliTraceProfilerProxy
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Kits Configuration Installer
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall LLVM
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET CoreRuntime SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.6.2 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.6.2 Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7 Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7.1 Doc Redirected Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7.1 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7.2 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.7.2 Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8 Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8.1 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8.1 Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework 4.8.1 Targeting Pack (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Framework Cumulative Intellisense Pack for Visual Studio (ENU)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Host - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Host FX Resolver - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Native SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Runtime - 8.0.34 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft .NET Targeting Pack - 8.0.34 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft AS OLE DB Provider for SQL Server 2016
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core 8.0.34 Shared Framework (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core 8.0.34 Targeting Pack (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Runtime - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Runtime - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Targeting Pack - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Core Targeting Pack - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Diagnostic Pack for Visual Studio
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft ASP.NET Web Tools Packages 18.0 - ENU
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Edge
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Edge WebView2 Runtime
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft HTML Help Workshop Package
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft NetStandard SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Portable Library Multi-Targeting Pack
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Portable Library Multi-Targeting Pack Language Pack - enu
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft SQL Server 2016 Analysis Management Objects 
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft SQL Server Integration Services Projects
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft TestPlatform SDK Local Feed
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft UniversalWindowsPlatform SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40660
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X86 Additional Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X86 Debug Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual C++ v14 Redistributable (x86) - 14.52.37029
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Setup Configuration
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Setup WMI Provider
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Tools for Applications 2022
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Visual Studio Tools for Applications 2022 x86 Hosting Support
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Communication Foundation Diagnostic Pack for x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Runtime - 8.0.34 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 10.0.16 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 11.0.1 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Windows Desktop Targeting Pack - 8.0.34 (x86)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Workflow Debugger v1.0 for x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Microsoft Workflow Diagnostic Pack for x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall MSI Development Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Python Launcher
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Remoted iOS Simulator for Visual Studio
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall sbt 1.12.12
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall SDK ARM64 Additions
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall SDK ARM64 Redistributables
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall SDK Debuggers
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Session Manager Plugin
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall sptools_Microsoft.VisualStudio.OfficeDeveloperTools.Msi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall sptools_Microsoft.VisualStudio.Vsto.Msi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall sptools_Microsoft.VisualStudio.Vsto.Msi.Resources
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall sptools_Microsoft.VisualStudio.Vsto.Msi.x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Universal CRT Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Universal CRT Headers Libraries and Sources
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Universal CRT Redistributable
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Universal CRT Tools x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Universal General MIDI DLS Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vcpp_crt.redist.clickonce
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Visual C++ Library CRT Appx Package
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Visual C++ Library CRT Appx Resource Package
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Visual C++ Library CRT ARM64 Appx Package
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Visual C++ Library CRT Desktop Appx Package
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Visual Studio Enterprise 2026
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall VS Immersive Activate Helper
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_BlendMsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_clickoncebootstrappermsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_clickoncebootstrappermsires
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_clickoncesigntoolmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_codecoveragemsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_communitymsires
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_communitysharedmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_CoreEditorFonts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_devenvsharedmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_filehandler_amd64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_filehandler_x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_FileTracker_Singleton
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_githubprotocolhandlermsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_Graphics_Singletonx64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_Graphics_Singletonx86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_minshellinteropsharedmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_minshellmsires
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_minshellsharedmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_SQLClickOnceBootstrappermsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_tipsmsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall vs_vswebprotocolselectormsi
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinAppDeploy
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows App Certification Kit SupportedApiList x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows App Certification Kit x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows App Certification Kit x64 (OnecoreUAP)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Application Driver
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Desktop Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Desktop Extension SDK Contracts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows IoT Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows IoT Extension SDK Contracts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Mobile Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Mobile Extension SDK Contracts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK AddOn
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK ARM64 Desktop Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Headers arm64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Headers x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Headers x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Libs arm64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Libs x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Libs x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Tools arm64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Tools x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Desktop Tools x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK DirectX x86 Remote
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK EULA
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Facade Windows WinMD Versioned
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Contracts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps DirectX x86 Remote
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Headers
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Headers OnecoreUap
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Libs
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Metadata
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Apps Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK for Windows Store Managed Apps Libs
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Modern Non-Versioned Developer Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Modern Versioned Developer Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK OnecoreUap Headers arm64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK OnecoreUap Headers x64
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK OnecoreUap Headers x86
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Redistributables
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows SDK Signing Tools
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Software Development Kit - Windows 10.0.26100.7705
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Software Development Kit - Windows 10.0.26100.9457
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Team Extension SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall Windows Team Extension SDK Contracts
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall windows_toolscorepkg
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense Desktop - en-us
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense Desktop - Other Languages
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense IoT - en-us
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense IoT - Other Languages
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense Mobile - en-us
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense PPI - en-us
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense PPI - Other Languages
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense UAP - en-us
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WinRT Intellisense UAP - Other Languages
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Core
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Managed SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Native 2010 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Native 2012 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Native 2013 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Native 2015 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14 Native 2017 SDK
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WiX Toolset v3.14.1.8722
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WPT Redistributables
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WPTx64 (DesktopEditions)
+UNINSTALL HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall WPTx64 (OnecoreUAP)
