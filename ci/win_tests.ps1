@@ -2,29 +2,33 @@
 $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
 function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '', [string]$tag = 'WT') {
-  $threw = $false; $msg = ''; $src = ''
+  $threw = $false; $msg = ''; $wtSrc = ''
   $logAtStart = $global:LOG
   $n0 = if ($global:LOG -and (Test-Path -LiteralPath $global:LOG)) { @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count } else { 0 }
-  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_"; $src = WtSource $_ }
+  $wtRec = New-Object System.Collections.Generic.List[object]; $wtOld = $global:WTREC; $wtLogW = $global:WTLOGW
+  $wtHook = $expectStop -and $wtOld -isnot [Collections.IList] -and (Test-Path Function:\LogW)
+  if ($wtHook) { $global:WTREC = $wtRec; $global:WTLOGW = ${function:global:LogW}; ${function:global:LogW} = $global:WTLOGREC }
+  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_"; $wtSrc = WtSource $_ }
+  finally { if ($wtHook) { if ("$(${function:global:LogW})" -ceq "$global:WTLOGREC") { ${function:global:LogW} = $global:WTLOGW }; $global:WTREC = $wtOld; $global:WTLOGW = $wtLogW } }
   $msg0 = $msg
   # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
   $newLog = ''
   if ($logAtStart -and (Test-Path -LiteralPath $logAtStart)) { $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n" }
   if ($global:LOG -ne $logAtStart -and (Test-Path -LiteralPath $global:LOG)) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
   # текст ошибки, в котором ищется причина. У «СТОП: <команда> -> код N» это только «-> код N»: слово из самой команды не причина
-  $txt = if ($src -eq 'see-log' -and $msgLike -notlike '*-> код*') { $msg -replace '\A[^\r\n]* -> код', '-> код' } else { $msg }
+  $txt = if ($wtSrc -eq 'see-log' -and $msgLike -notlike '*-> код*') { $msg -replace '\A[^\r\n]* -> код', '-> код' } else { $msg }
   if ($expectStop -and $threw) {
-    if ($src -eq 'test-check') { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
+    if ($wtSrc -eq 'test-check') { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
     elseif (-not $msgLike) { $msg = "В ТЕСТЕ НЕ ЗАДАНА ОЖИДАЕМАЯ ПРИЧИНА ОСТАНОВКИ; $msg"; $threw = $false }
     # причина обязана быть в тексте самой ошибки; в логе она ищется, только если текст остановки сам к нему отсылает (see-log)
-    elseif ($txt -notlike "*$msgLike*" -and $src -ne 'see-log') { $msg = "ОСТАНОВКА ПО ДРУГОЙ ПРИЧИНЕ; $msg"; $threw = $false }
+    elseif ($txt -notlike "*$msgLike*" -and $wtSrc -ne 'see-log') { $msg = "ОСТАНОВКА ПО ДРУГОЙ ПРИЧИНЕ; $msg"; $threw = $false }
   }
   # сбой внутри блока инструкции (тесты FT): причина СТОП должна попасть и в лог (trap в каждом блоке)
   if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
   if ($expectStop -and $newLog -match 'ШАГ \d: OK') { $msg = "НОВАЯ СТРОКА ШАГ OK ПОСЛЕ ОСТАНОВКИ; $msg"; $threw = $false }
-  # в логе причина ищется только в строках, которые написала сама остановившаяся функция; если сам тест пишет в лог, то нигде
-  $why = if ($src -eq 'see-log' -and "$sb" -notmatch '\|\s*Log\b|\bLogW\b') { @(WtOwnLog "$msg0" @($newLog -split '\r?\n')) -join "`n" } else { '' }
+  # в логе причина ищется только в строках, которые написала сама остановившаяся функция
+  $why = if ($wtSrc -eq 'see-log') { @(WtOwnLog $msg0 $wtRec) -join "`n" } else { '' }
   $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $txt -like "*$msgLike*" -or ($why -and $why -like "*$msgLike*"))
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
   S ("{5} {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m, $tag)
@@ -36,8 +40,7 @@ function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike 
 #   see-log:    остановка, текст которой сам отсылает к логу. Таких в инструкции ровно две: Invoke-Checked «... -> код N» (причину
 #               напечатала запущенная программа; VL бросает её же дальше) и Compare-Lines «... изменилось (см. строки выше)».
 #               Проверяются и текст целиком, и функция, которая бросила. Только для них причина ищется в логе, и то не во всём,
-#               а в строках, которые написала сама эта функция (WtOwnLog). Имена этих функций тестам переопределять запрещено
-#               (ci/check_manifest741.py source);
+#               а в строках, которые написала сама эта функция в этом вызове (WTLOGREC, WtOwnLog);
 #   other:      всё остальное (и код инструкции, и код теста, и текст, выполненный через Invoke-Expression): причина обязана быть
 #               в тексте самой ошибки
 function global:WtSource($er) {
@@ -47,28 +50,38 @@ function global:WtSource($er) {
   if ($t -cmatch '\AСТОП: [^\r\n]+ изменилось \(см\. строки выше\)\z' -and $st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, <No file>: ' -and $st[1] -match '^\S+ (global:)?Compare-Lines, <No file>: ') { return 'see-log' }
   return 'other'
 }
-# Строки лога, которые написала сама остановившаяся функция: у Invoke-Checked это вывод её программы (от строки запуска
-# «> путь аргументы» с той же командой, что в тексте остановки, до следующего запуска или остановки), у Compare-Lines
-# последние идущие подряд строки «удалено / добавлено». Нет таких строк = причины в логе нет
-function global:WtOwnLog([string]$t, [string[]]$lines) {
-  $a = -1; $b = -1
-  if ($t -cmatch '\AСТОП: ([^\r\n]+) -> код -?\d+\z') {
-    $cmd = $Matches[1]; $sp = $cmd.IndexOf(' '); $exe = if ($sp -gt 0) { $cmd.Substring(0, $sp) } else { $cmd }; $rest = if ($sp -gt 0) { $cmd.Substring($sp) } else { '' }
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-      $l = $lines[$i]; if ($l -cnotmatch '^> [A-Za-z]:\\') { continue }
-      # программа в тексте остановки названа полным путём или коротким именем (npm.cmd, py), в строке запуска всегда полный путь
-      if ($l -ceq "> $cmd") { $a = $i + 1; continue }
-      if ($exe -notmatch '[\\/]' -and $l.EndsWith($rest, [StringComparison]::Ordinal) -and $l.Substring(0, $l.Length - $rest.Length) -match ('\\' + [regex]::Escape($exe) + '(\.exe|\.cmd)?$')) { $a = $i + 1 }
+# Кто написал строку лога. На время теста «ожидается СТОП» функция LogW инструкции обёрнута: в лог идёт то же самое, а обёртка
+# запоминает вызов функции, из которой пришла строка (стек вызовов PowerShell; сама Log пропускается). Формат строки не важен
+$global:WTLOGREC = {
+  param([string[]]$lines)
+  $cs = @(Get-PSCallStack); $i = 1; while ($i -lt $cs.Count - 1 -and $cs[$i].FunctionName -match '^(global:)?Log(<\w+>)?$') { $i++ }
+  $global:WTREC.Add([pscustomobject]@{ Inv = $cs[$i].InvocationInfo; Lines = $lines })
+  & $global:WTLOGW $lines
+}
+$global:WTMD = if ($PAYLOAD) { [IO.File]::ReadAllText("$PAYLOAD\INSTALL_CHECK.md").Replace("`r", '') } else { '' }
+# Строки остановившегося вызова. Функция настоящая, если её текст дословно есть в инструкции (одного имени мало). У Invoke-Checked
+# нужен вызов с той же командой, что в тексте остановки, и берётся только вывод программы, без строки запуска; у Compare-Lines
+# последний вызов
+function global:WtOwnLog([string]$t, $recs) {
+  $fn = 'Compare-Lines'; $cmd = ''; if ($t -cmatch '\AСТОП: ([^\r\n]+) -> код -?\d+\z') { $fn = 'Invoke-Checked'; $cmd = $Matches[1] }
+  $inv = $null; $calls = New-Object System.Collections.Generic.List[object]
+  foreach ($r in $recs) {
+    $c = $r.Inv.MyCommand
+    if ($c -isnot [System.Management.Automation.FunctionInfo] -or $c.Name -cnotmatch "^(global:)?$fn`$") { continue }
+    if (-not [object]::ReferenceEquals($inv, $r.Inv)) {
+      if (-not $global:WTMD -or -not $global:WTMD.Contains($c.ScriptBlock.Ast.Extent.Text.Replace("`r", ''))) { continue }
+      $inv = $r.Inv; $calls.Add((New-Object System.Collections.Generic.List[string]))
     }
-    if ($a -lt 0) { return }
-    $b = $a; while ($b -lt $lines.Count -and $lines[$b] -cnotmatch '^> [A-Za-z]:\\' -and $lines[$b] -cne $t) { $b++ }
-  } else {
-    $re = '^(  удалено: |  добавлено: |    = )'
-    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -cmatch $re) { $b = $i + 1 } }
-    if ($b -lt 0) { return }
-    $a = $b - 1; while ($a -gt 0 -and $lines[$a - 1] -cmatch $re) { $a-- }
+    foreach ($l in $r.Lines) { $calls[$calls.Count - 1].Add($l) }
   }
-  for ($i = $a; $i -lt $b; $i++) { $lines[$i] }
+  if ($fn -eq 'Compare-Lines') { if ($calls.Count) { $calls[$calls.Count - 1] }; return }
+  $sp = $cmd.IndexOf(' '); if ($sp -lt 0) { $sp = $cmd.Length }; $exe = $cmd.Substring(0, $sp); $rest = $cmd.Substring($sp)
+  for ($i = $calls.Count - 1; $i -ge 0; $i--) {
+    $l = $calls[$i][0]
+    # программа в тексте остановки названа полным путём или коротким именем (npm.cmd, py), в строке запуска всегда полный путь
+    $same = $l -ceq "> $cmd" -or ($exe -notmatch '[\\/]' -and $l.EndsWith($rest, [StringComparison]::Ordinal) -and $l.Substring(0, $l.Length - $rest.Length) -match ('\\' + [regex]::Escape($exe) + '(\.exe|\.cmd)?$'))
+    if ($same) { $calls[$i] | Select-Object -Skip 1; return }
+  }
 }
 function Py($code) { RunOne $CHKPY -I -B -c $code }
 S "---- Windows-тесты"
