@@ -169,7 +169,7 @@ if (Test-Path D:\crypto_platform\.venv\Scripts\python.exe) {
     $coreOrig = [IO.File]::ReadAllBytes((Resolve-Path "$sp\idna\core.py").Path)   # rev7: только откат после теста
     Add-Content "$sp\idna\core.py" '# tampered'
     WT 'изменён файл пакета -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'RECORD'
-    WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true 'pyvenv.cfg home = '
+    WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true "базовый интерпретатор $PYTARGET, ожидается C:\Python312"
     [IO.File]::WriteAllBytes((Resolve-Path "$sp\idna\core.py").Path, $coreOrig)
   } finally { Pop-Location }
 } else { S 'WT SKIP venv: нет .venv' }

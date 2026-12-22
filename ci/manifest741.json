@@ -45,7 +45,7 @@
   "ci/gen_manifest741.py": "55b213d5ac7dc6f394d9b54a4b2846444e509745006d295e9089ad8240bc63f8",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
-  "ci/win_tests.ps1": "e893135427007e04915877f73be9e2be8f92007c24a277c37a87091e723e6596",
+  "ci/win_tests.ps1": "8bb49193df4fe239796b9f6fc0558567fc9504005b10cfa280ba91deb09a91a5",
   "ci/isolation_tests.ps1": "586ef164c8a02a6ba5e9c7f40a418a245f8a8cbc3b53fa6871bd70b70121ad89",
   "ci/fault_tests.ps1": "31db7bcc37a62eb9273c5e4f42cd9c88d367ee9aa8f71e2273e3c89c3d9e31e0",
   "ci/rev7_tests.ps1": "48c9259473ddd12951f27300b8b312b45ffb9df3adc37993dd3c1857b680a3e8",
