@@ -313,13 +313,14 @@ try {
     $a = @((RegState)); $f = Join-Path $env:TEMP 'wt74snap.txt'; $a | Set-Content -Encoding UTF8 $f; $b = @(Get-Content -Encoding UTF8 $f)
     $d = @(Compare-Object $a $b -CaseSensitive); S "    строк $($a.Count)/$($b.Count), различий $($d.Count)"; Need ($a.Count -eq $b.Count -and $d.Count -eq 0) 'снимок исказился' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Python\wt74ml' }
-# ProductList до вставки: на VM после основного прогона уже есть настоящие строки под PROD_ADD_OK (установленный Python 3.14.11)
+# ProductList до вставки. rev7.6: разрешённых строк больше нет ($PROD_ADD_OK = $null), поэтому образец, под который подделывалась строка, задан здесь (тот же, что был в 7.4-7.5)
+$PRODOK74 = '^(UNINSTALL|MSI)\|(64|32)\|Python 3\.14\.11 '
 $p05 = @((ProductList))
 $null = [WtReg74]::SetRaw('HKCU', 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj', 64, 'DisplayName', 1, (Str74 "Evil`r`nUNINSTALL|64|Python 3.14.11 (64-bit)|3.14.11`0"))
 try {
   WT 'SNAPSHOT-05 имя программы с переводом строки не может подделать разрешённую строку ProductList (экранирование %000D%000A)' {
-    $p = @((ProductList)); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PROD_ADD_OK -and $p05 -cnotcontains $_ })
-    S "    $($x -join ' || ') | новых строк под PROD_ADD_OK: $($y.Count) $($y -join ' || ')"; Need ($x.Count -ge 1 -and $x[0] -like '*%000D%000A*' -and $y.Count -eq 0) 'инъекция' } $false '' 'R74'
+    $p = @((ProductList)); $x = @($p | Where-Object { $_ -like 'UNINSTALL|*|Evil*' }); $y = @($p | Where-Object { $_ -match $PRODOK74 -and $p05 -cnotcontains $_ })
+    S "    $($x -join ' || ') | новых строк под образец Python 3.14.11: $($y.Count) $($y -join ' || ')"; Need ($x.Count -ge 1 -and $x[0] -like '*%000D%000A*' -and $y.Count -eq 0) 'инъекция' } $false '' 'R74'
 } finally { DelTree74 'HKCU' 64 'Software\Microsoft\Windows\CurrentVersion\Uninstall\wt74inj' }
 
 # ======== LOG: одна схема журнала ========

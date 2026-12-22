@@ -178,15 +178,24 @@ if (-not (Test-Path -LiteralPath $lpy)) {
 New-Item -ItemType Directory -Force D:\wt\path72 | Out-Null
 $oldPath72 = $env:Path; $env:Path = "D:\wt\path72;$oldPath72"
 DenyDir72 'D:\wt\path72' $true
-$step4 = $b72[4]; $pathCheck = Cut72 $step4 '  foreach ($pp in @("$env:Path" -split' "`n  Ok 4"
+# rev7.6: python3.14*.exe в папках PATH шаг 4 ловит сравнением следов «до/после» (сам по себе такой файл больше не СТОП);
+# те же три случая: до шага папка читалась и была пуста -> стала нечитаемой / в ней появился python3.14.exe / без изменений
+$step4 = $b72[4]; $pathCheck = Cut72 $step4 '  Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt)' "`n"
+function global:PathCheck72 {   # строка шага 4 как есть; к тексту остановки добавлены строки «добавлено» из лога этой же проверки
+  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+  try { Invoke-Expression $pathCheck } catch { throw "$_ | $(@(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like '  добавлено: *' } | ForEach-Object Trim) -join ' | ')" }
+}
+DenyDir72 'D:\wt\path72' $false; New-Item -ItemType Directory -Force D:\wt\p72b | Out-Null; Push-Location D:\wt\p72b
+(Py314State) | Set-Content -Encoding UTF8 py314_before.txt; DenyDir72 'D:\wt\path72' $true
 try {
   WT 'F6 папка из PATH без права чтения -> Find-Python314 СТОП' { FindStop72 'PATH: папка D:\wt\path72 ' 'папке PATH' } $true 'проверить не удалось' 'R72'
-  WT 'F7 то же в шаге 4 (проверка python3.14 в PATH после установщика) -> СТОП' { Invoke-Expression $pathCheck } $true 'не читается' 'R72'
+  WT 'F7 то же в шаге 4 (папка PATH перестала читаться между шагами 3 и 4) -> СТОП' { PathCheck72 } $true 'не читается' 'R72'
 } finally { DenyDir72 'D:\wt\path72' $false }
 Copy-Item $CHKPY D:\wt\path72\python3.14.exe
-WT 'F8 шаг 4: python3.14.exe в папке PATH -> СТОП' { Invoke-Expression $pathCheck } $true 'python3.14 появился в PATH' 'R72'
-$env:Path = $oldPath72; Remove-Item -Recurse -Force D:\wt\path72
-WT 'F9 шаг 4: PATH без python3.14 -> OK' { Invoke-Expression $pathCheck } $false '' 'R72'
+WT 'F8 шаг 4: python3.14.exe появился в папке PATH после шага 3 -> СТОП' { PathCheck72 } $true 'добавлено: PATH: D:\wt\path72\python3.14.exe' 'R72'
+Remove-Item -Force D:\wt\path72\python3.14.exe
+WT 'F9 шаг 4: в папках PATH ничего нового -> OK' { PathCheck72 } $false '' 'R72'
+Pop-Location; $env:Path = $oldPath72; Remove-Item -Recurse -Force D:\wt\path72
 $HKCU72 = [Microsoft.Win32.Registry]::CurrentUser; $HKLM72 = [Microsoft.Win32.Registry]::LocalMachine
 New-Item -Force 'HKCU:\Software\Python\wt72vendor\3.99' | Out-Null
 DenyReg72 $HKCU72 'Software\Python\wt72vendor' $true
@@ -217,9 +226,9 @@ WT 'F15 строгие функции: нет папки/ключа = $false/$nu
   Remove-Item D:\wt\file72.txt
   S "    неверный путь: $e1 | файл вместо папки: $e2"
   Need ($e1 -like 'СТОП:*' -and $e2 -like '*не папка*') 'ошибки не СТОП' } $false '' 'R72'
-WT 'F16 после всех откатов: ни одной находки «проверить не удалось» (только следы установленного 3.14)' {
+WT 'F16 после всех откатов: ни одной находки «проверить не удалось»' {
   $f = @(Find-Python314); $e = @($f | Where-Object { $_ -like '*проверить не удалось*' })
-  S "    находок $($f.Count) (Python 3.14 установлен основным прогоном), «проверить не удалось»: $($e.Count)"
+  S "    находок $($f.Count), «проверить не удалось»: $($e.Count)"
   Need ($e.Count -eq 0) ($e -join ' | ') } $false '' 'R72'
 
 # ======== Пункт 5. Системный прокси: все источники, ошибка чтения = СТОП ========

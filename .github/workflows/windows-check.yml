@@ -2,7 +2,7 @@ name: windows-check
 on:
   workflow_dispatch:
   push:
-    branches: [main, rev74, rev741, rev743, rev744, rev75]
+    branches: [main, rev74, rev741, rev743, rev744, rev75, rev76]
     paths: ['payload/**', 'ci/**']
 permissions:
   contents: write

@@ -135,19 +135,17 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   $rs = RegState; S "  строк RegState: $($rs.Count); строк с PythonCore\3.14: $(@($rs | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
 } else { S 'WT SKIP реестр: нет reg_before.txt' }
 
-# 7. Подписи: установщик и python.exe
-if (Test-Path D:\crypto_platform\python-3.14.11-amd64.exe) {
-  $sig = Get-AuthenticodeSignature D:\crypto_platform\python-3.14.11-amd64.exe
-  S "  установщик: $($sig.Status) | $($sig.SignerCertificate.Subject) | $($sig.SignerCertificate.Thumbprint) | TS: $($sig.TimeStamperCertificate.Subject)"
-  Copy-Item D:\crypto_platform\python-3.14.11-amd64.exe D:\wt\tampered.exe
+# 7. Подписи и хеши: python.exe своей копии и пакет (rev7.6: установщика больше нет, те же две подмены проверяются на python.exe и пакете)
+if (Test-Path -LiteralPath $PYEXE) {
+  $sig = Get-AuthenticodeSignature $PYEXE
+  S "  python.exe: $($sig.Status) | $($sig.SignerCertificate.Subject) | $($sig.SignerCertificate.Thumbprint) | TS: $($sig.TimeStamperCertificate.Subject)"
+  Copy-Item $PYEXE D:\wt\tampered.exe
   $fs = [IO.File]::Open('D:\wt\tampered.exe', 'Open', 'ReadWrite'); $fs.Seek(1024, 'Begin') | Out-Null; $fs.WriteByte(0x5A); $fs.Close()
-  WT 'подменённый байт в установщике -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; Need ($t.Status -eq 'Valid') "подпись $($t.Status)" } $true
-  WT 'подменённый установщик -> хеш не совпал' { $h = (Get-FileHash D:\wt\tampered.exe).Hash.ToLower(); Need ($h -eq '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') "хеш $h" } $true
-  if (Test-Path -LiteralPath $PYEXE) {
-    $ps = Get-AuthenticodeSignature $PYEXE
-    S "  python.exe: $($ps.Status) | $($ps.SignerCertificate.Subject)"
-  } else { S 'WT SKIP python.exe 3.14: не установлен' }
-}
+  WT 'подменённый байт в python.exe -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; Need ($t.Status -eq 'Valid') "подпись $($t.Status)" } $true
+  Copy-Item -LiteralPath $PYZIP D:\wt\tampered.nupkg
+  $fs = [IO.File]::Open('D:\wt\tampered.nupkg', 'Open', 'ReadWrite'); $fs.Seek(1000000, 'Begin') | Out-Null; $b0 = $fs.ReadByte(); $fs.Seek(1000000, 'Begin') | Out-Null; $fs.WriteByte($b0 -bxor 1); $fs.Close()
+  WT 'подменённый пакет Python -> хеш не совпал (настоящий Open-OwnPyZip)' { $k = $global:PYZIP; $global:PYZIP = 'D:\wt\tampered.nupkg'; try { (Open-OwnPyZip).Dispose() } finally { $global:PYZIP = $k } } $true 'пакет Python не официальный: SHA-256'
+} else { S 'WT FAIL | нет своей копии python.exe' }
 WT 'py -3.12 после установки: тот же 3.12.10' { $x = RunOne py -3.12 -I -c "import sys,platform;print(platform.python_version(), sys.executable)"; Need ($x -eq "3.12.10 $CHKPY") "получено '$x'" } $false
 WT 'python3.14 не в PATH' { Need (-not (Get-Command python3.14.exe -ErrorAction SilentlyContinue)) 'есть в PATH' } $false
 

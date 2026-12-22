@@ -93,6 +93,38 @@ function global:Tree-Digest([string]$root) {
   $l.Sort([StringComparer]::Ordinal)
   return "$($l.Count) файлов, " + [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($l -join "`n")))).Replace('-', '').ToLower().Substring(0, 32)
 }
+# rev7.6: особенности настоящего ПК kaneki, на которых 22.12 остановилась редакция 7.5 (только VM). Основной прогон
+# шагов 0-7 идёт с ними; потом all.ps1 проверяет, что инструкция их не тронула, и убирает их перед остальными тестами.
+$global:PCQ = @{ Py = 'C:\Python314'; Cache = "$env:ProgramData\Package Cache\{0B1B5000-3C0E-41C0-83C4-4C914420AE93}v3.14.6150.0"
+  Shim = "$env:ProgramData\chocolatey\bin\python3.14.exe"; Rob = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player'
+  Sys = "$env:WINDIR\system32\config\systemprofile\AppData\Local\Microsoft\WindowsApps" }
+function global:Set-PcQuirksMachine([string]$user = '') {
+  # остатки Python 3.14.6: папка C:\Python314 только с Lib, папка кеша установщика, запускалка Chocolatey в PATH
+  New-Item -ItemType Directory -Force "$($PCQ.Py)\Lib\site-packages", $PCQ.Cache, (Split-Path $PCQ.Shim) | Out-Null
+  [IO.File]::WriteAllText("$($PCQ.Py)\Lib\site-packages\left.txt", 'остаток'); [IO.File]::WriteAllText("$($PCQ.Cache)\core.msi", 'x')
+  Copy-Item -LiteralPath "$env:WINDIR\System32\whoami.exe" -Destination $PCQ.Shim
+  if ($user) { foreach ($d in $PCQ.Py, $PCQ.Cache) { icacls $d /grant "${user}:(OI)(CI)F" /T | Out-Null }; icacls $PCQ.Shim /grant "${user}:F" | Out-Null }   # чтобы потом убрать их без администратора
+  S "  как на ПК kaneki: $($PCQ.Py) (только Lib), $($PCQ.Cache), $($PCQ.Shim)"
+}
+function global:Set-PcQuirksUser {
+  # запись Roblox с нулём внутри имени (REG_SZ, 28 байт, как на ПК) и две папки PATH, куда Windows не пускает
+  $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($PCQ.Rob); $k.SetValue('DisplayName', "Roblox`0Player", 'String'); $k.SetValue('DisplayVersion', '1.6.0', 'String'); $k.Close()
+  $global:PCQCLOSED = "$env:LOCALAPPDATA\wt_closed76"; New-Item -ItemType Directory -Force $PCQCLOSED | Out-Null
+  Copy-Item -LiteralPath "$env:WINDIR\System32\whoami.exe" -Destination "$PCQCLOSED\node.exe"
+  icacls $PCQCLOSED /deny "$([Security.Principal.WindowsIdentity]::GetCurrent().Name):(RD)" | Out-Null; if ($LASTEXITCODE -ne 0) { throw "icacls $LASTEXITCODE" }
+  $env:Path = "$env:Path;$($PCQ.Sys);$PCQCLOSED"
+  if (@($env:Path -split ';' | Where-Object { $_.TrimEnd('\') -ieq (Split-Path $PCQ.Shim) }).Count -eq 0) { $env:Path += ";$(Split-Path $PCQ.Shim)" }
+}
+function global:Get-PcQuirks {
+  # независимый отпечаток всех особенностей (сравнение до и после шагов 0-7)
+  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($PCQ.Rob); $rob = @($k.GetValueNames() | Sort-Object | ForEach-Object { "$_=$($k.GetValueKind($_)):$([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes([string]$k.GetValue($_))))" }) -join ' '; $k.Close()
+  return @("$($PCQ.Py): $(Tree-Digest $PCQ.Py)", "$($PCQ.Cache): $(Tree-Digest $PCQ.Cache)", "$($PCQ.Shim): $((Get-FileHash -LiteralPath $PCQ.Shim).Hash)", "roblox-player: $rob", "закрытая папка: $((Get-Acl -LiteralPath $PCQCLOSED).Sddl)")
+}
+function global:Clear-PcQuirks {
+  icacls $PCQCLOSED /remove:d "$([Security.Principal.WindowsIdentity]::GetCurrent().Name)" | Out-Null
+  Remove-Item -Recurse -Force -LiteralPath $PCQCLOSED, $PCQ.Py, $PCQ.Cache; Remove-Item -Force -LiteralPath $PCQ.Shim
+  [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($PCQ.Rob)
+}
 function global:Use-SingleNode {
   # Только VM: у раннера кроме выбранного Node есть предустановленный Node в C:\Program Files\nodejs со своим npm в PATH.
   # На ПК kaneki Node один. Из PATH ЭТОГО процесса убираются папки с npm, кроме папки выбранного node.exe

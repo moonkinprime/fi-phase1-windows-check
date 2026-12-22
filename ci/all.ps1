@@ -28,6 +28,12 @@ New-Item -ItemType Directory -Force "$env:APPDATA\npm\node_modules\wt-global" | 
 [IO.File]::WriteAllText("$env:APPDATA\npm\node_modules\wt-global\package.json", '{"name":"wt-global","version":"1.0.0"}')
 $sharedVer = "$(& "$SHARED_CI\node.exe" --version)"; $sharedBefore = Tree-Digest $SHARED_CI; $globBefore = Tree-Digest "$env:APPDATA\npm"
 S "общий Node на VM: $SHARED_CI $sharedVer; $sharedBefore; глобальные пакеты: $globBefore"
+# rev7.6: всё, на чём 22.12 остановилась 7.5 на ПК kaneki (в прогоне обычного пользователя папки уже создал администратор VM)
+if (-not $NonAdmin) { Set-PcQuirksMachine }
+$pathClean76 = $env:Path
+Set-PcQuirksUser
+$pcqBefore = Get-PcQuirks; foreach ($x in $pcqBefore) { S "  особенность ПК: $x" }
+$pyListBefore76 = @(& py.exe -0p 2>&1 | ForEach-Object { "$_" })
 $sysBefore = Sys-State
 $sysBefore | Set-Content -Encoding UTF8 "$R\sys_before.txt"
 
@@ -93,19 +99,42 @@ print('OK' if not bad else '; '.join(bad))"
   $sysAfter = Sys-State
   $sysAfter | Set-Content -Encoding UTF8 "$R\sys_after.txt"
   $added = @($sysAfter | Where-Object { $sysBefore -notcontains $_ }); $gone = @($sysBefore | Where-Object { $sysAfter -notcontains $_ })
-  # установщик 3.14.11 добавляет 1 видимую запись (HKCU) и скрытые записи компонентов MSI (на VM: в HKLM\...\Uninstall);
-  # если у пользователя ещё не было PEP 514 (нет Python 3.12 «для себя»), он создаёт и родительские ключи Python\PythonCore
-  # (инструкция разрешает то же самое в REG_ADD_OK)
-  $okAdd = '^UNINSTALL HK(CU|LM):\\\S+ Python 3\.14\.11 |^PYKEY HKEY_CURRENT_USER\\Software\\Python(\\PythonCore)?$|^PYKEY HKEY_CURRENT_USER\\Software\\Python\\PythonCore\\3\.14'
-  $badA = @($added | Where-Object { $_ -notmatch $okAdd })
+  # rev7.6: установщика нет, поэтому разрешённых изменений больше нет (в 7.5 допускались записи Python 3.14.11)
   foreach ($x in $added) { S "    система +: $x" }; foreach ($x in $gone) { S "    система -: $x" }
-  CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm): только ожидаемые записи Python 3.14.11' ($badA.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count), из них неожиданных $($badA.Count); убрано $($gone.Count)"
+  CI 'системные настройки (PATH, ассоциации .py/.js/.ps1, py.exe, Uninstall, глобальные npm) не изменились совсем' ($added.Count -eq 0 -and $gone.Count -eq 0) "добавлено $($added.Count); убрано $($gone.Count)"
 }
 if ($global:MAIN_OK) {
   # rev7.5: независимо от инструкции: общий Node и глобальные пакеты побайтно те же, версия та же, своя копия = 24.24.0
   $sv2 = "$(& "$SHARED_CI\node.exe" --version)"; $sharedAfter = Tree-Digest $SHARED_CI; $globAfter = Tree-Digest "$env:APPDATA\npm"; $ownVer = "$(& $NODEEXE --version)"
   CI 'общий Node ПК (24.18.1) и глобальные npm-пакеты не изменились ни на байт; своя копия 24.24.0 внутри D:\crypto_platform' ($sharedVer -eq 'v24.18.1' -and $sv2 -eq $sharedVer -and $sharedAfter -eq $sharedBefore -and $globAfter -eq $globBefore -and $ownVer -eq 'v24.24.0' -and $NODEEXE -like 'D:\crypto_platform\*') "общий $sharedVer -> $sv2; $sharedBefore -> $sharedAfter; пакеты $globBefore -> $globAfter; своя $ownVer $NODEEXE"
 }
+if ($global:MAIN_OK) {
+  # rev7.6: шаги 0-7 прошли на VM с особенностями ПК kaneki; каждая записана в лог и ни одна не изменилась
+  $lg76 = @(Get-Content -Encoding UTF8 -LiteralPath $global:MAIN_LOG)
+  $b64r = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("Roblox`0Player`0"))
+  $want76 = [ordered]@{
+    'папка PATH с отказом в доступе убрана из окна' = "  PATH: в папку $PCQCLOSED Windows не пускает этого пользователя: *"
+    'имя Roblox с нулём внутри = как есть' = '  чужая запись как есть (не обычная строка): *\Uninstall\roblox-player [[]DisplayName], тип 1, байт 28'
+    'C:\Python314 записана' = "  папка: $($PCQ.Py)"
+    'Package Cache записан' = "  Package Cache: $($PCQ.Cache)"
+    'запускалка Chocolatey записана' = "  PATH: $($PCQ.Shim)" }
+  $miss76 = @($want76.Keys | Where-Object { $p = $want76[$_]; @($lg76 | Where-Object { $_ -like $p }).Count -eq 0 })
+  if ($NonAdmin -and @($lg76 | Where-Object { $_ -like "  PATH: в папку $($PCQ.Sys) Windows не пускает*" }).Count -eq 0) { $miss76 += "настоящая папка SYSTEM $($PCQ.Sys)" }
+  $p1 = @(Get-Content -Encoding UTF8 D:\crypto_platform\py314_before.txt); $pr = @(Get-Content -Encoding UTF8 D:\crypto_platform\products_before.txt)
+  if (@($p1 | Where-Object { $_ -ceq "папка: $($PCQ.Py)" -or $_ -ceq "Package Cache: $($PCQ.Cache)" -or $_ -ceq "PATH: $($PCQ.Shim)" }).Count -ne 3) { $miss76 += 'py314_before.txt' }
+  if (@($pr | Where-Object { $_ -ceq "UNINSTALL|64|%0000type=1;$b64r|1.6.0" }).Count -ne 1) { $miss76 += 'products_before.txt' }
+  if (@($env:Path -split ';' | Where-Object { $_ -ieq $PCQCLOSED }).Count -ne 0 -or @($global:PATH_ORIG -split ';' | Where-Object { $_ -ieq $PCQCLOSED }).Count -ne 1) { $miss76 += 'PATH окна' }
+  CI 'шаги 0-7 прошли с особенностями ПК kaneki (остатки Python 3.14.6, имя Roblox с нулём, закрытая папка в PATH): каждая записана' ($miss76.Count -eq 0) "нет: $($miss76 -join ', '); $($p1[0])"
+  $pcqAfter = Get-PcQuirks; $dq = @(Compare-Object $pcqBefore $pcqAfter -CaseSensitive)
+  CI 'особенности ПК не тронуты: C:\Python314, Package Cache, python3.14.exe Chocolatey, запись Roblox, права закрытой папки те же' ($dq.Count -eq 0) (@($dq | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }) -join ' || ')
+  $pyListAfter76 = @(& py.exe -0p 2>&1 | ForEach-Object { "$_" }); $own76 = @([IO.Directory]::GetFiles('D:\crypto_platform\python-3.14.11', '*', 'AllDirectories')); $pyc76 = @($own76 | Where-Object { $_ -like '*\__pycache__\*.pyc' })
+  $reg76 = @('HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14', "$env:LOCALAPPDATA\Programs\Python\Python314" | Where-Object { Test-Path -LiteralPath $_ })
+  $v76 = "$(& D:\crypto_platform\python-3.14.11\python.exe -I -B -c 'import sys; print(sys.version.split()[0], sys.base_prefix)')"
+  CI 'свой Python 3.14.11 только в папке платформы: 1413 файлов пакета и кеш .pyc; py -0p тот же; в реестре и папке Programs Python 3.14 нет' ((($pyListBefore76 -join '|') -ceq ($pyListAfter76 -join '|')) -and $reg76.Count -eq 0 -and ($own76.Count - $pyc76.Count) -eq 1413 -and $v76 -ceq '3.14.11 D:\crypto_platform\python-3.14.11') "файлов $($own76.Count), из них .pyc $($pyc76.Count); $v76; найдено $($reg76 -join ', '); py -0p: $($pyListAfter76 -join ' ; ')"
+}
+# дальше тесты прежних редакций и новые: на чистой VM, как раньше. Set-StepPath заново берёт исходный PATH без особенностей
+Clear-PcQuirks
+if ($global:MAIN_OK) { $env:Path = $pathClean76; $global:PATH_STEPS = ''; Set-StepPath | Out-Null; S "  особенности ПК убраны; PATH окна как после шага 0 без них" }
 # rev7.2: файл тестов, упавший с исключением, = строка CRASH FAIL (входит в счёт FAIL); раньше было «упал» вне счёта
 $global:TESTFILES = @('win_tests.ps1', 'isolation_tests.ps1', 'fault_tests.ps1', 'rev7_tests.ps1', 'rev71_tests.ps1', 'rev72_tests.ps1')
 if (Test-Path "$PSScriptRoot\rev73_tests.ps1") { $global:TESTFILES += 'rev73_tests.ps1' }   # rev7.3 (последним: переносит папку основного прогона)

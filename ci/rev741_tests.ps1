@@ -288,7 +288,7 @@ function global:TypeCase741([string]$hive, [string]$sub, [int]$view, [string]$na
     $leaf = $sub.Split('\')[-1]
     $mine = @($f | Where-Object { $_ -like "*$leaf*" -or ($_ -like '*проверить не удалось*' -and $_ -notlike 'Windows Installer*') })
     $pm = Msg741 { $global:PL741 = @(ProductList) }
-    return [pscustomobject]@{ Find = $mine; All = $f; Prod = $pm; Lines = @($global:PL741) }
+    return [pscustomobject]@{ Find = $mine; All = $f; Prod = $pm; Lines = @($global:PL741 | ForEach-Object { $_ }) }   # плоский список строк
   } finally { DelTree741 $hive $view $sub }
 }
 function global:ShowCase741([string]$label, $r) { S "    [$label] Find-Python314: $(if ($r.Find.Count) { $r.Find -join ' || ' } else { 'нет находок по записи' }) | ProductList: $(if ($r.Prod) { $r.Prod } else { 'OK' })" }
@@ -314,34 +314,47 @@ try {
     ShowCase741 'REG_EXPAND_SZ как есть' $a; ShowCase741 'REG_EXPAND_SZ с %VAR%' $b
     $lb = @($b.Lines | Where-Object { $_ -ceq 'UNINSTALL|64|%0025WT741PY%0025|v%0025WT741PY%0025' })
     Need (@($a.Find | Where-Object { $_ -like 'Uninstall (64-бит): *\wt741t_02a = Python 3.14.0 (wt741 type 02)' }).Count -eq 1 -and @($b.Find | Where-Object { $_ -like 'Uninstall (64-бит): *\wt741t_02b = Python 3.14.0 (wt741 expand)' }).Count -eq 1 -and -not $a.Prod -and -not $b.Prod -and $lb.Count -eq 1) 'не так' } $false '' 'R741'
+  # rev7.6: требование изменилось (22.12 чужая запись Roblox остановила установку): испорченное имя ЧУЖОЙ программы не СТОП.
+  # Сохраняется то, ради чего был СТОП: байты не превращаются в текст, запись не теряется, её изменение видно. RawLine741 =
+  # строка ProductList с точным типом и всеми байтами; OWNPY-12 проверяет, что смена типа или одного бита = СТОП сравнения.
+  function global:RawLine741([string]$kind, [int]$type, [byte[]]$data) { return "$kind|%0000type=$type;$([Convert]::ToBase64String($data))" }
+  function global:Raw741($r, [string]$kind, [int]$view, $c, [string]$tail) {   # $null = всё верно, иначе что не так
+    if ($r.Prod) { return "ProductList остановился: $($r.Prod)" }
+    $w = "$(RawLine741 "$kind|$view" $c[0] $c[1])$tail"; $n = @($r.Lines | Where-Object { $_ -ceq $w }).Count
+    if ($n -ne 1) { return "строк «$w» в ProductList: $n" }
+    if (@($r.Lines | Where-Object { $_ -like "$kind|$view|Python 3.14*wt741*" -or $_ -like "$kind|$view|80 0 121*" }).Count) { return 'байты превращены в текст' }
+    return $null
+  }
   function global:Bad741([string]$k) {
     $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$U\wt741t_$($c[0])" 64 'DisplayName' $c[0] $c[1]
     ShowCase741 $k $r
     Need (@($r.Find | Where-Object { $_ -like "Uninstall: *проверить не удалось*$($c[2])*" }).Count -ge 1) "нет находки «проверить не удалось»: $($r.Find -join ' || ')"
-    throw $r.Prod
+    $x = Raw741 $r 'UNINSTALL' 64 $c '|'; Need ($null -eq $x) "$k`: $x"
   }
-  WT 'PY314-TYPE-03 DisplayName REG_BINARY с текстом «Python 3.14.0» -> Find-Python314: «проверить не удалось» с типом; ProductList СТОП (байты не превращаются в текст)' { Bad741 'REG_BINARY с текстом «Python 3.14.0»' } $true 'типа 3 (REG_BINARY)' 'R741'
-  WT 'PY314-TYPE-04 DisplayName REG_DWORD -> Find-Python314: «проверить не удалось» с типом; ProductList СТОП' { Bad741 'REG_DWORD' } $true 'типа 4 (REG_DWORD)' 'R741'
-  WT 'PY314-TYPE-05 DisplayName: REG_SZ нечётной длины и REG_SZ с 0 внутри -> Find-Python314 «проверить не удалось», ProductList СТОП (оба случая)' {
-    $msgs = @()
+  WT 'PY314-TYPE-03 DisplayName REG_BINARY с текстом «Python 3.14.0» -> Find-Python314: «проверить не удалось» с типом; ProductList хранит тип и байты как есть (байты не превращаются в текст)' { Bad741 'REG_BINARY с текстом «Python 3.14.0»' } $false '' 'R741'
+  WT 'PY314-TYPE-04 DisplayName REG_DWORD -> Find-Python314: «проверить не удалось» с типом; ProductList хранит тип и байты как есть' { Bad741 'REG_DWORD' } $false '' 'R741'
+  WT 'PY314-TYPE-05 DisplayName: REG_SZ нечётной длины и REG_SZ с 0 внутри -> Find-Python314 «проверить не удалось», ProductList хранит тип и байты как есть (оба случая)' {
+    $n = 0
     foreach ($k in 'REG_SZ нечётной длины', 'REG_SZ с 0 внутри') {
       $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$U\wt741t_05" 64 'DisplayName' $c[0] $c[1]
       ShowCase741 $k $r
-      Need (@($r.Find | Where-Object { $_ -like "Uninstall: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $r.Prod -like "*$($c[2])*") "$k не остановлен"
-      $msgs += $r.Prod
+      $x = Raw741 $r 'UNINSTALL' 64 $c '|'
+      Need (@($r.Find | Where-Object { $_ -like "Uninstall: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $null -eq $x) "$k`: $x"
+      $n++
     }
-    throw "СТОП: оба случая: $($msgs -join ' || ')" } $true 'оба случая' 'R741'
-  WT 'PY314-TYPE-06 ProductName (HKCU Installer\Products): REG_BINARY, REG_DWORD, нечётная длина, 0 внутри, REG_MULTI_SZ -> «проверить не удалось» и ProductList СТОП; REG_SZ «Python 3.14.0» -> находка' {
+    Need ($n -eq 2) "случаев $n" } $false '' 'R741'
+  WT 'PY314-TYPE-06 ProductName (HKCU Installer\Products): REG_BINARY, REG_DWORD, нечётная длина, 0 внутри, REG_MULTI_SZ -> «проверить не удалось», ProductList хранит тип и байты как есть; REG_SZ «Python 3.14.0» -> находка' {
     $msgs = @()
     foreach ($k in $BAD741.Keys) {
       $c = $BAD741[$k]; $r = TypeCase741 'HKCU' "$IP\$PK741" 64 'ProductName' $c[0] $c[1]
       ShowCase741 "ProductName $k" $r
-      Need (@($r.Find | Where-Object { $_ -like "Installer\Products: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $r.Prod -like "*$($c[2])*") "ProductName $k не остановлен"
+      $x = Raw741 $r 'MSI' 64 $c ''
+      Need (@($r.Find | Where-Object { $_ -like "Installer\Products: *проверить не удалось*$($c[2])*" }).Count -ge 1 -and $null -eq $x) "ProductName $k`: $x"
       $msgs += $k
     }
     $r = TypeCase741 'HKCU' "$IP\$PK741" 64 'ProductName' 1 (Str741 "Python 3.14.0 (wt741 type 06)`0"); ShowCase741 'ProductName REG_SZ' $r
     Need (@($r.Find | Where-Object { $_ -like "Installer\Products (64-бит): *\$PK741 = Python 3.14.0 (wt741 type 06)" }).Count -eq 1 -and @($r.Lines | Where-Object { $_ -ceq 'MSI|64|Python 3.14.0 (wt741 type 06)' }).Count -eq 1) 'REG_SZ ProductName не найден'
-    throw "СТОП: все $($msgs.Count) неверных типов ProductName остановлены" } $true 'все 5 неверных типов' 'R741'
+    Need ($msgs.Count -eq 5) "неверных типов $($msgs.Count)" } $false '' 'R741'
   WT 'PY314-TYPE-07 законно без значения (не ложный СТОП): запись Uninstall без DisplayName (как AddressBook), запись с DisplayName REG_EXPAND_SZ не Python (как Service Fabric), ключ Installer\Products без ProductName -> нет находок по ним, ProductList OK' {
     $a = TypeCase741 'HKCU' "$U\wt741t_07a" 64 'DisplayVersion' 1 (Str741 "1.0`0")
     $b = TypeCase741 'HKCU' "$U\wt741t_07b" 64 'DisplayName' 2 (Str741 "Wt741 Expand Program`0") @{ DisplayVersion = @(2, (Str741 "11.7.157.1`0")) }
@@ -376,11 +389,12 @@ try {
         foreach ($x in @($f | Where-Object { $_ -like '*wt741t_08m*' -or $_ -like "*$PK741*" })) { S "    найдено: $x" }
         Need ($miss.Count -eq 0 -and $wrong.Count -eq 0) "не найдено: $($miss -join ' || '); не в том представлении: $($wrong -join ' || ')"
       } finally { DelTree741 'HKLM' 64 "$UL\wt741t_08m64"; DelTree741 'HKLM' 32 "$UL\wt741t_08m32"; DelTree741 'HKLM' 64 "$IPL\$PK741" } } $false '' 'R741'
-    WT 'PY314-TYPE-06M (администратор) HKLM: DisplayName REG_BINARY в 32-битной Uninstall и ProductName REG_DWORD в HKLM Installer\Products -> «проверить не удалось», ProductList СТОП' {
+    WT 'PY314-TYPE-06M (администратор) HKLM: DisplayName REG_BINARY в 32-битной Uninstall и ProductName REG_DWORD в HKLM Installer\Products -> «проверить не удалось», ProductList хранит тип и байты как есть' {
       $r1 = TypeCase741 'HKLM' "$UL\wt741t_06m" 32 'DisplayName' 3 (Str741 "Python 3.14.0 (wt741 bin)`0"); ShowCase741 'HKLM 32 DisplayName REG_BINARY' $r1
       $r2 = TypeCase741 'HKLM' "$IPL\$PK741" 64 'ProductName' 4 ([byte[]](1, 0, 0, 0)); ShowCase741 'HKLM ProductName REG_DWORD' $r2
-      Need (@($r1.Find | Where-Object { $_ -like 'Uninstall: *(32-бит) проверить не удалось*типа 3 (REG_BINARY)*' }).Count -eq 1 -and $r1.Prod -like '*типа 3*' -and @($r2.Find | Where-Object { $_ -like 'Installer\Products: *проверить не удалось*типа 4 (REG_DWORD)*' }).Count -ge 1 -and $r2.Prod -like '*типа 4*') 'не остановлено'
-      throw "СТОП: оба случая HKLM: $($r1.Prod) || $($r2.Prod)" } $true 'оба случая HKLM' 'R741'
+      Need (@($r1.Find | Where-Object { $_ -like 'Uninstall: *(32-бит) проверить не удалось*типа 3 (REG_BINARY)*' }).Count -eq 1 -and @($r2.Find | Where-Object { $_ -like 'Installer\Products: *проверить не удалось*типа 4 (REG_DWORD)*' }).Count -ge 1) 'нет находки'
+      $x1 = Raw741 $r1 'UNINSTALL' 32 @(3, (Str741 "Python 3.14.0 (wt741 bin)`0")) '|'; $x2 = Raw741 $r2 'MSI' 64 @(4, [byte[]](1, 0, 0, 0)) ''
+      Need ($null -eq $x1 -and $null -eq $x2) "$x1 $x2" } $false '' 'R741'
   }
   # Доказательство: 7.4 (Find-Python314 и ProductList из файла 7.4, обёртки RegSubKeysStrict/Decode) на том же REG_BINARY
   Invoke-Expression ((Cut741 $b74p[0] '  function global:Find-Python314 {' "`n  # Единственное ожидаемое изменение реестра").Replace('global:Find-Python314', 'global:Find-Python314_r74'))
@@ -870,7 +884,7 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========
 # Install-OwnNode и Set-StepPath берутся из текста инструкции как есть. В копии Install-OwnNode заменена ровно одна строка:
 # вместо скачивания архив берётся из файла (настоящее скачивание и распаковку выполнил шаг 1 основного прогона).
-$ownSeg = Cut741 $b741[0] '  function global:Install-OwnNode {' '  function global:Set-StepPath {'
+$ownSeg = Cut741 $b741[0] '  function global:Install-OwnNode {' '  function global:Open-OwnPyZip {'   # rev7.6: дальше идут функции своей копии Python
 $dlLine = 'Invoke-WebRequest -UseBasicParsing -Uri $NODEURL -OutFile $NODEZIP'
 $main75 = @(Get-Content -Encoding UTF8 -LiteralPath $global:MAIN_LOG)
 $e75 = -1; for ($i = 0; $i -lt $main75.Count; $i++) { if ($main75[$i] -like '*ШАГ 7: OK*') { $e75 = $i; break } }
@@ -948,7 +962,7 @@ WT 'SEPNODE-03 общий Node ПК под контролем: его папка
   Need ($ks -ge $disk -and $kg -eq 1) 'снимок неполный'
   if (Test-Path -LiteralPath "$SHARED_CI\node_modules\npm\npmrc") {
     $r = @($main75 | Where-Object { $_ -like "> $NODEEXE $NPMCLI config get prefix --userconfig=$SHARED_CI\node_modules\npm\npmrc *" }); S "    запусков своего npm с npmrc общего Node: $($r.Count)"; Need ($r.Count -eq 1) 'встроенный npmrc общего Node не прочитан' } } $false '' 'R741'
-WT 'SEPNODE-04 ДОКАЗАТЕЛЬСТВО: на этой же машине с общим Node 24.18.1 первым в PATH шаг 0 редакции 7.4.3 -> СТОП (нужен 24.24.0 на весь ПК), шаг 0 редакции 7.5 -> ШАГ 0: OK' {
+WT 'SEPNODE-04 ДОКАЗАТЕЛЬСТВО: на этой же машине с общим Node 24.18.1 первым в PATH шаг 0 редакции 7.4.3 -> СТОП (нужен 24.24.0 на весь ПК), шаг 0 этой редакции (7.5 и новее) -> ШАГ 0: OK' {
   $md743 = [IO.File]::ReadAllText("$PSScriptRoot\proof\INSTALL_CHECK.rev743.md", [Text.Encoding]::UTF8); $sh = (Get-FileHash -Algorithm SHA256 -LiteralPath "$PSScriptRoot\proof\INSTALL_CHECK.rev743.md").Hash.ToLower()
   Need ($sh -eq '63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf') "доказательство не та редакция: $sh"
   $res = @{}; $oldP = $env:Path
@@ -957,7 +971,7 @@ WT 'SEPNODE-04 ДОКАЗАТЕЛЬСТВО: на этой же машине с 
     [IO.File]::WriteAllText("$d.ps1", $c[1].Replace('D:\crypto_platform', $d), (New-Object System.Text.UTF8Encoding $true))
     try { $env:Path = $global:PATH_ORIG; $null = Quiet741 { & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$d.ps1" 2>&1 | ForEach-Object { "$_" } } } finally { $env:Path = $oldP }
     $lg = @(Get-ChildItem -LiteralPath $d -Filter 'install_log_*.txt'); $t = if ($lg.Count) { [IO.File]::ReadAllText($lg[0].FullName, [Text.Encoding]::UTF8) } else { '' }
-    $res[$c[0]] = $t; S "    редакция $($c[0]): $(@($t -split "`r?`n" | Where-Object { $_ -match '^СТОП|^ШАГ 0: OK|общий Node' }) -join ' || ')"
+    $res[$c[0]] = $t; S "    редакция $(if ($c[0] -eq '75') { '7.6' } else { '7.4.3' }): $(@($t -split "`r?`n" | Where-Object { $_ -match '^СТОП|^ШАГ 0: OK|общий Node' }) -join ' || ')"
   }
   Need ($res['743'] -match 'СТОП: .*node\.exe не из официального Node 24\.24\.0' -and $res['743'] -notmatch 'ШАГ 0: OK') '7.4.3 не остановилась на общем Node'
   Need ($res['75'] -match '(?m)^ШАГ 0: OK' -and $res['75'] -match [regex]::Escape($SHARED_CI) -and $res['75'] -notmatch 'СТОП') '7.5 не прошла' } $false '' 'R741'
@@ -987,9 +1001,26 @@ WT 'SEPNODE-06 шаг 0 вставлен в то же окно ещё раз: PA
     Need ($env:Path -ceq $p1 -and (@($NODESHARED) -join '|') -ceq $s1 -and $s1 -and $global:PATH_ORIG -ceq $o1) 'второй раз иначе' } } $false '' 'R741'
 WT 'SEPNODE-06b PATH окна изменён между двумя шагами 0 -> СТОП (общий Node нельзя потерять из снимка)' {
   Path75 @("$P75\a", "$env:WINDIR\System32") { $null = Set-StepPath; $env:Path += ";$P75\b"; $null = Set-StepPath } } $true 'PATH окна изменился после прошлого шага 0' 'R741'
-WT 'SEPNODE-07 папка из PATH не читается (запрет чтения) -> СТОП, а не «общего Node нет»' {
-  $q = "$P75\deny"; New-Item -ItemType Directory -Force $q | Out-Null; icacls $q /deny "${me}:(OI)(CI)(RX)" | Out-Null
-  try { Path75 @("$env:WINDIR\System32", $q) { $null = Set-StepPath } } finally { icacls $q /remove:d $me | Out-Null } } $true 'не читается' 'R741'
+# rev7.6: требование изменилось (22.12 ПК kaneki: папка WindowsApps профиля SYSTEM в PATH): отказ в доступе = папка убирается из
+# PATH окна и пишется в лог. Главное из старого теста остаётся: «не читается» не принимается молча за «общего Node нет».
+WT 'SEPNODE-07 в папку из PATH Windows не пускает (в ней лежит node.exe) -> убрана из PATH окна, запись в логе, по имени из неё ничего не запускается; остальной PATH тот же' {
+  $q = "$P75\deny"; New-Item -ItemType Directory -Force $q | Out-Null; Copy-Item -LiteralPath "$env:WINDIR\System32\whoami.exe" -Destination "$q\node.exe"; Copy-Item -LiteralPath "$env:WINDIR\System32\whoami.exe" -Destination "$q\wt76only.exe"
+  icacls $q /deny "${me}:(RD)" | Out-Null; $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+  try {
+    Path75 @("$P75\tools", $q, "$env:WINDIR\System32", "`"$q\`"") {
+      $start = { try { $si = New-Object System.Diagnostics.ProcessStartInfo 'wt76only.exe'; $si.UseShellExecute = $false; $si.RedirectStandardOutput = $true; $pr = [System.Diagnostics.Process]::Start($si); $t = $pr.StandardOutput.ReadToEnd().Trim(); $pr.WaitForExit(); "запустился ($t)" } catch { 'не найден' } }
+      $before = & $start; $null = Set-StepPath
+      $lg = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like "  PATH: в папку $q* Windows не пускает этого пользователя: убрана из PATH этого окна*" })
+      $after = & $start; $g = @(Get-Command wt76only.exe -ErrorAction SilentlyContinue)
+      S "    PATH окна: $env:Path"; S "    запуск wt76only.exe по имени: до Set-StepPath $before, после: $after; Get-Command: $($g.Count); строк в логе $($lg.Count)"
+      Need ($env:Path -ceq "$NODEDIR;$P75\tools;$env:WINDIR\System32" -and @($NODESHARED).Count -eq 0 -and $lg.Count -eq 2 -and $before -like 'запустился*' -and $after -ceq 'не найден' -and $g.Count -eq 0) 'папка не убрана или не записана'
+      $v = "$(cmd.exe /c 'node --version')"; Need ($v -ceq 'v24.24.0') "node по имени: $v" }
+  } finally { icacls $q /remove:d $me | Out-Null } } $false '' 'R741'
+WT 'SEPNODE-07b другая ошибка чтения папки PATH (junction в никуда; файл вместо папки) -> по-прежнему СТОП' {
+  $j = "$P75\jnone"; New-Item -ItemType Directory -Force "$P75\gone" | Out-Null; $null = cmd.exe /c mklink /J $j "$P75\gone"; [IO.Directory]::Delete("$P75\gone"); [IO.File]::WriteAllText("$P75\afile", 'x')
+  try { $m1 = Msg741 { Path75 @("$env:WINDIR\System32", $j) { $null = Set-StepPath } }; $m2 = Msg741 { Path75 @("$env:WINDIR\System32", "$P75\afile") { $null = Set-StepPath } } } finally { cmd.exe /c rmdir $j | Out-Null }
+  S "    junction в никуда: $m1 | файл: $m2"
+  Need ($m1 -like 'СТОП: содержимое папки *jnone не читается*' -and $m2 -like 'СТОП: *afile существует, но это не папка') 'не остановлено' } $false '' 'R741'
 WT 'SEPNODE-08 общего Node нет вовсе -> работает: список пуст, снимок общего Node = «папок 0», обязательные пути шага 3 без пустых строк' {
   Path75 @("$env:WINDIR\System32", "$P75\tools") {
     $null = Set-StepPath; $st = SharedNodeState; $rq = @('x', $NODEDIR) + @($NODESHARED)
@@ -1130,16 +1161,211 @@ WT 'SEPNODE-17 python3.14t.exe в папке PATH, которую Set-StepPath �
   Path75 @("$env:WINDIR\System32", "$P75\py") {
     $null = Set-StepPath; $f = @(Find-Python314 | Where-Object { $_ -like "*$P75\py\*" }); S "    PATH окна: $env:Path"; S "    находка: $($f -join ' | ')"
     Need (-not ($env:Path -like "*$P75\py*") -and $f.Count -eq 1 -and $f[0] -ceq "PATH: $P75\py\python3.14t.exe") 'не найден' } } $false '' 'R741'
-WT 'SEPNODE-18 текст всех блоков: Node не ставится в систему (нет msiexec, setx, SetEnvironmentVariable, записи в реестр из-за Node), единственный Start-Process = установщик Python, адрес Node один и официальный' {
+WT 'SEPNODE-18 текст всех блоков: Node не ставится в систему (нет msiexec, setx, SetEnvironmentVariable, записи в реестр из-за Node), ни одного Start-Process (rev7.6: установщика Python тоже нет), адрес Node один и официальный' {
   $t = $b741 -join "`n"; $r = @()
-  foreach ($w in 'msiexec', 'setx', 'SetEnvironmentVariable', 'Set-ItemProperty', 'New-ItemProperty', 'reg.exe add', 'corepack') { $c = ([regex]::Matches(($t -replace '(?m)#.*$', ''), [regex]::Escape($w), 'IgnoreCase')).Count; $r += "${w}: $c"; if ($c -ne 0) { throw "в коде инструкции есть $w" } }
+  foreach ($w in 'msiexec', 'setx', 'SetEnvironmentVariable', 'Set-ItemProperty', 'New-ItemProperty', 'reg.exe add', 'corepack', 'Start-Process', '/quiet', 'TargetDir=') { $c = ([regex]::Matches(($t -replace '(?m)#.*$', ''), [regex]::Escape($w), 'IgnoreCase')).Count; $r += "${w}: $c"; if ($c -ne 0) { throw "в коде инструкции есть $w" } }
   $sp = @([regex]::Matches($t, '(?m)^.*Start-Process -FilePath.*$') | ForEach-Object { $_.Value.Trim() }); $u = @([regex]::Matches($t, "https://nodejs\.org[^'""\s]*") | ForEach-Object Value | Sort-Object -Unique)
   S "    $($r -join ', '); Start-Process: $($sp -join ' || '); адреса nodejs.org: $($u -join ' , ')"
-  Need ($sp.Count -eq 1 -and $sp[0] -like '*$exe*' -and ($u -join '|') -ceq 'https://nodejs.org/dist/|https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip') 'лишнее действие' } $false '' 'R741'
+  Need ($sp.Count -eq 0 -and ($u -join '|') -ceq 'https://nodejs.org/dist/|https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip') 'лишнее действие' } $false '' 'R741'
 WT 'SEPNODE-19 после всех тестов: Assert-OwnNode снова OK, PATH окна как после шага 0, своя копия полная' {
   Need ($env:Path -ceq $global:PATH_STEPS) 'PATH окна не возвращён'
   Push-Location -LiteralPath $CP741; try { Assert-OwnNode | Out-Null; Assert-NodeNpm | Out-Null } finally { Pop-Location }
   $n = @([IO.Directory]::GetFiles($NODEDIR, '*', 'AllDirectories')).Count; S "    файлов в своей копии: $n"; Need ($n -eq 1995) "файлов $n" } $false '' 'R741'
+
+# ======== OWNPY (rev7.6): у платформы своя копия Python 3.14.11 из официального пакета nuget.org, установщика нет ========
+# Функции берутся из текста инструкции как есть (от Open-OwnPyZip до Set-StepPath). В копии заменена ровно одна строка:
+# вместо скачивания пакет берётся из файла (настоящее скачивание и распаковку выполнил шаг 4 основного прогона).
+$ownPySeg = Cut741 $b741[0] '  function global:Open-OwnPyZip {' '  function global:Set-StepPath {'
+$dlPy = 'Invoke-WebRequest -UseBasicParsing -Uri $PYURL -OutFile $PYZIP'
+$PYFN76 = 'Open-OwnPyZip', 'OwnPyEntries', 'OwnPyCheck', 'Install-OwnPython', 'Assert-OwnPyFiles', 'Assert-PyPath', 'Assert-OwnPython'
+function global:With76($r, [scriptblock]$sb) {   # выполнить $sb с путями и хешем пробной копии; переменные окна возвращаются
+  $k = @($global:PYTARGET, $global:PYZIP, $global:PYZIPSHA, $global:PYZIPLEN)
+  try { $global:PYTARGET = $r.Dir; $global:PYZIP = $r.Zip; $global:PYZIPSHA = $r.Sha; $global:PYZIPLEN = $r.Len; & $sb }
+  finally { $global:PYTARGET = $k[0]; $global:PYZIP = $k[1]; $global:PYZIPSHA = $k[2]; $global:PYZIPLEN = $k[3] }
+}
+# Выполнить копию Install-OwnPython с пакетом $src в папке D:\wt\py_<name>; $sha = '' и $len = 0: настоящие SHA-256 и размер
+# из инструкции; $anchor/$code = вставка кода теста перед строкой инструкции
+function global:Own76([string]$name, [string]$src, [string]$sha, [int]$len, [string]$anchor = '', [string]$code = '') {
+  $d = "D:\wt\py_$name"; if (Test-Path -LiteralPath $d) { Remove-Item -Recurse -Force -LiteralPath $d }; New-Item -ItemType Directory -Force $d | Out-Null
+  $b = $ownPySeg.Replace("`r`n", "`n"); Once741 $b $dlPy; $b = $b.Replace($dlPy, "Copy-Item -LiteralPath '$src' -Destination `$PYZIP")
+  if ($anchor) { Once741 $b $anchor; $b = $b.Replace($anchor, "$code`n$anchor") }
+  foreach ($f in $PYFN76) { $b = [regex]::Replace($b, "(?<![\w-])$f(?![\w-])", "${f}76") }
+  $r = [pscustomobject]@{ Msg = ''; Files = -1; Dir = "$d\python-3.14.11"; Zip = "$d\py.nupkg"; Root = $d; Lock = ''; Sha = $(if ($sha) { $sha } else { $global:PYZIPSHA }); Len = $(if ($len) { $len } else { $global:PYZIPLEN }) }
+  With76 $r { Invoke-Expression $b; try { $null = Install-OwnPython76 } catch { $r.Msg = "$_" } }
+  if (Test-Path -LiteralPath $r.Dir) { $r.Files = @([IO.Directory]::GetFiles($r.Dir, '*', 'AllDirectories')).Count }
+  if (Test-Path -LiteralPath $r.Zip) { try { ([IO.File]::Open($r.Zip, 'Open', 'ReadWrite', 'None')).Dispose() } catch { $r.Lock = "пакет остался открыт: $($_.Exception.Message)" } }
+  return $r
+}
+$good76 = @(@('_rels/.rels', 'rels'), @('python.nuspec', 'spec'), @('tools/python.exe', 'fake python'), @('tools/LICENSE.txt', 'text'), @('tools/Lib/os.py', '# os'), @('tools/Lib/venv/__init__.py', '# venv'), @('[Content_Types].xml', 'types'), @('.signature.p7s', 'sig'))
+$gz76 = 'D:\wt\good76.nupkg'; $gs76 = Zip75 $gz76 $good76; $gl76 = [int](Get-Item -LiteralPath $gz76).Length
+$chk76 = '      OwnPyCheck $want $false'
+
+WT 'OWNPY-01 основной прогон: шаг 4 скачал официальный пакет Python 3.14.11 (SHA-256 8a4fa1ea…), распаковал 1413 файлов в D:\crypto_platform, python.exe и python314.dll подписаны PSF; шаги 5 и 7 сверили их снова; sys.path только из своих папок; чужой Python 3.14 не запускался' {
+  $a = @($main75 | Where-Object { $_ -like '  пакет Python: *' -or $_ -like '  своя копия Python: *' -or $_ -like '  python.exe 3.14.11: *' -or $_ -like '  python314.dll 3.14.11: *' -or $_ -like '  sys.path *' }); foreach ($x in $a) { S "    $($x.Trim().Substring(0, [Math]::Min(260, $x.Trim().Length)))" }
+  Need (@($main75 | Where-Object { $_ -ceq '  пакет Python: https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg | SHA-256 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae (официальный)' }).Count -eq 1) 'нет строки об официальном пакете'
+  Need (@($main75 | Where-Object { $_ -ceq '  своя копия Python: D:\crypto_platform\python-3.14.11 | файлов 1413, каждый совпал с пакетом' }).Count -eq 1) 'нет строки о распаковке 1413 файлов'
+  Need (@($main75 | Where-Object { $_ -cmatch '^  своя копия Python: D:\\crypto_platform\\python-3\.14\.11 \| файлов 1413, каждый совпал с пакетом, кеш \.pyc: \d+$' }).Count -eq 2) 'нет повторной сверки в шагах 5 и 7'
+  foreach ($x in 'python.exe', 'python314.dll') { Need (@($main75 | Where-Object { $_ -like "  $x 3.14.11: *Python Software Foundation*" }).Count -ge 1) "нет строки о подписи $x" }
+  $sp = @($main75 | Where-Object { $_ -like '  sys.path *' }); $alien = @($sp | ForEach-Object { ($_ -replace '^.*?\): ', '') -split ' \| ' } | Where-Object { $_ -notlike 'D:\crypto_platform\python-3.14.11*' -and $_ -notlike 'D:\crypto_platform\.venv*' })
+  Need ($sp.Count -eq 2 -and $alien.Count -eq 0) "sys.path: строк $($sp.Count), чужих папок: $($alien -join ', ')"
+  $runs = @($main75 | Where-Object { $_ -match '^> .*python' }); $own = @($runs | Where-Object { $_ -match '^> D:\\crypto_platform\\(python-3\.14\.11|\.venv\\Scripts)\\python\.exe ' }); $bad = @($runs | Where-Object { $_ -match '^> \S*3\.?14' -and $_ -notmatch '^> D:\\crypto_platform\\' })
+  S "    запусков python: $($runs.Count), из них своя копия и .venv: $($own.Count), чужой 3.14: $($bad.Count)"
+  Need ($own.Count -ge 8 -and $bad.Count -eq 0) 'запускался не тот Python' } $false '' 'R741'
+WT 'OWNPY-02 независимая сверка (Python 3.12 zipfile, не код инструкции): файлы своей копии на диске = файлы tools пакета, пропущенных нет, лишние только кеш __pycache__ от файлов .py пакета, SHA-256 пакета официальный' {
+  [IO.File]::WriteAllText('D:\wt\zipcmp76.py', @"
+import hashlib, os, re, sys, zipfile
+z, d = sys.argv[1], sys.argv[2]
+print('zip', hashlib.sha256(open(z, 'rb').read()).hexdigest(), os.path.getsize(z))
+a, rest = {}, 0
+with zipfile.ZipFile(z) as f:
+    for i in f.infolist():
+        if i.is_dir() or not i.filename.startswith('tools/'):
+            rest += 1
+            continue
+        a[i.filename[6:]] = hashlib.sha256(f.read(i)).hexdigest()
+b, pyc = {}, 0
+for r, _, fs in os.walk(d):
+    for n in fs:
+        p = os.path.join(r, n)
+        k = os.path.relpath(p, d).replace(os.sep, '/')
+        m = re.fullmatch(r'(.*/)?__pycache__/([^/]+)\.cpython-314(\.opt-[12])?\.pyc', k)
+        if m and (m.group(1) or '') + m.group(2) + '.py' in a:
+            pyc += 1
+            continue
+        b[k] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+print('files', len(a), len(b), 'diff', len(set(a.items()) ^ set(b.items())), 'not tools', rest)
+print('pyc', pyc)
+"@, (New-Object System.Text.UTF8Encoding $false))
+  $o = @(& $CHKPY -I -B D:\wt\zipcmp76.py $PYZIP $PYTARGET); foreach ($x in $o) { S "    $x" }
+  Need ($o.Count -eq 3 -and $o[0] -ceq 'zip 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae 15875752' -and $o[1] -ceq 'files 1413 1413 diff 0 not tools 7') 'не совпало' } $false '' 'R741'
+WT 'OWNPY-03 пакет Python подменён на байт, обрезан, удлинён или вместо него страница HTML -> СТОП на размере или SHA-256, ничего не распаковано, пакет закрыт' {
+  $o = [IO.File]::ReadAllBytes($PYZIP); $res = @()
+  $f1 = [byte[]]$o.Clone(); $f1[1000000] = $f1[1000000] -bxor 1; [IO.File]::WriteAllBytes('D:\wt\p76_flip.nupkg', $f1)
+  $f2 = New-Object byte[] ($o.Length - 1); [Array]::Copy($o, $f2, $f2.Length); [IO.File]::WriteAllBytes('D:\wt\p76_cut.nupkg', $f2)
+  $f3 = New-Object byte[] ($o.Length + 1); [Array]::Copy($o, $f3, $o.Length); [IO.File]::WriteAllBytes('D:\wt\p76_long.nupkg', $f3); [IO.File]::WriteAllText('D:\wt\p76_html.nupkg', '<html>502</html>')
+  foreach ($c in @(@('flip', 'SHA-256 *'), @('cut', 'байт 15875751, ожидается 15875752'), @('long', 'байт 15875753, ожидается 15875752'), @('html', 'байт 16, ожидается 15875752'))) {
+    $r = Own76 "z$($c[0])" "D:\wt\p76_$($c[0]).nupkg" '' 0; $res += ($r.Msg -like "СТОП: пакет Python не официальный: $($c[1])" -and $r.Files -eq -1 -and -not $r.Lock); S "    $($c[0]): $($r.Msg) | файлов $($r.Files) $($r.Lock)"; Remove-Item -Force "D:\wt\p76_$($c[0]).nupkg" }
+  Need ($res.Count -eq 4 -and $res -notcontains $false) 'подменённый пакет не остановлен' } $false '' 'R741'
+WT 'OWNPY-04 пакет с опасными именами (хеш в тесте подставлен) -> СТОП до записи первого файла: .., диск, обратная коса, пустая часть, папка, точка и пробел в конце, поток NTFS, процент, повтор имени в другом регистре; записи вне tools/ не распаковываются никуда' {
+  $bad = @(); $n = 0; $outs = 'D:\wt\evil76.txt', 'D:\evil76.txt', 'C:\evil76.txt'
+  foreach ($c in @(@('tools/../evil76.txt', 'недопустимое имя'), @('tools/a/../../evil76.txt', 'недопустимое имя'), @('tools/C:/evil76.txt', 'недопустимое имя'), @('tools/a\..\..\evil76.txt', 'недопустимое имя'), @('tools/a//evil76.txt', 'недопустимое имя'),
+      @('tools//evil76.txt', 'недопустимое имя'), @('tools/', 'недопустимое имя'), @('tools/evil76.txt.', 'недопустимое имя'), @('tools/evil76.txt ', 'недопустимое имя'), @('tools/LICENSE.txt:evil76', 'недопустимое имя'), @('tools/%2e%2e/evil76.txt', 'недопустимое имя'), @('tools/license.TXT', 'имя встречается дважды'),
+      @('../evil76.txt', ''), @('/evil76.txt', ''), @('Tools/evil76.txt', ''), @('tools\evil76.txt', ''), @('C:/evil76.txt', ''))) {
+    $n++; $z = 'D:\wt\evil76.nupkg'; $h = Zip75 $z ($good76 + , @($c[0], 'evil')); $r = Own76 'evil' $z $h ([int](Get-Item -LiteralPath $z).Length)
+    $made = @([IO.Directory]::GetFileSystemEntries($r.Root) | ForEach-Object { Split-Path -Leaf $_ } | Sort-Object); $out = @($outs + @("$($r.Root)\evil76.txt", "$($r.Dir)\evil76.txt") | Where-Object { Test-Path -LiteralPath $_ })
+    $ok = if ($c[1]) { $r.Msg -like "СТОП: пакет Python: $($c[1])*" -and ($made -join ',') -ceq 'py.nupkg' -and $r.Files -eq -1 } else { $r.Msg -ceq '' -and ($made -join ',') -ceq 'py.nupkg,python-3.14.11' -and $r.Files -eq 4 }
+    $ok = $ok -and $out.Count -eq 0 -and -not $r.Lock
+    S "    $($c[0]) -> $(if ($r.Msg) { $r.Msg } else { "не распакована, файлов $($r.Files)" })$(if (-not $ok) { " НЕ ТАК: $($made -join ',') | $($out -join ',') | файлов $($r.Files) $($r.Lock)" })"; if (-not $ok) { $bad += $c[0] }
+  }
+  Need ($n -eq 17 -and $bad.Count -eq 0) "не остановлено: $($bad -join ' | ')" } $false '' 'R741'
+WT 'OWNPY-05 во время распаковки подложен файл или .pyc, изменён или удалён распакованный, папка подменена ссылкой (junction), подложена ссылка -> СТОП; по ссылке наружу содержимое не записано' {
+  $res = @(); $o = 'D:\wt\out76'; if (Test-Path -LiteralPath $o) { Remove-Item -Recurse -Force -LiteralPath $o }; New-Item -ItemType Directory -Force "$o\a", "$o\b", "$o\c" | Out-Null
+  foreach ($c in @(@('extra', '[IO.File]::WriteAllText("$PYTARGET\Lib\evil.py", "x")', 'СТОП: в папке своей копии Python лишний файл: *\Lib\evil.py'), @('pyc', '$null = [IO.Directory]::CreateDirectory("$PYTARGET\Lib\__pycache__"); [IO.File]::WriteAllText("$PYTARGET\Lib\__pycache__\os.cpython-314.pyc", "x")', 'СТОП: в папке своей копии Python лишний файл: *os.cpython-314.pyc'),
+      @('alter', '[IO.File]::WriteAllText("$PYTARGET\Lib\os.py", "# oS")', 'СТОП: файл своей копии Python не как в пакете: *\Lib\os.py'), @('gone', '[IO.File]::Delete("$PYTARGET\LICENSE.txt")', 'СТОП: в своей копии Python файлов 3, в пакете 4'),
+      @('link', "`$null = cmd.exe /c mklink /J `"`$PYTARGET\Lib\extra`" $o\c", 'СТОП: в своей копии Python ссылка вместо файла или папки: *\Lib\extra'))) {
+    $r = Own76 "inj_$($c[0])" $gz76 $gs76 $gl76 $chk76 $c[1]; S "    $($c[0]): $($r.Msg) $($r.Lock)"; $res += ($r.Msg -like $c[2] -and -not $r.Lock)
+    if ($c[0] -eq 'link') { cmd.exe /c rmdir "$($r.Dir)\Lib\extra" | Out-Null } }
+  $a1 = '        $in = $want[$dst].Open(); $out = $null'; $jn = { param($link, $to) "[IO.Directory]::Delete($link, `$true); `$null = cmd.exe /c mklink /J $link $to" }
+  $r1 = Own76 'jn1' $gz76 $gs76 $gl76 $a1 ('if ($dst -like "*\venv\__init__.py") { $L76 = "$PYTARGET\Lib\venv"; ' + (& $jn '$L76' "$o\a") + ' }')
+  $r2 = Own76 'jn2' $gz76 $gs76 $gl76 '      foreach ($dst in @($want.Keys)) {' (& $jn '$PYTARGET' "$o\b")
+  foreach ($x in @(@('папка внутри', $r1, "$o\a\__init__.py"), @('папка всей копии', $r2, "$o\b\python.exe"))) {
+    $f = @([IO.Directory]::GetFiles((Split-Path $x[2]), '*', 'AllDirectories')); $len = if (Test-Path -LiteralPath $x[2]) { (Get-Item -LiteralPath $x[2]).Length } else { -1 }
+    S "    $($x[0]) = ссылка: $($x[1].Msg) | снаружи файлов $($f.Count), длина $len"; $res += ($x[1].Msg -like "СТОП: файл своей копии Python * на самом деле $($x[2]) (папку подменили ссылкой)*" -and $f.Count -eq 1 -and $len -eq 0)
+  }
+  cmd.exe /c rmdir "$($r1.Dir)\Lib\venv" | Out-Null; cmd.exe /c rmdir "$($r2.Dir)" | Out-Null
+  Need ($res.Count -eq 7 -and $res -notcontains $false) 'подмена не остановлена' } $false '' 'R741'
+WT 'OWNPY-06 пакет или папка своей копии Python уже есть -> СТОП до скачивания, чужие файлы не тронуты' {
+  $an = '    Need (-not (PathStrict $PYZIP)) "уже есть $PYZIP"'
+  $r1 = Own76 'have1' $gz76 $gs76 $gl76 $an '[IO.File]::WriteAllText($PYZIP, "mine")'; $t1 = [IO.File]::ReadAllText($r1.Zip)
+  $r2 = Own76 'have2' $gz76 $gs76 $gl76 $an '$null = [IO.Directory]::CreateDirectory($PYTARGET); [IO.File]::WriteAllText("$PYTARGET\mine.txt", "mine")'; $t2 = [IO.File]::ReadAllText("$($r2.Dir)\mine.txt")
+  S "    пакет: $($r1.Msg) | папка: $($r2.Msg)"
+  Need ($r1.Msg -like 'СТОП: уже есть *py.nupkg' -and $r1.Files -eq -1 -and $t1 -ceq 'mine' -and $r2.Msg -like 'СТОП: уже есть *python-3.14.11' -and $r2.Files -eq 1 -and $t2 -ceq 'mine' -and -not (Test-Path -LiteralPath $r2.Zip)) 'не остановлено или тронуто' } $false '' 'R741'
+WT 'OWNPY-07 пакет закреплён от проверки SHA-256 до конца сверки: запись, удаление и переименование отклонены и в конце распаковки; если пакет уже открыт на запись другой программой -> СТОП' {
+  $global:TRY76 = @()
+  $r = Own76 'hold' $gz76 $gs76 $gl76 $chk76 'foreach ($op in "write", "delete", "rename") { try { if ($op -eq "write") { ([IO.File]::Open($PYZIP, "Open", "Write", "ReadWrite, Delete")).Dispose() } elseif ($op -eq "delete") { [IO.File]::Delete($PYZIP) } else { [IO.File]::Move($PYZIP, "$PYZIP.x") }; $global:TRY76 += "$op прошло" } catch { $global:TRY76 += "$op отклонено" } }'
+  $global:W76 = $null
+  try { $r2 = Own76 'busy' $gz76 $gs76 $gl76 '    $fs = [IO.File]::Open($PYZIP,' '$global:W76 = [IO.File]::Open($PYZIP, "Open", "ReadWrite", "ReadWrite, Delete")' } finally { if ($global:W76) { $global:W76.Dispose() } }
+  S "    при закреплении: $($global:TRY76 -join ', '); итог [$($r.Msg)] файлов $($r.Files) | открыт на запись: $($r2.Msg) файлов $($r2.Files)"
+  Need (($global:TRY76 -join ',') -ceq 'write отклонено,delete отклонено,rename отклонено' -and $r.Msg -ceq '' -and $r.Files -eq 4 -and $r2.Msg -ne '' -and $r2.Files -eq -1) 'пакет не закреплён' } $false '' 'R741'
+WT 'OWNPY-08 контроль: тот же код на правильном маленьком пакете -> без остановки, 4 файла из tools с тем же содержимым, 4 записи вне tools не распакованы, пакет закрыт' {
+  $r = Own76 'ok' $gz76 $gs76 $gl76
+  $t = [IO.File]::ReadAllText("$($r.Dir)\Lib\venv\__init__.py"); $all = @([IO.Directory]::GetFiles($r.Root, '*', 'AllDirectories') | ForEach-Object { $_.Substring($r.Root.Length + 1) } | Sort-Object); S "    [$($r.Msg)] $($all -join ' ; ') | venv\__init__.py = $t $($r.Lock)"
+  Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $all.Count -eq 5 -and $t -ceq '# venv' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
+WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): кеш __pycache__ от своих файлов допустим; изменённый байт при тех же размере и времени, лишний файл, чужой .pyc, удалённый файл, ссылка, подменённый пакет -> СТОП' {
+  $r = Own76 'later' $gz76 $gs76 $gl76; $res = @(); $d = $r.Dir; Need ($r.Msg -ceq '') $r.Msg
+  $go = { $m = ''; try { With76 $r { Assert-OwnPyFiles76 } } catch { $m = "$_" }; $m }
+  $m0 = & $go; S "    без изменений: [$m0]"; $res += ($m0 -ceq '')
+  $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__"); [IO.File]::WriteAllText("$d\Lib\__pycache__\os.cpython-314.pyc", 'x'); [IO.File]::WriteAllText("$d\Lib\__pycache__\os.cpython-314.opt-1.pyc", 'x')
+  $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count; $m1 = & $go; $l1 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0) -join ' / '; S "    свой кеш: [$m1] $l1"; $res += ($m1 -ceq '' -and $l1 -like '*файлов 4, каждый совпал с пакетом, кеш .pyc: 2*')
+  foreach ($c in 'Lib\evil.py', 'Lib\os.pyc', 'Lib\__pycache__\evil.cpython-314.pyc', 'Lib\__pycache__\os.cpython-313.pyc', 'Lib\__pycache__\os.py', 'python314._pth', 'pyvenv.cfg') {
+    [IO.File]::WriteAllText("$d\$c", 'x'); $m = & $go; [IO.File]::Delete("$d\$c"); S "    лишний ${c}: $m"; $res += ($m -like "СТОП: в папке своей копии Python лишний файл: *\$c") }
+  $p = "$d\Lib\os.py"; $w = [IO.File]::GetLastWriteTimeUtc($p); [IO.File]::WriteAllText($p, '# oS'); [IO.File]::SetLastWriteTimeUtc($p, $w); $m = & $go; [IO.File]::WriteAllText($p, '# os'); S "    байт изменён, размер и время те же: $m"; $res += ($m -like 'СТОП: файл своей копии Python не как в пакете: *\Lib\os.py')
+  [IO.File]::Move("$d\LICENSE.txt", "$($r.Root)\L.txt"); $m = & $go; [IO.File]::Move("$($r.Root)\L.txt", "$d\LICENSE.txt"); S "    файл удалён: $m"; $res += ($m -like 'СТОП: в своей копии Python файлов 3, в пакете 4')
+  $null = cmd.exe /c mklink /J "$d\Lib\j76" D:\wt\out76\c; $m = & $go; cmd.exe /c rmdir "$d\Lib\j76" | Out-Null; S "    ссылка: $m"; $res += ($m -like 'СТОП: в своей копии Python ссылка вместо файла или папки: *\Lib\j76')
+  $z = [IO.File]::ReadAllBytes($r.Zip); $z2 = [byte[]]$z.Clone(); $z2[40] = $z2[40] -bxor 1; [IO.File]::WriteAllBytes($r.Zip, $z2); $m = & $go; [IO.File]::WriteAllBytes($r.Zip, $z); S "    пакет подменён: $m"; $res += ($m -like 'СТОП: пакет Python не официальный: SHA-256 *')
+  $m9 = & $go; S "    всё возвращено: [$m9]"; $res += ($m9 -ceq '')
+  Need ($res.Count -eq 14 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
+WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\PythonPath: ДОКАЗАТЕЛЬСТВО, что обычный запуск своей копии берёт модуль оттуда, а с -I нет; Assert-PyPath -> СТОП для своей копии и для .venv; ключ убран -> OK' {
+  $e = 'D:\wt\evilpy76'; New-Item -ItemType Directory -Force $e | Out-Null; [IO.File]::WriteAllText("$e\colorsys.py", '# foreign')
+  $vpy = "$CP741\.venv\Scripts\python.exe"; $hadPy = Test-Path 'HKCU:\Software\Python'; $hadCore = Test-Path 'HKCU:\Software\Python\PythonCore'; Need (-not (Test-Path 'HKCU:\Software\Python\PythonCore\3.14')) 'ключ HKCU PythonCore\3.14 уже есть: тест его не трогает'
+  $c = 'import colorsys; print(colorsys.__file__)'; $m0 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }
+  try {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Python\PythonCore\3.14\PythonPath\wt76'); $k.SetValue('', $e, 'String'); $k.Close()
+    $a = "$(& $PYEXE -B -s -c $c)"; $b = "$(& $PYEXE -I -B -c $c)"; $v = "$(& $vpy -B -s -c $c)"; $vi = "$(& $vpy -I -B -c $c)"
+    $m1 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m2 = Msg741 { Assert-PyPath $vpy @($PYTARGET, "$CP741\.venv") }; $m3 = Msg741 { Assert-OwnPython }
+  } finally {
+    [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree('Software\Python\PythonCore\3.14')
+    if (-not $hadCore) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python\PythonCore') }; if (-not $hadPy) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python') }
+  }
+  $m4 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }
+  S "    colorsys: обычный запуск $a; с -I $b | .venv: обычный $v; с -I $vi"; S "    Assert-PyPath: до [$m0]; с ключом: $m1 | .venv: $m2 | Assert-OwnPython: $m3; после [$m4]"
+  $w = "СТОП: в sys.path своей копии Python чужая папка: $e (реестр*"
+  Need ($a -ieq "$e\colorsys.py" -and $b -ieq "$PYTARGET\Lib\colorsys.py" -and $vi -ieq "$PYTARGET\Lib\colorsys.py") 'реестр действует не так, как описано'
+  Need ($m0 -ceq '' -and $m1 -like $w -and $m3 -like $w -and (($v -ieq "$e\colorsys.py") -eq ($m2 -like $w)) -and $m4 -ceq '') 'Assert-PyPath не остановил' } $false '' 'R741'
+WT 'OWNPY-11 след чужого Python 3.14 появился между шагом 3 и шагом 7 -> СТОП шага 7 (блок целиком); след исчез или изменился -> СТОП той же строки шагов 4 и 7; без изменений -> OK' {
+  $d = 'D:\wt\ih_sep15'; $t = "$env:LOCALAPPDATA\Programs\Python\Python314"; Need (-not (Test-Path -LiteralPath $t)) "$t уже есть"; $keepS = $global:NODESHARED; $res = @()
+  $line = "Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt) (Py314State) `$null `$null 'следы чужого Python 3.14'"; Once741 $b741[4] $line; Once741 $b741[7] $line
+  try {
+    $global:NODESHARED = @($keepS) + 'D:\wt\shared75'; Push-Location -LiteralPath $d      # папка и файлы шага 3 остались от SEPNODE-15
+    try {
+      if (Test-Path -LiteralPath snapshot_after.json) { Remove-Item -Force snapshot_after.json }
+      $hadPP = Test-Path -LiteralPath (Split-Path $t); $null = [IO.Directory]::CreateDirectory($t); $m = ''; $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+      try { Invoke-Expression $b741[7] | Out-Null } catch { $m = "$_" } finally { if ([FiInput741]::Count -ne 0) { $null = [FiInput741]::ReleaseAll() } }
+      $ok7 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -like 'ШАГ 7: OK*' }).Count
+      $add = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_ -ceq "  добавлено: папка: $t" }).Count
+      S "    появился (шаг 7 целиком): $m; в логе «добавлено: папка: $t»: $add; строк ШАГ 7: OK $ok7"; $res += ($m -like 'СТОП: следы чужого Python 3.14 изменилось*' -and $add -eq 1 -and $ok7 -eq 0)
+      $keepB = [IO.File]::ReadAllBytes("$d\py314_before.txt")
+      (Py314State) | Set-Content -Encoding UTF8 py314_before.txt; $m2 = Msg741 { Invoke-Expression $line }
+      [IO.Directory]::Delete($t); $m3 = Msg741 { Invoke-Expression $line }; [IO.File]::WriteAllBytes("$d\py314_before.txt", $keepB); $m4 = Msg741 { Invoke-Expression $line }
+      if (-not $hadPP) { [IO.Directory]::Delete((Split-Path $t)) }
+      S "    след был и остался: [$m2] | исчез: $m3 | снова как до шага 3: [$m4]"; $res += ($m2 -ceq ''), ($m3 -like 'СТОП: следы чужого Python 3.14 изменилось*'), ($m4 -ceq '')
+    } finally { Pop-Location }
+  } finally { $global:NODESHARED = $keepS; if (Test-Path -LiteralPath $t) { [IO.Directory]::Delete($t) } }
+  Need ($res.Count -eq 4 -and $res -notcontains $false) 'изменение не остановлено' } $false '' 'R741'
+WT 'OWNPY-12 испорченная чужая запись (имя с нулём внутри, как у Roblox на ПК): без изменений -> OK; изменён один бит после нуля, тип при тех же байтах, длина или запись удалена -> СТОП сравнения списка программ и следов Python 3.14' {
+  $u = "$U\wt741t_12"; $res = @(); $b0 = Str741 "Roblox`0Player`0"; $b1 = [byte[]]$b0.Clone(); $b1[16] = $b1[16] -bxor 1
+  $cmp = { param($p0, $s0) $x = Msg741 { Compare-Lines $p0 (ProductList) $PROD_ADD_OK $null 'список установленных программ' }; $y = Msg741 { Compare-Lines $s0 (Py314State) $null $null 'следы чужого Python 3.14' }; , @($x, $y) }
+  try {
+    SetRaw741 'HKCU' $u 64 'DisplayName' 1 $b0; $p0 = ProductList; $s0 = Py314State
+    $l0 = @($p0 | Where-Object { $_ -ceq "$(RawLine741 'UNINSTALL|64' 1 $b0)|" }); S "    строка: $($l0 -join ' ; ')"; $res += ($l0.Count -eq 1)
+    $r = & $cmp $p0 $s0; S "    без изменений: [$($r[0])] [$($r[1])]"; $res += ($r[0] -ceq '' -and $r[1] -ceq '')
+    foreach ($c in @(@('бит после нуля', 1, $b1, $false), @('тип 3 вместо 1', 3, $b0, $true), @('на 2 байта длиннее', 1, (Str741 "Roblox`0Player`0`0"), $false))) {
+      SetRaw741 'HKCU' $u 64 'DisplayName' $c[1] $c[2]; $r = & $cmp $p0 $s0; S "    $($c[0]): $($r[0]) | следы 3.14: $($r[1])"
+      $res += ($r[0] -like 'СТОП: список установленных программ изменилось*' -and (-not $c[3] -or $r[1] -like 'СТОП: следы чужого Python 3.14 изменилось*'))
+    }
+    SetRaw741 'HKCU' $u 64 'DisplayName' 1 $b0; $r = & $cmp $p0 $s0; $res += ($r[0] -ceq '' -and $r[1] -ceq ''); DelTree741 'HKCU' 64 $u; $r = & $cmp $p0 $s0; S "    запись удалена: $($r[0]) | $($r[1])"; $res += ($r[0] -like 'СТОП: *' -and $r[1] -like 'СТОП: *')
+  } finally { DelTree741 'HKCU' 64 $u }
+  Need ($res.Count -eq 7 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
+WT 'OWNPY-13 текст всех блоков: установщик Python не скачивается и не запускается, адрес пакета один и официальный, скачиваний два (Node и Python), лаунчер py вызывается только для 3.12 и списка' {
+  $t = ($b741 -join "`n") -replace '(?m)(^|\s)#.*$', ''; $r = @()
+  foreach ($w in 'Start-Process', 'python.org/ftp', 'www.python.org', 'InstallAllUsers', 'TargetDir', 'Include_', 'msiexec', 'winget', 'pymanager', 'Add-AppxPackage') { $c = ([regex]::Matches($t, [regex]::Escape($w), 'IgnoreCase')).Count; $r += "${w}: $c"; if ($c -ne 0) { throw "в коде инструкции есть $w" } }
+  $u = @([regex]::Matches($t, "https://[^'""\s]*nuget[^'""\s]*") | ForEach-Object Value | Sort-Object -Unique); $iw = @([regex]::Matches($t, '(?m)^.*Invoke-WebRequest -.*$') | ForEach-Object { $_.Value.Trim() }); $py = @([regex]::Matches($t, '(?<=\$PYL )-[\w.]+') | ForEach-Object Value | Sort-Object -Unique)
+  S "    $($r -join ', ')"; S "    адреса nuget: $($u -join ' , '); скачивания: $($iw -join ' || '); py: $($py -join ' ')"
+  Need (@($u | Where-Object { $_ -notlike 'https://api.nuget.org/v3-flatcontainer/*' }).Count -eq 0 -and $u -ccontains 'https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg' -and $iw.Count -eq 2) 'лишний адрес или скачивание'
+  Need (@($py | Where-Object { $_ -notin '-3.12', '-0p' }).Count -eq 0) "py вызывается иначе: $($py -join ' ')" } $false '' 'R741'
+WT 'OWNPY-14 после всех тестов: Assert-OwnPython и Assert-OwnPyFiles снова OK, py -0p не показывает 3.14, в реестре пользователя и машины ключей PythonCore\3.14 нет' {
+  Assert-OwnPython; Assert-OwnPyFiles; $p = @(& $PYL -0p 2>&1 | ForEach-Object { "$_".Trim() }); $k = @('HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14' | Where-Object { Test-Path $_ }); S "    py -0p: $($p -join ' ; '); ключей 3.14: $($k.Count)"
+  Need (@($p | Where-Object { $_ -match '3\.14' }).Count -eq 0 -and $k.Count -eq 0) 'Python 3.14 зарегистрирован' } $false '' 'R741'
 
 # ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========
 $man741 = $null; $manErr = ''

@@ -31,12 +31,11 @@ Set-ItemProperty $is ProxyEnable $(if ($null -ne $pe0) { $pe0 } else { 0 }); if 
 $d = Fresh 3; Set-Content "$d\snapshot_before.json" '{}'
 WT 'F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП' { InDir $d 3 } $true '' 'FT'
 $d = Fresh 4
-$il = @(Get-ChildItem "$CP\python_install*.log" | ForEach-Object { "$($_.Name) $($_.LastWriteTimeUtc.Ticks)" })
-$py0 = (Get-Item $PYEXE).LastWriteTimeUtc.Ticks
-WT 'F4 шаг 4: Python 3.14 уже стоит (после основного прогона) -> СТОП до установщика' { InDir $d 4 } $true 'найдены следы Python 3.14' 'FT'
-WT 'F4b шаг 4: установщик не запускался (журналы установщика и python.exe не изменились)' {
-  $il2 = @(Get-ChildItem "$CP\python_install*.log" | ForEach-Object { "$($_.Name) $($_.LastWriteTimeUtc.Ticks)" })
-  Need ((Compare-Object $il $il2).Count -eq 0 -and (Get-Item $PYEXE).LastWriteTimeUtc.Ticks -eq $py0) 'установщик запускался' } $false '' 'FT'
+# rev7.6: установщика нет; второй запуск шага 4 останавливается на уже существующей своей копии и ничего в ней не меняет
+$py0 = Tree-Digest $PYTARGET; $zip0 = (Get-Item -LiteralPath $PYZIP).LastWriteTimeUtc.Ticks
+WT 'F4 шаг 4: своя копия Python уже есть (после основного прогона) -> СТОП до скачивания' { InDir $d 4 } $true 'уже есть D:\crypto_platform\python.3.14.11.nupkg' 'FT'
+WT 'F4b шаг 4: своя копия и пакет не изменились ни на байт' {
+  Need ((Tree-Digest $PYTARGET) -ceq $py0 -and (Get-Item -LiteralPath $PYZIP).LastWriteTimeUtc.Ticks -eq $zip0) 'своя копия изменилась' } $false '' 'FT'
 $d = Fresh 5; $env:HTTPS_PROXY = 'http://127.0.0.1:9'
 WT 'F5 шаг 5: задан HTTPS_PROXY -> СТОП до создания venv' { InDir $d 5 } $true 'HTTPS_PROXY' 'FT'
 Remove-Item Env:HTTPS_PROXY

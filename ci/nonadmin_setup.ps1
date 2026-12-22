@@ -42,6 +42,7 @@ $pcU = Join-Path $env:ProgramData 'Package Cache\wt72_userdeny'
 New-Item -ItemType Directory -Force $pcU | Out-Null
 icacls $pcU /grant "${u}:(OI)(CI)F" | Out-Null
 S "  папка для теста F3: $pcU (ciuser: F)"
+Set-PcQuirksMachine -user $u      # rev7.6: остатки Python 3.14 как на ПК kaneki; ciuser может их прочитать и потом убрать
 # 4b. Windows Server по умолчанию запрещает обычным пользователям ставить MSI «для себя» (журнал MSI:
 #     Machine policy value 'DisableMsi' is 1 -> установщик Python вернул 1625). На Windows 10/11 (клиент)
 #     по умолчанию это разрешено. Только на VM ставим клиентское значение политики DisableMSI=0.
