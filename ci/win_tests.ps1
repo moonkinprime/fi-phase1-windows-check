@@ -112,7 +112,7 @@ if (Test-Path D:\crypto_platform\.venv\Scripts\python.exe) {
 # 6. Реестр/PATH: RegState + Compare-Lines на настоящем реестре
 if (Test-Path D:\crypto_platform\reg_before.txt) {
   $before = Get-Content -Encoding UTF8 D:\crypto_platform\reg_before.txt
-  WT 'реестр сейчас: только разрешённые изменения 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
+  WT 'реестр сейчас: ни одного изменения (rev7.6: разрешённых больше нет)' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
   $oldPath = [Environment]::GetEnvironmentVariable('Path', 'User')
   $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $false)
   $rawPath73 = $envK73.GetValue('Path', $null, 'DoNotExpandEnvironmentNames'); $rawKind73 = $envK73.GetValueKind('Path'); $envK73.Close()
@@ -122,16 +122,19 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   # SetEnvironmentVariable записывал раскрытый текст как REG_SZ, то есть сам менял реестр; 7.2 этого не видела (читала с раскрытием)
   $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
   $envK73.SetValue('Path', $rawPath73, $rawKind73); $envK73.Close()
+  # rev7.6 (исправление теста): откат точно как было. Раньше ветку Python\PythonCore пользователя уже создавал установщик 3.14,
+  # теперь её может не быть, и тест оставлял после себя пустые родительские ключи
+  $noKey76 = @('HKCU:\Software\Python\PythonCore', 'HKCU:\Software\Python' | Where-Object { -not (Test-Path $_) })
   New-Item -Force 'HKCU:\Software\Python\PythonCore\3.13' | Out-Null
   WT 'чужая ветка PythonCore\3.13 -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
-  Remove-Item -Recurse 'HKCU:\Software\Python\PythonCore\3.13'
+  Remove-Item -Recurse 'HKCU:\Software\Python\PythonCore\3.13'; foreach ($x in $noKey76) { Remove-Item $x }
   $hadPy = Test-Path 'HKCU:\Software\Classes\.py'
   $oldDef = if ($hadPy) { (Get-Item 'HKCU:\Software\Classes\.py').GetValue('') } else { $null }
   if (-not $hadPy) { New-Item -Force 'HKCU:\Software\Classes\.py' | Out-Null }
   Set-Item 'HKCU:\Software\Classes\.py' -Value 'Evil.File'
   WT 'ассоциация .py изменена -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
   if ($hadPy) { if ($null -ne $oldDef) { Set-Item 'HKCU:\Software\Classes\.py' -Value $oldDef } else { (Get-Item 'HKCU:\Software\Classes\.py').OpenSubKey('', $true) | Out-Null; Remove-ItemProperty 'HKCU:\Software\Classes\.py' -Name '(default)' -ErrorAction SilentlyContinue } } else { Remove-Item -Recurse 'HKCU:\Software\Classes\.py' }
-  WT 'после отката снова только 3.14' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
+  WT 'после отката снова ни одного изменения' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
   $rs = RegState; S "  строк RegState: $($rs.Count); строк с PythonCore\3.14: $(@($rs | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
 } else { S 'WT SKIP реестр: нет reg_before.txt' }
 

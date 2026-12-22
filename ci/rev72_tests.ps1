@@ -164,11 +164,13 @@ if (Test-Path -LiteralPath $ppc) {
 } else { S "R72 FAIL | F3 нет папки $ppc (её создаёт nonadmin_setup.ps1)" }
 $lpp = "$env:LOCALAPPDATA\Programs\Python"
 S "  $lpp есть: $(Test-Path $lpp); Python314 внутри: $(Test-Path "$lpp\Python314")"
+# rev7.6: Python 3.14 в папку пользователя больше не ставится, поэтому папку с остатком Python314 создаёт сам тест и потом убирает
+$mk72 = @("$lpp\Python314", $lpp | Where-Object { -not (Test-Path -LiteralPath $_) }); New-Item -ItemType Directory -Force "$lpp\Python314" | Out-Null
 DenyDir72 $lpp $true
 try {
   WT 'F4 папка по умолчанию %LOCALAPPDATA%\Programs\Python без права чтения -> СТОП' { FindStop72 "папка: $lpp\Python314*" 'Programs\Python' } $true 'проверить не удалось' 'R72'
   WT 'P6 ДОКАЗАТЕЛЬСТВО: 7.1 в этом случае не видит установленный Python314 по папкам и не сообщает об ошибке' { Silent71 'папка:' 'папкам по умолчанию' } $false '' 'R72'
-} finally { DenyDir72 $lpp $false }
+} finally { DenyDir72 $lpp $false; foreach ($x in $mk72) { [IO.Directory]::Delete($x) } }
 $lpy = "$env:LOCALAPPDATA\Python"
 if (-not (Test-Path -LiteralPath $lpy)) {
   cmd.exe /c mklink /J $lpy 'D:\wt\no_such_target_72' | Out-Null

@@ -35,27 +35,27 @@
   "OWNPY"
  ],
  "files": {
-  "payload/INSTALL_CHECK.md": "549af7f474465a1fed79dc78be2eadae72e6a6911e58163e7d3d8b2d22eaf1db",
+  "payload/INSTALL_CHECK.md": "1e406f640a3909ccc4f4625d8c86d166f72b321a927e89c4d0163f9ad24173ab",
   "payload/requirements-py314.lock": "8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de",
   "payload/package.json": "1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2",
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
-  "ci/rev741_tests.ps1": "aa27b994e4153ae46e21a60a49b71ef39944967f7eadafce7776136cf22c9bdf",
+  "ci/rev741_tests.ps1": "f7db0b13688be58cd5d2eb7b841047831da6e830761e3bb8504c2a99be842727",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "5fab1f4f469444134e054e8ef233aa720bff0974f73e3c9d38a8a608a678987d",
+  "ci/gen_manifest741.py": "14bff29dc0a499d06949cde735e939c1ee3c65769b3733c6f15eba3c9f6b480e",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
-  "ci/win_tests.ps1": "86329e66f9f4ade423ff3c996ab3c6c74014d6b8c3d8c25c0b00b21cf4798795",
+  "ci/win_tests.ps1": "eeffc30f5a5855096b2870984a660b0e7703dd93e89e16058dda03f2537b5849",
   "ci/isolation_tests.ps1": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
   "ci/fault_tests.ps1": "b2e88b0f0ab6e8836258a4167e69cba0f97d7bd319842e991662d5bb1fd89e31",
   "ci/rev7_tests.ps1": "1337553e021a6ffb46521c2e5b62125a6cd41cf372b3880534dc647d9eed7495",
   "ci/rev71_tests.ps1": "ef2fd4be1d1389d9e155f6ad6d886febc7c40ebf586980e12553db2f886ff4a7",
-  "ci/rev72_tests.ps1": "b67ec21d4033f47fb26642c55abf7209e38be9bb229942e82cc2cb6db0f98435",
+  "ci/rev72_tests.ps1": "fb7c48b79957baa2015874fa6c818711e0d36d4a40d5fae055694f94e18c8050",
   "ci/rev73_tests.ps1": "3e39e0452d3e71761ca62cdec500503cbd2a4801e7bb7848ea15ef38dbb8e0d5",
   "ci/rev74_tests.ps1": "ea7bbaa251317c201293b25d64cbd1750264e7e844ea805eba97c38d89a535cb",
   "ci/selftest72.ps1": "c67e227c19dd9a114c516642bca61edf5e3ec6dd4ecf63d218b93b1c142cb012",
   "ci/harness72.ps1": "ef7c09582e25d82480280ca4f18ef458282acfe2eb26ac8b084c4835fc49f756",
-  "ci/all.ps1": "d775910fdc019b15b509540654ac73f39fc2772021361f3429aa4ffc03389327",
+  "ci/all.ps1": "ea74c2688b82aa3f320f3c5c042f5d800b93e1c39e31951863670b777d8a0260",
   "ci/common.ps1": "3726158df222c7402abf5aea71e5bc45d6fe05bbdbb1ef8b0c83ca4f8fe293e1",
   "ci/py314_scenarios.ps1": "52bfdee1251762028c7902d74813efbedc39d6556c833b5c0ccd8d589b6596f3",
   "ci/nonadmin_setup.ps1": "3ff4bc9af156a59148faea2eb8014eecee97db2494f29f882034ae55846ce575",
@@ -69,7 +69,7 @@
   "ci/win_tests.ps1": {
    "sha74": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
    "wt74": 39,
-   "reason": "rev7.6: установщика Python нет, поэтому те же два теста подмены выполняются на python.exe своей копии (байт изменён -> подпись не Valid) и на пакете (байт изменён -> Open-OwnPyZip СТОП по SHA-256); остальные тесты не менялись"
+   "reason": "rev7.6: установщика Python нет, поэтому те же два теста подмены выполняются на python.exe своей копии (байт изменён -> подпись не Valid) и на пакете (байт изменён -> Open-OwnPyZip СТОП по SHA-256); откат теста ветки PythonCore\\3.13 убирает и пустые родительские ключи, если их раньше не было (ветку пользователя создавал установщик 3.14); два названия тестов реестра уточнены, условия те же"
   },
   "ci/isolation_tests.ps1": {
    "sha74": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
@@ -94,7 +94,7 @@
   "ci/rev72_tests.ps1": {
    "sha74": "4c0362f7d3316eda07b30a5047854ef1c61d14ffdd25d11fb0f8598f1c7801f0",
    "wt74": 54,
-   "reason": "rev7.6: F7-F9 проверяют ту же папку PATH через сравнение следов шага 4 (отдельной проверки python3.14 в PATH после установщика больше нет): перестала читаться -> СТОП, появился python3.14.exe -> СТОП, без изменений -> OK; F16: только текст (Python 3.14 в систему больше не ставится), условие то же"
+   "reason": "rev7.6: F7-F9 проверяют ту же папку PATH через сравнение следов шага 4 (отдельной проверки python3.14 в PATH после установщика больше нет): перестала читаться -> СТОП, появился python3.14.exe -> СТОП, без изменений -> OK; F4 и P6: папку с остатком Python314 создаёт сам тест (раньше её оставлял установщик); F16: только текст (Python 3.14 в систему больше не ставится), условие то же"
   },
   "ci/rev73_tests.ps1": {
    "sha74": "27ae689f23632f31c1846a6d2b76bc2adc674a44e03dbaa7b53eba399cb437c9",
@@ -1465,10 +1465,10 @@
    "mode": "all",
    "expect": "OK",
    "stop_text": "",
-   "title": "чужая папка в реестре HKCU PythonCore\\3.14\\PythonPath: ДОКАЗАТЕЛЬСТВО, что обычный запуск своей копии берёт модуль оттуда, а с -I нет; Assert-PyPath -> СТОП для своей копии и для .venv; ключ убран -> OK",
+   "title": "чужая папка в реестре HKCU PythonCore\\3.14\\PythonPath: ДОКАЗАТЕЛЬСТВО, что при обычном запуске своей копии чужой код срабатывает уже при старте и модуль берётся оттуда, а с -I нет; Assert-PyPath -> СТОП по реестру, не запуская Python (своя копия, .venv, Assert-OwnPython); вторая проверка по sys.path тоже СТОП; ключ убран -> OK",
    "function": "Open-OwnPyZip, OwnPyEntries, OwnPyCheck, Install-OwnPython, Assert-OwnPyFiles, Assert-PyPath, Assert-OwnPython, Py314State, RegTextRaw (шаги 0, 1, 3, 4, 5, 7)",
    "problem": "rev7.6 (выбор владельца 22.12 17:39): на его ПК шаг 1 редакции 7.5 остановился на остатках чужого Python 3.14.6 и на записи Roblox с нулём в имени; своя копия Python внутри папки платформы не должна трогать ни их, ни реестр",
-   "input": "HKCU\\Software\\Python\\PythonCore\\3.14\\PythonPath\\wt76 = папка с colorsys.py",
+   "input": "HKCU\\Software\\Python\\PythonCore\\3.14\\PythonPath\\wt76 = папка с colorsys.py и sitecustomize.py; Modules\\wtmod76",
    "sequence": "настоящие python.exe своей копии и .venv с ключом и без -> Assert-PyPath, Assert-OwnPython",
    "views": "64",
    "rights": "обычный пользователь и администратор",

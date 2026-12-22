@@ -97,7 +97,7 @@ $diffLines = @(Compare-Object @($src741 -split "`n") @($hsrc -split "`n") | Wher
 D741 "копия FiReg741H: строк C# инструкции, отличающихся в копии: $($diffLines.Count) (только строки с /*HOOK*/, объявления классов и имена типов)"
 $wrapSeg = Cut741 $b741[0] '  function global:RegSubKeysStrict(' '  # ---- rev7.4.1: входные файлы'
 $prodSeg = Cut741 $b741[0] '  function global:ProductList {' '  $global:PROD_ADD_OK'
-$findSeg = Cut741 $b741[0] '  function global:Py314Texts(' "`n  # Единственное ожидаемое изменение реестра"
+$findSeg = Cut741 $b741[0] '  function global:Py314Texts(' "`n  # rev7.6: установщика нет, поэтому в реестре"
 function global:Use-Hooked741 { foreach ($t in $wrapSeg, $prodSeg, $findSeg) { Invoke-Expression ($t.Replace('[FiReg74]', '[FiReg741H]')) } }
 function global:Use-Real741 { foreach ($t in $wrapSeg, $prodSeg, $findSeg) { Invoke-Expression $t }; [FiReg741H]::Hook = $null
   if ("${function:RegSubKeysRaw}${function:EnvRawLine}${function:ProductList}" -like '*FiReg741H*') { throw 'функции инструкции не восстановлены' } }
@@ -1305,23 +1305,30 @@ WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): кеш __pycache__ от сво
   $z = [IO.File]::ReadAllBytes($r.Zip); $z2 = [byte[]]$z.Clone(); $z2[40] = $z2[40] -bxor 1; [IO.File]::WriteAllBytes($r.Zip, $z2); $m = & $go; [IO.File]::WriteAllBytes($r.Zip, $z); S "    пакет подменён: $m"; $res += ($m -like 'СТОП: пакет Python не официальный: SHA-256 *')
   $m9 = & $go; S "    всё возвращено: [$m9]"; $res += ($m9 -ceq '')
   Need ($res.Count -eq 14 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
-WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\PythonPath: ДОКАЗАТЕЛЬСТВО, что обычный запуск своей копии берёт модуль оттуда, а с -I нет; Assert-PyPath -> СТОП для своей копии и для .venv; ключ убран -> OK' {
-  $e = 'D:\wt\evilpy76'; New-Item -ItemType Directory -Force $e | Out-Null; [IO.File]::WriteAllText("$e\colorsys.py", '# foreign')
+WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\PythonPath: ДОКАЗАТЕЛЬСТВО, что при обычном запуске своей копии чужой код срабатывает уже при старте и модуль берётся оттуда, а с -I нет; Assert-PyPath -> СТОП по реестру, не запуская Python (своя копия, .venv, Assert-OwnPython); вторая проверка по sys.path тоже СТОП; ключ убран -> OK' {
+  $e = 'D:\wt\evilpy76'; $ran = 'D:\wt\ran76.txt'; New-Item -ItemType Directory -Force $e | Out-Null; [IO.File]::WriteAllText("$e\colorsys.py", '# foreign'); [IO.File]::WriteAllText("$e\sitecustomize.py", "open(r'$ran', 'a').write('x')"); [IO.File]::WriteAllText("$e\wtmod76.py", '# registry module')
   $vpy = "$CP741\.venv\Scripts\python.exe"; $hadPy = Test-Path 'HKCU:\Software\Python'; $hadCore = Test-Path 'HKCU:\Software\Python\PythonCore'; Need (-not (Test-Path 'HKCU:\Software\Python\PythonCore\3.14')) 'ключ HKCU PythonCore\3.14 уже есть: тест его не трогает'
-  $c = 'import colorsys; print(colorsys.__file__)'; $m0 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }
+  $c = 'import colorsys; print(colorsys.__file__)'; $m0 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $n0 = -1; $runs = @()
+  $take = { $x = [IO.File]::Exists($ran); if ($x) { [IO.File]::Delete($ran) }; $x }; $null = & $take
   try {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Python\PythonCore\3.14\Modules\wtmod76'); $k.SetValue('', "$e\wtmod76.py", 'String'); $k.Close()
+    $mod = "$(Quiet741 { & $PYEXE -B -s -c 'import wtmod76' 2>&1 | ForEach-Object { "$_" } })"; $null = & $take
     $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Python\PythonCore\3.14\PythonPath\wt76'); $k.SetValue('', $e, 'String'); $k.Close()
-    $a = "$(& $PYEXE -B -s -c $c)"; $b = "$(& $PYEXE -I -B -c $c)"; $v = "$(& $vpy -B -s -c $c)"; $vi = "$(& $vpy -I -B -c $c)"
-    $m1 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m2 = Msg741 { Assert-PyPath $vpy @($PYTARGET, "$CP741\.venv") }; $m3 = Msg741 { Assert-OwnPython }
+    $a = "$(& $PYEXE -B -s -c $c)"; $ra = & $take; $b = "$(& $PYEXE -I -B -c $c)"; $rb = & $take; $v = "$(& $vpy -B -s -c $c)"; $rv = & $take; $vi = "$(& $vpy -I -B -c $c)"; $rvi = & $take
+    $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
+    $m1 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m2 = Msg741 { Assert-PyPath $vpy @($PYTARGET, "$CP741\.venv") }
+    $runs = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_.StartsWith('> ') }); $m3 = Msg741 { Assert-OwnPython }; $r3 = & $take
   } finally {
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree('Software\Python\PythonCore\3.14')
     if (-not $hadCore) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python\PythonCore') }; if (-not $hadPy) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python') }
   }
-  $m4 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }
-  S "    colorsys: обычный запуск $a; с -I $b | .venv: обычный $v; с -I $vi"; S "    Assert-PyPath: до [$m0]; с ключом: $m1 | .venv: $m2 | Assert-OwnPython: $m3; после [$m4]"
-  $w = "СТОП: в sys.path своей копии Python чужая папка: $e (реестр*"
-  Need ($a -ieq "$e\colorsys.py" -and $b -ieq "$PYTARGET\Lib\colorsys.py" -and $vi -ieq "$PYTARGET\Lib\colorsys.py") 'реестр действует не так, как описано'
-  Need ($m0 -ceq '' -and $m1 -like $w -and $m3 -like $w -and (($v -ieq "$e\colorsys.py") -eq ($m2 -like $w)) -and $m4 -ceq '') 'Assert-PyPath не остановил' } $false '' 'R741'
+  $m4 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m5 = Msg741 { Assert-PyPath $PYEXE @("$PYTARGET\Lib") }
+  S "    ключ Modules (его Python 3.14 по умолчанию не читает): $(($mod -split "`n")[-1])"
+  S "    colorsys: обычный запуск $a, чужой sitecustomize сработал: $ra; с -I $b, сработал: $rb | .venv: обычный $v, $rv; с -I $vi, $rvi"
+  S "    Assert-PyPath: до [$m0]; с ключом: $m1 | .venv: $m2 | Assert-OwnPython: $m3 | запусков Python проверкой: $($runs.Count), чужой код сработал: $r3; после [$m4]; чужая папка в sys.path: $m5"
+  $w = 'СТОП: в реестре чужие папки для Python 3.14: HKCU:\Software\Python\PythonCore\3.14\PythonPath (wt76)*'
+  Need ($a -ieq "$e\colorsys.py" -and $ra -and $b -ieq "$PYTARGET\Lib\colorsys.py" -and -not $rb -and $vi -ieq "$PYTARGET\Lib\colorsys.py" -and -not $rvi -and $mod -like '*No module named*wtmod76*') 'реестр действует не так, как описано'
+  Need ($m0 -ceq '' -and $m1 -like $w -and $m2 -like $w -and $m3 -like $w -and $n0 -ge 0 -and $runs.Count -eq 0 -and -not $r3 -and $m4 -ceq '' -and $m5 -like 'СТОП: в sys.path своей копии Python чужая папка: *') 'Assert-PyPath не остановил или запустил чужой код' } $false '' 'R741'
 WT 'OWNPY-11 след чужого Python 3.14 появился между шагом 3 и шагом 7 -> СТОП шага 7 (блок целиком); след исчез или изменился -> СТОП той же строки шагов 4 и 7; без изменений -> OK' {
   $d = 'D:\wt\ih_sep15'; $t = "$env:LOCALAPPDATA\Programs\Python\Python314"; Need (-not (Test-Path -LiteralPath $t)) "$t уже есть"; $keepS = $global:NODESHARED; $res = @()
   $line = "Compare-Lines (Get-Content -Encoding UTF8 py314_before.txt) (Py314State) `$null `$null 'следы чужого Python 3.14'"; Once741 $b741[4] $line; Once741 $b741[7] $line

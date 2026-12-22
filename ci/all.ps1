@@ -121,7 +121,7 @@ if ($global:MAIN_OK) {
   $miss76 = @($want76.Keys | Where-Object { $p = $want76[$_]; @($lg76 | Where-Object { $_ -like $p }).Count -eq 0 })
   if ($NonAdmin -and @($lg76 | Where-Object { $_ -like "  PATH: в папку $($PCQ.Sys) Windows не пускает*" }).Count -eq 0) { $miss76 += "настоящая папка SYSTEM $($PCQ.Sys)" }
   $p1 = @(Get-Content -Encoding UTF8 D:\crypto_platform\py314_before.txt); $pr = @(Get-Content -Encoding UTF8 D:\crypto_platform\products_before.txt)
-  if (@($p1 | Where-Object { $_ -ceq "папка: $($PCQ.Py)" -or $_ -ceq "Package Cache: $($PCQ.Cache)" -or $_ -ceq "PATH: $($PCQ.Shim)" }).Count -ne 3) { $miss76 += 'py314_before.txt' }
+  if (@($p1 | Where-Object { $_ -ieq "папка: $($PCQ.Py)" -or $_ -ieq "Package Cache: $($PCQ.Cache)" -or $_ -ieq "PATH: $($PCQ.Shim)" }).Count -ne 3) { $miss76 += 'py314_before.txt' }
   if (@($pr | Where-Object { $_ -ceq "UNINSTALL|64|%0000type=1;$b64r|1.6.0" }).Count -ne 1) { $miss76 += 'products_before.txt' }
   if (@($env:Path -split ';' | Where-Object { $_ -ieq $PCQCLOSED }).Count -ne 0 -or @($global:PATH_ORIG -split ';' | Where-Object { $_ -ieq $PCQCLOSED }).Count -ne 1) { $miss76 += 'PATH окна' }
   CI 'шаги 0-7 прошли с особенностями ПК kaneki (остатки Python 3.14.6, имя Roblox с нулём, закрытая папка в PATH): каждая записана' ($miss76.Count -eq 0) "нет: $($miss76 -join ', '); $($p1[0])"
