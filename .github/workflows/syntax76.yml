@@ -1,0 +1,25 @@
+name: syntax76
+on:
+  push:
+    branches: [rev76s]
+permissions:
+  contents: write
+jobs:
+  parse:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every ci/*.ps1 and every instruction block with Windows PowerShell 5.1
+        run: |
+          $bad = 0
+          foreach ($f in @(Get-ChildItem ci -Filter *.ps1 -Recurse)) { $pe = $null; $tk = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tk, [ref]$pe); "$($f.Name): $(@($pe).Count)"; foreach ($x in @($pe)) { if ($x) { $bad++; "  line $($x.Extent.StartLineNumber): $($x.Message)" } } }
+          $md = [IO.File]::ReadAllText("$PWD\payload\INSTALL_CHECK.md", [Text.Encoding]::UTF8); $k = 0
+          foreach ($m in [regex]::Matches($md, '(?s)```powershell\r?\n(.*?)```')) { $pe = $null; $tk = $null; [void][System.Management.Automation.Language.Parser]::ParseInput($m.Groups[1].Value, [ref]$tk, [ref]$pe); "block ${k}: $(@($pe).Count)"; foreach ($x in @($pe)) { if ($x) { $bad++; "  line $($x.Extent.StartLineNumber): $($x.Message)" } }; $k++ }
+          "bad: $bad"; if ($bad) { exit 1 }
+      - name: Probe WT guard, Snap73 and Assert-PyPath substitution with Windows PowerShell 5.1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force D:\crypto_platform | Out-Null
+          & "$PWD\ci\probe76.ps1"
