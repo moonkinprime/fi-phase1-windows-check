@@ -1,0 +1,11 @@
+﻿C:\Users\runneradmin\AppData\Roaming\Python
+C:\Users\runneradmin\AppData\Roaming\pip
+C:\ProgramData\pip
+C:\Users\runneradmin\AppData\Local\pip
+C:\Users\runneradmin\.npmrc
+C:\WINDOWS\py.exe
+C:\WINDOWS\pyw.exe
+C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher
+C:\Users\runneradmin\AppData\Local\npm-cache
+C:\Users\runneradmin\AppData\Roaming\npm
+C:\Program Files\nodejs
