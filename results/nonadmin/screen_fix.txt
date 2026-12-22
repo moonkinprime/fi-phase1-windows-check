@@ -1,0 +1,6 @@
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\ciuser> $env:Path = (($env:Path -split ';') | ? { $_.TrimEnd('\') -ine 'C:\WINDOWS\syst
+em32\config\systemprofile\AppData\Local\Microsoft\WindowsApps' }) -join ';'
+PS C:\Users\ciuser>
