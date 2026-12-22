@@ -119,7 +119,7 @@ META = {
  'OWNPY-12': ('HKCU Uninstall wt741t_12, DisplayName REG_SZ с нулём внутри', 'ProductList и Py314State до -> бит / тип / длина / удаление -> Compare-Lines', '64'),
  'OWNPY-13': ('текст 8 блоков инструкции', 'поиск команд установки, адресов, скачиваний и вызовов py', 'нет'),
  'OWNPY-15': ('пустая папка как текущая; ensurepip.py в папке новой venv', 'Assert-PyPath; настоящий python.exe своей копии -m venv без PYTHONSAFEPATH и с ним; текст шага 5', 'нет'),
- 'OWNPY-16': ('venv из OWNPY-15; настоящая .venv после основного прогона', '.pth / sitecustomize / usercustomize в двух папках -> Assert-NoSiteHooks -> старт python -I -> откат; текст шага 5', 'нет'),
+ 'OWNPY-16': ('venv из OWNPY-15; настоящая .venv после основного прогона', '.pth / sitecustomize / usercustomize в двух папках, python._pth в Scripts -> Assert-NoSiteHooks -> старт python -I -> откат; текст шага 5', 'нет'),
  'OWNPY-14': ('состояние после всех тестов', 'Assert-OwnPython, Assert-OwnPyFiles, py -0p, реестр', 'нет'),
  'CI-AUDIT-01': ('файлы репозитория на машине прогона', 'SHA-256 каждого файла манифеста', 'нет'),
  'CI-AUDIT-02': ('ci/rev741_tests.ps1, REQ741_* харнесса', 'ID в исходнике = манифест = обязательные', 'нет'),
