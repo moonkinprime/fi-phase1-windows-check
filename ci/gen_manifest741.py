@@ -19,7 +19,7 @@ FUNCS = {
  'TESTFIX': 'тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)',
  'P741': 'код 7.4 без изменений (ci/proof/INSTALL_CHECK.rev74.md)',
  'SEPNODE': 'Install-OwnNode, Assert-OwnNode, Set-StepPath, SharedNodeState, StreamSha (шаги 0, 1, 3, 7)',
- 'OWNPY': 'Open-OwnPyZip, OwnPyEntries, OwnPyCheck, Install-OwnPython, Assert-OwnPyFiles, Assert-PyPath, Assert-NoSiteHooks, Assert-OwnPython, Py314State, RegTextRaw (шаги 0, 1, 3, 4, 5, 7)',
+ 'OWNPY': 'Open-OwnPyZip, OwnPyEntries, OwnPyCheck, Install-OwnPython, Assert-OwnPyFiles, Assert-PyPath, Assert-VenvStart, Assert-OwnPython, Py314State, RegTextRaw (шаги 0, 1, 3, 4, 5, 7)',
 }
 PROB = {
  'REGRACE': 'дефект 1: подключ не проверялся на изменение во время чтения (смесь состояний, удалённое значение = «нет значения»); время записи ключа не меняется при правке в пределах ~2 мс',
@@ -119,7 +119,7 @@ META = {
  'OWNPY-12': ('HKCU Uninstall wt741t_12, DisplayName REG_SZ с нулём внутри', 'ProductList и Py314State до -> бит / тип / длина / удаление -> Compare-Lines', '64'),
  'OWNPY-13': ('текст 8 блоков инструкции', 'поиск команд установки, адресов, скачиваний и вызовов py', 'нет'),
  'OWNPY-15': ('пустая папка как текущая; ensurepip.py в папке новой venv', 'Assert-PyPath; настоящий python.exe своей копии -m venv без PYTHONSAFEPATH и с ним; текст шага 5', 'нет'),
- 'OWNPY-16': ('venv из OWNPY-15; настоящая .venv после основного прогона', '.pth / sitecustomize / usercustomize в двух папках, python._pth в Scripts -> Assert-NoSiteHooks -> старт python -I -> откат; текст шага 5', 'нет'),
+ 'OWNPY-16': ('venv из OWNPY-15; настоящая .venv после основного прогона', '.pth / sitecustomize / usercustomize в двух папках, python._pth в Scripts, pyvenv.cfg (4 вида), python.exe -> Assert-VenvStart -> старт python -I -> откат; текст шага 5', 'нет'),
  'OWNPY-14': ('состояние после всех тестов', 'Assert-OwnPython, Assert-OwnPyFiles, py -0p, реестр', 'нет'),
  'CI-AUDIT-01': ('файлы репозитория на машине прогона', 'SHA-256 каждого файла манифеста', 'нет'),
  'CI-AUDIT-02': ('ci/rev741_tests.ps1, REQ741_* харнесса', 'ID в исходнике = манифест = обязательные', 'нет'),
