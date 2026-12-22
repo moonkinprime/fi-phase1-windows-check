@@ -1,0 +1,11 @@
+﻿C:\Users\ciuser\AppData\Roaming\Python
+C:\Users\ciuser\AppData\Roaming\pip
+C:\ProgramData\pip
+C:\Users\ciuser\AppData\Local\pip
+C:\Users\ciuser\.npmrc
+C:\WINDOWS\py.exe
+C:\WINDOWS\pyw.exe
+C:\Users\ciuser\AppData\Local\Programs\Python\Launcher
+C:\Users\ciuser\AppData\Local\npm-cache
+C:\Users\ciuser\AppData\Roaming\npm
+C:\Program Files\nodejs
