@@ -30,11 +30,19 @@ $env:FI_NONADMIN_CAP_MIN = '150'
 $env:RUNNER_TEMP = 'D:\a\_temp'; $env:GITHUB_WORKSPACE = $ws; $env:CI = 'true'
 $env:GITHUB_PATH = 'D:\a\_temp\_runner_file_commands\add_path.txt'; New-Item -ItemType File -Force $env:GITHUB_PATH | Out-Null
 $global:EXTRA = @()
+# rev7.5: сеть VM иногда обрывает загрузку (win11 №24: общий Node не скачался, прогон не начался). До 3 попыток; SHA-256/подпись проверяются как раньше
+function Get-VmFile([string]$url, [string]$to) {
+  for ($i = 1; ; $i++) {
+    try { Remove-Item -Force -LiteralPath $to -ErrorAction SilentlyContinue; Invoke-WebRequest -UseBasicParsing $url -OutFile $to; return }
+    catch { Note "загрузка $url, попытка ${i}: $($_.Exception.Message)"; if ($i -ge 3) { throw }; Start-Sleep 20 }
+  }
+}
 # actions/setup-node: официальный zip Node 24.18.1 в C:\hostedtoolcache\windows\node\24.18.1\x64 (тот же путь, что у раннера); rev7.5: это общий Node «как на ПК», свою копию 24.24.0 ставит инструкция
 try {
   $z = 'D:\a\_temp\node.zip'
-  Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/node-v24.18.1-win-x64.zip -OutFile $z
-  $sums = (Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.18.1/SHASUMS256.txt).Content
+  Get-VmFile 'https://nodejs.org/dist/v24.18.1/node-v24.18.1-win-x64.zip' $z
+  Get-VmFile 'https://nodejs.org/dist/v24.18.1/SHASUMS256.txt' 'D:\a\_temp\node_sums.txt'
+  $sums = [IO.File]::ReadAllText('D:\a\_temp\node_sums.txt')
   $want = ([regex]::Match($sums, '([0-9a-f]{64})\s+node-v24\.18\.1-win-x64\.zip')).Groups[1].Value
   $got = (Get-FileHash -Algorithm SHA256 $z).Hash.ToLower()
   if ($got -ne $want -or $got -ne 'ec56b84a7551893ab2324ebdfdc4ab974a63b4781162600b68a1293cc3e53765') { throw "node zip sha256 $got != $want / pinned ec56b84a…" }
@@ -63,7 +71,7 @@ function Install-ImagePython314 {
   # На чистой Windows 11 его нет: ставим так же, чтобы VM повторяла исходное состояние раннера. НЕ часть инструкции.
   try {
     $pe = 'D:\a\_temp\py31411.exe'
-    Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe -OutFile $pe
+    Get-VmFile 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' $pe
     $sg = Get-AuthenticodeSignature $pe
     if ($sg.Status -ne 'Valid' -or $sg.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw "подпись $($sg.Status) $($sg.SignerCertificate.Subject)" }
     $lp = Start-Process $pe -Wait -PassThru -ArgumentList '/quiet', 'InstallAllUsers=1', 'TargetDir=C:\hostedtoolcache\windows\Python\3.14.11\x64', 'Include_launcher=0', 'Shortcuts=0', 'PrependPath=0', '/log', 'D:\a\_temp\image314.log'
@@ -83,7 +91,7 @@ if ($kind -eq 'admin') {
   # На чистой Windows 11 его нет: ставим ТОЛЬКО лаунчер для всех из того же установщика 3.12.10 (сам Python не ставится).
   try {
     $pe = 'D:\a\_temp\py312.exe'
-    Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe -OutFile $pe
+    Get-VmFile 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe' $pe
     $sg = Get-AuthenticodeSignature $pe
     $lp = Start-Process $pe -Wait -PassThru -ArgumentList '/quiet', 'InstallAllUsers=0', 'Include_core=0', 'Include_exe=0', 'Include_dev=0', 'Include_lib=0', 'Include_tcltk=0', 'Include_doc=0', 'Include_pip=0', 'Include_test=0', 'Include_launcher=1', 'InstallLauncherAllUsers=1', 'Shortcuts=0', '/log', 'D:\a\_temp\launcher.log'
     Note "py launcher for all users: exit $($lp.ExitCode); C:\Windows\py.exe $(Test-Path C:\Windows\py.exe); подпись $($sg.Status) $($sg.SignerCertificate.Subject); sha256 $((Get-FileHash $pe).Hash)"

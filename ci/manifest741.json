@@ -41,7 +41,7 @@
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
   "ci/rev741_tests.ps1": "daf457172006e157793f7f9c68a19a68a71ba5e9582b590b722db83a86be615b",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "c17cf9721b1cd5d63ba080034632a842e3e5548b9707b7f651702e657f1ec877",
+  "ci/gen_manifest741.py": "330e516a0ea89be8ee61afdd7f8bfa8f10912dcc9132486dbc81853d017fe42e",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
   "ci/win_tests.ps1": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
@@ -57,7 +57,7 @@
   "ci/all.ps1": "e5968758b4f63ff3ea84ba0f5b934261d9789fff310b5f3a76fe3fc2ca286a1e",
   "ci/common.ps1": "1a9fa47b71d7c82091fbb83b66ade0fdeb1108dcf53bb5207e67a7d8f713a972",
   "ci/py314_scenarios.ps1": "52bfdee1251762028c7902d74813efbedc39d6556c833b5c0ccd8d589b6596f3",
-  "ci/nonadmin_setup.ps1": "1859ea3e17617c988f9207e27def9493250f80134b992f5916c592f726614bb7",
+  "ci/nonadmin_setup.ps1": "8ecb9c1d4b76f460766666f14a0d8159f76263090647da7d2580191db4bc83a6",
   "ci/nonadmin_run.ps1": "adea773cb238091b6b8cee2f40653ec94f1f9ac56a56aa6c0d96d3a559a96345",
   "ci/prepare_base.ps1": "54457c17116ffde68689979abeba73a12143bb7be6596bf0c38416a71c03463f",
   "ci/hostile.ps1": "7f127fb78d02fa550ec13624000fdf82d5128aa8638a95ddb8890628adba40ad",
@@ -133,7 +133,7 @@
   "ci/nonadmin_setup.ps1": {
    "sha74": "1859ea3e17617c988f9207e27def9493250f80134b992f5916c592f726614bb7",
    "wt74": 0,
-   "reason": ""
+   "reason": "rev7.5: только предел ожидания прогона пользователя в VM Windows 11 (12/110 мин вместо 4/40); на Server 4/40 как раньше; условия тестов не менялись"
   },
   "ci/nonadmin_run.ps1": {
    "sha74": "adea773cb238091b6b8cee2f40653ec94f1f9ac56a56aa6c0d96d3a559a96345",

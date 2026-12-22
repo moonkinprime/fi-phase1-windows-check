@@ -73,13 +73,18 @@ function Show-UserProcs {
   }
 }
 $seen = 0; $done = $false
+# rev7.5: предел ожидания (не условие теста). В VM Windows 11 тот же прогон идёт вдвое дольше, чем на Server: №18 и №20 уложились
+# в 40 минут впритык, а №21 (в 7.5 тестов больше) был остановлен на середине без единой ошибки зависания. На Server прежние 4 и 40
+$w11 = (Get-CimInstance Win32_OperatingSystem).ProductType -eq 1
+$limStart = if ($w11) { 12 } else { 4 }; $limAll = if ($w11) { 110 } else { 40 }
+S "предел ожидания прогона пользователя: начало $limStart мин, всего $limAll мин"
 try {
   $pr = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory $share -ArgumentList $argl -WindowStyle Hidden -PassThru
   S "Start-Process -Credential: PID $($pr.Id) $(Get-Date -Format HH:mm:ss)"
   while (-not $pr.WaitForExit(30000)) {
     Show-UserProgress ([ref]$seen)
     $min = ((Get-Date) - $t0).TotalMinutes
-    if (($min -gt 4 -and -not (Test-Path $us)) -or $min -gt 40) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
+    if (($min -gt $limStart -and -not (Test-Path $us)) -or $min -gt $limAll) { S "нет хода прогона ($([int]$min) мин): процессы:"; Show-UserProcs; $pr.Kill(); throw 'процесс пользователя не продвигается' }
   }
   Show-UserProgress ([ref]$seen)
   $global:USER_EXIT = $pr.ExitCode
@@ -97,10 +102,10 @@ try {
   Copy-Item payload\requirements-py314.lock, payload\package.json, payload\package-lock.json, payload\verify_locks.py D:\crypto_platform\
   $t1 = Get-Date; $seen = 0
   $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argl
-  $set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 40) -AllowStartIfOnBatteries
+  $set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes $limAll) -AllowStartIfOnBatteries
   Register-ScheduledTask -TaskName ci_nonadmin -Action $act -Settings $set -User $u -Password $pw -RunLevel Limited | Out-Null
   Start-ScheduledTask -TaskName ci_nonadmin
-  do { Start-Sleep 30; Show-UserProgress ([ref]$seen); $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t1).TotalMinutes -lt 41)
+  do { Start-Sleep 30; Show-UserProgress ([ref]$seen); $st = (Get-ScheduledTask -TaskName ci_nonadmin).State } while ($st -eq 'Running' -and ((Get-Date) - $t1).TotalMinutes -lt ($limAll + 1))
   if ($st -eq 'Running') { S 'задача: истекло время, процессы:'; Show-UserProcs }
   S "задача завершена: состояние $st, LastTaskResult $((Get-ScheduledTaskInfo -TaskName ci_nonadmin).LastTaskResult)"
 }
