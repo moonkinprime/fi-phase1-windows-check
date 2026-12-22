@@ -1,0 +1,89 @@
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100; PowerShell 5.1.26100.34029; runnervm8z2it\runneradmin
+пакет: https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg
+  байт 15875752; SHA-256 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae; SHA-512 wulgx7C++1DVsQaHcx2HDs3WkJWf0K4jYTh2MS/lmgPX0ch/pt4VFS5YV2CnMq5zLQ/RUjbpwvZUeUooBaS3OQ==
+каталог nuget.org: id python 3.14.11; authors Python Software Foundation; packageHashAlgorithm SHA512; packageHash wulgx7C++1DVsQaHcx2HDs3WkJWf0K4jYTh2MS/lmgPX0ch/pt4VFS5YV2CnMq5zLQ/RUjbpwvZUeUooBaS3OQ==; packageSize 15875752; published 2026-12-08T14:55:02.597Z
+dotnet nuget verify --all:
+  X.509 certificate chain validation will use the default trust store selected by .NET for code signing.
+  X.509 certificate chain validation will use the default trust store selected by .NET for timestamping.
+  
+  Verifying python.3.14.11
+  Content hash: Y8pfGhG7JFNQEiEK+SAJqt364VPJXKR5hSDo9XmlqMg+hkdTDrRGYkbYeYZ0fxbLCVlBGAj9k7TJHaqQhUZozw==
+  C:\pp\python.3.14.11.nupkg
+  Signature Hash Algorithm: SHA256
+  
+  Signature type: Repository
+  Service index: https://api.nuget.org/v3/index.json
+  Owners: CPython, steve.dower
+  Verifying the repository primary signature with certificate: 
+    Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+    SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+    SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+    Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+    Valid from: 2/23/2024 12:00:00 AM to 5/18/2027 11:59:59 PM
+    CRL URL: http://crl3.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl
+    CRL URL: http://crl4.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl
+    OCSP URL: http://ocsp.digicert.com
+  Timestamp: 12/8/2026 3:06:36 PM
+  Verifying repository primary signature's timestamp with timestamping service certificate: 
+    Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+    SHA1 hash: 51D9ABDA034973D84F4266ACA48248E6B369C439
+    SHA256 hash: 2DA09DA7F4131F9FE72DB6C5E6E9C9656755AF043F1EA742CC0D2120E141EBFC
+    Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+    Valid from: 8/5/2026 12:00:00 AM to 11/4/2037 11:59:59 PM
+    CRL URL: http://crl3.digicert.com/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.crl
+    OCSP URL: http://ocsp.digicert.com
+  
+  Successfully verified package 'python.3.14.11'.
+  код 0
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Test Suite (64-bit) {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Executables (64-bit) {B05F1168-C41B-46DC-A6B0-2914123471FD} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Core Interpreter (64-bit) {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} -> 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722
+  cleanup VM-only: Package Cache C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+установщик python.org: SHA-256 6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae; подпись Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+установщик: код 0
+файлов: пакет 1413, установщик 2032; совпало байт в байт 1408; отличаются 2; только в пакете 3; только у установщика 622
+  отличается: DLLs/sqlite3.dll | пакет c39b0d6e555064a36fe84a1584c770fd06aca67b754bf37747a20b2df26f602e | установщик 8618db93b03ae282c1bdee7f28873b5a47e36b8a2ab6ce5b29db1e77b6d2a268
+  отличается: Lib/site-packages/pip-26.3.dist-info/RECORD | пакет 5fba68f910d0ddbcb015cb3173c8658667cf640da5da86824ef562159937c377 | установщик dd3b7b7584c8f14aaf6634bba3446e24042e754b86f6cd107f6d1d6dcb2b870b
+  только в пакете: DLLs/libtommath.dll
+  только в пакете: DLLs/python.cat
+  только в пакете: Lib/site-packages/README.txt
+  только у установщика: DLLs/py.ico: 1
+  только у установщика: DLLs/pyc.ico: 1
+  только у установщика: DLLs/pyd.ico: 1
+  только у установщика: DLLs/python_lib.cat: 1
+  только у установщика: NEWS.txt: 1
+  только у установщика: Scripts/pip.exe: 1
+  только у установщика: Scripts/pip3.14.exe: 1
+  только у установщика: Scripts/pip3.exe: 1
+  только у установщика: кеш .pyc: 614
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/t32.exe NotSigned
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/t64.exe NotSigned
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/t64-arm.exe NotSigned
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/w32.exe NotSigned
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/w64.exe NotSigned
+  без действительной подписи: Lib/site-packages/pip/_vendor/distlib/w64-arm.exe NotSigned
+исполняемых файлов в пакете 41, без действительной подписи Authenticode 6
+winver: 3.14 3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]
+ИТОГ CI: OK (сравнение выполнено)
