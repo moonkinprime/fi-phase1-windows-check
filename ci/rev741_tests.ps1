@@ -609,19 +609,25 @@ function global:RunInj741([string]$dir, [int]$i, [string]$anchor, [string]$code)
   $b = $b.Replace($anchor, $code + "`n" + $anchor)
   $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
   $m = ''
+  # rev7.6: Assert-PyPath требует, чтобы текущей была именно D:\crypto_platform; тест выполняет шаг в своей копии папки, поэтому
+  # на время теста в этой функции заменена одна строка: имя рабочей папки. После теста возвращается настоящая
+  $pp = ${function:global:Assert-PyPath}
+  if ($dir -ine $CP741) { $w = '$sp[0] -ieq ''D:\crypto_platform'''; Once741 "$pp" $w; ${function:global:Assert-PyPath} = [scriptblock]::Create("$pp".Replace($w, "`$sp[0] -ieq '$dir'")) }
   Push-Location -LiteralPath $dir
-  try { Invoke-Expression $b } catch { $m = "$_" } finally { Pop-Location }
+  try { Invoke-Expression $b } catch { $m = "$_" } finally { Pop-Location; ${function:global:Assert-PyPath} = $pp }
   $new = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0)
   $held = [FiInput741]::Count
   if ($held -ne 0) { $null = [FiInput741]::ReleaseAll() }
   return [pscustomobject]@{ Msg = $m; New = $new; Held = $held }
 }
 # Общая проверка остановки: СТОП в исключении и в логе, файлы освобождены trap, не было ШАГ OK и запрещённой команды
-function global:StopCheck741($r, [string]$like, [string]$forbid) {
+# $pinned = $false: остановка при самом закреплении. Lock-Inputs закрывает уже открытое сама, поэтому trap освобождать нечего
+function global:StopCheck741($r, [string]$like, [string]$forbid, [bool]$pinned = $true) {
   $stopLine = @($r.New | Where-Object { $_ -like 'СТОП:*' })
   foreach ($l in @($r.New | Where-Object { $_ -like 'СТОП:*' -or $_ -like '  вход*' })) { S "    лог: $($l.Substring(0, [Math]::Min(260, $l.Length)))" }
   Need ($r.Msg -like "*$like*") "нет ожидаемой остановки «$like»: $($r.Msg)"
-  Need ($stopLine.Count -ge 1 -and $stopLine[-1] -like "*$like*" -and $stopLine[-1] -like '*(входные файлы освобождены:*') 'СТОП не записан в лог или trap не освободил файлы'
+  Need ($stopLine.Count -ge 1 -and $stopLine[-1] -like "*$like*") 'СТОП не записан в лог'
+  Need (($stopLine[-1] -like '*(входные файлы освобождены:*') -eq $pinned -and ($pinned -or $stopLine[-1] -notlike '*освобожден*')) "освобождение файлов: в логе не то, что ожидалось (закреплены: $pinned)"
   Need ($r.Held -eq 0) "после остановки удерживается файлов: $($r.Held)"
   Need (-not @($r.New | Where-Object { $_ -match '^ШАГ \d: OK' }).Count) 'после остановки появилась строка ШАГ OK'
   if ($forbid) { Need (-not @($r.New | Where-Object { $_ -like $forbid }).Count) "после остановки выполнилось: $forbid" }
@@ -636,7 +642,7 @@ WT 'INPUT-HASH-01 requirements-py314.lock меняется после закре
 WT 'INPUT-HASH-01b входной файл изменён МЕЖДУ шагами (после шага 1, файлы между шагами не удерживаются) -> СТОП уже при закреплении в начале шага 5' {
   $d = Fresh741 '01b'; [IO.File]::AppendAllText("$d\requirements-py314.lock", ' ')
   $r = RunInj741 $d 5 $A5DRY '  # (без вставки)'
-  StopCheck741 $r 'при закреплении: SHA-256' '> *-m venv*' } $true 'при закреплении: SHA-256' 'R741'
+  StopCheck741 $r 'при закреплении: SHA-256' '> *-m venv*' $false } $true 'при закреплении: SHA-256' 'R741'
 WT 'INPUT-HASH-02 requirements-py314.lock меняется после pip dry-run, до pip install (обход; та же длина, другой байт) -> СТОП перед pip install, установки не было' {
   $d = Fresh741 '02'
   $r = RunInj741 $d 5 $A5INS "  Inj741 'IH02 шаг 5 после dry-run' 'requirements-py314.lock' 'samesize' `$false"
@@ -848,30 +854,32 @@ WT 'TESTFIX-03 настоящие остановки: подключ удалё�
   Need ($res.Count -eq 3 -and -not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) 'настоящая остановка не принята' } $false '' 'R741'
 # TESTFIX-02: Snap73 (ci/rev73_tests.ps1) на подставном ключе: исчезновение (код 2/1018) = повтор снимка, не больше 5 попыток;
 # другая ошибка = исключение сразу. Подставной объект вместо $HKCU73 на время теста, потом настоящий возвращается
-function global:FakeHive744([int]$failTimes, $ex) {
-  $st = [hashtable]::Synchronized(@{ opens = 0; fail = $failTimes; ex = $ex })
+function global:FakeHive744([int]$failTimes, $ex, [bool]$inNames = $false) {   # $inNames: ошибка в GetValueNames, иначе в GetValueKind
+  $st = [hashtable]::Synchronized(@{ opens = 0; fail = $failTimes; ex = $ex; names = $inNames })
   $hive = New-Object psobject -Property @{ St = $st }
   $hive | Add-Member ScriptMethod OpenSubKey {
     param($sub, $w) $this.St.opens++
     $k = New-Object psobject -Property @{ St = $this.St }
-    $k | Add-Member ScriptMethod GetValueNames { @('a', 'b') }
+    $k | Add-Member ScriptMethod GetValueNames { if ($this.St.names -and $this.St.fail -gt 0) { $this.St.fail--; throw $this.St.ex }; @('a', 'b') }
     $k | Add-Member ScriptMethod GetValueKind { param($n) if ($n -eq 'b' -and $this.St.fail -gt 0) { $this.St.fail--; throw $this.St.ex }; 'String' }
     $k | Add-Member ScriptMethod GetValue { param($n, $d, $o) "v_$n" }
     $k | Add-Member ScriptMethod Close { }
     return $k }
   return $hive
 }
-WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время снимка (IOException код 2 или 1018) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора' {
+WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время снимка (IOException код 2, 1018 или 259) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора' {
   $real = $HKCU73; $res = @()
   try {
     foreach ($c in @(
         @('код 2, 2 раза', 2, [System.IO.IOException]::new('The specified registry key does not exist.', 2), 'OK', 3),
         @('код 1018, 1 раз', 1, [System.IO.IOException]::new('Illegal operation attempted on a registry key that has been marked for deletion.', 1018), 'OK', 2),
         @('0x80070002, 1 раз', 1, [System.IO.IOException]::new('not found', -2147024894), 'OK', 2),
+        @('код 259 при перечислении, 2 раза', 2, [System.IO.IOException]::new('No more data is available.', 259), 'OK', 3, $true),
+        @('0x80070103 при перечислении, 1 раз', 1, [System.IO.IOException]::new('No more data is available.', -2147024637), 'OK', 2, $true),
         @('код 2, всегда', 99, [System.IO.IOException]::new('The specified registry key does not exist.', 2), 'THROW', 5),
         @('нет доступа', 99, [System.UnauthorizedAccessException]::new('Access is denied.'), 'THROW', 1),
         @('другая IOException (код 5)', 99, [System.IO.IOException]::new('Access is denied.', 5), 'THROW', 1))) {
-      $script:HKCU73 = FakeHive744 $c[1] $c[2]; $st = $script:HKCU73.St
+      $script:HKCU73 = FakeHive744 $c[1] $c[2] ([bool]$c[5]); $st = $script:HKCU73.St
       $got = 'OK'; $snap = $null
       try { $snap = Snap73 'HKCU:\Software\wt744fake' } catch { $got = 'THROW' }
       $ok = ($got -eq $c[3] -and $st.opens -eq $c[4] -and ($got -eq 'THROW' -or ($snap['a'][1] -eq 'v_a' -and $snap['b'][1] -eq 'v_b')))
@@ -880,6 +888,29 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
   } finally { $script:HKCU73 = $real }
   foreach ($x in $res) { S "    $x" }
   Need ((-not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) -and ($HKCU73 -is [Microsoft.Win32.RegistryKey]) -and ($HKCU73.Name -eq 'HKEY_CURRENT_USER')) 'Snap73 ведёт себя не так' } $false '' 'R741'
+
+# TESTFIX-04 (rev7.6): сама функция WT. Провал проверки теста внутри теста «ожидается СТОП» = FAIL, даже если нужный образец есть
+# в его тексте (так прошёл INPUT-HASH-01 на №63) или в логе (INPUT-HASH-01b с 7.4.1). Строки вложенных WT идут в список, а не в сводку
+function global:Helper76([string]$like) { Need $false "нет ожидаемой остановки «$like»: СТОП: другая причина" }
+WT 'TESTFIX-04 WT: провал Need самого теста (прямо в тесте, в функции теста, образец только в логе) и «тест: …» при ожидаемом СТОП = FAIL; остановка из кода инструкции (функция, текст блока) и явный throw = PASS; тот же код с другим образцом = FAIL' {
+  $keepS = ${function:global:S}; $global:CAP76 = @(); $m = 'образец76: SHA-256'; $rows = @()
+  try {
+    ${function:global:S} = { param($t) $global:CAP76 += "$t" }
+    WT 'a' { Need $false $m } $true $m 'T'
+    WT 'b' { Helper76 $m } $true $m 'T'
+    WT 'c' { "  $m" | Log; Need $false 'не то' } $true $m 'T'
+    WT 'd' { throw "тест: $m" } $true $m 'T'
+    WT 'e' { Compare-Lines @('a') @('b') $null $null $m } $true $m 'T'
+    WT 'f' { Invoke-Expression "Need `$false '$m'" } $true $m 'T'
+    WT 'g' { throw "СТОП: $m" } $true $m 'T'
+    WT 'h' { Compare-Lines @('a') @('b') $null $null 'другое' } $true $m 'T'
+    WT 'i' { Need $false $m } $false '' 'T'
+    WT 'j' { Need $true $m } $false '' 'T'
+  } finally { ${function:global:S} = $keepS }
+  $rows = @($global:CAP76 | Where-Object { $_ -match '^T (PASS|FAIL) ' }); foreach ($x in $rows) { S "    вложенный: $($x -replace '^T (PASS|FAIL) \|', '$1:')" }
+  $got = @($rows | ForEach-Object { $_ -replace '^T (PASS|FAIL) \| (\w) \|.*$', '$2=$1' }) -join ' '
+  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS'
+  Need ($got -ceq $want) "получено $got, ожидается $want" } $false '' 'R741'
 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========
 # Install-OwnNode и Set-StepPath берутся из текста инструкции как есть. В копии Install-OwnNode заменена ровно одна строка:

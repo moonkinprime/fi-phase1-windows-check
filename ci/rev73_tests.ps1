@@ -280,6 +280,8 @@ function Snap73([string]$p) {
   # rev7.4.4 (AUDIT-005): Windows сама переписывает ключи Internet Settings\Connections; если ключ или значение исчезли
   # между GetValueNames и чтением (IOException с кодом 2 «не найдено» или 1018 «ключ удалён»), снимок повторяется целиком,
   # не больше 5 попыток; другие ошибки (нет доступа и т.п.) и 5-я неудача = исключение, как раньше
+  # rev7.6: то же для кода 259 «данных больше нет»: GetValueNames сосчитал значения, а одно исчезло до конца перечисления
+  # (№63, W3: «No more data is available»)
   # (найдено: windows-check №49, попытка 2, W3: «GetValueKind … The specified registry key does not exist»)
   $hive = if ($p.StartsWith('HKCU:')) { $HKCU73 } else { $HKLM73 }
   for ($try = 1; ; $try++) {
@@ -292,7 +294,7 @@ function Snap73([string]$p) {
     } catch {
       $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
       # .NET RegistryKey кладёт в HResult сам код Win32 (2, 1018); принимается и форма HRESULT (0x80070002, 0x800703FA)
-      $gone = ($e -is [System.IO.IOException]) -and (@(2, 1018, -2147024894, -2147023878) -contains $e.HResult)
+      $gone = ($e -is [System.IO.IOException]) -and (@(2, 1018, 259, -2147024894, -2147023878, -2147024637) -contains $e.HResult)
       if (-not $gone -or $try -ge 5) { throw }
       S "    Snap73: $p изменился во время снимка (попытка $try, HRESULT 0x$('{0:X8}' -f $e.HResult)): снимок повторяется"
     } finally { $k.Close() }
@@ -359,7 +361,8 @@ function AdvCase73([string]$scope, [string]$case) {
 function NetStop73([string[]]$must) {
   # Assert-NetEnv должна остановиться, и КАЖДЫЙ из независимых источников должен сам увидеть настройку
   $m = Msg73 { Assert-NetEnv }
-  $miss = @($must | Where-Object { $m -notlike "*$_*" })
+  # rev7.6: поиск текста как есть. Раньше -notlike понимал [DefaultConnectionSettings] как набор букв и этот источник не находил
+  $miss = @($must | Where-Object { $m.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
   S "    источников увидело: $($must.Count - $miss.Count) из $($must.Count)$(if ($miss.Count) { '; не увидели: ' + ($miss -join ' | ') })"
   Need ($m -like 'СТОП:*' -and $miss.Count -eq 0) "нет СТОП или не все источники: $m"
   throw $m

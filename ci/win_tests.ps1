@@ -1,15 +1,25 @@
 ﻿# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
 $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
+# rev7.6 (найдено на прогоне №63): провал проверки самого теста никогда не засчитывается как ожидаемая остановка. Раньше тест
+# «ожидается СТОП» проходил, если Need внутри теста не выполнился, а нужный образец при этом нашёлся в тексте провала или в логе:
+# так с редакций 7.3-7.4.1 проходили W1, W2, W5, W6 и INPUT-HASH-01b. Свой провал = исключение из Need, вызванной прямо из
+# файла .ps1 (инструкция выполняется из текста, у неё в стеке «<No file>»), или текст «тест: ...»
+function global:WtOwnFail($er) {
+  if ("$er" -match '^(СТОП: )?тест: ') { return $true }
+  $st = @("$($er.ScriptStackTrace)" -split '\r?\n')
+  return ($st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, ' -and $st[1] -match '\.ps1: ')
+}
 function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '', [string]$tag = 'WT') {
-  $threw = $false; $msg = ''
+  $threw = $false; $msg = ''; $own = $false
   $logAtStart = $global:LOG
   $n0 = if ($global:LOG -and (Test-Path -LiteralPath $global:LOG)) { @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count } else { 0 }
-  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_" }
+  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_"; $own = WtOwnFail $_ }
   # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
   $newLog = ''
   if ($logAtStart -and (Test-Path -LiteralPath $logAtStart)) { $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n" }
   if ($global:LOG -ne $logAtStart -and (Test-Path -LiteralPath $global:LOG)) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
+  if ($expectStop -and $own) { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
   # сбой внутри блока инструкции (тесты FT): причина СТОП должна попасть и в лог (trap в каждом блоке)
   if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
@@ -144,7 +154,7 @@ if (Test-Path -LiteralPath $PYEXE) {
   S "  python.exe: $($sig.Status) | $($sig.SignerCertificate.Subject) | $($sig.SignerCertificate.Thumbprint) | TS: $($sig.TimeStamperCertificate.Subject)"
   Copy-Item $PYEXE D:\wt\tampered.exe
   $fs = [IO.File]::Open('D:\wt\tampered.exe', 'Open', 'ReadWrite'); $fs.Seek(1024, 'Begin') | Out-Null; $fs.WriteByte(0x5A); $fs.Close()
-  WT 'подменённый байт в python.exe -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; Need ($t.Status -eq 'Valid') "подпись $($t.Status)" } $true
+  WT 'подменённый байт в python.exe -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; if ($t.Status -ne 'Valid') { throw "СТОП: подпись $($t.Status)" } } $true
   Copy-Item -LiteralPath $PYZIP D:\wt\tampered.nupkg
   $fs = [IO.File]::Open('D:\wt\tampered.nupkg', 'Open', 'ReadWrite'); $fs.Seek(1000000, 'Begin') | Out-Null; $b0 = $fs.ReadByte(); $fs.Seek(1000000, 'Begin') | Out-Null; $fs.WriteByte($b0 -bxor 1); $fs.Close()
   WT 'подменённый пакет Python -> хеш не совпал (настоящий Open-OwnPyZip)' { $k = $global:PYZIP; $global:PYZIP = 'D:\wt\tampered.nupkg'; try { (Open-OwnPyZip).Dispose() } finally { $global:PYZIP = $k } } $true 'пакет Python не официальный: SHA-256'

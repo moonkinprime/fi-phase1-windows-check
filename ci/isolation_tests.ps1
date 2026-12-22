@@ -21,7 +21,7 @@ $pipbase = @('-I', '-B', '-m', 'pip', '--isolated', '--require-virtualenv', '--d
 PipClean
 $env:PIP_CONFIG_FILE = 'NUL'
 WT 'P1 rev5: PIP_CONFIG_FILE=NUL (верхний регистр) + --isolated: pip ВСЁ РАВНО читает глобальный pip.ini' {
-  $c = @(RunOut $vpy @pipbase config list); S "    config list: $($c -join ' ; ')"; Need ($c.Count -eq 0) 'pip видит настройки' } $true '' 'ISO'
+  $c = @(RunOut $vpy @pipbase config list); S "    config list: $($c -join ' ; ')"; if ($c.Count -ne 0) { throw 'СТОП: pip видит настройки' } } $true '' 'ISO'
 $env:PIP_CONFIG_FILE = 'nul'
 WT 'P2 rev6: PIP_CONFIG_FILE=nul + --isolated: pip не видит ни одной настройки' {
   $c = @(RunOut $vpy @pipbase config list | Where-Object { "$_".Trim() }); Need ($c.Count -eq 0) "видит: $($c -join ' ; ')" } $false '' 'ISO'
@@ -43,7 +43,7 @@ WT 'P3 враждебные PIP_TARGET/PREFIX/USER/ROOT/INDEX_URL/... + --isolat
 PipClean; PipHostile
 WT 'P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не туда (ошибка/evil)' {
   Run $ivpy -I -B -m pip install --no-cache-dir --progress-bar off --require-hashes -r D:\wt\iso\one.lock --log D:\wt\iso\p4.log
-  NoEvil } $true '' 'ISO'
+  try { NoEvil } catch { throw "$_" } } $true '' 'ISO'
 S "    P4 лог: $((Get-Content D:\wt\iso\p4.log -ErrorAction SilentlyContinue | Select-String -Pattern 'evil|Looking in|Target|ERROR' | Select-Object -First 4 | ForEach-Object { $_.Line.Trim() }) -join ' || ')"
 EvilClean; PipClean
 # P5: --require-virtualenv вне venv -> отказ
@@ -66,7 +66,7 @@ try {
   WT 'N0 как в шаге 6: чистое окружение + $NPMBASE -> OK' { NpmCfg $NPMBASE } $false '' 'ISO'
   WT 'N0b strict-ssl = true прямо у npm' { $x = RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE; Need ($x -eq 'true') $x } $false '' 'ISO'
   $env:npm_config_strict_ssl = 'false'
-  WT 'N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами' { $x = RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE; S "    npm config get strict-ssl = $x"; Need ($x -eq 'true') "strict-ssl=$x" } $true '' 'ISO'
+  WT 'N1 npm_config_strict_ssl=false: npm сам отдаёт false даже с нашими файлами' { $x = RunOne $NODEEXE $NPMCLI config get strict-ssl @NPMBASE; S "    npm config get strict-ssl = $x"; if ($x -ne 'true') { throw "СТОП: strict-ssl=$x" } } $true '' 'ISO'
   WT 'N2 npm_config_strict_ssl=false -> npm-config СТОП' { NpmCfg $NPMBASE } $true 'strict-ssl' 'ISO'
   NpmEnvClean; $env:NPM_CONFIG_REGISTRY = 'https://evil.invalid/'
   WT 'N3 NPM_CONFIG_REGISTRY (верхний регистр) -> СТОП' { NpmCfg $NPMBASE } $true 'registry' 'ISO'

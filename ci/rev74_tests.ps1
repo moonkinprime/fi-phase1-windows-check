@@ -76,7 +76,7 @@ WT 'NODE-04 npm.cmd, npm.ps1, npm рядом с node.exe = те же SHA-256, ч
   foreach ($w in 'npm.cmd', 'npm.ps1') { $h = (Get-FileHash -LiteralPath (Join-Path $NODEDIR $w)).Hash.ToLower(); Need ($h -eq $NPMWRAP[$w]) "$w $h" } } $false '' 'R74'
 WT 'NODE-05 ДОКАЗАТЕЛЬСТВО: пин 7.3 (24.18.1, ac51903c…) на этом node.exe -> СТОП' {
   $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $NODEEXE).Hash.ToLower()
-  Need ($h -eq 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') "node.exe не из официального Node 24.18.1 win-x64: SHA-256 $h" } $true 'не из официального Node 24.18.1' 'R74'
+  if ($h -ne 'ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582') { throw "СТОП: node.exe не из официального Node 24.18.1 win-x64: SHA-256 $h" } } $true 'не из официального Node 24.18.1' 'R74'
 WT 'NODE-06 дерево node_modules после npm ci: npm-tree win32/x64/node 24.24.0 с 5 обязательными платформенными пакетами' {
   Push-Location D:\crypto_platform
   try { Run $CHKPY -I -B verify_locks.py npm-tree . --os=win32 --cpu=x64 --node=24.24.0 --require=@next/swc-win32-x64-msvc --require=@next/safe-image-optimization-win32-x64-msvc --require=@tailwindcss/oxide-win32-x64-msvc --require=lightningcss-win32-x64-msvc --require=@img/sharp-win32-x64 } finally { Pop-Location } } $false '' 'R74'

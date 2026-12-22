@@ -40,21 +40,21 @@
   "payload/package.json": "1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2",
   "payload/package-lock.json": "b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d",
   "payload/verify_locks.py": "f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a",
-  "ci/rev741_tests.ps1": "724b2a67a8a9a7df0b75b89ea5fcec955a27afc6745e5e5e671582a64b76bc9c",
+  "ci/rev741_tests.ps1": "682ee2f54702d5361b9101697c82db91e16ed44c43ad5eb86a5b7987c3716b79",
   "ci/check_manifest741.py": "969ad953d6ff7e7d5e2f47cd2dfdcc93ba7cdc89e49392ef4f0c87f6912c65c4",
-  "ci/gen_manifest741.py": "9bdba0318a2f3f1eea719ee6011135c44f6d6ddac71b604524e142cbf57cb4dc",
+  "ci/gen_manifest741.py": "79eeb2c09d96d2fa4ca8cf0dbc8fdcbc2491ba71033589e060c734ece7ba9a86",
   "ci/proof/INSTALL_CHECK.rev74.md": "5d4dcfcf7a2f39beaf83c7dd1abc404398dacda3dae2a8138b9803ab648c8845",
   "ci/proof/INSTALL_CHECK.rev743.md": "63723741a4c36abfac8a8ebb7f56e5cebb71d66282cef6faf3c465a7952458bf",
-  "ci/win_tests.ps1": "eeffc30f5a5855096b2870984a660b0e7703dd93e89e16058dda03f2537b5849",
-  "ci/isolation_tests.ps1": "39abed112086da458c23b92a9b466cb15a1ba63661f64b6ee8897c64628c4c65",
+  "ci/win_tests.ps1": "e372b48a0a31820de6bb476545718eebf845c2764a95ad1050ab517198e65793",
+  "ci/isolation_tests.ps1": "345088c24f7c5c53bb20ef3fd1218f66a6eb7b48bdfc5d2f90a0ee0037129c76",
   "ci/fault_tests.ps1": "b2e88b0f0ab6e8836258a4167e69cba0f97d7bd319842e991662d5bb1fd89e31",
   "ci/rev7_tests.ps1": "1337553e021a6ffb46521c2e5b62125a6cd41cf372b3880534dc647d9eed7495",
   "ci/rev71_tests.ps1": "ef2fd4be1d1389d9e155f6ad6d886febc7c40ebf586980e12553db2f886ff4a7",
   "ci/rev72_tests.ps1": "fb7c48b79957baa2015874fa6c818711e0d36d4a40d5fae055694f94e18c8050",
-  "ci/rev73_tests.ps1": "3e39e0452d3e71761ca62cdec500503cbd2a4801e7bb7848ea15ef38dbb8e0d5",
-  "ci/rev74_tests.ps1": "ea7bbaa251317c201293b25d64cbd1750264e7e844ea805eba97c38d89a535cb",
+  "ci/rev73_tests.ps1": "80381a0bf1b6db39801ed88c98ca8ff34ee5b037d1f6139c04ea2c758224dc44",
+  "ci/rev74_tests.ps1": "5b1d31d5c55a29ef40d0622846a9efbcb4ce7229741ad07bb0b417416df8c88d",
   "ci/selftest72.ps1": "c67e227c19dd9a114c516642bca61edf5e3ec6dd4ecf63d218b93b1c142cb012",
-  "ci/harness72.ps1": "658e074f51facdb8e1f0a02fac69ec6a5fe7d4baabe4fe49c13434a06996ce31",
+  "ci/harness72.ps1": "334a2348c9459cbf8e7bce72fdeb493d93c14319d7e765a5288fab43c42ac7be",
   "ci/all.ps1": "4872018c4f2dc1d3fa47f8f7737cb6c167d274daebda3e8efb34745a5bdb5aa4",
   "ci/common.ps1": "3726158df222c7402abf5aea71e5bc45d6fe05bbdbb1ef8b0c83ca4f8fe293e1",
   "ci/py314_scenarios.ps1": "52bfdee1251762028c7902d74813efbedc39d6556c833b5c0ccd8d589b6596f3",
@@ -69,12 +69,12 @@
   "ci/win_tests.ps1": {
    "sha74": "4947bb116702a8d1ae97c3ca86e92743c34cc6b858d25de8099dfb60687459a2",
    "wt74": 39,
-   "reason": "rev7.6: установщика Python нет, поэтому те же два теста подмены выполняются на python.exe своей копии (байт изменён -> подпись не Valid) и на пакете (байт изменён -> Open-OwnPyZip СТОП по SHA-256); откат теста ветки PythonCore\\3.13 убирает и пустые родительские ключи, если их раньше не было (ветку пользователя создавал установщик 3.14); два названия тестов реестра уточнены, условия те же"
+   "reason": "rev7.6: установщика Python нет, поэтому те же два теста подмены выполняются на python.exe своей копии (байт изменён -> подпись не Valid) и на пакете (байт изменён -> Open-OwnPyZip СТОП по SHA-256); откат теста ветки PythonCore\\3.13 убирает и пустые родительские ключи, если их раньше не было (ветку пользователя создавал установщик 3.14); два названия тестов реестра уточнены, условия те же; функция WT строже: провал проверки самого теста (Need из файла .ps1, «тест: …») больше не засчитывается как ожидаемая остановка (№63; проверяет TESTFIX-04), поэтому тест подписи бросает СТОП сам (throw), условие то же"
   },
   "ci/isolation_tests.ps1": {
    "sha74": "f67711c88c384ccb1fcb5ce78f6dcd5eeecca7a8073dfadd4c38a3cab04cc35c",
    "wt74": 21,
-   "reason": "rev7.6: своя копия Python обязана остаться без кеша .pyc, поэтому те же команды запускаются с -B, а venv теста с PYTHONDONTWRITEBYTECODE (как в шаге 5); тесты, их условия и ожидания те же"
+   "reason": "rev7.6: своя копия Python обязана остаться без кеша .pyc, поэтому те же команды запускаются с -B, а venv теста с PYTHONDONTWRITEBYTECODE (как в шаге 5); тесты, их условия и ожидания те же; P1, N1, P4: ожидаемую остановку тест бросает сам (throw вместо Need) из-за более строгой функции WT, условия те же"
   },
   "ci/fault_tests.ps1": {
    "sha74": "5e417ed6af21e77b186b97fdf3dc182fcb9352a38791a9465e2b6e08715ee770",
@@ -99,12 +99,12 @@
   "ci/rev73_tests.ps1": {
    "sha74": "27ae689f23632f31c1846a6d2b76bc2adc674a44e03dbaa7b53eba399cb437c9",
    "wt74": 47,
-   "reason": "rev7.4.4 (AUDIT-005): Snap73 повторяет снимок (не больше 5 раз), если ключ/значение исчезли во время снимка (IOException код 2/1018); другие ошибки как раньше; сами тесты и ожидания не менялись (сбой: windows-check №49, попытка 2, W3)"
+   "reason": "rev7.4.4 (AUDIT-005): Snap73 повторяет снимок (не больше 5 раз), если ключ/значение исчезли во время снимка (IOException код 2/1018); другие ошибки как раньше; сами тесты и ожидания не менялись (сбой: windows-check №49, попытка 2, W3); rev7.6: то же для кода 259 «данных больше нет» (№63, W3); NetStop73 ищет источники как обычный текст: раньше [DefaultConnectionSettings] читался как набор букв, источник не находился, а W1, W2, W5, W6 всё равно засчитывались (см. WT в ci/win_tests.ps1)"
   },
   "ci/rev74_tests.ps1": {
    "sha74": "7b1385d9a827fb23752ceb3307a84849260269c5a0bf2b4c148033bf7eb407f3",
    "wt74": 62,
-   "reason": "rev7.4.4 (AUDIT-005): REGRACE-03 принимает только полные тексты правильных остановок этой гонки, включая код 1018 (Verdict03_74, тесты TESTFIX-01 и TESTFIX-03); любая другая остановка и отсутствие остановки = FAIL; остальные тесты не менялись (сбой: windows-check №49, попытка 1); rev7.6: SNAPSHOT-05 хранит образец подделываемой строки у себя, потому что в инструкции разрешённых строк больше нет (PROD_ADD_OK = $null); условие то же"
+   "reason": "rev7.4.4 (AUDIT-005): REGRACE-03 принимает только полные тексты правильных остановок этой гонки, включая код 1018 (Verdict03_74, тесты TESTFIX-01 и TESTFIX-03); любая другая остановка и отсутствие остановки = FAIL; остальные тесты не менялись (сбой: windows-check №49, попытка 1); rev7.6: SNAPSHOT-05 хранит образец подделываемой строки у себя, потому что в инструкции разрешённых строк больше нет (PROD_ADD_OK = $null); условие то же; NODE-05 бросает СТОП сам (throw вместо Need) из-за более строгой функции WT, условие то же"
   },
   "ci/selftest72.ps1": {
    "sha74": "93f125dad9f948282899ebe10bd7eee8cc144012a15f6eb54db20d15eaae9e2b",
@@ -114,7 +114,7 @@
   "ci/harness72.ps1": {
    "sha74": "2862088a691475e80814d2c8d2e6c0be2761d535e2befe923b9190eacc60c983",
    "wt74": 0,
-   "reason": "добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; rev7.5: группа SEPNODE, минимум CI 9 и R741 74/64, N8 и N9 обязательны и обычному пользователю; rev7.6: группа OWNPY и SEPNODE-07b, минимум CI 12 и R741 92/82; остальные списки и правила без изменений"
+   "reason": "добавлены обязательные R741 (REQ741_ALL/ADMIN, MIN_TAG R741; в 7.4.3 INPUT-HASH-10, минимум 50/40) и тег R741 в итог; rev7.5: группа SEPNODE, минимум CI 9 и R741 74/64, N8 и N9 обязательны и обычному пользователю; rev7.6: группа OWNPY, SEPNODE-07b и TESTFIX-04, минимум CI 12 и R741 93/83; остальные списки и правила без изменений"
   },
   "ci/all.ps1": {
    "sha74": "7857aebb81152f9d4d88567290404c0a48e86c9aac3a852fc66f0145d68d24fe",
@@ -937,11 +937,27 @@
    "mode": "all",
    "expect": "OK",
    "stop_text": "",
-   "title": "Snap73: ключ/значение исчезли во время снимка (IOException код 2 или 1018) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора",
+   "title": "Snap73: ключ/значение исчезли во время снимка (IOException код 2, 1018 или 259) -> снимок повторяется и удаётся; исчезает 5 раз подряд -> исключение после 5 попыток; нет доступа -> исключение сразу, без повтора",
    "function": "тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)",
    "problem": "AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал не все правильные остановки гонки, а проверка текста была нестрогой; Snap73 падал при исчезновении ключа во время снимка)",
-   "input": "подставной объект вместо $HKCU73: GetValueKind бросает IOException код 2 / 1018 / 0x80070002 / код 5 или UnauthorizedAccessException N раз",
+   "input": "подставной объект вместо $HKCU73: GetValueKind или GetValueNames бросает IOException код 2 / 1018 / 259 / 0x80070002 / 0x80070103 / код 5 или UnauthorizedAccessException N раз",
    "sequence": "Snap73 -> результат или исключение, число открытий ключа",
+   "views": "нет",
+   "rights": "обычный пользователь и администратор",
+   "os": "Windows 11, Windows Server 2025",
+   "file": "ci/rev741_tests.ps1"
+  },
+  {
+   "id": "TESTFIX-04",
+   "group": "TESTFIX",
+   "mode": "all",
+   "expect": "OK",
+   "stop_text": "",
+   "title": "WT: провал Need самого теста (прямо в тесте, в функции теста, образец только в логе) и «тест: …» при ожидаемом СТОП = FAIL; остановка из кода инструкции (функция, текст блока) и явный throw = PASS; тот же код с другим образцом = FAIL",
+   "function": "тестовая обвязка: Verdict03_74 (ci/rev74_tests.ps1, REGRACE-03), Snap73 (ci/rev73_tests.ps1)",
+   "problem": "AUDIT-005: старые тесты падали на гонках реестра (REGRACE-03 принимал не все правильные остановки гонки, а проверка текста была нестрогой; Snap73 падал при исчезновении ключа во время снимка)",
+   "input": "10 вложенных тестов с заданным исходом, их строки собираются в список",
+   "sequence": "настоящая функция WT: чья остановка (своя Need теста, «тест: …», Compare-Lines инструкции, текст блока, throw) -> PASS/FAIL",
    "views": "нет",
    "rights": "обычный пользователь и администратор",
    "os": "Windows 11, Windows Server 2025",
