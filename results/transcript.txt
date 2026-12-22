@@ -1,0 +1,31 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261222195545
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1
+Process ID: 7968
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PowerShell 5.1.26100.34029 Desktop; пользователь runnervm8z2it\runneradmin; администратор: True
+блоков: 8
+ОС: Microsoft Windows Server 2025 Datacenter 10.0.26100 сборка 26100, ProductType 3 (Windows Server, НЕ Windows 11); PowerShell 5.1.26100.34029 Desktop
+CI PASS | разбор всех 8 блоков парсером Windows PowerShell 5.1.26100.34029: ошибок 0 |
+  VM: общий Node C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> $global:?
+True
+**********************
+Windows PowerShell transcript end
+End time: 20261222195601
+**********************
