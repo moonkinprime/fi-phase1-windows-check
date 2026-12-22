@@ -47,7 +47,7 @@ WT 'P4 контроль: те же PIP_* БЕЗ --isolated -> pip идёт не 
   $u = @(Get-Content -LiteralPath D:\wt\iso\p4.log -ErrorAction SilentlyContinue | ForEach-Object { [regex]::Match($_, 'https?://evil\w*\.invalid[^\s]*').Value } | Where-Object { $_ } | Select-Object -Unique)
   $dd = @($evilDirs | Where-Object { Test-Path $_ })
   if ($u.Count + $dd.Count -gt 0) { throw "СТОП: pip пошёл не туда: адреса $($u -join ', '); папки $($dd -join ', '); $e" }
-  throw "тест: pip не пошёл по чужим настройкам ($e)" } $true 'pip пошёл не туда: адреса http' 'ISO'
+  throw "тест: pip не пошёл по чужим настройкам ($e)" } $true 'pip пошёл не туда: адреса' 'ISO'
 S "    P4 лог: $((Get-Content D:\wt\iso\p4.log -ErrorAction SilentlyContinue | Select-String -Pattern 'evil|Looking in|Target|ERROR' | Select-Object -First 4 | ForEach-Object { $_.Line.Trim() }) -join ' || ')"
 EvilClean; PipClean
 # P5: --require-virtualenv вне venv -> отказ

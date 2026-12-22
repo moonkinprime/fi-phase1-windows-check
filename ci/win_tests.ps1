@@ -10,31 +10,39 @@ function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike 
   $newLog = ''
   if ($logAtStart -and (Test-Path -LiteralPath $logAtStart)) { $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n" }
   if ($global:LOG -ne $logAtStart -and (Test-Path -LiteralPath $global:LOG)) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
+  # текст ошибки, в котором ищется причина. У «СТОП: <команда> -> код N» это только «-> код N»: слово из самой команды не причина
+  $txt = if ($src -eq 'see-log' -and $msgLike -notlike '*-> код*') { $msg -replace '\A[^\r\n]* -> код', '-> код' } else { $msg }
   if ($expectStop -and $threw) {
     if ($src -eq 'test-check') { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
     elseif (-not $msgLike) { $msg = "В ТЕСТЕ НЕ ЗАДАНА ОЖИДАЕМАЯ ПРИЧИНА ОСТАНОВКИ; $msg"; $threw = $false }
-    # образец только в логе: верим, если остановила сама инструкция; ошибка кода теста должна содержать образец в своём тексте
-    elseif ($msg -notlike "*$msgLike*" -and $src -ne 'instr') { $msg = "ПОСТОРОННЯЯ ОШИБКА В КОДЕ ТЕСТА; $msg"; $threw = $false }
+    # причина обязана быть в тексте самой ошибки; в логе она ищется, только если текст остановки сам к нему отсылает (see-log)
+    elseif ($txt -notlike "*$msgLike*" -and $src -ne 'see-log') { $msg = "ОСТАНОВКА ПО ДРУГОЙ ПРИЧИНЕ; $msg"; $threw = $false }
   }
   # сбой внутри блока инструкции (тесты FT): причина СТОП должна попасть и в лог (trap в каждом блоке)
   if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
   if ($expectStop -and $newLog -match 'ШАГ \d: OK') { $msg = "НОВАЯ СТРОКА ШАГ OK ПОСЛЕ ОСТАНОВКИ; $msg"; $threw = $false }
-  $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $msg -like "*$msgLike*" -or $newLog -like "*$msgLike*")
+  # «> команда» и «СТОП: <команда> -> код N» в логе повторяют команду, это не причина: в этих строках образец не ищется
+  $why = (@($newLog -split '\r?\n' | Where-Object { $_ -notlike '> *' -and $_ -notmatch '^СТОП: .* -> код -?\d+' }) -join "`n")
+  $pass = ($threw -eq $expectStop) -and (-not $msgLike -or $txt -like "*$msgLike*" -or $why -like "*$msgLike*")
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
   S ("{5} {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m, $tag)
 }
 # rev7.6 (AUDIT-010, найдено на прогоне №63): чья это остановка. Ожидаемой засчитывается только остановка по ожидаемой причине.
 # Раньше тест «ожидается СТОП» проходил, если провалилась проверка самого теста, а образец нашёлся в её тексте или в логе, или
 # если образец не был задан вовсе. Так с редакций 7.3-7.4.1 проходили W1, W2, W5, W6, INPUT-HASH-01b и F3.
-#   test-check: Need вызвана прямо из файла .ps1 или текст «тест: ...» = провал проверки самого теста;
-#   instr:      исключение возникло в коде инструкции (он выполняется из текста, в стеке вызова у него «<No file>»);
-#   test:       исключение возникло в коде теста (throw или ошибка .NET)
+#   test-check: Need вызвана прямо из файла .ps1 или текст «тест: ...» = провал проверки самого теста, всегда FAIL;
+#   see-log:    остановка, текст которой сам отсылает к логу. Таких в инструкции ровно две: Invoke-Checked «... -> код N» (причину
+#               напечатала запущенная программа; VL бросает её же дальше) и Compare-Lines «... изменилось (см. строки выше)».
+#               Проверяются и текст целиком, и функция, которая бросила. Только для них причина ищется в новых строках лога;
+#   other:      всё остальное (и код инструкции, и код теста, и текст, выполненный через Invoke-Expression): причина обязана быть
+#               в тексте самой ошибки
 function global:WtSource($er) {
-  $st = @("$($er.ScriptStackTrace)" -split '\r?\n')
-  if ("$er" -match '^(СТОП: )?тест: ' -or ($st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, ' -and $st[1] -match '\.ps1: ')) { return 'test-check' }
-  if ($st[0] -match ', <No file>: ') { return 'instr' }
-  return 'test'
+  $st = @("$($er.ScriptStackTrace)" -split '\r?\n'); $t = "$er"
+  if ($t -match '^(СТОП: )?тест: ' -or ($st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, ' -and $st[1] -match '\.ps1: ')) { return 'test-check' }
+  if ($t -cmatch '\AСТОП: [^\r\n]+ -> код -?\d+\z' -and $st[0] -match '^\S+ (global:)?(Invoke-Checked|VL), <No file>: ') { return 'see-log' }
+  if ($t -cmatch '\AСТОП: [^\r\n]+ изменилось \(см\. строки выше\)\z' -and $st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, <No file>: ' -and $st[1] -match '^\S+ (global:)?Compare-Lines, <No file>: ') { return 'see-log' }
+  return 'other'
 }
 function Py($code) { RunOne $CHKPY -I -B -c $code }
 S "---- Windows-тесты"

@@ -892,7 +892,7 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
 # TESTFIX-04 (rev7.6, AUDIT-010): сама функция WT. «Ожидается СТОП» засчитывается только по ожидаемой причине: провал проверки
 # теста, посторонняя ошибка кода теста и незаданная причина = FAIL. Строки вложенных WT идут в список, а не в сводку
 function global:Helper76([string]$like) { Need $false "нет ожидаемой остановки «$like»: СТОП: другая причина" }
-WT 'TESTFIX-04 WT при ожидаемом СТОП: провал проверки теста (Need в тесте, в функции теста, образец в логе; «тест: …»), посторонний throw или ошибка .NET в коде теста (и с образцом в логе), незаданная причина = FAIL; остановка из кода инструкции (причина в тексте или в логе) и throw с причиной = PASS' {
+WT 'TESTFIX-04 WT при ожидаемом СТОП: провал проверки теста, незаданная причина, любая ошибка с посторонним текстом (код теста, Invoke-Expression, функция инструкции), даже если образец есть в логе = FAIL; причина в тексте ошибки, а также Invoke-Checked «-> код N» и Compare-Lines «см. строки выше» с причиной в логе = PASS' {
   $keepS = ${function:global:S}; $global:CAP76 = @(); $m = 'образец76: SHA-256'; $rows = @()
   try {
     ${function:global:S} = { param($t) $global:CAP76 += "$t" }
@@ -913,10 +913,19 @@ WT 'TESTFIX-04 WT при ожидаемом СТОП: провал провер�
     WT 'o' { Compare-Lines @('a') @('b') $null $null $m } $true '' 'T'
     WT 'p' { Compare-Lines @('a') @($m) $null $null 'другое' } $true $m 'T'
     WT 'q' { } $true $m 'T'
+    WT 'r' { "  $m" | Log; Invoke-Expression "throw 'посторонняя ошибка'" } $true $m 'T'
+    WT 's' { Invoke-Expression "throw 'посторонняя ошибка'" } $true '' 'T'
+    WT 't' { "  $m" | Log; Invoke-Expression "Need `$false 'посторонняя ошибка'" } $true $m 'T'
+    WT 'u' { "  $m" | Log; Invoke-Expression "`$null = [int]::Parse('x')" } $true $m 'T'
+    WT 'v' { "  $m" | Log; throw 'СТОП: cmd.exe /c exit 3 -> код 3' } $true $m 'T'
+    WT 'w' { "  $m" | Log; Invoke-Expression "throw 'СТОП: cmd.exe /c exit 3 -> код 3'" } $true $m 'T'
+    WT 'x' { "  $m" | Log; Invoke-Expression "Need `$false 'реестр изменилось (см. строки выше)'" } $true $m 'T'
+    WT 'y' { Run cmd.exe /c 'set /a 7*1111&exit 3' } $true '7777' 'T'
+    WT 'z' { Run cmd.exe /c 'set W=only-in-command&exit 3' } $true 'only-in-command' 'T'
   } finally { ${function:global:S} = $keepS }
   $rows = @($global:CAP76 | Where-Object { $_ -match '^T (PASS|FAIL) ' }); foreach ($x in $rows) { S "    вложенный: $($x -replace '^T (PASS|FAIL) \|', '$1:')" }
   $got = @($rows | ForEach-Object { $_ -replace '^T (PASS|FAIL) \| (\w) \|.*$', '$2=$1' }) -join ' '
-  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL'
+  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL r=FAIL s=FAIL t=FAIL u=FAIL v=FAIL w=FAIL x=FAIL y=PASS z=FAIL'
   Need ($got -ceq $want) "получено $got, ожидается $want" } $false '' 'R741'
 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========
