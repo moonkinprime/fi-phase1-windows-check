@@ -1,0 +1,17 @@
+2026-12-22T02:32:44 vmrun start: kind=admin; Microsoft Windows 11 Enterprise Evaluation 10.0.26300 build 26300; PS 5.1.26100.9444; user win11ci\runneradmin; elevated True
+2026-12-22T02:32:46 ExecutionPolicy: MachinePolicy=Undefined, UserPolicy=Undefined, Process=Bypass, CurrentUser=Undefined, LocalMachine=Undefined; UAC EnableLUA=1
+2026-12-22T02:32:57 Defender: RealTime=True AV=True; Secure Boot: True; TPM: True
+2026-12-22T02:33:01 Windows Update service stopped for the run
+2026-12-22T02:33:16 D: True; volumes: R:CENA_X64FREE_EN-GB_DV9 S:CIDATA D:Data C:Windows
+2026-12-22T02:33:49 node: v24.18.1 zip sha256 ec56b84a7551893ab2324ebdfdc4ab974a63b4781162600b68a1293cc3e53765
+2026-12-22T02:35:34 image-like Python 3.14.11 for all users: exit 0; python.exe True; подпись Valid CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US; sha256 6151191BC5710E215E92EDD214056313415330105E563C8028B78054539DABAE
+2026-12-22T02:35:34 step prepare_base: start
+2026-12-22T02:37:43 step prepare_base: exit 0
+2026-12-22T02:37:43 step py314: start
+2026-12-22T02:39:31 step py314: exit 0
+2026-12-22T02:39:31 step hostile: start
+2026-12-22T02:39:36 step hostile: exit 0
+2026-12-22T02:39:36 step all: start
+2026-12-22T03:19:46 step all: exit 0
+2026-12-22T03:19:50 uploaded results-admin.zip
+2026-12-22T03:19:50 DONE prepare_base=0 py314=0 hostile=0 all=0
