@@ -1,0 +1,28 @@
+пользователь: runnervm8z2it\ciuser; администратор: False; профиль: C:\Users\ciuser; LOCALAPPDATA: C:\Users\ciuser\AppData\Local
+  группа Administrators включена в токен: False
+старт 18:35:11
+установщик 3.12.10 висит 5 мин: остановлен
+py3.12.10 (обычный пользователь) exit -1 18:40:12
+py.exe: C:\Windows\py.exe; py -3.12: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+РЕПЕТИЦИЯ: PowerShell 5.1.26100.34029; runnervm8z2it\ciuser; администратор: False
+  VM: общий Node C:\hostedtoolcache\windows\node\24.18.1\x64; убраны из PATH процесса папки с другим npm: C:\Program Files\nodejs\
+  особенность ПК: C:\Python314: 1 файлов, fb33f74c3ec8de064520663c9f8bfffc
+  особенность ПК: C:\ProgramData\Package Cache\{0B1B5000-3C0E-41C0-83C4-4C914420AE93}v3.14.6150.0: 1 файлов, 0bf38bb296c8df02f6ada8333289af58
+  особенность ПК: C:\ProgramData\chocolatey\bin\python3.14.exe: 23240EF9F8B0A9A324110B1C2331DE31DC1B0E08F5359CB707E51A939AF56CD3
+  особенность ПК: roblox-player: DisplayName=String:UgBvAGIAbABvAHgAAABQAGwAYQB5AGUAcgA= DisplayVersion=String:MQAuADYALgAwAA==
+  особенность ПК: закрытая папка: O:S-1-5-21-1326781838-1725453237-3268527573-1003G:S-1-5-21-1326781838-1725453237-3268527573-513D:AI(D;;CC;;;S-1-5-21-1326781838-1725453237-3268527573-1003)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;S-1-5-21-1326781838-1725453237-3268527573-1003)(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;S-1-5-21-1326781838-1725453237-3268527573-1003)
+окно: PID 7376; "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile 
+шаг 0: OK; 9 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\0.txt'))
+шаг 1: OK; 27 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\1.txt'))
+шаг 2: OK; 23 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\2.txt'))
+шаг 3: OK; 169 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\3.txt'))
+шаг 4: OK; 15 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\4.txt'))
+шаг 5: OK; 133 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\5.txt'))
+шаг 6: OK; 136 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\6.txt'))
+шаг 7: OK; 39 с; строка: iex ([IO.File]::ReadAllText('D:\crypto_steps\7.txt'))
+общий Node не изменился: 1987 файлов, c34a2ba42e61c9012a93008c54013e60
+остатки Python 3.14.6, запись Roblox и закрытая папка те же
+py -0p тот же:  -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe ;  -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe ;  -V:3.12          C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe ;  -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+PATH, реестр, список программ, сертификаты те же
+своя копия Python: ровно 1413 файлов
+ИТОГ CI: OK (репетиция, 8 шагов в живом окне)

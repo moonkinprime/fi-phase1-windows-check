@@ -1,0 +1,1 @@
+iex ([IO.File]::ReadAllText('D:\crypto_steps\7.txt'))
