@@ -1,0 +1,6 @@
+OS: Microsoft Windows Server 2025 Datacenter 10.0.26100
+  cleanup pass 1 msiexec /x Python 3.14.11 pip Bootstrap (64-bit) {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Standard Library (64-bit) {BA096947-EA64-4C62-81A6-B336A32A70A1} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Documentation (64-bit) {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Development Libraries (64-bit) {3678E4D1-A010-4A09-B931-B52C6115F01C} -> 0
+  cleanup pass 1 msiexec /x Python 3.14.11 Tcl/Tk Support (64-bit) {5C2C3814-77B9-4B7D-9A00-1E455708EF46} -> 0
