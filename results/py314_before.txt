@@ -1,0 +1,7 @@
+﻿следов чужого Python 3.14: 6
+Package Cache: C:\ProgramData\Package Cache\{0B1B5000-3C0E-41C0-83C4-4C914420AE93}v3.14.6150.0
+PATH: C:\ProgramData\Chocolatey\bin\python3.14.exe
+PATH: папка C:\Users\runneradmin\AppData\Local\wt_closed76 проверить не удалось: содержимое папки C:\Users\runneradmin\AppData\Local\wt_closed76 не читается: System.UnauthorizedAccessException: Access to the path 'C:\Users\runneradmin\AppData\Local\wt_closed76' is denied.
+Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (32-бит) проверить не удалось: строка с нулевым символом внутри, значение [DisplayName] HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player: код 13 (The data is invalid)
+Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) проверить не удалось: строка с нулевым символом внутри, значение [DisplayName] HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player: код 13 (The data is invalid)
+папка: C:\Python314
