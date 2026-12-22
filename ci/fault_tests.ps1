@@ -24,12 +24,16 @@ WT 'F2v verify_locks.py locks на той же изменённой копии (
   try { & { $ErrorActionPreference = 'Stop'; trap { "СТОП: $($_.Exception.Message -replace '^СТОП: ', '')" | Log; break }; Run $CHKPY -I -B verify_locks.py locks . "--req=$REQ" } } finally { Pop-Location } } $true 'evil.invalid' 'FT'
 $is = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $pe0 = (Get-ItemProperty $is).ProxyEnable; $ps0 = (Get-ItemProperty $is).ProxyServer
+# rev7.6: Windows переписывает двоичные настройки (Connections) вслед за ProxyEnable, но обратно не сразу. Поэтому запоминаются и они:
+# раньше F3 останавливался на этом остатке прокси, а не на snapshot_before.json, и это засчитывалось (AUDIT-010)
+$bl0 = [ordered]@{}; foreach ($n in 'DefaultConnectionSettings', 'SavedLegacySettings') { $bl0[$n] = (Get-ItemProperty "$is\Connections" -ErrorAction SilentlyContinue).$n }
 Set-ItemProperty $is ProxyEnable 1; Set-ItemProperty $is ProxyServer '127.0.0.1:9'
 $d = Fresh 2b
 WT 'F2b шаг 2: включён системный прокси Windows -> СТОП до запросов к PyPI/npm' { InDir $d 2 } $true 'системный прокси' 'FT'
 Set-ItemProperty $is ProxyEnable $(if ($null -ne $pe0) { $pe0 } else { 0 }); if ($null -ne $ps0) { Set-ItemProperty $is ProxyServer $ps0 } else { Remove-ItemProperty $is ProxyServer -ErrorAction SilentlyContinue }
+foreach ($n in $bl0.Keys) { if ($null -ne $bl0[$n]) { Set-ItemProperty "$is\Connections" $n ([byte[]]$bl0[$n]) } elseif (Test-Path "$is\Connections") { Remove-ItemProperty "$is\Connections" $n -ErrorAction SilentlyContinue } }
 $d = Fresh 3; Set-Content "$d\snapshot_before.json" '{}'
-WT 'F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП' { InDir $d 3 } $true '' 'FT'
+WT 'F3 шаг 3: snapshot_before.json уже есть (не перезаписывается) -> СТОП' { InDir $d 3 } $true 'уже существует: старый снимок не перезаписывается' 'FT'
 $d = Fresh 4
 # rev7.6: установщика нет; второй запуск шага 4 останавливается на уже существующей своей копии и ничего в ней не меняет
 $py0 = Tree-Digest $PYTARGET; $zip0 = (Get-Item -LiteralPath $PYZIP).LastWriteTimeUtc.Ticks

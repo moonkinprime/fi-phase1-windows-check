@@ -1,25 +1,21 @@
 ﻿# Windows-тесты после основного прогона. Используют функции шага 0 (Run, RunOne, Need, Compare-Lines, RegState).
 $ErrorActionPreference = 'Stop'
 $VL = 'D:\crypto_platform\verify_locks.py'
-# rev7.6 (найдено на прогоне №63): провал проверки самого теста никогда не засчитывается как ожидаемая остановка. Раньше тест
-# «ожидается СТОП» проходил, если Need внутри теста не выполнился, а нужный образец при этом нашёлся в тексте провала или в логе:
-# так с редакций 7.3-7.4.1 проходили W1, W2, W5, W6 и INPUT-HASH-01b. Свой провал = исключение из Need, вызванной прямо из
-# файла .ps1 (инструкция выполняется из текста, у неё в стеке «<No file>»), или текст «тест: ...»
-function global:WtOwnFail($er) {
-  if ("$er" -match '^(СТОП: )?тест: ') { return $true }
-  $st = @("$($er.ScriptStackTrace)" -split '\r?\n')
-  return ($st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, ' -and $st[1] -match '\.ps1: ')
-}
 function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike = '', [string]$tag = 'WT') {
-  $threw = $false; $msg = ''; $own = $false
+  $threw = $false; $msg = ''; $src = ''
   $logAtStart = $global:LOG
   $n0 = if ($global:LOG -and (Test-Path -LiteralPath $global:LOG)) { @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count } else { 0 }
-  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_"; $own = WtOwnFail $_ }
+  try { & $sb | Out-Null } catch { $threw = $true; $msg = "$_"; $src = WtSource $_ }
   # причина остановки печатается программой в лог, а не в текст исключения: ищем и там
   $newLog = ''
   if ($logAtStart -and (Test-Path -LiteralPath $logAtStart)) { $newLog = (@(Get-Content -Encoding UTF8 -LiteralPath $logAtStart) | Select-Object -Skip $n0) -join "`n" }
   if ($global:LOG -ne $logAtStart -and (Test-Path -LiteralPath $global:LOG)) { $newLog += "`n" + ((Get-Content -Encoding UTF8 -LiteralPath $global:LOG) -join "`n") }
-  if ($expectStop -and $own) { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
+  if ($expectStop -and $threw) {
+    if ($src -eq 'test-check') { $msg = "ПРОВЕРКА ТЕСТА НЕ ПРОЙДЕНА; $msg"; $threw = $false }
+    elseif (-not $msgLike) { $msg = "В ТЕСТЕ НЕ ЗАДАНА ОЖИДАЕМАЯ ПРИЧИНА ОСТАНОВКИ; $msg"; $threw = $false }
+    # образец только в логе: верим, если остановила сама инструкция; ошибка кода теста должна содержать образец в своём тексте
+    elseif ($msg -notlike "*$msgLike*" -and $src -ne 'instr') { $msg = "ПОСТОРОННЯЯ ОШИБКА В КОДЕ ТЕСТА; $msg"; $threw = $false }
+  }
   # сбой внутри блока инструкции (тесты FT): причина СТОП должна попасть и в лог (trap в каждом блоке)
   if ($tag -eq 'FT' -and $expectStop -and $threw -and $newLog -notmatch 'СТОП') { $msg = "СТОП НЕ ЗАПИСАН В ЛОГ; $msg"; $threw = $false }
   # при ожидаемой остановке в логе не должно появиться новой строки «ШАГ N: OK»
@@ -28,6 +24,18 @@ function global:WT($name, [scriptblock]$sb, [bool]$expectStop, [string]$msgLike 
   $m = if ($msg.Length -gt 220) { $msg.Substring(0, 220) } else { $msg }
   S ("{5} {0} | {1} | ожидалось {2}, получено {3} | {4}" -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $name, $(if ($expectStop) { 'СТОП' } else { 'OK' }), $(if ($threw) { 'СТОП' } else { 'OK' }), $m, $tag)
 }
+# rev7.6 (AUDIT-010, найдено на прогоне №63): чья это остановка. Ожидаемой засчитывается только остановка по ожидаемой причине.
+# Раньше тест «ожидается СТОП» проходил, если провалилась проверка самого теста, а образец нашёлся в её тексте или в логе, или
+# если образец не был задан вовсе. Так с редакций 7.3-7.4.1 проходили W1, W2, W5, W6, INPUT-HASH-01b и F3.
+#   test-check: Need вызвана прямо из файла .ps1 или текст «тест: ...» = провал проверки самого теста;
+#   instr:      исключение возникло в коде инструкции (он выполняется из текста, в стеке вызова у него «<No file>»);
+#   test:       исключение возникло в коде теста (throw или ошибка .NET)
+function global:WtSource($er) {
+  $st = @("$($er.ScriptStackTrace)" -split '\r?\n')
+  if ("$er" -match '^(СТОП: )?тест: ' -or ($st.Count -ge 2 -and $st[0] -match '^\S+ (global:)?Need, ' -and $st[1] -match '\.ps1: ')) { return 'test-check' }
+  if ($st[0] -match ', <No file>: ') { return 'instr' }
+  return 'test'
+}
 function Py($code) { RunOne $CHKPY -I -B -c $code }
 S "---- Windows-тесты"
 if (-not (Get-Command Run -ErrorAction SilentlyContinue)) { S "WT SKIP все: шаг 0 не выполнился"; return }
@@ -35,12 +43,12 @@ if (-not (Get-Command Run -ErrorAction SilentlyContinue)) { S "WT SKIP все: �
 # 1. Invoke-Checked на настоящих Windows-программах
 WT 'cmd /c exit 3 -> СТОП' { Run cmd.exe /c exit 3 } $true 'код 3'
 WT 'stderr при коде 0 -> не СТОП' { Run cmd.exe /c "echo warn 1>&2" } $false
-WT 'py -3.99 (нет такой версии) -> СТОП' { Run py -3.99 -c pass } $true
-WT 'npm.cmd ls несуществующего пакета -> СТОП' { Push-Location D:\crypto_platform; try { Run npm.cmd ls no-such-package-xyz } finally { Pop-Location } } $true
+WT 'py -3.99 (нет такой версии) -> СТОП' { Run py -3.99 -c pass } $true 'py -3.99 -c pass -> код '
+WT 'npm.cmd ls несуществующего пакета -> СТОП' { Push-Location D:\crypto_platform; try { Run npm.cmd ls no-such-package-xyz } finally { Pop-Location } } $true 'npm.cmd ls no-such-package-xyz -> код 1'
 WT 'старый LASTEXITCODE=0 не маскирует ошибку' { $global:LASTEXITCODE = 0; Run cmd.exe /c exit 7 } $true 'код 7'
 WT 'RunOne берёт последнюю строку' { $x = RunOne cmd.exe /c "echo a& echo  b "; Need ($x -eq 'b') "получено '$x'" } $false
-WT 'псевдоним вместо программы -> СТОП' { Set-Alias npmx npm.cmd -Scope Global; Run npmx --version } $true
-WT 'несуществующая программа -> СТОП' { Run no-such-program-xyz.exe } $true
+WT 'псевдоним вместо программы -> СТОП' { Set-Alias npmx npm.cmd -Scope Global; Run npmx --version } $true "'npmx'"
+WT 'несуществующая программа -> СТОП' { Run no-such-program-xyz.exe } $true "'no-such-program-xyz.exe'"
 
 # 2. Снимок: настоящие junction, symlink, обязательные/необязательные пути, нечитаемый файл
 Remove-Item -Recurse -Force D:\wt -ErrorAction SilentlyContinue
@@ -61,15 +69,15 @@ WT 'junction/symlink записаны как LINK, внутрь не пройд�
 Set-Content D:\wt\outside\x.txt 'changed'
 WT 'изменение за junction не видно (вне снимка)' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s2.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s2.json } $false
 cmd /c rmdir D:\wt\root\j; cmd /c mklink /J D:\wt\root\j D:\wt\outside2 | Out-Null
-WT 'цель junction изменена -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s3.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json } $true
-WT 'путь снимка сам junction -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s4.json D:\wt\root\j } $true
-WT 'обязательный путь отсутствует -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such } $true
+WT 'цель junction изменена -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s3.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s1.json D:\wt\snaps\s3.json } $true 'изменён: d:\wt\root\j '
+WT 'путь снимка сам junction -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s4.json D:\wt\root\j } $true 'путь снимка сам является ссылкой/junction'
+WT 'обязательный путь отсутствует -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s5.json D:\wt\root D:\wt\no_such } $true 'обязательный путь не существует'
 WT 'необязательный путь отсутствует -> не СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s6.json D:\wt\root '--optional=D:\wt\no_such' } $false
 Set-Content D:\wt\root\sub\f.txt 'evil'
-WT 'изменён файл -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s7.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json } $true
+WT 'изменён файл -> diff СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s7.json D:\wt\root; Run $CHKPY -I -B $VL diff D:\wt\snaps\s3.json D:\wt\snaps\s7.json } $true 'изменён: d:\wt\root\sub\f.txt'
 Set-Content D:\wt\root\sub\locked.txt 'l'
 icacls D:\wt\root\sub\locked.txt /deny "$($env:USERNAME):(R)" | Out-Null
-WT 'нечитаемый файл -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s8.json D:\wt\root } $true
+WT 'нечитаемый файл -> СТОП' { Run $CHKPY -I -B $VL snapshot D:\wt\snaps\s8.json D:\wt\root } $true 'root\sub\locked.txt: '
 icacls D:\wt\root\sub\locked.txt /remove:d "$env:USERNAME" | Out-Null
 
 # 3. Настоящий снимок основного прогона
@@ -89,7 +97,7 @@ if (Test-Path D:\crypto_platform\node_modules\react) {
     WT 'junction вместо пакета в node_modules -> npm-tree СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.24.0 } $true 'ссылка'
     cmd /c rmdir node_modules\react; Rename-Item node_modules\react_real react
     WT 'npm-tree после отката' { Run $CHKPY -I -B $VL npm-tree . --os=win32 --cpu=x64 --node=24.24.0 '--require=@next/swc-win32-x64-msvc' } $false
-    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 --node=24.24.0 } $true
+    WT 'то же дерево как linux/x64 -> СТОП' { Run $CHKPY -I -B $VL npm-tree . --os=linux --cpu=x64 --node=24.24.0 } $true 'не установлен node_modules/@next/swc-linux-x64'
     WT 'Windows-бинарники реально лежат на диске' {
       foreach ($p in '@next\swc-win32-x64-msvc', '@next\safe-image-optimization-win32-x64-msvc', '@tailwindcss\oxide-win32-x64-msvc', 'lightningcss-win32-x64-msvc', '@img\sharp-win32-x64') {
         $f = @(Get-ChildItem -Recurse -File "node_modules\$p" -Include *.node, *.dll, *.exe)
@@ -114,7 +122,7 @@ if (Test-Path D:\crypto_platform\.venv\Scripts\python.exe) {
     $coreOrig = [IO.File]::ReadAllBytes((Resolve-Path "$sp\idna\core.py").Path)   # rev7: только откат после теста
     Add-Content "$sp\idna\core.py" '# tampered'
     WT 'изменён файл пакета -> venv-match СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'RECORD'
-    WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true
+    WT 'venv-match с другим --base -> СТОП' { Run $vpy -I -B $VL venv-match . "--req=$REQ" "--py=$PYVER" "--base=C:\Python312" } $true 'pyvenv.cfg home = '
     [IO.File]::WriteAllBytes((Resolve-Path "$sp\idna\core.py").Path, $coreOrig)
   } finally { Pop-Location }
 } else { S 'WT SKIP venv: нет .venv' }
@@ -127,7 +135,7 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $false)
   $rawPath73 = $envK73.GetValue('Path', $null, 'DoNotExpandEnvironmentNames'); $rawKind73 = $envK73.GetValueKind('Path'); $envK73.Close()
   [Environment]::SetEnvironmentVariable('Path', "$oldPath;C:\evil", 'User')
-  WT 'PATH пользователя изменён -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  WT 'PATH пользователя изменён -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true ';C:\evil'
   # rev7.3 (исправление теста): откат ТОЧНО как было (сырой текст %USERPROFILE%… и тип REG_EXPAND_SZ). Прежний откат через
   # SetEnvironmentVariable записывал раскрытый текст как REG_SZ, то есть сам менял реестр; 7.2 этого не видела (читала с раскрытием)
   $envK73 = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
@@ -136,13 +144,13 @@ if (Test-Path D:\crypto_platform\reg_before.txt) {
   # теперь её может не быть, и тест оставлял после себя пустые родительские ключи
   $noKey76 = @('HKCU:\Software\Python\PythonCore', 'HKCU:\Software\Python' | Where-Object { -not (Test-Path $_) })
   New-Item -Force 'HKCU:\Software\Python\PythonCore\3.13' | Out-Null
-  WT 'чужая ветка PythonCore\3.13 -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  WT 'чужая ветка PythonCore\3.13 -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true 'Python\PythonCore\3.13'
   Remove-Item -Recurse 'HKCU:\Software\Python\PythonCore\3.13'; foreach ($x in $noKey76) { Remove-Item $x }
   $hadPy = Test-Path 'HKCU:\Software\Classes\.py'
   $oldDef = if ($hadPy) { (Get-Item 'HKCU:\Software\Classes\.py').GetValue('') } else { $null }
   if (-not $hadPy) { New-Item -Force 'HKCU:\Software\Classes\.py' | Out-Null }
   Set-Item 'HKCU:\Software\Classes\.py' -Value 'Evil.File'
-  WT 'ассоциация .py изменена -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true
+  WT 'ассоциация .py изменена -> СТОП' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $true 'Evil.File'
   if ($hadPy) { if ($null -ne $oldDef) { Set-Item 'HKCU:\Software\Classes\.py' -Value $oldDef } else { (Get-Item 'HKCU:\Software\Classes\.py').OpenSubKey('', $true) | Out-Null; Remove-ItemProperty 'HKCU:\Software\Classes\.py' -Name '(default)' -ErrorAction SilentlyContinue } } else { Remove-Item -Recurse 'HKCU:\Software\Classes\.py' }
   WT 'после отката снова ни одного изменения' { Compare-Lines $before (RegState) $REG_ADD_OK $REG_DEL_OK 'реестр' } $false
   $rs = RegState; S "  строк RegState: $($rs.Count); строк с PythonCore\3.14: $(@($rs | Where-Object { $_ -match 'PythonCore\\3\.14' }).Count)"
@@ -154,7 +162,7 @@ if (Test-Path -LiteralPath $PYEXE) {
   S "  python.exe: $($sig.Status) | $($sig.SignerCertificate.Subject) | $($sig.SignerCertificate.Thumbprint) | TS: $($sig.TimeStamperCertificate.Subject)"
   Copy-Item $PYEXE D:\wt\tampered.exe
   $fs = [IO.File]::Open('D:\wt\tampered.exe', 'Open', 'ReadWrite'); $fs.Seek(1024, 'Begin') | Out-Null; $fs.WriteByte(0x5A); $fs.Close()
-  WT 'подменённый байт в python.exe -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; if ($t.Status -ne 'Valid') { throw "СТОП: подпись $($t.Status)" } } $true
+  WT 'подменённый байт в python.exe -> подпись не Valid' { $t = Get-AuthenticodeSignature D:\wt\tampered.exe; S "    статус подменённого: $($t.Status)"; if ($t.Status -ne 'Valid') { throw "СТОП: подпись $($t.Status)" } } $true 'подпись HashMismatch'
   Copy-Item -LiteralPath $PYZIP D:\wt\tampered.nupkg
   $fs = [IO.File]::Open('D:\wt\tampered.nupkg', 'Open', 'ReadWrite'); $fs.Seek(1000000, 'Begin') | Out-Null; $b0 = $fs.ReadByte(); $fs.Seek(1000000, 'Begin') | Out-Null; $fs.WriteByte($b0 -bxor 1); $fs.Close()
   WT 'подменённый пакет Python -> хеш не совпал (настоящий Open-OwnPyZip)' { $k = $global:PYZIP; $global:PYZIP = 'D:\wt\tampered.nupkg'; try { (Open-OwnPyZip).Dispose() } finally { $global:PYZIP = $k } } $true 'пакет Python не официальный: SHA-256'

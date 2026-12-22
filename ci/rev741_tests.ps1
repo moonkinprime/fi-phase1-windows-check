@@ -889,10 +889,10 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
   foreach ($x in $res) { S "    $x" }
   Need ((-not @($res | Where-Object { $_ -like '*НЕ ТАК' }).Count) -and ($HKCU73 -is [Microsoft.Win32.RegistryKey]) -and ($HKCU73.Name -eq 'HKEY_CURRENT_USER')) 'Snap73 ведёт себя не так' } $false '' 'R741'
 
-# TESTFIX-04 (rev7.6): сама функция WT. Провал проверки теста внутри теста «ожидается СТОП» = FAIL, даже если нужный образец есть
-# в его тексте (так прошёл INPUT-HASH-01 на №63) или в логе (INPUT-HASH-01b с 7.4.1). Строки вложенных WT идут в список, а не в сводку
+# TESTFIX-04 (rev7.6, AUDIT-010): сама функция WT. «Ожидается СТОП» засчитывается только по ожидаемой причине: провал проверки
+# теста, посторонняя ошибка кода теста и незаданная причина = FAIL. Строки вложенных WT идут в список, а не в сводку
 function global:Helper76([string]$like) { Need $false "нет ожидаемой остановки «$like»: СТОП: другая причина" }
-WT 'TESTFIX-04 WT: провал Need самого теста (прямо в тесте, в функции теста, образец только в логе) и «тест: …» при ожидаемом СТОП = FAIL; остановка из кода инструкции (функция, текст блока) и явный throw = PASS; тот же код с другим образцом = FAIL' {
+WT 'TESTFIX-04 WT при ожидаемом СТОП: провал проверки теста (Need в тесте, в функции теста, образец в логе; «тест: …»), посторонний throw или ошибка .NET в коде теста (и с образцом в логе), незаданная причина = FAIL; остановка из кода инструкции (причина в тексте или в логе) и throw с причиной = PASS' {
   $keepS = ${function:global:S}; $global:CAP76 = @(); $m = 'образец76: SHA-256'; $rows = @()
   try {
     ${function:global:S} = { param($t) $global:CAP76 += "$t" }
@@ -906,10 +906,17 @@ WT 'TESTFIX-04 WT: провал Need самого теста (прямо в те
     WT 'h' { Compare-Lines @('a') @('b') $null $null 'другое' } $true $m 'T'
     WT 'i' { Need $false $m } $false '' 'T'
     WT 'j' { Need $true $m } $false '' 'T'
+    WT 'k' { throw 'посторонняя ошибка теста' } $true '' 'T'
+    WT 'l' { throw 'посторонняя ошибка теста' } $true $m 'T'
+    WT 'm' { "  $m" | Log; throw 'посторонняя ошибка теста' } $true $m 'T'
+    WT 'n' { "  $m" | Log; $null = [int]::Parse('x') } $true $m 'T'
+    WT 'o' { Compare-Lines @('a') @('b') $null $null $m } $true '' 'T'
+    WT 'p' { Compare-Lines @('a') @($m) $null $null 'другое' } $true $m 'T'
+    WT 'q' { } $true $m 'T'
   } finally { ${function:global:S} = $keepS }
   $rows = @($global:CAP76 | Where-Object { $_ -match '^T (PASS|FAIL) ' }); foreach ($x in $rows) { S "    вложенный: $($x -replace '^T (PASS|FAIL) \|', '$1:')" }
   $got = @($rows | ForEach-Object { $_ -replace '^T (PASS|FAIL) \| (\w) \|.*$', '$2=$1' }) -join ' '
-  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS'
+  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL'
   Need ($got -ceq $want) "получено $got, ожидается $want" } $false '' 'R741'
 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========

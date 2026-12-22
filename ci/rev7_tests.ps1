@@ -133,7 +133,7 @@ try {
   New-Item -ItemType Directory -Force D:\wt\r7\links | Out-Null
   cmd /c mklink /J D:\wt\r7\links\cp D:\crypto_platform | Out-Null
   $vpyj = 'D:\wt\r7\links\cp\.venv\Scripts\python.exe'
-  WT 'D7 venv-match: путь к venv через junction -> СТОП' { Run $vpyj -I -B $VL venv-match D:\wt\r7\links\cp "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true '' 'R7'
+  WT 'D7 venv-match: путь к venv через junction -> СТОП' { Run $vpyj -I -B $VL venv-match D:\wt\r7\links\cp "--req=$REQ" "--py=$PYVER" "--base=$PYTARGET" } $true 'на пути к venv есть ссылка/junction' 'R7'
   cmd /c rmdir D:\wt\r7\links\cp
   WT 'D8 venv-match после откатов -> OK' { Run $vpy -I -B $VL @va } $false '' 'R7'
 
