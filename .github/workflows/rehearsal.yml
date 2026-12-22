@@ -1,0 +1,90 @@
+name: rehearsal
+# Репетиция установки 7.5 в живом окне PowerShell (rehearsal/drive.ps1 подменяет ci/all.ps1). НЕ часть инструкции.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rehearsal75]
+    paths: ['rehearsal/**', '.github/workflows/rehearsal.yml']
+permissions:
+  contents: write
+jobs:
+  admin:
+    if: ${{ !contains(github.event.head_commit.message, '[nonadmin-only]') }}
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.1'   # rev7.5: общий Node как на ПК kaneki; свою копию 24.24.0 ставит сама инструкция
+      - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          @("commit $env:GITHUB_SHA", "workflow $env:GITHUB_WORKFLOW", "run $env:GITHUB_RUN_ID", "attempt $env:GITHUB_RUN_ATTEMPT", "number $env:GITHUB_RUN_NUMBER", "job admin", "os $($os.Caption) $($os.Version) build $($os.BuildNumber)") | Set-Content -Encoding UTF8 ci\run_meta.txt
+          Get-Content ci\run_meta.txt
+      - name: Defender real-time ON (runner image ships it OFF with exclusions C:\ and D:\; rev7.4.1 runs with it ON, NOT part of the instruction)
+        run: |
+          $p = Get-MpPreference; "before: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',')"
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          $ex = @($p.ExclusionPath | Where-Object { $_ }); if ($ex.Count) { Remove-MpPreference -ExclusionPath $ex }
+          Start-Sleep -Seconds 5
+          $p = Get-MpPreference; $m = Get-MpComputerStatus
+          "after: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',') RealTime=$($m.RealTimeProtectionEnabled) OnAccess=$($m.OnAccessProtectionEnabled) IOAV=$($m.IoavProtectionEnabled) AMRunningMode=$($m.AMRunningMode)"
+          if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
+      - name: Rehearsal files (live window driver instead of the test run)
+        run: |
+          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs ci\
+          New-Item -ItemType Directory -Force D:\crypto_steps | Out-Null; Copy-Item rehearsal\steps\*.txt D:\crypto_steps\
+          icacls D:\crypto_steps /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
+      - name: Base like kaneki's PC (NOT part of the instruction)
+        run: .\ci\prepare_base.ps1
+      - name: Python 3.14 detection scenarios + VM-only cleanup
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\py314_scenarios.ps1   # rev7.1: шаг 0 требует -NoProfile
+      - name: Hostile pip/npm config files
+        run: .\ci\hostile.ps1
+      - name: INSTALL_CHECK blocks in hostile env + tests (Windows PowerShell 5.1, admin)
+        run: |
+          $PSVersionTable | Out-String | Write-Host
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\all.ps1
+      - name: Push results
+        if: always()
+        run: .\ci\push_results.ps1 reh-admin
+  nonadmin:
+    if: ${{ !contains(github.event.head_commit.message, '[admin-only]') }}
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.1'   # rev7.5: общий Node как на ПК kaneki; свою копию 24.24.0 ставит сама инструкция
+      - name: Run passport ci/run_meta.txt (commit, workflow, run; checked by CI-AUDIT-03)
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          @("commit $env:GITHUB_SHA", "workflow $env:GITHUB_WORKFLOW", "run $env:GITHUB_RUN_ID", "attempt $env:GITHUB_RUN_ATTEMPT", "number $env:GITHUB_RUN_NUMBER", "job nonadmin", "os $($os.Caption) $($os.Version) build $($os.BuildNumber)") | Set-Content -Encoding UTF8 ci\run_meta.txt
+          Get-Content ci\run_meta.txt
+      - name: Defender real-time ON (runner image ships it OFF with exclusions C:\ and D:\; rev7.4.1 runs with it ON, NOT part of the instruction)
+        run: |
+          $p = Get-MpPreference; "before: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',')"
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          $ex = @($p.ExclusionPath | Where-Object { $_ }); if ($ex.Count) { Remove-MpPreference -ExclusionPath $ex }
+          Start-Sleep -Seconds 5
+          $p = Get-MpPreference; $m = Get-MpComputerStatus
+          "after: DisableRealtimeMonitoring=$($p.DisableRealtimeMonitoring) ExclusionPath=$(@($p.ExclusionPath) -join ',') RealTime=$($m.RealTimeProtectionEnabled) OnAccess=$($m.OnAccessProtectionEnabled) IOAV=$($m.IoavProtectionEnabled) AMRunningMode=$($m.AMRunningMode)"
+          if (-not $m.RealTimeProtectionEnabled) { throw 'Defender real-time protection did not turn on' }
+      - name: Rehearsal files (live window driver instead of the test run)
+        run: |
+          Copy-Item -Force rehearsal\drive.ps1 ci\all.ps1; Copy-Item rehearsal\coninput.cs ci\
+          New-Item -ItemType Directory -Force D:\crypto_steps | Out-Null; Copy-Item rehearsal\steps\*.txt D:\crypto_steps\
+          icacls D:\crypto_steps /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
+      - name: Run everything as a standard (non-admin) local user
+        run: .\ci\nonadmin_setup.ps1
+      - name: Push results
+        if: always()
+        run: .\ci\push_results.ps1 reh-nonadmin

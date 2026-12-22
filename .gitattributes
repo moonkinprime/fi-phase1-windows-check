@@ -1,3 +1,4 @@
 payload/** -text
 ci/proof/INSTALL_CHECK.rev74.md -text
 ci/proof/INSTALL_CHECK.rev743.md -text
+rehearsal/steps/** -text
