@@ -1,0 +1,8 @@
+Get-Command : The term 'node.exe' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At D:\a\fi-phase1-windows-check\fi-phase1-windows-check\ci\hostile.ps1:15 char:21
++   $nd = Split-Path (Get-Command node.exe).Source
++                     ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (node.exe:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
