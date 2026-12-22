@@ -1,0 +1,22 @@
+name: pyproof
+on:
+  workflow_dispatch:
+  push:
+    branches: [rev76]
+    paths: ['proof76/**']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: NuGet package vs python.org installer
+        run: .\proof76\pyproof.ps1
+      - name: Push results
+        if: always()
+        run: .\ci\push_results.ps1 pyproof
