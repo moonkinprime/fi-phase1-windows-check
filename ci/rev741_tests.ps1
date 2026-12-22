@@ -1287,7 +1287,7 @@ WT 'OWNPY-08 контроль: тот же код на правильном ма
   Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $all.Count -eq 5 -and $t -ceq '# venv' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
 WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): без изменений -> OK; любой .pyc (и кеш своих файлов), изменённый байт при тех же размере и времени, лишний файл, удалённый файл, ссылка, подменённый пакет -> СТОП' {
   $r = Own76 'later' $gz76 $gs76 $gl76; $res = @(); $d = $r.Dir; Need ($r.Msg -ceq '') $r.Msg
-  $go = { $m = ''; try { With76 $r { Assert-OwnPyFiles76 } } catch { $m = "$_" }; $m }
+  $go = { $m = ''; try { $null = With76 $r { Assert-OwnPyFiles76 } } catch { $m = "$_" }; $m }
   $m0 = & $go; S "    без изменений: [$m0]"; $res += ($m0 -ceq '')
   $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__")
   foreach ($c in 'Lib\__pycache__\os.cpython-314.pyc', 'Lib\__pycache__\os.cpython-314.opt-1.pyc', 'Lib\evil.py', 'Lib\os.pyc', 'Lib\__pycache__\evil.cpython-314.pyc', 'Lib\__pycache__\os.cpython-313.pyc', 'Lib\__pycache__\os.py', 'python314._pth', 'pyvenv.cfg') {
