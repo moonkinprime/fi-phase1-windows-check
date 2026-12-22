@@ -1,0 +1,18 @@
+OS: Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+пользователь ciuser S-1-5-21-536459289-137918668-3536922883-1002; локальные группы: Users (S-1-5-32-545)
+secedit exit 0
+  папка для теста F3: C:\ProgramData\Package Cache\wt72_userdeny (ciuser: F)
+  как на ПК kaneki: C:\Python314 (только Lib), C:\ProgramData\Package Cache\{0B1B5000-3C0E-41C0-83C4-4C914420AE93}v3.14.6150.0, C:\ProgramData\chocolatey\bin\python3.14.exe
+политика DisableMSI до:  (пусто = не задана, на Server действует 1)
+политика DisableMSI (только VM): 0 = как на Windows 10/11 по умолчанию
+сеанс раннера: SessionId 2, UserInteractive True
+предел ожидания прогона пользователя: начало 12 мин, всего 110 мин
+Start-Process -Credential: PID 8972 21:15:33
+процесс пользователя завершён: код , 40 мин
+обычный пользователь: код процесса ; ИТОГ CI: FAIL; строк FAIL 3
+  R7 FAIL | D15 npm-tree: необязательная зависимость отсутствует -> OK (и перечислена) | ожидалось OK, получено OK | 
+  R72 FAIL | X0 исходное состояние VM -> OK (строка «прокси: прочитано ключей» в логе) | ожидалось OK, получено OK | 
+  R72 FAIL | X4 DefaultConnectionSettings: только автообнаружение WPAD (0x09, по умолчанию в Windows) -> OK, итог .NET напрямую | ожидалось OK, получено OK | 
