@@ -1,0 +1,115 @@
+  VM: ????? Node C:\hostedtoolcache\windows\node\24.18.1\x64; ?????? ?? PATH ???????? ????? ? ?????? npm: 
+  netsh.exe: C:\WINDOWS\system32\netsh.exe | подпись Valid Catalog | цепочка CN=Microsoft Windows [BAC13DF18B37E808208A39D3A54CCE975FAC8C1D] <- CN=Microsoft Windows Production PCA 2011 [580A6F4CC4E4B669B9EBDC1B2B3E087B80D0678D] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | метка времени CN=Microsoft Time-Stamp Service [F18AEEB662A94ABB9B09A018B14E29B7516DF036] <- CN=Microsoft Time-Stamp PCA 2010 [36056A5662DCADECF82CC14C8B80EC5E0BCC59A6] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | SHA-256 b4fe2ea236ed6d360614a1502dc024adc9400d8ad2d1507e2b874e95629e73eb
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  лаунчер py: C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [C4325D21BD33B6756B1FA04AE20B042E173B95F7] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 eb1422b91b5413f6725cf89bdd5d06ea483b8266f05dda195324d1216b012c22
+  Python для проверок: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [AC3199ABB3D05D51499E1A5342738297D8110FA9] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  общий Node этого ПК (не используется, только снимок): C:\hostedtoolcache\windows\node\24.18.1\x64
+PYL=C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher\py.exe CHKPY=C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe NODEEXE=D:\scen\node-v24.24.0-win-x64\node.exe NPMCLI=D:\scen\node-v24.24.0-win-x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=D:\scen\python-3.14.11 REQ=requirements-py314.lock
+  команды окна: 58 функций инструкции и 27 команд PowerShell из C:\Windows\System32\WindowsPowerShell\v1.0, перекрытий нет
+ШАГ 0: OK
+---- Python 3.14: сценарии Find-Python314
+PY314 PASS | S1 образ раннера как есть (3.14.11 для всех + 3.15/3.13/3.11) | находок 45 (PEP 514 (64-бит)=1, Uninstall (64-бит)=9, Uninstall (32-бит)=1, Windows Installer=8, Installer\Products (64-бит)=8, Installer\Products (32-бит)=8, Package Cache=9, py -0p=1)
+    PEP 514 (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Windows Installer: {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Windows Installer: {5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Windows Installer: {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Package Cache: C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{d1f21dba-55b1-4fea-9050-3934c955fe10}
+    py -0p: -V:3.14 *        C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+PY314 PASS | S2 удалены только записи «Программы и компоненты» (остатки MSI/PEP 514/кеш) | находок 37 (PEP 514 (64-бит)=1, Uninstall (64-бит)=1, Uninstall (32-бит)=1, Windows Installer=8, Installer\Products (64-бит)=8, Installer\Products (32-бит)=8, Package Cache=9, py -0p=1)
+    PEP 514 (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{d1f21dba-55b1-4fea-9050-3934c955fe10} = Python 3.14.11 (64-bit)
+    Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+    Windows Installer: {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+    Windows Installer: {5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Windows Installer: {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+    Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+    Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+    Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+    Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+    Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+    Package Cache: C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+    Package Cache: C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{d1f21dba-55b1-4fea-9050-3934c955fe10}
+    py -0p: -V:3.14 *        C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+  cleanup bundle: Python 3.14.11 (64-bit)
+    exit 0
+  cleanup VM-only: ключ HKLM:\SOFTWARE\Python\PythonCore\3.14
+PY314 PASS | S3 после очистки образа | находок 0 ()
+  файлы образа C:\hostedtoolcache\windows\Python\3.14.11 остались: False (НЕ находятся: папка не стандартная и нигде не зарегистрирована = ограничение)
+PY314 PASS | S4 пустая папка Python314 у пользователя | находок 1 (папка=1)
+    папка: C:\Users\runneradmin\AppData\Local\Programs\Python\Python314
+PY314 PASS | S5 осталась ветка HKCU PythonCore\3.14 | находок 2 (PEP 514 (64-бит)=1, PEP 514 (32-бит)=1)
+    PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+    PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\PythonCore\3.14
+PY314 PASS | S6 3.14 другого поставщика (PEP 514, не PythonCore) | находок 2 (PEP 514 (64-бит)=1, PEP 514 (32-бит)=1)
+    PEP 514 (64-бит): HKEY_CURRENT_USER\Software\Python\ContinuumAnalytics\3.14.2
+    PEP 514 (32-бит): HKEY_CURRENT_USER\Software\Python\ContinuumAnalytics\3.14.2
+PY314 PASS | S7 остаток в Package Cache пользователя | находок 1 (Package Cache=1)
+    Package Cache: C:\Users\runneradmin\AppData\Local\Package Cache\{00000000-0000-0000-0000-000000000314}v3.14.9150.0
+PY314 PASS | S8 запись «Программы и компоненты» без файлов | находок 2 (Uninstall (64-бит)=1, Uninstall (32-бит)=1)
+    Uninstall (64-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{00000000-0000-0000-0000-000000000314} = Python 3.14.9 (64-bit)
+    Uninstall (32-бит): HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{00000000-0000-0000-0000-000000000314} = Python 3.14.9 (64-bit)
+PY314 PASS | S9 python3.14.exe в PATH | находок 1 (PATH=1)
+    PATH: C:\fakepath314\python3.14.exe
+PY314 PASS | S10 итог: чисто перед основным прогоном | находок 0 ()
