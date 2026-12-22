@@ -1,0 +1,508 @@
+== Windows и окно
+Microsoft Windows Server 2025 Datacenter 10.0.26100 сборка 26100, язык en-US, PowerShell 5.1.26100.34029
+права администратора у окна: True
+диск C:\ NTFS Fixed свободно 27.9 ГБ
+диск D:\ NTFS Fixed свободно 146.8 ГБ
+политика скриптов MachinePolicy = Undefined
+политика скриптов UserPolicy = Undefined
+политика скриптов Process = Bypass
+политика скриптов CurrentUser = Undefined
+политика скриптов LocalMachine = Unrestricted
+-- 0.2 с
+== Антивирусы
+-- 0.0 с
+== PATH по папкам
+окно | читается | C:\Windows | py.exe
+окно | читается | C:\hostedtoolcache\windows\node\24.18.1\x64 | node.exe, npm, npm, npm.cmd, npm.ps1
+окно | читается | C:\Program Files\MongoDB\Server\7.0\bin | 
+окно | читается | C:\vcpkg | 
+окно | читается | C:\tools\zstd | 
+окно | читается | C:\hostedtoolcache\windows\stack\3.11.1\x64 | 
+окно | нет папки | C:\cabal\bin | 
+окно | читается | C:\\ghcup\bin | 
+окно | читается | C:\mingw64\bin | 
+окно | читается | C:\Program Files\dotnet | 
+окно | читается | C:\Program Files\MySQL\MySQL Server 8.4\bin | 
+окно | читается | C:\Program Files\R\R-4.6.2\bin\x64 | 
+окно | читается | C:\SeleniumWebDrivers\GeckoDriver | 
+окно | читается | C:\SeleniumWebDrivers\EdgeDriver\ | 
+окно | читается | C:\SeleniumWebDrivers\ChromeDriver | 
+окно | читается | C:\Program Files (x86)\sbt\bin | 
+окно | нет папки | C:\Program Files (x86)\GitHub CLI | 
+окно | читается | C:\Program Files\Git\bin | 
+окно | читается | C:\Program Files (x86)\pipx_bin | 
+окно | читается | C:\npm\prefix | 
+окно | читается | C:\hostedtoolcache\windows\go\1.26.12\x64\bin | 
+окно | читается | C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts | 
+окно | читается | C:\hostedtoolcache\windows\Python\3.12.10\x64 | python-3.12.10-amd64.exe, python3.exe
+окно | читается | C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin | 
+окно | читается | C:\Program Files\OpenSSL\bin | 
+окно | читается | C:\tools\kotlinc\bin | 
+окно | читается | C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin | 
+окно | читается | C:\Program Files\ImageMagick-7.1.2-Q16-HDRI | 
+окно | читается | C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin | 
+окно | читается | C:\ProgramData\kind | 
+окно | читается | C:\ProgramData\Chocolatey\bin | 
+окно | читается | C:\Windows\system32 | 
+окно | читается | C:\Windows | py.exe
+окно | читается | C:\Windows\System32\Wbem | 
+окно | читается | C:\Windows\System32\WindowsPowerShell\v1.0\ | 
+окно | читается | C:\Windows\System32\OpenSSH\ | 
+окно | читается | C:\Program Files\WSL\ | 
+окно | читается | C:\Program Files\PowerShell\7\ | 
+окно | читается | C:\Program Files\Microsoft\Web Platform Installer\ | 
+окно | читается | C:\Program Files\Microsoft SQL Server\170\Tools\Binn\ | 
+окно | читается | C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\ | 
+окно | читается | C:\Program Files\dotnet\ | 
+окно | читается | C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\ | 
+окно | читается | C:\Program Files (x86)\WiX Toolset v3.14\bin | 
+окно | читается | C:\Program Files\Microsoft SQL Server\130\DTS\Binn\ | 
+окно | нет папки | C:\Program Files\Microsoft SQL Server\140\DTS\Binn\ | 
+окно | нет папки | C:\Program Files\Microsoft SQL Server\150\DTS\Binn\ | 
+окно | нет папки | C:\Program Files\Microsoft SQL Server\160\DTS\Binn\ | 
+окно | нет папки | C:\Program Files\Microsoft SQL Server\170\DTS\Binn\ | 
+окно | читается | C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin | 
+окно | читается | C:\Program Files\CMake\bin | 
+окно | читается | C:\Strawberry\c\bin | 
+окно | читается | C:\Strawberry\perl\site\bin | 
+окно | читается | C:\Strawberry\perl\bin | 
+окно | читается | C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin | 
+окно | читается | C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code | 
+окно | читается | C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager | 
+окно | читается | C:\Program Files\LLVM\bin | 
+окно | нет папки | C:\Program Files (x86)\LLVM\bin | 
+окно | читается | C:\Program Files\Git\cmd | 
+окно | читается | C:\Program Files\Git\ucrt64\bin | 
+окно | читается | C:\Program Files\Git\usr\bin | 
+окно | читается | C:\Program Files\GitHub CLI\ | 
+окно | читается | c:\tools\php | 
+окно | читается | C:\Program Files (x86)\sbt\bin | 
+окно | читается | C:\Program Files\Amazon\AWSCLIV2\ | 
+окно | читается | C:\Program Files\Amazon\SessionManagerPlugin\bin\ | 
+окно | читается | C:\Program Files\Amazon\AWSSAMCLI\bin\ | 
+окно | читается | C:\Program Files\Microsoft SQL Server\130\Tools\Binn\ | 
+окно | читается | C:\Program Files\mongosh\ | 
+окно | читается | C:\Users\runneradmin\.dotnet\tools | 
+окно | читается | C:\Users\runneradmin\.cargo\bin | 
+окно | читается | C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps | python.exe, python3.exe
+окно | нет папки | C:\nofolder | 
+окно | пустая запись
+окно | НЕ ЧИТАЕТСЯ | C:\closed | СТОП: содержимое папки C:\closed не читается: System.UnauthorizedAccessException: Access to the path 'C:\closed' is denied.
+пользователь | читается | C:\Users\runneradmin\.dotnet\tools | 
+пользователь | читается | C:\Users\runneradmin\.cargo\bin | 
+пользователь | читается | C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps | python.exe, python3.exe
+пользователь | пустая запись
+машина | читается | C:\Program Files\MongoDB\Server\7.0\bin | 
+машина | читается | C:\vcpkg | 
+машина | читается | C:\tools\zstd | 
+машина | читается | C:\hostedtoolcache\windows\stack\3.11.1\x64 | 
+машина | нет папки | C:\cabal\bin | 
+машина | читается | C:\\ghcup\bin | 
+машина | читается | C:\mingw64\bin | 
+машина | читается | C:\Program Files\dotnet | 
+машина | читается | C:\Program Files\MySQL\MySQL Server 8.4\bin | 
+машина | читается | C:\Program Files\R\R-4.6.2\bin\x64 | 
+машина | читается | C:\SeleniumWebDrivers\GeckoDriver | 
+машина | читается | C:\SeleniumWebDrivers\EdgeDriver\ | 
+машина | читается | C:\SeleniumWebDrivers\ChromeDriver | 
+машина | читается | C:\Program Files (x86)\sbt\bin | 
+машина | нет папки | C:\Program Files (x86)\GitHub CLI | 
+машина | читается | C:\Program Files\Git\bin | 
+машина | читается | C:\Program Files (x86)\pipx_bin | 
+машина | читается | C:\npm\prefix | 
+машина | читается | C:\hostedtoolcache\windows\go\1.26.12\x64\bin | 
+машина | читается | C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts | 
+машина | читается | C:\hostedtoolcache\windows\Python\3.12.10\x64 | python-3.12.10-amd64.exe, python3.exe
+машина | читается | C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin | 
+машина | читается | C:\Program Files\OpenSSL\bin | 
+машина | читается | C:\tools\kotlinc\bin | 
+машина | читается | C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin | 
+машина | читается | C:\Program Files\ImageMagick-7.1.2-Q16-HDRI | 
+машина | читается | C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin | 
+машина | читается | C:\ProgramData\kind | 
+машина | читается | C:\ProgramData\Chocolatey\bin | 
+машина | читается | C:\Windows\system32 | 
+машина | читается | C:\Windows | py.exe
+машина | читается | C:\Windows\System32\Wbem | 
+машина | читается | C:\Windows\System32\WindowsPowerShell\v1.0\ | 
+машина | читается | C:\Windows\System32\OpenSSH\ | 
+машина | читается | C:\Program Files\WSL\ | 
+машина | читается | C:\Program Files\PowerShell\7\ | 
+машина | читается | C:\Program Files\Microsoft\Web Platform Installer\ | 
+машина | читается | C:\Program Files\Microsoft SQL Server\170\Tools\Binn\ | 
+машина | читается | C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\ | 
+машина | читается | C:\Program Files\dotnet\ | 
+машина | читается | C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\ | 
+машина | читается | C:\Program Files (x86)\WiX Toolset v3.14\bin | 
+машина | читается | C:\Program Files\Microsoft SQL Server\130\DTS\Binn\ | 
+машина | нет папки | C:\Program Files\Microsoft SQL Server\140\DTS\Binn\ | 
+машина | нет папки | C:\Program Files\Microsoft SQL Server\150\DTS\Binn\ | 
+машина | нет папки | C:\Program Files\Microsoft SQL Server\160\DTS\Binn\ | 
+машина | нет папки | C:\Program Files\Microsoft SQL Server\170\DTS\Binn\ | 
+машина | читается | C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin | 
+машина | читается | C:\Program Files\CMake\bin | 
+машина | читается | C:\Strawberry\c\bin | 
+машина | читается | C:\Strawberry\perl\site\bin | 
+машина | читается | C:\Strawberry\perl\bin | 
+машина | читается | C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin | 
+машина | читается | C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code | 
+машина | читается | C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager | 
+машина | читается | C:\Program Files\LLVM\bin | 
+машина | нет папки | C:\Program Files (x86)\LLVM\bin | 
+машина | читается | C:\Program Files\nodejs\ | node.exe, npm, npm, npm.cmd, npm.ps1
+машина | читается | C:\Program Files\Git\cmd | 
+машина | читается | C:\Program Files\Git\ucrt64\bin | 
+машина | читается | C:\Program Files\Git\usr\bin | 
+машина | читается | C:\Program Files\GitHub CLI\ | 
+машина | читается | c:\tools\php | 
+машина | читается | C:\Program Files (x86)\sbt\bin | 
+машина | читается | C:\Program Files\Amazon\AWSCLIV2\ | 
+машина | читается | C:\Program Files\Amazon\SessionManagerPlugin\bin\ | 
+машина | читается | C:\Program Files\Amazon\AWSSAMCLI\bin\ | 
+машина | читается | C:\Program Files\Microsoft SQL Server\130\Tools\Binn\ | 
+машина | читается | C:\Program Files\mongosh\ | 
+-- 0.3 с
+== Записи программ и MSI
+64 | ИСПОРЧЕНО | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player | [DisplayName] тип 1, байт 28, <Roblox<0>Player<0>>
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{b6ce88eb-2ce3-4d91-8efc-425ae1f48caf} | [DisplayName] = Python 3.12.10 (64-bit)
+64 | HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | записей 2, испорченных 1
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit) | [DisplayName] = Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{0158093D-F809-455B-9429-6D16A4B5D118} | [DisplayName] = Python 3.12.10 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{0F113663-8C98-4AA8-866D-4F4E9743CD4B} | [DisplayName] = Python 3.13.17 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{18DF3488-2245-432B-A023-3AA05C2A00C8} | [DisplayName] = Python 3.12.10 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{1D653E80-09B2-40AB-9530-7DF12E632F8A} | [DisplayName] = Python 3.11.9 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{29CEC70F-9D96-472B-B6A1-AE7578376985} | [DisplayName] = Python 3.11.9 Utility Scripts (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} | [DisplayName] = Python 3.14.11 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2F453F5A-23E4-4AE8-A333-C7D4E5026A68} | [DisplayName] = Python 3.13.17 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2F953451-7B80-496E-B2B0-845DC84A355A} | [DisplayName] = Microsoft.NET.Runtime.Emscripten.Python (x64)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{346A05C8-AB25-4A4A-8DE9-16517A83DDE5} | [DisplayName] = Python 3.15.3 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} | [DisplayName] = Python 3.14.11 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3968C13D-E58F-4C93-8FB3-763209B88B88} | [DisplayName] = Python 3.15.3 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{425B36E9-4EA6-47B4-88C3-E798BA903188} | [DisplayName] = Python 3.11.9 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{558C4CF1-82E8-4C42-BC91-5F1E96E9C99C} | [DisplayName] = Python 3.13.17 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{57AC2A86-EC99-4E9C-9FF9-15DAA88D1FAE} | [DisplayName] = Python 3.11.9 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C2C3814-77B9-4B7D-9A00-1E455708EF46} | [DisplayName] = Python 3.14.11 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{75485683-EF03-41E6-BF21-D1491694548C} | [DisplayName] = Python 3.12.10 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} | [DisplayName] = Python 3.14.11 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7E8C62E5-B67D-4D2E-B056-88613B37793E} | [DisplayName] = Python 3.13.17 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7F743AA5-74BF-42E4-B1EB-051B5F054002} | [DisplayName] = Python 3.13.17 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{84567389-0D55-4B10-A5BD-80528AB30B29} | [DisplayName] = Python 3.15.3 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{89CF4504-7191-417B-91EE-C50BADAEBF67} | [DisplayName] = Python 3.15.3 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{9A9D7147-11F5-4567-BCF0-8ECAA9C669DF} | [DisplayName] = Python 3.15.3 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{9AFDC691-40E5-4B15-835F-9A524AC4672C} | [DisplayName] = Python 3.11.9 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{9D09C9EF-A57C-422A-B79A-CC922079653A} | [DisplayName] = Python 3.12.10 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A785CE7C-D7B0-441D-9E02-26364E96B27C} | [DisplayName] = Python 3.13.17 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A9F91BE3-1B3B-4CB4-A169-19E13DD70BEA} | [DisplayName] = Python 3.11.9 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B05F1168-C41B-46DC-A6B0-2914123471FD} | [DisplayName] = Python 3.14.11 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B074012B-9B85-4049-BA01-A58A8C4C2236} | [DisplayName] = Python 3.11.9 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B8E77753-72CF-4F9E-AED7-7A334DCDD462} | [DisplayName] = Python 3.15.3 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{BA096947-EA64-4C62-81A6-B336A32A70A1} | [DisplayName] = Python 3.14.11 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C038789C-DCB5-42D3-8C51-3BC9DDB26B90} | [DisplayName] = Python 3.11.9 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} | [DisplayName] = Python 3.14.11 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{CD0A1663-DC2D-41BD-89AF-E1089E841822} | [DisplayName] = Python 3.12.10 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{CEE03ABD-D5F9-4104-BFA5-520711B8D71F} | [DisplayName] = Python 3.11.9 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{CFAA9E99-3909-4A1A-9A31-25183A2DE5D0} | [DisplayName] = Python 3.15.3 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{DAC30545-E0EF-4714-BE89-50A8BB6A26BA} | [DisplayName] = Python 3.13.17 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{DE12B597-D4BF-4B1B-BF5F-C5CE41AFBDFC} | [DisplayName] = Python 3.12.10 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{E53577D0-9AB1-4AC8-BF72-CDC0FCE6D0BA} | [DisplayName] = Python 3.15.3 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{E8717434-E3C0-4B3C-8132-FD1BC65A0AC9} | [DisplayName] = Python 3.13.17 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EF4A3D60-9A53-4697-A18D-D3353F8554E6} | [DisplayName] = Python 3.12.10 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF} | [DisplayName] = Python 3.14.11 Core Interpreter (64-bit)
+64 | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall | записей 269, испорченных 0
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\08E356D12B90BA045903D71FE236F2A8 | [ProductName] = Python 3.11.9 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\0D77535E1BA98CA4FB27DC0CCF6E0DAB | [ProductName] = Python 3.15.3 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\154359F208B7E6942B0B48D58CA453A5 | [ProductName] = Microsoft.NET.Runtime.Emscripten.Python (x64)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\196CDFA95E0451B438F5A925A44C76C2 | [ProductName] = Python 3.11.9 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 | [ProductName] = Python 3.14.11 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1FC4C8558E2824C4CB19F5E1699E9CC9 | [ProductName] = Python 3.13.17 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 | [ProductName] = Python 3.14.11 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\35777E8BFC27E9F4EA7DA733D4DC4D26 | [ProductName] = Python 3.15.3 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\366311F089C88AA468D6F4E47934DCB4 | [ProductName] = Python 3.13.17 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\3EB19F9AB3B14BC41A96911ED37DB0AE | [ProductName] = Python 3.11.9 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4054FC981917B71419EE5CB0DAEAFB76 | [ProductName] = Python 3.15.3 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 | [ProductName] = Python 3.14.11 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4347178E0C3EC3B41823DFB16CA5A09C | [ProductName] = Python 3.13.17 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\54503CADFE0E4174EB98058ABBA662AB | [ProductName] = Python 3.13.17 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5AA347F7FB474E241BBE50B1F5500420 | [ProductName] = Python 3.13.17 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A | [ProductName] = Python 3.14.11 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5E26C8E7D76BE2D40B658816B37397E3 | [ProductName] = Python 3.13.17 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\68A2CA7599CEC9E4F99F51AD8AD8F1EA | [ProductName] = Python 3.11.9 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7417D9A95F117654CB0FE8AC9A6C96FD | [ProductName] = Python 3.15.3 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A | [ProductName] = Python 3.14.11 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE | [ProductName] = Python 3.14.11 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF | [ProductName] = Python 3.14.11 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8C50A64352BAA4A4D89E6115A738DD5E | [ProductName] = Python 3.15.3 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8C852B1DBDA292A4EBD7BC701C9BE25E | [ProductName] = Python Launcher
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\9837654855D001B45ADB0825A83BB092 | [ProductName] = Python 3.15.3 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\99E9AAFC9093A1A4A9135281A3D25E0D | [ProductName] = Python 3.15.3 Standard Library (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\9E63B5246AE44B74883C7E89AB091388 | [ProductName] = Python 3.11.9 Documentation (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\A5F354F24E328EA43A337C4D5E20A686 | [ProductName] = Python 3.13.17 Test Suite (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 | [ProductName] = Python 3.14.11 pip Bootstrap (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\B210470B58B99404AB105AA8C8C42263 | [ProductName] = Python 3.11.9 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\C7EC587A0B7DD144E9206263E4692BC7 | [ProductName] = Python 3.13.17 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\C987830C5BCD3D24C815B39CDD2BB609 | [ProductName] = Python 3.11.9 Executables (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\D31C8693F85E39C4F83B6723908BB888 | [ProductName] = Python 3.15.3 Core Interpreter (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\DBA30EEC9F5D4014FB5A2570118B7DF1 | [ProductName] = Python 3.11.9 Development Libraries (64-bit)
+64 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\F07CEC9269D9B2746B1AEA5787739658 | [ProductName] = Python 3.11.9 Utility Scripts (64-bit)
+64 | HKLM:\SOFTWARE\Classes\Installer\Products | записей 403, испорченных 0
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\06D3A4FE35A979641AD83D53F358456E | [ProductName] = Python 3.12.10 Development Libraries (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\3661A0DCD2CDDB1498FA1E80E9488122 | [ProductName] = Python 3.12.10 pip Bootstrap (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\3865845730FE6E14FB121D94614945C8 | [ProductName] = Python 3.12.10 Tcl/Tk Support (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\795B21EDFB4DB1B4FBF55CEC14FADBCF | [ProductName] = Python 3.12.10 Standard Library (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\8843FD815422B2340A32A30AC5A2008C | [ProductName] = Python 3.12.10 Documentation (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\D3908510908FB5544992D6614A5B1D81 | [ProductName] = Python 3.12.10 Executables (64-bit)
+64 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\FE9C90D9C75AA2247BA9CC29029756A3 | [ProductName] = Python 3.12.10 Core Interpreter (64-bit)
+64 | HKCU:\Software\Microsoft\Installer\Products | записей 7, испорченных 0
+32 | ИСПОРЧЕНО | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player | [DisplayName] тип 1, байт 28, <Roblox<0>Player<0>>
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{b6ce88eb-2ce3-4d91-8efc-425ae1f48caf} | [DisplayName] = Python 3.12.10 (64-bit)
+32 | HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | записей 2, испорченных 1
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{D1B258C8-2ADB-4A29-BE7D-CB07C1B92EE5} | [DisplayName] = Python Launcher
+32 | HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall | записей 199, испорченных 0
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\08E356D12B90BA045903D71FE236F2A8 | [ProductName] = Python 3.11.9 pip Bootstrap (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\0D77535E1BA98CA4FB27DC0CCF6E0DAB | [ProductName] = Python 3.15.3 Documentation (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\154359F208B7E6942B0B48D58CA453A5 | [ProductName] = Microsoft.NET.Runtime.Emscripten.Python (x64)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\196CDFA95E0451B438F5A925A44C76C2 | [ProductName] = Python 3.11.9 Standard Library (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 | [ProductName] = Python 3.14.11 Development Libraries (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1FC4C8558E2824C4CB19F5E1699E9CC9 | [ProductName] = Python 3.13.17 Tcl/Tk Support (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 | [ProductName] = Python 3.14.11 Documentation (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\35777E8BFC27E9F4EA7DA733D4DC4D26 | [ProductName] = Python 3.15.3 Executables (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\366311F089C88AA468D6F4E47934DCB4 | [ProductName] = Python 3.13.17 pip Bootstrap (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\3EB19F9AB3B14BC41A96911ED37DB0AE | [ProductName] = Python 3.11.9 Test Suite (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4054FC981917B71419EE5CB0DAEAFB76 | [ProductName] = Python 3.15.3 Test Suite (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 | [ProductName] = Python 3.14.11 Tcl/Tk Support (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4347178E0C3EC3B41823DFB16CA5A09C | [ProductName] = Python 3.13.17 Documentation (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\54503CADFE0E4174EB98058ABBA662AB | [ProductName] = Python 3.13.17 Standard Library (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5AA347F7FB474E241BBE50B1F5500420 | [ProductName] = Python 3.13.17 Development Libraries (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A | [ProductName] = Python 3.14.11 Test Suite (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5E26C8E7D76BE2D40B658816B37397E3 | [ProductName] = Python 3.13.17 Executables (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\68A2CA7599CEC9E4F99F51AD8AD8F1EA | [ProductName] = Python 3.11.9 Tcl/Tk Support (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7417D9A95F117654CB0FE8AC9A6C96FD | [ProductName] = Python 3.15.3 Tcl/Tk Support (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A | [ProductName] = Python 3.14.11 Standard Library (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE | [ProductName] = Python 3.14.11 Core Interpreter (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF | [ProductName] = Python 3.14.11 Executables (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8C50A64352BAA4A4D89E6115A738DD5E | [ProductName] = Python 3.15.3 Development Libraries (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8C852B1DBDA292A4EBD7BC701C9BE25E | [ProductName] = Python Launcher
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\9837654855D001B45ADB0825A83BB092 | [ProductName] = Python 3.15.3 pip Bootstrap (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\99E9AAFC9093A1A4A9135281A3D25E0D | [ProductName] = Python 3.15.3 Standard Library (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\9E63B5246AE44B74883C7E89AB091388 | [ProductName] = Python 3.11.9 Documentation (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\A5F354F24E328EA43A337C4D5E20A686 | [ProductName] = Python 3.13.17 Test Suite (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 | [ProductName] = Python 3.14.11 pip Bootstrap (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\B210470B58B99404AB105AA8C8C42263 | [ProductName] = Python 3.11.9 Core Interpreter (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\C7EC587A0B7DD144E9206263E4692BC7 | [ProductName] = Python 3.13.17 Core Interpreter (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\C987830C5BCD3D24C815B39CDD2BB609 | [ProductName] = Python 3.11.9 Executables (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\D31C8693F85E39C4F83B6723908BB888 | [ProductName] = Python 3.15.3 Core Interpreter (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\DBA30EEC9F5D4014FB5A2570118B7DF1 | [ProductName] = Python 3.11.9 Development Libraries (64-bit)
+32 | Python | HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\F07CEC9269D9B2746B1AEA5787739658 | [ProductName] = Python 3.11.9 Utility Scripts (64-bit)
+32 | HKLM:\SOFTWARE\Classes\Installer\Products | записей 403, испорченных 0
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\06D3A4FE35A979641AD83D53F358456E | [ProductName] = Python 3.12.10 Development Libraries (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\3661A0DCD2CDDB1498FA1E80E9488122 | [ProductName] = Python 3.12.10 pip Bootstrap (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\3865845730FE6E14FB121D94614945C8 | [ProductName] = Python 3.12.10 Tcl/Tk Support (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\795B21EDFB4DB1B4FBF55CEC14FADBCF | [ProductName] = Python 3.12.10 Standard Library (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\8843FD815422B2340A32A30AC5A2008C | [ProductName] = Python 3.12.10 Documentation (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\D3908510908FB5544992D6614A5B1D81 | [ProductName] = Python 3.12.10 Executables (64-bit)
+32 | Python | HKEY_CURRENT_USER\Software\Microsoft\Installer\Products\FE9C90D9C75AA2247BA9CC29029756A3 | [ProductName] = Python 3.12.10 Core Interpreter (64-bit)
+32 | HKCU:\Software\Microsoft\Installer\Products | записей 7, испорченных 0
+-- 0.3 с
+== Следы Python 3.14 (функция инструкции)
+PEP 514 (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Python\PythonCore\3.14
+Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (64-бит) проверить не удалось: строка с нулевым символом внутри, значение [DisplayName] HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player: код 13 (The data is invalid)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+Uninstall (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+Uninstall: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall (32-бит) проверить не удалось: строка с нулевым символом внутри, значение [DisplayName] HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\roblox-player: код 13 (The data is invalid)
+Windows Installer: {3678E4D1-A010-4A09-B931-B52C6115F01C} = Python 3.14.11 Development Libraries (64-bit)
+Windows Installer: {2B5F25F2-332F-43AF-9DA2-249124B0CB0B} = Python 3.14.11 Documentation (64-bit)
+Windows Installer: {5C2C3814-77B9-4B7D-9A00-1E455708EF46} = Python 3.14.11 Tcl/Tk Support (64-bit)
+Windows Installer: {77439DC5-FB0B-4E1E-80FE-D166BF98E8A1} = Python 3.14.11 Test Suite (64-bit)
+Windows Installer: {BA096947-EA64-4C62-81A6-B336A32A70A1} = Python 3.14.11 Standard Library (64-bit)
+Windows Installer: {EFAC77A7-E36E-4575-A835-61F27FD8CFEF} = Python 3.14.11 Core Interpreter (64-bit)
+Windows Installer: {B05F1168-C41B-46DC-A6B0-2914123471FD} = Python 3.14.11 Executables (64-bit)
+Windows Installer: {C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61} = Python 3.14.11 pip Bootstrap (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+Installer\Products (64-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\1D4E8763010A90A49B135BC216510FC1 = Python 3.14.11 Development Libraries (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\2F52F5B2F233FA34D92A4219420BBCB0 = Python 3.14.11 Documentation (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\4183C2C59B77D7B4A900E1547580FE64 = Python 3.14.11 Tcl/Tk Support (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\5CD93477B0BFE1E408EF1D66FB898E1A = Python 3.14.11 Test Suite (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\749690AB46AE26C4186A3B633AA2071A = Python 3.14.11 Standard Library (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\7A77CAFEE63E57548A53162FF78DFCFE = Python 3.14.11 Core Interpreter (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\8611F50BB14CCD646A0B9241214317DF = Python 3.14.11 Executables (64-bit)
+Installer\Products (32-бит): HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\AB1C2A9C2A5206A4F87FEFCA93FDF216 = Python 3.14.11 pip Bootstrap (64-bit)
+Package Cache: C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0
+Package Cache: C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0
+py -0p: -V:3.14          C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+PATH: папка C:\closed проверить не удалось: содержимое папки C:\closed не читается: System.UnauthorizedAccessException: Access to the path 'C:\closed' is denied.
+-- 1.0 с
+== Остатки Python 3.14 на диске
+C:\Python314 | нет
+C:\ProgramData\chocolatey\lib\python314 | нет
+C:\ProgramData\chocolatey\lib\python3 | нет
+C:\ProgramData\chocolatey\lib\python | нет
+C:\ProgramData\Package Cache\{0F113663-8C98-4AA8-866D-4F4E9743CD4B}v3.13.17150.0 | pip.msi
+C:\ProgramData\Package Cache\{1D653E80-09B2-40AB-9530-7DF12E632F8A}v3.11.9150.0 | pip.msi
+C:\ProgramData\Package Cache\{1E303504-3BFC-4B58-B1F7-292B3AB6CC9F}v3.14.8722 | 
+C:\ProgramData\Package Cache\{29CEC70F-9D96-472B-B6A1-AE7578376985}v3.11.9150.0 | tools.msi
+C:\ProgramData\Package Cache\{2B5F25F2-332F-43AF-9DA2-249124B0CB0B}v3.14.11150.0 | doc.msi
+C:\ProgramData\Package Cache\{2F453F5A-23E4-4AE8-A333-C7D4E5026A68}v3.13.17150.0 | test.msi
+C:\ProgramData\Package Cache\{346A05C8-AB25-4A4A-8DE9-16517A83DDE5}v3.15.3150.0 | dev.msi
+C:\ProgramData\Package Cache\{3678E4D1-A010-4A09-B931-B52C6115F01C}v3.14.11150.0 | dev.msi
+C:\ProgramData\Package Cache\{3968C13D-E58F-4C93-8FB3-763209B88B88}v3.15.3150.0 | core.msi
+C:\ProgramData\Package Cache\{425B36E9-4EA6-47B4-88C3-E798BA903188}v3.11.9150.0 | doc.msi
+C:\ProgramData\Package Cache\{47769A8E-2976-460D-8217-852B9D5F3C30}v3.14.8722 | 
+C:\ProgramData\Package Cache\{558C4CF1-82E8-4C42-BC91-5F1E96E9C99C}v3.13.17150.0 | tcltk.msi
+C:\ProgramData\Package Cache\{57AC2A86-EC99-4E9C-9FF9-15DAA88D1FAE}v3.11.9150.0 | tcltk.msi
+C:\ProgramData\Package Cache\{5C2C3814-77B9-4B7D-9A00-1E455708EF46}v3.14.11150.0 | tcltk.msi
+C:\ProgramData\Package Cache\{665A0435-D5D5-4A49-9DE0-FBC23C5425ED}v3.12.10150.0 | launcher.msi
+C:\ProgramData\Package Cache\{6FF12BB3-1207-4575-B263-642D44C019A7}v3.14.8722 | 
+C:\ProgramData\Package Cache\{77439DC5-FB0B-4E1E-80FE-D166BF98E8A1}v3.14.11150.0 | test.msi
+C:\ProgramData\Package Cache\{7E8C62E5-B67D-4D2E-B056-88613B37793E}v3.13.17150.0 | exe.msi
+C:\ProgramData\Package Cache\{7F743AA5-74BF-42E4-B1EB-051B5F054002}v3.13.17150.0 | dev.msi
+C:\ProgramData\Package Cache\{8078A005-EBA5-4E1A-9AAF-EC4693A1D7C3}v3.13.17150.0 | launcher.msi
+C:\ProgramData\Package Cache\{84567389-0D55-4B10-A5BD-80528AB30B29}v3.15.3150.0 | pip.msi
+C:\ProgramData\Package Cache\{89CF4504-7191-417B-91EE-C50BADAEBF67}v3.15.3150.0 | test.msi
+C:\ProgramData\Package Cache\{8B6BF4BD-2CF5-4680-9DA6-541280E43FF0}v3.14.8722 | 
+C:\ProgramData\Package Cache\{936FC939-1EEF-4228-B1BE-A99F0EC5008D}v3.14.8722 | 
+C:\ProgramData\Package Cache\{9A9D7147-11F5-4567-BCF0-8ECAA9C669DF}v3.15.3150.0 | tcltk.msi
+C:\ProgramData\Package Cache\{9AFDC691-40E5-4B15-835F-9A524AC4672C}v3.11.9150.0 | lib.msi
+C:\ProgramData\Package Cache\{A785CE7C-D7B0-441D-9E02-26364E96B27C}v3.13.17150.0 | core.msi
+C:\ProgramData\Package Cache\{A9F91BE3-1B3B-4CB4-A169-19E13DD70BEA}v3.11.9150.0 | test.msi
+C:\ProgramData\Package Cache\{B05F1168-C41B-46DC-A6B0-2914123471FD}v3.14.11150.0 | exe.msi
+C:\ProgramData\Package Cache\{B074012B-9B85-4049-BA01-A58A8C4C2236}v3.11.9150.0 | core.msi
+C:\ProgramData\Package Cache\{B8E77753-72CF-4F9E-AED7-7A334DCDD462}v3.15.3150.0 | exe.msi
+C:\ProgramData\Package Cache\{BA096947-EA64-4C62-81A6-B336A32A70A1}v3.14.11150.0 | lib.msi
+C:\ProgramData\Package Cache\{C038789C-DCB5-42D3-8C51-3BC9DDB26B90}v3.11.9150.0 | exe.msi
+C:\ProgramData\Package Cache\{C9A2C1BA-25A2-4A60-8FF7-FEAC39DF2F61}v3.14.11150.0 | pip.msi
+C:\ProgramData\Package Cache\{CEE03ABD-D5F9-4104-BFA5-520711B8D71F}v3.11.9150.0 | dev.msi
+C:\ProgramData\Package Cache\{CF2F6E51-AA4C-4779-A77A-86F16D6E3218}v3.14.8722 | 
+C:\ProgramData\Package Cache\{CFAA9E99-3909-4A1A-9A31-25183A2DE5D0}v3.15.3150.0 | lib.msi
+C:\ProgramData\Package Cache\{CFBB41CD-858A-4AEB-BFD7-34780D2FA2E9}v3.14.8722 | 
+C:\ProgramData\Package Cache\{D1B258C8-2ADB-4A29-BE7D-CB07C1B92EE5}v3.15.3150.0 | launcher.msi
+C:\ProgramData\Package Cache\{DAC30545-E0EF-4714-BE89-50A8BB6A26BA}v3.13.17150.0 | lib.msi
+C:\ProgramData\Package Cache\{E53577D0-9AB1-4AC8-BF72-CDC0FCE6D0BA}v3.15.3150.0 | doc.msi
+C:\ProgramData\Package Cache\{E8717434-E3C0-4B3C-8132-FD1BC65A0AC9}v3.13.17150.0 | doc.msi
+C:\ProgramData\Package Cache\{EFAC77A7-E36E-4575-A835-61F27FD8CFEF}v3.14.11150.0 | core.msi
+C:\ProgramData\Package Cache\{F0F0AEBC-3FF8-46E4-80EC-625C2CCF241D}v3.14.8722 | 
+C:\ProgramData\Package Cache\{F3C5A650-8224-4CEC-B034-EF721E333796}v3.11.9150.0 | launcher.msi
+C:\ProgramData\Package Cache\{F738809A-5803-475F-8593-993AE3A69719}v3.14.11150.0 | launcher.msi
+-- 0.1 с
+== Снимок реестра по веткам
+User Path : есть, 300 знаков
+Machine Path : есть, 6736 знаков
+Machine PATHEXT : есть, 170 знаков
+64 | HKCU:\Software\Python | строк 32
+32 | HKCU:\Software\Python | строк 32
+64 | HKLM:\SOFTWARE\Python | строк 139
+32 | HKLM:\SOFTWARE\Python | строк 5
+64 | HKCU:\Software\Classes\Python.File | строк 10
+32 | HKCU:\Software\Classes\Python.File | строк 10
+64 | HKCU:\Software\Classes\Python.NoConFile | строк 10
+32 | HKCU:\Software\Classes\Python.NoConFile | строк 10
+64 | HKLM:\SOFTWARE\Classes\.py | строк 6
+32 | HKLM:\SOFTWARE\Classes\.py | строк 6
+64 | HKLM:\SOFTWARE\Classes\.pyw | строк 6
+32 | HKLM:\SOFTWARE\Classes\.pyw | строк 6
+64 | HKLM:\SOFTWARE\Classes\.pyz | строк 3
+32 | HKLM:\SOFTWARE\Classes\.pyz | строк 3
+64 | HKLM:\SOFTWARE\Classes\.pyzw | строк 3
+32 | HKLM:\SOFTWARE\Classes\.pyzw | строк 3
+64 | HKLM:\SOFTWARE\Classes\.pyc | строк 2
+32 | HKLM:\SOFTWARE\Classes\.pyc | строк 2
+64 | HKLM:\SOFTWARE\Classes\Python.File | строк 31
+32 | HKLM:\SOFTWARE\Classes\Python.File | строк 31
+64 | HKLM:\SOFTWARE\Classes\Python.NoConFile | строк 31
+32 | HKLM:\SOFTWARE\Classes\Python.NoConFile | строк 31
+64 | HKLM:\SOFTWARE\Classes\Python.ArchiveFile | строк 11
+32 | HKLM:\SOFTWARE\Classes\Python.ArchiveFile | строк 11
+64 | HKLM:\SOFTWARE\Classes\Python.NoConArchiveFile | строк 11
+32 | HKLM:\SOFTWARE\Classes\Python.NoConArchiveFile | строк 11
+64 | HKLM:\SOFTWARE\Classes\Python.CompiledFile | строк 11
+32 | HKLM:\SOFTWARE\Classes\Python.CompiledFile | строк 11
+RegState целиком: строк 526, два раза подряд одинаково: True
+-- 0.2 с
+== Сертификаты
+строк 1145, два раза подряд одинаково: True
+-- 0.8 с
+== Общий Node
+DIR|C:\hostedtoolcache\windows\node\24.18.1\x64
+FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\node.exe|ac51903c4c111815d52280b1fdcc8da067cbb37e2fe1a765097b85c3292c8582|24.18.1
+FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm.cmd|21b46c69ad6e2f231f02a9e120f4ba6c8e75fef5a45637103002eab99f888ab8|
+FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm.ps1|e8aedc8c76d6cb9423b70ede071228f7cb1644094c114b8721ae6d121100d4fe|
+FILE|C:\hostedtoolcache\windows\node\24.18.1\x64\npm|13372aa943f8eb32c9a8b6f946ed6a49118edd60051321953288b1f35611aefb|
+папок с общим Node в PATH: 1
+-- 0.2 с
+== Лаунчер py
+ -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe
+ -V:3.14          C:\hostedtoolcache\windows\Python\3.14.11\x64\python.exe
+ -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+ -V:3.12          C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe
+ -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+-- 0.0 с
+== Файлы настроек (только наличие)
+C:\Users\runneradmin\.npmrc | нет
+C:\Users\runneradmin\AppData\Roaming\npm\etc\npmrc | нет
+C:\Program Files\nodejs\node_modules\npm\npmrc | есть
+C:\ProgramData\pip\pip.ini | нет
+C:\Users\runneradmin\AppData\Roaming\pip\pip.ini | нет
+C:\Users\runneradmin\AppData\Local\pip\pip.ini | нет
+C:\Users\runneradmin\pip\pip.ini | нет
+C:\Users\runneradmin\pip.ini | нет
+C:\Users\runneradmin\AppData\Roaming\Python | нет
+C:\Users\runneradmin\AppData\Local\Python | нет
+-- 0.0 с
+== Сайты загрузки и чей у них сертификат
+https://api.nuget.org/v3/index.json | 200 | CN=Microsoft TLS G2 RSA CA OCSP 16, O=Microsoft Corporation, C=US
+https://nodejs.org/dist/index.json | 200 | CN=WE1, O=Google Trust Services, C=US
+https://pypi.org/simple/pip/ | 200 | CN=GlobalSign Atlas R46 DV TLS CA 2026 Q4, O=GlobalSign nv-sa, C=BE
+https://files.pythonhosted.org/ | 404 | CN=GlobalSign Atlas R46 DV TLS CA 2026 Q4, O=GlobalSign nv-sa, C=BE
+https://registry.npmjs.org/semver | 200 | CN=WE6, O=Google Trust Services, C=US
+-- 0.4 с
+== Пробный снимок файлов (как в шаге 3)
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  входы перед verify_locks.py snapshot: 4 файла, SHA-256 и путь те же
+> C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe -I -B verify_locks.py snapshot recon_snapshot_2026-12-22_174243.json C:\Users\runneradmin\AppData\Local\Programs\Python\Python312 D:\crypto_paper D:\crypto_paper\.venv D:\crypto_paper\bot C:\hostedtoolcache\windows\node\24.18.1\x64 --optional=C:\Users\runneradmin\AppData\Roaming\Python --optional=C:\Users\runneradmin\AppData\Roaming\pip --optional=C:\ProgramData\pip --optional=C:\Users\runneradmin\AppData\Local\pip --optional=C:\Users\runneradmin\.npmrc --optional=C:\Windows\py.exe --optional=C:\Windows\pyw.exe --optional=C:\Users\runneradmin\AppData\Local\Programs\Python\Launcher --optional=C:\Users\runneradmin\AppData\Local\npm-cache --optional=C:\Users\runneradmin\AppData\Roaming\npm --optional=C:\Program Files\nodejs --exclude=D:\crypto_paper\data
+  c:\users\runneradmin\appdata\local\programs\python\python312: 4209
+  d:\crypto_paper: 978
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 2450
+  c:\users\runneradmin\appdata\roaming\python: нет (необязательный)
+  c:\users\runneradmin\appdata\roaming\pip: нет (необязательный)
+  c:\programdata\pip: нет (необязательный)
+  c:\users\runneradmin\appdata\local\pip: нет (необязательный)
+  c:\users\runneradmin\.npmrc: нет (необязательный)
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\runneradmin\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\runneradmin\appdata\local\npm-cache: нет (необязательный)
+  c:\users\runneradmin\appdata\roaming\npm: нет (необязательный)
+  c:\program files\nodejs: 2537
+снимок recon_snapshot_2026-12-22_174243.json: 10184 записей {'DIR': 1367, 'F': 8807, 'EXCLUDED': 1, 'LINK': 1, 'MISSING': 8}
+RESULT snapshot: OK
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+
+-- 12.3 с
+РАЗВЕДКА: конец

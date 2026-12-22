@@ -1,0 +1,50 @@
+  netsh.exe: C:\Windows\system32\netsh.exe | подпись Valid Catalog | цепочка CN=Microsoft Windows [AD714D3C4B2B794A95441375C954130E9109EF4C] <- CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256 [5729E4C3DD4DB546929CA8760097E5FA49896AB5] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | метка времени CN=Microsoft Time-Stamp Service [1E179ADB8B54272493C7AD622194C5276917A053] <- CN=Microsoft Time-Stamp PCA 2010 [36056A5662DCADECF82CC14C8B80EC5E0BCC59A6] <- CN=Microsoft Root Certificate Authority 2010 [3B1EFD3A66EA28B16697394703A72CA340A05BD5] | SHA-256 0fbb280ccb403e51bd9b798f5f1159981f6d575248aaea656fa7982b6f454e3e
+  удалена переменная окна: npm_config_prefix
+  прокси: прочитано ключей 12 (64 и 32 бит), прокси нет; WinHTTP API: пользователь ok автообнаружение 1, исключения ''; по умолчанию тип доступа 1, исключения ''; advproxy: ProxyIsEnabled False, AutoConfigIsEnabled False, AutoDetect True, PerUserProxySettings True; автообнаружение WPAD: включено (HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (64-бит)\Connections [SavedLegacySettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [DefaultConnectionSettings]; HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings (32-бит)\Connections [SavedLegacySettings]; WinHTTP API: автообнаружение; advproxy: автообнаружение; итог .NET: напрямую)
+  лаунчер py: C:\Windows\py.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [08A33A287CA01E05C03351222BA1A5DDCC7B6AD5] <- CN=Microsoft ID Verified CS EOC CA 04 [4FD41636DC2ACDFBD5A8C471186E43DF7DBFB384] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [97BF33C8C2BD4964F3E22D63AD095162A3754237] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 df87ada4ac5356805f7cc0665ebcb7239f0b9cef75c2a7057c5b2252529ec87f
+  Python для проверок: C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe | подпись Valid Authenticode | цепочка CN=Python Software Foundation [DE01DAAE82D04F466A576E178F6B07A839238953] <- CN=Microsoft ID Verified CS AOC CA 01 [D7B1118AFBB879D9F2F8E98B9AC12F9367FACE88] <- CN=Microsoft ID Verified Code Signing PCA 2021 [8E750F459DAF9A79D6370DB747AD2226866AD818] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | метка времени CN=Microsoft Public RSA Time Stamping Authority [AC3199ABB3D05D51499E1A5342738297D8110FA9] <- CN=Microsoft Public RSA Timestamping CA 2020 [27F0ABAC2877BA255F62B389B43FF539A0FB598E] <- CN=Microsoft Identity Verification Root Certificate Authority 2020 [F40042E2E5F7E8EF8189FED15519AECE42C3BFA2] | SHA-256 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+  общий Node этого ПК (не используется, только снимок): C:\hostedtoolcache\windows\node\24.18.1\x64
+PYL=C:\Windows\py.exe CHKPY=C:\Users\runneradmin\AppData\Local\Programs\Python\Python312\python.exe NODEEXE=D:\crypto_platform\node-v24.24.0-win-x64\node.exe NPMCLI=D:\crypto_platform\node-v24.24.0-win-x64\node_modules\npm\bin\npm-cli.js PYVER=3.14.11 PYTARGET=C:\Users\runneradmin\AppData\Local\Programs\Python\Python314 REQ=requirements-py314.lock
+  команды окна: 48 функций инструкции и 28 команд PowerShell из C:\Windows\System32\WindowsPowerShell\v1.0, перекрытий нет
+ШАГ 0: OK
+  Windows и окно ...
+  Антивирусы ...
+  PATH по папкам ...
+  Записи программ и MSI ...
+  Следы Python 3.14 (функция инструкции) ...
+  Остатки Python 3.14 на диске ...
+  Снимок реестра по веткам ...
+  Сертификаты ...
+  Общий Node ...
+  Лаунчер py ...
+  Файлы настроек (только наличие) ...
+  Сайты загрузки и чей у них сертификат ...
+  Пробный снимок файлов (как в шаге 3) ...
+  вход закреплён: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход закреплён: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход закреплён: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход закреплён: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+  входы перед verify_locks.py snapshot: 4 файла, SHA-256 и путь те же
+  c:\users\runneradmin\appdata\local\programs\python\python312: 4209
+  d:\crypto_paper: 978
+  d:\crypto_paper\.venv: 0
+  d:\crypto_paper\bot: 0
+  c:\hostedtoolcache\windows\node\24.18.1\x64: 2450
+  c:\users\runneradmin\appdata\roaming\python: нет (необязательный)
+  c:\users\runneradmin\appdata\roaming\pip: нет (необязательный)
+  c:\programdata\pip: нет (необязательный)
+  c:\users\runneradmin\appdata\local\pip: нет (необязательный)
+  c:\users\runneradmin\.npmrc: нет (необязательный)
+  c:\windows\py.exe: 1
+  c:\windows\pyw.exe: 1
+  c:\users\runneradmin\appdata\local\programs\python\launcher: нет (необязательный)
+  c:\users\runneradmin\appdata\local\npm-cache: нет (необязательный)
+  c:\users\runneradmin\appdata\roaming\npm: нет (необязательный)
+  c:\program files\nodejs: 2537
+снимок recon_snapshot_2026-12-22_174243.json: 10184 записей {'DIR': 1367, 'F': 8807, 'EXCLUDED': 1, 'LINK': 1, 'MISSING': 8}
+RESULT snapshot: OK
+  вход после использования: requirements-py314.lock 8e7591de58fddce4c584f12e2079b750d74be3677f8c62e1f9fdea4c427271de (6446 байт, ссылок 1, \\?\D:\crypto_platform\requirements-py314.lock)
+  вход после использования: package.json 1cfb1fa8b3897affc112d60a90589b9be269d77c690a4f688ce6da15b0ed9ab2 (666 байт, ссылок 1, \\?\D:\crypto_platform\package.json)
+  вход после использования: package-lock.json b68bda75d050599eb30dfbbaf8b26867193d00040e810d3c54d7905ab998d74d (65556 байт, ссылок 1, \\?\D:\crypto_platform\package-lock.json)
+  вход после использования: verify_locks.py f9d0e4b913a0d36f0aa150fd95464703186558ff738132cf553ca7ad716fbb2a (79980 байт, ссылок 1, \\?\D:\crypto_platform\verify_locks.py)
+РАЗВЕДКА: ГОТОВО. Файл D:\crypto_platform\recon_2026-12-22_174243.txt
