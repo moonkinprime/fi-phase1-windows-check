@@ -1,0 +1,6 @@
+﻿C:\Users\runneradmin\AppData\Local\Programs\Python\Python312
+D:\crypto_paper
+D:\crypto_paper\.venv
+D:\crypto_paper\bot
+D:\crypto_platform\node-v24.24.0-win-x64
+C:\hostedtoolcache\windows\node\24.18.1\x64
