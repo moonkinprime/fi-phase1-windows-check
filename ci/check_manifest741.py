@@ -57,6 +57,17 @@ def cmd_source(root):
         if not os.path.isfile(fp): errs.append('нет файла ' + p); continue
         h2 = hashlib.sha256(open(fp, 'rb').read()).hexdigest()
         if h2 != h: errs.append('SHA-256 %s %s != манифест %s' % (p, h2, h))
+    # rev7.6 (AUDIT-010): WT верит логу только после Invoke-Checked, VL и Compare-Lines инструкции, поэтому тестам запрещено
+    # объявлять функции с этими именами (в том числе в тексте для Invoke-Expression). Исключение: сам TESTFIX-04
+    ban = re.compile(r'(?i)\bfunction\s+((global|script|local|private):)?(Invoke-Checked|VL|Compare-Lines)\s*(\([^)]*\)\s*)?\{'
+                     r'|function:\\?((global|script|local|private):)?(Invoke-Checked|VL|Compare-Lines)(?![\w-])')
+    a, b = src.find('# TESTFIX-04 (rev7.6'), src.find('# ======== SEPNODE (rev7.5)')
+    if a < 0 or b < a: errs.append('в rev741_tests.ps1 не найдены границы TESTFIX-04')
+    for n in sorted(os.listdir(os.path.join(root, 'ci'))):
+        if n.endswith('.ps1'):
+            x = open(os.path.join(root, 'ci', n), encoding='utf-8-sig').read()
+            if n == 'rev741_tests.ps1' and 0 <= a < b: x = x[:a] + x[b:]
+            errs += ['%s: тест объявляет функцию инструкции: %s' % (n, z.group(0)) for z in ban.finditer(x)]
     chg = []
     for p, v in m['legacy'].items():
         fp = os.path.join(root, p); b = open(fp, 'rb').read()

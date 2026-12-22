@@ -17,11 +17,14 @@ WT 'F1b шаг 1: папка не чистая (node_modules) -> СТОП' { InD
 $d = Fresh 2; (Get-Content -Raw "$d\package-lock.json").Replace('https://registry.npmjs.org/react/-/react-', 'https://evil.invalid/react/-/react-') | Set-Content -NoNewline "$d\package-lock.json"
 # rev7.4.1: шаг 2 теперь сначала закрепляет и сверяет SHA-256 входных файлов (Lock-Inputs), поэтому изменённый
 # package-lock останавливается раньше, на хеше. Ожидание то же (СТОП, без ШАГ 2: OK); проверка самого verify_locks.py
-# на чужой адрес сохранена отдельным тестом F2v на той же изменённой копии.
+# на чужой адрес сохранена отдельным тестом F2v на той же изменённой копии. rev7.6: trap берётся из самого блока шага 2
+# (раньше была его копия в тесте): тест, который сам пишет в лог, больше не может ссылаться на причину в логе.
+$trap2v = @($global:blocks[2] -split '\r?\n' | Where-Object { $_ -match '^  trap \{ \$m = ' })
 WT 'F2 шаг 2: в package-lock чужой адрес архива -> СТОП' { InDir $d 2 } $true 'package-lock.json при закреплении: SHA-256' 'FT'
 WT 'F2v verify_locks.py locks на той же изменённой копии (как в шаге 2 до 7.4.1) -> СТОП на чужом адресе' {
   Push-Location $d
-  try { & { $ErrorActionPreference = 'Stop'; trap { "СТОП: $($_.Exception.Message -replace '^СТОП: ', '')" | Log; break }; Run $CHKPY -I -B verify_locks.py locks . "--req=$REQ" } } finally { Pop-Location } } $true 'evil.invalid' 'FT'
+  if ($trap2v.Count -ne 1) { throw "тест: в шаге 2 строк trap $($trap2v.Count)" }
+  try { Invoke-Expression ("& {`n  `$ErrorActionPreference = 'Stop'`n" + $trap2v[0] + "`n  Run `$CHKPY -I -B verify_locks.py locks . `"--req=`$REQ`"`n}") } finally { Pop-Location } } $true 'evil.invalid' 'FT'
 $is = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $pe0 = (Get-ItemProperty $is).ProxyEnable; $ps0 = (Get-ItemProperty $is).ProxyServer
 # rev7.6: Windows переписывает двоичные настройки (Connections) вслед за ProxyEnable, но обратно не сразу. Поэтому запоминаются и они:

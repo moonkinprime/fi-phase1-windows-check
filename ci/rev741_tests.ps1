@@ -891,9 +891,10 @@ WT 'TESTFIX-02 Snap73: ключ/значение исчезли во время 
 
 # TESTFIX-04 (rev7.6, AUDIT-010): сама функция WT. «Ожидается СТОП» засчитывается только по ожидаемой причине: провал проверки
 # теста, посторонняя ошибка кода теста и незаданная причина = FAIL. Строки вложенных WT идут в список, а не в сводку
+function global:Log76([string]$t) { $null = "  $t" | Log }
 function global:Helper76([string]$like) { Need $false "нет ожидаемой остановки «$like»: СТОП: другая причина" }
-WT 'TESTFIX-04 WT при ожидаемом СТОП: провал проверки теста, незаданная причина, любая ошибка с посторонним текстом (код теста, Invoke-Expression, функция инструкции), даже если образец есть в логе = FAIL; причина в тексте ошибки, а также Invoke-Checked «-> код N» и Compare-Lines «см. строки выше» с причиной в логе = PASS' {
-  $keepS = ${function:global:S}; $global:CAP76 = @(); $m = 'образец76: SHA-256'; $rows = @()
+WT 'TESTFIX-04 WT при ожидаемом СТОП: провал проверки теста, незаданная причина, любая ошибка с посторонним текстом (код теста, Invoke-Expression, функция инструкции), даже если образец есть в логе = FAIL; причина в тексте ошибки или в строках лога, которые написала сама остановившаяся Invoke-Checked либо Compare-Lines = PASS; поддельные функции с этими именами = FAIL' {
+  $keepS = ${function:global:S}; $global:CAP76 = @(); $m = 'образец76: SHA-256'; $rows = @(); $trap = @($b741[2] -split '\r?\n' | Where-Object { $_ -match '^  trap \{ \$m = ' })[0]
   try {
     ${function:global:S} = { param($t) $global:CAP76 += "$t" }
     WT 'a' { Need $false $m } $true $m 'T'
@@ -922,10 +923,19 @@ WT 'TESTFIX-04 WT при ожидаемом СТОП: провал провер�
     WT 'x' { "  $m" | Log; Invoke-Expression "Need `$false 'реестр изменилось (см. строки выше)'" } $true $m 'T'
     WT 'y' { Run cmd.exe /c 'set /a 7*1111&exit 3' } $true '7777' 'T'
     WT 'z' { Run cmd.exe /c 'set W=only-in-command&exit 3' } $true 'only-in-command' 'T'
+    WT '1' { function VL { throw 'СТОП: fake command -> код 3' }; $m | Log; VL } $true $m 'T'
+    WT '2' { Log76 $m; Invoke-Expression "function VL { throw 'СТОП: fake command -> код 3' }; VL" } $true $m 'T'
+    WT '3' { Log76 $m; Invoke-Expression "function Invoke-Checked { throw 'СТОП: fake command -> код 3' }; Invoke-Checked" } $true $m 'T'
+    WT '4' { Log76 $m; Invoke-Expression "function Compare-Lines { Need `$false 'реестр изменилось (см. строки выше)' }; Compare-Lines" } $true $m 'T'
+    WT '5' { Log76 $m; Run cmd.exe /c 'exit 3' } $true $m 'T'
+    WT '6' { Log76 $m; Compare-Lines @('a') @('b') $null $null 'другое' } $true $m 'T'
+    WT '7' { try { Run cmd.exe /c 'exit 3' } finally { "  $m" | Log } } $true $m 'T'
+    WT '8' { Run cmd.exe /c 'set /a 7*1111'; Run cmd.exe /c 'exit 3' } $true '7777' 'T'
+    WT '9' { Invoke-Expression ("& {`n" + $trap + "`n  Run cmd.exe /c 'set /a 7*1111&exit 3'`n}") } $true '7777' 'T'   # как в блоке инструкции, с её trap
   } finally { ${function:global:S} = $keepS }
   $rows = @($global:CAP76 | Where-Object { $_ -match '^T (PASS|FAIL) ' }); foreach ($x in $rows) { S "    вложенный: $($x -replace '^T (PASS|FAIL) \|', '$1:')" }
   $got = @($rows | ForEach-Object { $_ -replace '^T (PASS|FAIL) \| (\w) \|.*$', '$2=$1' }) -join ' '
-  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL r=FAIL s=FAIL t=FAIL u=FAIL v=FAIL w=FAIL x=FAIL y=PASS z=FAIL'
+  $want = 'a=FAIL b=FAIL c=FAIL d=FAIL e=PASS f=PASS g=PASS h=FAIL i=FAIL j=PASS k=FAIL l=FAIL m=FAIL n=FAIL o=FAIL p=PASS q=FAIL r=FAIL s=FAIL t=FAIL u=FAIL v=FAIL w=FAIL x=FAIL y=PASS z=FAIL 1=FAIL 2=FAIL 3=FAIL 4=FAIL 5=FAIL 6=FAIL 7=FAIL 8=FAIL 9=PASS'
   Need ($got -ceq $want) "получено $got, ожидается $want" } $false '' 'R741'
 
 # ======== SEPNODE (rev7.5): у платформы своя копия Node 24.24.0, общий Node ПК (на VM 24.18.1, как у kaneki) не участвует ========
