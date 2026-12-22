@@ -1177,12 +1177,13 @@ WT 'SEPNODE-19 после всех тестов: Assert-OwnNode снова OK, P
 # вместо скачивания пакет берётся из файла (настоящее скачивание и распаковку выполнил шаг 4 основного прогона).
 $ownPySeg = Cut741 $b741[0] '  function global:Open-OwnPyZip {' '  function global:Set-StepPath {'
 $dlPy = 'Invoke-WebRequest -UseBasicParsing -Uri $PYURL -OutFile $PYZIP'
-$PYFN76 = 'Open-OwnPyZip', 'OwnPyEntries', 'OwnPyCheck', 'Install-OwnPython', 'Assert-OwnPyFiles', 'Assert-PyPath', 'Assert-OwnPython'
+$PYFN76 = 'Open-OwnPyZip', 'OwnPyEntries', 'OwnPyCheck', 'Install-OwnPython', 'Assert-OwnPyFiles', 'Assert-PyPath', 'Assert-NoSiteHooks', 'Assert-OwnPython'
 function global:With76($r, [scriptblock]$sb) {   # выполнить $sb с путями и хешем пробной копии; переменные окна возвращаются
   $k = @($global:PYTARGET, $global:PYZIP, $global:PYZIPSHA, $global:PYZIPLEN)
   try { $global:PYTARGET = $r.Dir; $global:PYZIP = $r.Zip; $global:PYZIPSHA = $r.Sha; $global:PYZIPLEN = $r.Len; & $sb }
   finally { $global:PYTARGET = $k[0]; $global:PYZIP = $k[1]; $global:PYZIPSHA = $k[2]; $global:PYZIPLEN = $k[3] }
 }
+function global:At76([scriptblock]$sb) { Push-Location -LiteralPath $CP741; try { return (Msg741 $sb) } finally { Pop-Location } }   # Assert-PyPath требует рабочую папку инструкции
 # Выполнить копию Install-OwnPython с пакетом $src в папке D:\wt\py_<name>; $sha = '' и $len = 0: настоящие SHA-256 и размер
 # из инструкции; $anchor/$code = вставка кода теста перед строкой инструкции
 function global:Own76([string]$name, [string]$src, [string]$sha, [int]$len, [string]$anchor = '', [string]$code = '') {
@@ -1205,8 +1206,9 @@ WT 'OWNPY-01 основной прогон: шаг 4 скачал официал
   Need (@($main75 | Where-Object { $_ -ceq '  пакет Python: https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg | SHA-256 8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae (официальный)' }).Count -eq 1) 'нет строки об официальном пакете'
   Need (@($main75 | Where-Object { $_ -ceq '  своя копия Python: D:\crypto_platform\python-3.14.11 | файлов 1413, каждый совпал с пакетом, лишних нет' }).Count -eq 3) 'нет трёх сверок 1413 файлов (шаги 4, 5 и 7)'
   foreach ($x in 'python.exe', 'python314.dll') { Need (@($main75 | Where-Object { $_ -like "  $x 3.14.11: *Python Software Foundation*" }).Count -ge 1) "нет строки о подписи $x" }
-  $sp = @($main75 | Where-Object { $_ -like '  sys.path *' }); $alien = @($sp | ForEach-Object { ($_ -replace '^.*?\): ', '') -split ' \| ' } | Where-Object { $_ -notlike 'D:\crypto_platform\python-3.14.11*' -and $_ -notlike 'D:\crypto_platform\.venv*' })
-  Need ($sp.Count -eq 3 -and $alien.Count -eq 0) "sys.path: строк $($sp.Count), чужих папок: $($alien -join ', ')"
+  $sp = @($main75 | Where-Object { $_ -like '  sys.path *' }); $alien = @($sp | ForEach-Object { ($_ -replace '^.*?\): ', '') -split ' \| ' } | Where-Object { $_ -cne 'D:\crypto_platform' -and $_ -notlike 'D:\crypto_platform\python-3.14.11*' -and $_ -notlike 'D:\crypto_platform\.venv*' })
+  Need (@($main75 | Where-Object { $_ -ceq '  в D:\crypto_platform\.venv нет .pth, sitecustomize, usercustomize' }).Count -eq 2) 'нет двух проверок .pth и sitecustomize в шаге 5'
+  Need ($sp.Count -eq 4 -and $alien.Count -eq 0) "sys.path: строк $($sp.Count), чужих папок: $($alien -join ', ')"
   $runs = @($main75 | Where-Object { $_ -match '^> .*python' }); $own = @($runs | Where-Object { $_ -match '^> D:\\crypto_platform\\(python-3\.14\.11|\.venv\\Scripts)\\python\.exe ' }); $bad = @($runs | Where-Object { $_ -match '^> \S*3\.?14' -and $_ -notmatch '^> D:\\crypto_platform\\' })
   S "    запусков python: $($runs.Count), из них своя копия и .venv: $($own.Count), чужой 3.14: $($bad.Count)"
   Need ($own.Count -ge 8 -and $bad.Count -eq 0) 'запускался не тот Python' } $false '' 'R741'
@@ -1285,23 +1287,24 @@ WT 'OWNPY-08 контроль: тот же код на правильном ма
   $r = Own76 'ok' $gz76 $gs76 $gl76
   $t = [IO.File]::ReadAllText("$($r.Dir)\Lib\venv\__init__.py"); $all = @([IO.Directory]::GetFiles($r.Root, '*', 'AllDirectories') | ForEach-Object { $_.Substring($r.Root.Length + 1) } | Sort-Object); S "    [$($r.Msg)] $($all -join ' ; ') | venv\__init__.py = $t $($r.Lock)"
   Need ($r.Msg -ceq '' -and $r.Files -eq 4 -and $all.Count -eq 5 -and $t -ceq '# venv' -and -not $r.Lock) 'не распакован' } $false '' 'R741'
-WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): без изменений -> OK; любой .pyc (и кеш своих файлов), изменённый байт при тех же размере и времени, лишний файл, удалённый файл, ссылка, подменённый пакет -> СТОП' {
+WT 'OWNPY-09 Assert-OwnPyFiles (шаги 5 и 7): без изменений -> OK; любой .pyc (и кеш своих файлов), пустая папка (AUDIT-008), изменённый байт при тех же размере и времени, лишний файл, удалённый файл, ссылка, подменённый пакет -> СТОП' {
   $r = Own76 'later' $gz76 $gs76 $gl76; $res = @(); $d = $r.Dir; Need ($r.Msg -ceq '') $r.Msg
   $go = { $m = ''; try { $null = With76 $r { Assert-OwnPyFiles76 } } catch { $m = "$_" }; $m }
   $m0 = & $go; S "    без изменений: [$m0]"; $res += ($m0 -ceq '')
-  $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__")
+  $null = [IO.Directory]::CreateDirectory("$d\Lib\__pycache__"); $m = & $go; S "    пустая папка __pycache__: $m"; $res += ($m -like 'СТОП: в папке своей копии Python лишняя папка: *\Lib\__pycache__')
   foreach ($c in 'Lib\__pycache__\os.cpython-314.pyc', 'Lib\__pycache__\os.cpython-314.opt-1.pyc', 'Lib\evil.py', 'Lib\os.pyc', 'Lib\__pycache__\evil.cpython-314.pyc', 'Lib\__pycache__\os.cpython-313.pyc', 'Lib\__pycache__\os.py', 'python314._pth', 'pyvenv.cfg') {
     [IO.File]::WriteAllText("$d\$c", 'x'); $m = & $go; [IO.File]::Delete("$d\$c"); S "    лишний ${c}: $m"; $res += ($m -like "СТОП: в папке своей копии Python лишний файл: *\$c") }
+  [IO.Directory]::Delete("$d\Lib\__pycache__")
   $p = "$d\Lib\os.py"; $w = [IO.File]::GetLastWriteTimeUtc($p); [IO.File]::WriteAllText($p, '# oS'); [IO.File]::SetLastWriteTimeUtc($p, $w); $m = & $go; [IO.File]::WriteAllText($p, '# os'); S "    байт изменён, размер и время те же: $m"; $res += ($m -like 'СТОП: файл своей копии Python не как в пакете: *\Lib\os.py')
   [IO.File]::Move("$d\LICENSE.txt", "$($r.Root)\L.txt"); $m = & $go; [IO.File]::Move("$($r.Root)\L.txt", "$d\LICENSE.txt"); S "    файл удалён: $m"; $res += ($m -like 'СТОП: в своей копии Python файлов 3, в пакете 4')
   $null = cmd.exe /c mklink /J "$d\Lib\j76" D:\wt\out76\c; $m = & $go; cmd.exe /c rmdir "$d\Lib\j76" | Out-Null; S "    ссылка: $m"; $res += ($m -like 'СТОП: в своей копии Python ссылка вместо файла или папки: *\Lib\j76')
   $z = [IO.File]::ReadAllBytes($r.Zip); $z2 = [byte[]]$z.Clone(); $z2[40] = $z2[40] -bxor 1; [IO.File]::WriteAllBytes($r.Zip, $z2); $m = & $go; [IO.File]::WriteAllBytes($r.Zip, $z); S "    пакет подменён: $m"; $res += ($m -like 'СТОП: пакет Python не официальный: SHA-256 *')
   $m9 = & $go; S "    всё возвращено: [$m9]"; $res += ($m9 -ceq '')
-  Need ($res.Count -eq 15 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
+  Need ($res.Count -eq 16 -and $res -notcontains $false) 'изменение не замечено' } $false '' 'R741'
 WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\PythonPath: ДОКАЗАТЕЛЬСТВО, что при обычном запуске своей копии чужой код срабатывает уже при старте и модуль берётся оттуда, а с -I нет; Assert-PyPath -> СТОП по реестру, не запуская Python (своя копия, .venv, Assert-OwnPython); вторая проверка по sys.path тоже СТОП; ключ убран -> OK' {
   $e = 'D:\wt\evilpy76'; $ran = 'D:\wt\ran76.txt'; New-Item -ItemType Directory -Force $e | Out-Null; [IO.File]::WriteAllText("$e\colorsys.py", '# foreign'); [IO.File]::WriteAllText("$e\sitecustomize.py", "open(r'$ran', 'a').write('x')"); [IO.File]::WriteAllText("$e\wtmod76.py", '# registry module')
   $vpy = "$CP741\.venv\Scripts\python.exe"; $hadPy = Test-Path 'HKCU:\Software\Python'; $hadCore = Test-Path 'HKCU:\Software\Python\PythonCore'; Need (-not (Test-Path 'HKCU:\Software\Python\PythonCore\3.14')) 'ключ HKCU PythonCore\3.14 уже есть: тест его не трогает'
-  $c = 'import colorsys; print(colorsys.__file__)'; $m0 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $n0 = -1; $runs = @()
+  $c = 'import colorsys; print(colorsys.__file__)'; $m0 = At76 { Assert-PyPath $PYEXE @($PYTARGET) }; $n0 = -1; $runs = @()
   $take = { $x = [IO.File]::Exists($ran); if ($x) { [IO.File]::Delete($ran) }; $x }; $null = & $take
   try {
     $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Python\PythonCore\3.14\Modules\wtmod76'); $k.SetValue('', "$e\wtmod76.py", 'String'); $k.Close()
@@ -1309,13 +1312,13 @@ WT 'OWNPY-10 чужая папка в реестре HKCU PythonCore\3.14\Python
     $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Python\PythonCore\3.14\PythonPath\wt76'); $k.SetValue('', $e, 'String'); $k.Close()
     $a = "$(& $PYEXE -B -s -c $c)"; $ra = & $take; $b = "$(& $PYEXE -I -B -c $c)"; $rb = & $take; $v = "$(& $vpy -B -s -c $c)"; $rv = & $take; $vi = "$(& $vpy -I -B -c $c)"; $rvi = & $take
     $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count
-    $m1 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m2 = Msg741 { Assert-PyPath $vpy @($PYTARGET, "$CP741\.venv") }
-    $runs = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_.StartsWith('> ') }); $m3 = Msg741 { Assert-OwnPython }; $r3 = & $take
+    $m1 = At76 { Assert-PyPath $PYEXE @($PYTARGET) }; $m2 = At76 { Assert-PyPath $vpy @($PYTARGET, "$CP741\.venv") }
+    $runs = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_.StartsWith('> ') }); $m3 = At76 { Assert-OwnPython }; $r3 = & $take
   } finally {
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree('Software\Python\PythonCore\3.14')
     if (-not $hadCore) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python\PythonCore') }; if (-not $hadPy) { [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Python') }
   }
-  $m4 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) }; $m5 = Msg741 { Assert-PyPath $PYEXE @("$PYTARGET\Lib") }
+  $m4 = At76 { Assert-PyPath $PYEXE @($PYTARGET) }; $m5 = At76 { Assert-PyPath $PYEXE @("$PYTARGET\Lib") }
   S "    ключ Modules (его Python 3.14 по умолчанию не читает): $(($mod -split "`n")[-1])"
   S "    colorsys: обычный запуск $a, чужой sitecustomize сработал: $ra; с -I $b, сработал: $rb | .venv: обычный $v, $rv; с -I $vi, $rvi"
   S "    Assert-PyPath: до [$m0]; с ключом: $m1 | .venv: $m2 | Assert-OwnPython: $m3 | запусков Python проверкой: $($runs.Count), чужой код сработал: $r3; после [$m4]; чужая папка в sys.path: $m5"
@@ -1363,8 +1366,35 @@ WT 'OWNPY-13 текст всех блоков: установщик Python не 
   S "    $($r -join ', ')"; S "    адреса nuget: $($u -join ' , '); скачивания: $($iw -join ' || '); py: $($py -join ' ')"
   Need (@($u | Where-Object { $_ -notlike 'https://api.nuget.org/v3-flatcontainer/*' }).Count -eq 0 -and $u -ccontains 'https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg' -and $iw.Count -eq 2) 'лишний адрес или скачивание'
   Need (@($py | Where-Object { $_ -notin '-3.12', '-0p' }).Count -eq 0) "py вызывается иначе: $($py -join ' ')" } $false '' 'R741'
+WT 'OWNPY-15 (AUDIT-007) sys.path целиком: Assert-PyPath не из рабочей папки -> СТОП; ДОКАЗАТЕЛЬСТВО: дочерний запуск venv берёт ensurepip.py из папки venv (его текущая папка), с PYTHONSAFEPATH=1, как в шаге 5, не берёт и pip ставится; в шаге 5 переменные заданы только на одну команду' {
+  $c = 'D:\wt\cwd76'; $a = 'D:\wt\vs76a'; $v = 'D:\wt\vs76b'; $ran = 'D:\wt\ran76c.txt'; foreach ($x in $c, $a, $v) { if (Test-Path -LiteralPath $x) { Remove-Item -Recurse -Force -LiteralPath $x }; New-Item -ItemType Directory -Force $x | Out-Null }; if (Test-Path $ran) { Remove-Item $ran }
+  Push-Location -LiteralPath $c; try { $m1 = Msg741 { Assert-PyPath $PYEXE @($PYTARGET) } } finally { Pop-Location }; $m0 = At76 { Assert-PyPath $PYEXE @($PYTARGET) }
+  foreach ($x in $a, $v) { [IO.File]::WriteAllText("$x\ensurepip.py", "open(r'$ran', 'a').write('x')") }
+  try {
+    $env:PYTHONDONTWRITEBYTECODE = '1'; $ma = Msg741 { Run $PYEXE -I -B -m venv $a }; $ra = Test-Path $ran; if ($ra) { Remove-Item $ran }; $pa = Test-Path "$a\Lib\site-packages\pip"
+    $env:PYTHONSAFEPATH = '1'; $mv = Msg741 { Run $PYEXE -I -B -m venv $v }; $rv = Test-Path $ran; $pv = Test-Path "$v\Lib\site-packages\pip"
+  } finally { foreach ($x in 'PYTHONDONTWRITEBYTECODE', 'PYTHONSAFEPATH') { if (Test-Path "Env:$x") { Remove-Item "Env:$x" } } }
+  Remove-Item -LiteralPath "$v\ensurepip.py"
+  S "    из ${c}: $m1 | из рабочей папки: [$m0]"; S "    подложен ensurepip.py: без PYTHONSAFEPATH [$ma] сработал $ra, pip поставлен $pa; с ним [$mv] сработал $rv, pip поставлен $pv"
+  $b5 = $b741[5]; $k = @('$env:PYTHONSAFEPATH = ''1''', 'Run $PYEXE -I -B -m venv .venv', 'Remove-Item -LiteralPath Env:PYTHONDONTWRITEBYTECODE, Env:PYTHONSAFEPATH', 'Resolve-Path -LiteralPath ''.\.venv\Scripts\python.exe''' | ForEach-Object { $b5.IndexOf($_) }); S "    места в шаге 5: $($k -join ' < ')"
+  Need ($m1 -ceq "СТОП: первой в sys.path текущая папка $c, ожидается D:\crypto_platform" -and $m0 -ceq '') 'текущая папка не проверяется'
+  Need ($ma -ceq '' -and $ra -and -not $pa -and $mv -ceq '' -and -not $rv -and $pv) 'дочерний запуск ведёт себя не так, как описано'
+  Need ($k[0] -gt 0 -and $k[0] -lt $k[1] -and $k[1] -lt $k[2] -and $k[2] -lt $k[3]) 'порядок в шаге 5 не тот' } $false '' 'R741'
+WT 'OWNPY-16 (AUDIT-009) .pth, sitecustomize, usercustomize в .venv или её site-packages -> СТОП, не запуская Python; ДОКАЗАТЕЛЬСТВО: .pth и sitecustomize срабатывают при каждом старте даже с -I; настоящая .venv после установки 34 пакетов чистая; в шаге 5 проверка до первого запуска Python с пакетами' {
+  $v = 'D:\wt\vs76b'; $sp = "$v\Lib\site-packages"; $x = "$v\Scripts\python.exe"; $ran = 'D:\wt\ran76d.txt'; $res = @(); if (Test-Path $ran) { Remove-Item $ran }; $code = "import os; open(r'$ran', 'a').write('x')"
+  $m0 = Msg741 { Assert-NoSiteHooks $v }; $m1 = Msg741 { Assert-NoSiteHooks "$CP741\.venv" }; S "    пустая venv: [$m0]; настоящая .venv: [$m1]"; $res += ($m0 -ceq '' -and $m1 -ceq '')
+  foreach ($c in @(@("$sp\a76.pth", $true), @("$v\b76.PTH", $false), @("$v\c76.pth", $true), @("$sp\sitecustomize.py", $true), @("$v\sitecustomize.py", $true), @("$sp\usercustomize.py", $false), @("$sp\SiteCustomize.cp314-win_amd64.pyd", $false))) {
+    [IO.File]::WriteAllText($c[0], $code); $n0 = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG).Count; $m = Msg741 { Assert-NoSiteHooks $v }; $runs = @(Get-Content -Encoding UTF8 -LiteralPath $global:LOG | Select-Object -Skip $n0 | Where-Object { $_.StartsWith('> ') }).Count; $early = Test-Path $ran
+    $hit = ''; if ($c[1]) { $null = & $x -I -B -c 'pass'; $hit = Test-Path $ran; if ($hit) { Remove-Item $ran } }
+    [IO.File]::Delete($c[0]); S "    $($c[0]): $m | запусков Python проверкой $runs, сработал до неё $early; при старте с -I сработал: $hit"
+    $res += ($m -ceq "СТОП: в .venv файл, который Python выполняет при каждом старте: $($c[0])" -and $runs -eq 0 -and -not $early -and (-not $c[1] -or $hit)) }
+  $null = [IO.Directory]::CreateDirectory("$sp\sitecustomize"); $m = Msg741 { Assert-NoSiteHooks $v }; [IO.Directory]::Delete("$sp\sitecustomize"); S "    папка sitecustomize: $m"; $res += ($m -like 'СТОП: в .venv файл, который Python выполняет при каждом старте: *\site-packages\sitecustomize')
+  $m9 = Msg741 { Assert-NoSiteHooks $v }; $res += ($m9 -ceq '')
+  $b5 = $b741[5]; $k = @('Run $vpy @pipargs --log pip_install.log', 'Assert-NoSiteHooks $vi[2]', 'Assert-PyPath $vpy @($PYTARGET, $vi[2])', 'Run $vpy @pipbase check' | ForEach-Object { $b5.LastIndexOf($_) }); $f = @($b5.IndexOf('Assert-NoSiteHooks (Split-Path (Split-Path $vpy))'), $b5.IndexOf('$vi = @(RunOut $vpy')); S "    места в шаге 5: $($f -join ' < '); $($k -join ' < ')"
+  Need ($res.Count -eq 10 -and $res -notcontains $false) 'файл не замечен или не сработал'
+  Need ($f[0] -gt 0 -and $f[0] -lt $f[1] -and $f[1] -lt $k[0] -and $k[0] -lt $k[1] -and $k[1] -lt $k[2] -and $k[2] -lt $k[3]) 'порядок в шаге 5 не тот' } $false '' 'R741'
 WT 'OWNPY-14 после всех тестов: Assert-OwnPython и Assert-OwnPyFiles снова OK, py -0p не показывает 3.14, в реестре пользователя и машины ключей PythonCore\3.14 нет' {
-  Assert-OwnPython; Assert-OwnPyFiles; $p = @(& $PYL -0p 2>&1 | ForEach-Object { "$_".Trim() }); $k = @('HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14' | Where-Object { Test-Path $_ }); S "    py -0p: $($p -join ' ; '); ключей 3.14: $($k.Count)"
+  Push-Location -LiteralPath $CP741; try { Assert-OwnPython; Assert-OwnPyFiles } finally { Pop-Location }; $p = @(& $PYL -0p 2>&1 | ForEach-Object { "$_".Trim() }); $k = @('HKCU:\Software\Python\PythonCore\3.14', 'HKLM:\SOFTWARE\Python\PythonCore\3.14' | Where-Object { Test-Path $_ }); S "    py -0p: $($p -join ' ; '); ключей 3.14: $($k.Count)"
   Need (@($p | Where-Object { $_ -match '3\.14' }).Count -eq 0 -and $k.Count -eq 0) 'Python 3.14 зарегистрирован' } $false '' 'R741'
 
 # ======== CI-AUDIT: этот прогон проверяет сам себя по ci/manifest741.json ========

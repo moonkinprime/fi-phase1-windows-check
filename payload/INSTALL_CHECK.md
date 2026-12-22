@@ -11,8 +11,11 @@
 3. **Чужой Python 3.14 и его остатки не мешают.** Раньше находка была СТОП, потому что официальный установщик мог удалить или заменить чужой 3.14. Теперь `Find-Python314` пишет находки в лог, шаг 3 сохраняет их список (`py314_before.txt`), шаги 4 и 7 проверяют, что он не изменился.
 4. **Чужая испорченная запись в списке программ не СТОП.** Имя или версия неправильного вида (не строка, нечётная длина, ноль внутри, как у Roblox) хранятся типом и байтами без потерь (`RegTextRaw`) и сравниваются «до/после». Ошибка чтения реестра и изменение во время чтения по-прежнему СТОП.
 5. **Папка PATH, в которую Windows тебя не пускает, не СТОП.** Инструкция убирает её из PATH своего окна и пишет в лог: что внутри, узнать нельзя, поэтому по имени из неё ничего не запустится. Любая другая ошибка чтения папки = СТОП.
-6. **Проверка `sys.path` (`Assert-PyPath`).** Python, запущенный без `-I`, подмешивает папки из реестра `Software\Python\PythonCore\3.14\PythonPath` (подключи), причём раньше своей библиотеки. Если чужой Python 3.14 или его дополнение такие ключи создал, своя копия брала бы чужие модули = СТОП. Сначала инструкция читает реестр, не запуская Python (чужой код из такой папки сработал бы уже при его старте), и только потом смотрит настоящий `sys.path`. Проверяются своя копия (шаг 4 и перед созданием `.venv` в шаге 5) и сам `.venv` (шаг 5). После установки такой проверки нет: запускать платформу с `-I` или повторять проверку при старте решается в Фазе 2.
-7. **В своей копии Python не остаётся ни одного файла не из пакета, даже кеша.** Python сохраняет рядом с библиотекой готовый код `.pyc` и в следующий раз выполняет его вместо `.py`, а сверить такой файл с пакетом нельзя. Поэтому все запуски инструкции идут без записи кеша (`-B`; для вложенных запусков `venv` на одну команду задаётся `PYTHONDONTWRITEBYTECODE`), и шаги 4, 5 и 7 требуют ровно 1413 файлов пакета. Из окна убираются все переменные `PYTHON*`, а не пять имён, как раньше: например, `PYTHONPYCACHEPREFIX` заставила бы Python брать готовый код из чужой папки.
+6. **Проверка `sys.path` (`Assert-PyPath`).** Python, запущенный без `-I`, подмешивает папки из реестра `Software\Python\PythonCore\3.14\PythonPath` (подключи), причём раньше своей библиотеки. Если чужой Python 3.14 или его дополнение такие ключи создал, своя копия брала бы чужие модули = СТОП. Сначала инструкция читает реестр, не запуская Python (чужой код из такой папки сработал бы уже при его старте), и только потом смотрит настоящий `sys.path` целиком, вместе с первой строкой (текущая папка: только `D:\crypto_platform`). Проверяются своя копия (шаг 4 и перед созданием `.venv` в шаге 5) и сам `.venv` (шаг 5, до и после установки пакетов). После установки такой проверки нет: запускать платформу с `-I` или повторять проверку при старте решается в Фазе 2.
+7. **В своей копии Python не остаётся ни одного файла не из пакета, даже кеша.** Python сохраняет рядом с библиотекой готовый код `.pyc` и в следующий раз выполняет его вместо `.py`, а сверить такой файл с пакетом нельзя. Поэтому все запуски инструкции идут без записи кеша (`-B`; для вложенных запусков `venv` на одну команду задаются `PYTHONDONTWRITEBYTECODE` и `PYTHONSAFEPATH`, без текущей папки в `sys.path`), и шаги 4, 5 и 7 требуют ровно 1413 файлов пакета и ни одной лишней папки. Из окна убираются все переменные `PYTHON*`, а не пять имён, как раньше: например, `PYTHONPYCACHEPREFIX` заставила бы Python брать готовый код из чужой папки.
+8. **Ничего, что срабатывает само при старте Python (`Assert-NoSiteHooks`).** Файлы `*.pth`, `sitecustomize` и `usercustomize` Python выполняет при каждом запуске, даже с `-I`. В 34 пакетах lock-файла таких файлов нет, поэтому любой такой файл в `.venv` = СТОП, и проверка идёт до первого запуска Python с установленными пакетами.
+
+Пункты 6–8 дополнены по замечаниям независимой проверки ChatGPT 22.12: AUDIT-007 (первая строка `sys.path`), AUDIT-008 (пустые папки), AUDIT-009 (`.pth`).
 
 Что стоит знать. Папка `D:\crypto_platform\python-3.14.11` доступна на запись твоему пользователю, как и своя копия Node. Шаги 5 и 7 снова сверяют каждый её файл с пакетом; после установки такой постоянной проверки нет. Когда платформа начнёт работать, Python сам создаст там кеш `__pycache__`: это обычное поведение, решение по нему в Фазе 2.
 
@@ -98,7 +101,7 @@
 4. Неподходящее колесо (не `cp314`/`py3` под `win_amd64`), неизвестный домен, Git, локальный путь или прямая ссылка в lock-файлах или логах.
 5. Любая программа вернула ненулевой код или упала.
 6. Снимок «после» отличается от снимка «до» хоть в чём-то: файлы, реестр, PATH, `py -0p`, список установленных программ, следы чужого Python 3.14. Исключений нет.
-7. Файл своей копии Python или Node не как в официальном пакете, лишний, пропущенный или ссылка; `python.exe`/`python314.dll` не с той подписью или SHA-256; в `sys.path` своей копии или `.venv` есть чужая папка. Следы чужого Python 3.14 сами по себе не СТОП (пишутся в лог и сравниваются «до/после»).
+7. Файл своей копии Python или Node не как в официальном пакете, лишний, пропущенный или ссылка; `python.exe`/`python314.dll` не с той подписью или SHA-256; в `sys.path` своей копии или `.venv` есть чужая папка; в `.venv` есть `.pth`, `sitecustomize` или `usercustomize`. Следы чужого Python 3.14 сами по себе не СТОП (пишутся в лог и сравниваются «до/после»).
 8. Настройки pip или npm берутся из неподконтрольного источника (переменная окружения, пользовательский или глобальный файл, лишняя строка во встроенном файле npm) или критичное значение не то (`strict-ssl`, `registry`, `ignore-scripts` и др.); `pip config list` не пуст.
 9. Заданы переменные, меняющие загрузку: `HTTP(S)_PROXY`, `ALL_PROXY`, `NO_PROXY`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE/DIR`, `NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS` и т.п.; включён системный прокси Windows в любом источнике (пользователь, машина, политики, PAC, WinHTTP, WinHTTP Advanced Proxy для user и machine, итоговый прокси .NET) или его не удалось проверить.
 10. Подпись или SHA-256 у `py.exe`, Python 3.12.10, `node.exe`, `python.exe` 3.14.11, отпечаток файлов npm не те; SHA-256 архива Node или `npm.cmd`/`npm.ps1` не как в официальном Node 24.24.0; в архиве Node недопустимое имя, на диске лишний, пропущенный или искажённый файл; изменился общий Node этого ПК или его глобальные пакеты; цепочка подписи не строится или её корень не из разрешённого списка; по имени `npm` или `node.exe` в окне инструкции нашлось что-то не из папки своей копии или не официальный файл, или поиск не удался; `npm.cmd` на этом ПК запустил бы другой `npm-cli.js`.
@@ -572,7 +575,7 @@ Node.js: `https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip`, офиц�
     'RegTreeStrict', 'EnvRegStrict', 'RegSplit', 'RegNames', 'RegFail', 'EnvRawLine', 'Parse-AdvProxy', 'ChainStrict', 'CertState',
     'RegSubKeysRaw', 'RegText', 'Py314Texts', 'Lock-Inputs', 'Assert-Inputs', 'Unlock-Inputs', 'VL',   # rev7.4.1
     'Set-StepPath', 'SharedNodeState', 'StreamSha', 'Install-OwnNode', 'Assert-OwnNode',   # rev7.5
-    'RegTextRaw', 'Py314State', 'Open-OwnPyZip', 'OwnPyEntries', 'OwnPyCheck', 'Install-OwnPython', 'Assert-OwnPyFiles', 'Assert-OwnPython', 'Assert-PyPath')   # rev7.6
+    'RegTextRaw', 'Py314State', 'Open-OwnPyZip', 'OwnPyEntries', 'OwnPyCheck', 'Install-OwnPython', 'Assert-OwnPyFiles', 'Assert-OwnPython', 'Assert-PyPath', 'Assert-NoSiteHooks')   # rev7.6
   $global:PSCMDS = @('Add-Type', 'ConvertFrom-Json', 'ForEach-Object', 'Get-AppxPackage', 'Get-AuthenticodeSignature', 'Get-ChildItem', 'Get-Command', 'Get-Content',
     'Get-Date', 'Get-FileHash', 'Get-Item', 'Get-ItemProperty', 'Get-Location', 'Invoke-WebRequest', 'Join-Path', 'New-Object',
     'Remove-Item', 'Resolve-Path', 'Select-Object', 'Set-Content', 'Set-Location', 'Sort-Object', 'Split-Path',
@@ -1790,7 +1793,7 @@ public static class FiInput741 {
     return ,$want
   }
   function global:OwnPyCheck($want) {
-    # На диске ровно файлы пакета с тем же содержимым: ни одного лишнего файла, ни одной ссылки. Кеш __pycache__ тоже
+    # На диске ровно файлы и папки пакета с тем же содержимым: ничего лишнего, ни одной ссылки. Кеш __pycache__ тоже
     # лишний: Python выполняет .pyc вместо .py, а сверить .pyc с пакетом нельзя. Поэтому все запуски идут без записи кеша
     foreach ($f in @($PYTARGET) + [IO.Directory]::GetFileSystemEntries($PYTARGET, '*', [IO.SearchOption]::AllDirectories)) {
       Need (([IO.File]::GetAttributes($f) -band [IO.FileAttributes]::ReparsePoint) -eq 0) "в своей копии Python ссылка вместо файла или папки: $f"
@@ -1804,6 +1807,10 @@ public static class FiInput741 {
       $n++
     }
     Need ($n -eq $want.Count) "в своей копии Python файлов $n, в пакете $($want.Count)"
+    # AUDIT-008: и папки только те, где лежат файлы пакета (пустая __pycache__ тоже лишняя)
+    $dirs = New-Object 'System.Collections.Generic.Dictionary[string,bool]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($f in $want.Keys) { for ($d = [IO.Path]::GetDirectoryName($f); $d.Length -gt $PYTARGET.Length -and -not $dirs.ContainsKey($d); $d = [IO.Path]::GetDirectoryName($d)) { $dirs[$d] = $true } }
+    foreach ($d in [IO.Directory]::GetDirectories($PYTARGET, '*', [IO.SearchOption]::AllDirectories)) { Need ($dirs.ContainsKey($d)) "в папке своей копии Python лишняя папка: $d" }
     "  своя копия Python: $PYTARGET | файлов $n, каждый совпал с пакетом, лишних нет" | Log
   }
   function global:Install-OwnPython {
@@ -1858,13 +1865,28 @@ public static class FiInput741 {
       $alien = @(foreach ($x in (RegSubKeysStrict $k @() 64)) { $x.Child })
       Need ($alien.Count -eq 0) "в реестре чужие папки для Python 3.14: $k ($($alien -join ', ')); при обычном запуске своя копия брала бы модули оттуда"
     }
-    $sp = @(RunOut $exe -B -s -c "import sys; print('\n'.join(sys.path[1:]))")
-    "  sys.path $exe (обычный запуск, без -I): $($sp -join ' | ')" | Log
-    Need ($sp.Count -gt 0) "пустой sys.path у $exe"
-    foreach ($p in $sp) {
+    # AUDIT-007: sys.path целиком. Первым при -c стоит пустая строка, то есть текущая папка: здесь это только рабочая
+    # папка инструкции. Модуль оттуда этот запуск не берёт: sys встроен, os загружен при старте, до появления этой строки
+    $sp = @(RunOut $exe -B -s -c "import sys, os; print('\n'.join(p or os.getcwd() for p in sys.path))")
+    "  sys.path $exe (обычный запуск, без -I; первой идёт текущая папка): $($sp -join ' | ')" | Log
+    Need ($sp.Count -gt 1) "пустой sys.path у $exe"
+    Need ($sp[0] -ieq 'D:\crypto_platform') "первой в sys.path текущая папка $($sp[0]), ожидается D:\crypto_platform"
+    foreach ($p in @($sp | Select-Object -Skip 1)) {
       $in = @($roots | Where-Object { ($p.TrimEnd('\') + '\').StartsWith($_.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) }).Count
       Need ($in -gt 0) "в sys.path своей копии Python чужая папка: $p (реестр PythonCore\3.14\PythonPath)"
     }
+  }
+  function global:Assert-NoSiteHooks([string]$venv) {
+    # AUDIT-009: файлы, которые Python сам читает и выполняет при каждом старте, даже с -I: *.pth (строки import в нём
+    # выполняются, остальные добавляют папки в sys.path), sitecustomize, usercustomize. В .venv таких папок две: сама .venv и
+    # её Lib\site-packages. Ни в одном из 34 пакетов lock-файла таких файлов нет, поэтому любой = СТОП, до запуска Python из .venv
+    foreach ($d in $venv, (Join-Path $venv 'Lib\site-packages')) {
+      foreach ($f in [IO.Directory]::GetFileSystemEntries($d)) {
+        $n = [IO.Path]::GetFileName($f)
+        Need ($n -notmatch '\.pth$|^(site|user)customize(\.|$)') "в .venv файл, который Python выполняет при каждом старте: $f"
+      }
+    }
+    "  в $venv нет .pth, sitecustomize, usercustomize" | Log
   }
   function global:Assert-OwnPython {
     # rev7.6: подпись и SHA-256 python.exe и python314.dll, версия, разрядность, пути, sys.path
@@ -2133,11 +2155,13 @@ public static class FiInput741 {
 
   Assert-OwnPyFiles                       # rev7.6: своя копия Python та же, что распакована в шаге 4
   Assert-PyPath $PYEXE @($PYTARGET)       # venv ниже сам запускает .venv\Scripts\python.exe без -I: реестр проверен до этого
-  # Без записи кеша .pyc в свою копию: -B действует только на сам запуск, а venv и ensurepip запускают Python ещё раз
-  $env:PYTHONDONTWRITEBYTECODE = '1'
+  # -I и -B действуют только на сам запуск, а venv и ensurepip запускают Python ещё раз без них. Поэтому на эту команду:
+  # без записи кеша .pyc в свою копию (PYTHONDONTWRITEBYTECODE) и без текущей папки в sys.path (PYTHONSAFEPATH, AUDIT-007)
+  $env:PYTHONDONTWRITEBYTECODE = '1'; $env:PYTHONSAFEPATH = '1'
   Run $PYEXE -I -B -m venv .venv          # venv создаёт именно 3.14.11 по полному пути
-  Remove-Item -LiteralPath Env:PYTHONDONTWRITEBYTECODE
+  Remove-Item -LiteralPath Env:PYTHONDONTWRITEBYTECODE, Env:PYTHONSAFEPATH
   $vpy = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
+  Assert-NoSiteHooks (Split-Path (Split-Path $vpy))
   $vi = @(RunOut $vpy -I -B -c "import sys, platform; print(platform.python_version()); print(sys.base_prefix); print(sys.prefix)")
   "  venv: $($vi -join ' | ')" | Log
   Need ($vi[0] -eq $PYVER -and $vi[1] -eq $PYTARGET) "venv создан не тем интерпретатором: $($vi -join ' | ')"
@@ -2169,6 +2193,9 @@ public static class FiInput741 {
   Assert-Inputs 'pip install'
   Run $vpy @pipargs --log pip_install.log
   Assert-Inputs 'pip install (после)'
+  # AUDIT-009: до первого запуска Python с установленными пакетами: ничего, что сработало бы само при старте; sys.path тот же
+  Assert-NoSiteHooks $vi[2]
+  Assert-PyPath $vpy @($PYTARGET, $vi[2])
   VL log-hosts pip_install.log pypi.org files.pythonhosted.org
 
   # 5.3 Обязательные условия успеха
