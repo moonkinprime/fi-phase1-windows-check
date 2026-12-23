@@ -2,6 +2,7 @@
 pg_isready это исправляет. Заодно: отказ по правилам входа всегда доходит до клиента словами."""
 import subprocess
 import sys
+import threading
 import time
 
 import check as k
@@ -44,27 +45,50 @@ def main():
                 "timezone = 'UTC'\nlogging_collector = on\nlog_directory = 'log'\nlog_filename = 'postgresql-%a.log'\n")
     (k.DATA / "pg_hba.conf").write_text("host postgres back 127.0.0.1/32 scram-sha-256\n", encoding="utf-8")
     p = dict(host="127.0.0.1", port=k.PORT, user="back", password=pw, dbname="postgres", connect_timeout=10)
-    early = bad = 0
+    early = bad = stale = 0
+    pid = ""
+
+    def load():
+        """Много записей за секунду: после обрыва базе есть что восстанавливать, и подъём не мгновенный."""
+        try:
+            with psycopg.connect(**p, autocommit=True) as c:
+                c.execute("CREATE TABLE IF NOT EXISTS t (id bigint, s text)")
+                while True:
+                    c.execute("INSERT INTO t SELECT g, repeat('x', 300) FROM generate_series(1, 20000) g")
+        except psycopg.Error:
+            pass
+
     for i in range(16):
         orphans.clear(k.PG / "bin")
         t = time.monotonic()
         code, text = k.tool("pg_ctl", "-D", k.DATA, "-l", k.DATA.with_name("pg_start.log"), "-w", "-t", "120", "start")
-        t1, first, n = time.monotonic(), login(p), 0
+        t1 = time.monotonic()
+        now = (k.DATA / "postmaster.pid").read_text().split()[0] if (k.DATA / "postmaster.pid").exists() else ""
+        stale += now == pid
+        first, n = login(p), 0
         early += bool(first)
         while ready() and n < 300:
             n += 1
             time.sleep(0.2)
         then = login(p)
         bad += bool(code or then)
-        print("FAIL" if code or then else "OK  ", i, f"pg_ctl {t1 - t:.1f} с, код {code}; сразу: {first[-70:] or 'вход есть'}; "
-              f"после pg_isready ({n} повторов): {then or 'вход есть'}", flush=True)
-        time.sleep(i % 4 * 0.5)
+        print("FAIL" if code or then else "OK  ", i, f"pg_ctl {t1 - t:.1f} с, код {code}, запись "
+              f"{'ПРОШЛОГО запуска' if now == pid else 'новая'}; сразу: {first[-70:] or 'вход есть'}; после pg_isready ({n} повторов): {then or 'вход есть'}", flush=True)
+        if i == 15:
+            break
+        w = [threading.Thread(target=load) for _ in range(3)]
+        for x in w:
+            x.start()
+        time.sleep(0.8 + i % 4 * 0.4)                     # каждый четвёртый раз дольше двух секунд с начала запуска
         pid = (k.DATA / "postmaster.pid").read_text().split()[0]
-        if i < 15:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
+        subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
+        for x in w:
+            x.join()
+    with psycopg.connect(**p) as c:
+        c.execute("DROP TABLE IF EXISTS t")
     lost = sum("pg_hba" not in login({**p, "user": "stranger"}) for _ in range(60))
     k.tool("pg_ctl", "-D", k.DATA, "-m", "fast", "-w", "-t", "60", "stop")
-    print(f"ИТОГ: сразу после pg_ctl входа не было {early} раз из 16, после pg_isready {bad}; отказов без слов {lost} из 60")
+    print(f"ИТОГ: запись прошлого запуска {stale} раз; сразу после pg_ctl входа не было {early} раз из 16, после pg_isready {bad}; отказов без слов {lost} из 60")
     return bad + lost
 
 
