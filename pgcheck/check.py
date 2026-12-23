@@ -106,8 +106,12 @@ def main():
         subprocess.run([r"C:\Windows\System32\icacls.exe", str(tight), "/grant", f"{who}:(OI)(CI)F"], capture_output=True)
         code, text = tool("initdb", *init(tight))
         check("та же папка после icacls", code == 0, " / ".join(text.splitlines())[-300:])
-    t = time.time()
     code, text = tool("initdb", *init(DATA))
+    print("СВЕДЕНИЕ папка на диске D: без прав пользователя: код", code, "|", text.strip()[-150:], flush=True)
+    subprocess.run([r"C:\Windows\System32\icacls.exe", str(DATA), "/grant", f"{who}:(OI)(CI)F"], capture_output=True)
+    t = time.time()
+    if code:
+        code, text = tool("initdb", *init(DATA))
     check("initdb", code == 0, f"{time.time() - t:.0f} с " + " / ".join(text.splitlines())[-250:])
     if code:
         return 1
