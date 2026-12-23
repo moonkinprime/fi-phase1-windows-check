@@ -91,19 +91,23 @@ def main():
     check("icacls закрывает файл", private(SEC / "init.pw", pw) == 0)
     acl = ps(f"(Get-Acl '{SEC / 'init.pw'}').Access | % {{ $_.IdentityReference.Value + ' ' + $_.FileSystemRights }}")
     check("файл пароля виден одному пользователю", len(acl.splitlines()) == 1 and os.environ["USERNAME"].lower() in acl.lower(), acl)
-    init = ("-D", DATA, "-U", "postgres", "--auth=scram-sha-256", f"--pwfile={SEC / 'init.pw'}", "--encoding=UTF8",
-            "--locale-provider=builtin", "--locale=C.UTF-8", "--data-checksums")
+    init = lambda d: ("-D", d, "-U", "postgres", "--auth=scram-sha-256", f"--pwfile={SEC / 'init.pw'}", "--encoding=UTF8",
+                      "--locale-provider=builtin", "--builtin-locale=C.UTF-8", "--locale=C", "--data-checksums")
     who = f"{os.environ['USERDOMAIN']}\\{os.environ['USERNAME']}"
     admin = ps("([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("
                "[Security.Principal.WindowsBuiltInRole]::Administrator)")
-    code, text = tool("initdb", *init)
-    print("СВЕДЕНИЕ администратор:", admin, "| initdb без прав на папку: код", code, "|", " / ".join(text.splitlines()), flush=True)
-    t = time.time()
+    # папка, созданная администратором на диске C: у обычного пользователя там только чтение
+    tight = Path(r"C:\pg_tight")
+    tight.mkdir()
+    code, text = tool("initdb", *init(tight))
+    print("СВЕДЕНИЕ администратор:", admin, "| папка администратора без прав пользователя: код", code, "|",
+          " / ".join(text.splitlines())[-300:], flush=True)
     if code:
-        # initdb и postgres сами снимают с себя права администратора, поэтому папке нужно право именно пользователя
-        r = subprocess.run([r"C:\Windows\System32\icacls.exe", str(DATA), "/grant", f"{who}:(OI)(CI)F"], capture_output=True)
-        t = time.time()
-        code, text = tool("initdb", *init)
+        subprocess.run([r"C:\Windows\System32\icacls.exe", str(tight), "/grant", f"{who}:(OI)(CI)F"], capture_output=True)
+        code, text = tool("initdb", *init(tight))
+        check("та же папка после icacls", code == 0, " / ".join(text.splitlines())[-300:])
+    t = time.time()
+    code, text = tool("initdb", *init(DATA))
     check("initdb", code == 0, f"{time.time() - t:.0f} с " + " / ".join(text.splitlines())[-250:])
     if code:
         return 1
@@ -119,6 +123,9 @@ def main():
     p = dict(host="127.0.0.1", port=PORT, user="postgres", password=pw, dbname="postgres", connect_timeout=10)
     with psycopg.connect(**p, autocommit=True) as c:
         v = c.execute("SELECT version(), current_setting('data_checksums'), current_setting('listen_addresses')").fetchone()
+        c1 = c.execute("SELECT datlocprovider::text, datlocale, datcollate, pg_encoding_to_char(encoding), lower('ПРИВЕТ') FROM "
+                       "pg_database WHERE datname='postgres'").fetchone()
+        check("кодировка и язык", c1 == ("b", "C.UTF-8", "C", "UTF8", "привет"), c1)
         check("подключение", "18.7" in v[0] and v[1:] == ("on", "127.0.0.1"), v)
         c.execute("CREATE TABLE t (ts timestamptz PRIMARY KEY, v float8, s text)")
         c.execute("INSERT INTO t SELECT '2026-01-01'::timestamptz + g * interval '1 minute', g / 3.0, 'Привет ' || g "
