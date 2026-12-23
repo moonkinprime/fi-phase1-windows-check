@@ -6,6 +6,7 @@ import threading
 import time
 
 import check as k
+import orphans
 import psycopg
 
 ROUNDS = 24
@@ -68,18 +69,19 @@ def main():
         if i >= 3:                                   # первые три обрыва без нагрузки
             w.start()
         time.sleep(3)
-        how = ("дерево", "только главный", "главный, старт сразу")[i % 3]
+        how = ("дерево", "дерево, старт сразу", "только главный", "главный, старт сразу")[i % 4]
         pid = (k.DATA / "postmaster.pid").read_text().split()[0]
-        subprocess.run(["taskkill", "/F", *(["/T"] if i % 3 == 0 else []), "/PID", pid], capture_output=True)
+        subprocess.run(["taskkill", "/F", *(["/T"] if i % 4 < 2 else []), "/PID", pid], capture_output=True)
         halt.set()
         if i >= 3:
             w.join()
-        if i % 3 != 2:
+        if i % 2 == 0:
             time.sleep(3)
         kept, t, tries = done[0], time.monotonic(), []
         print(f"-- обрыв {i} {how} {time.strftime('%H:%M:%S')}; остались процессы:", procs() or "нет", flush=True)
         for n in range(6):
             t0 = time.monotonic()
+            print("   убраны:", orphans.clear(k.PG / "bin"), flush=True)
             code, text = start()
             t1 = time.monotonic()
             print(f"   старт {t1 - t0:.1f} с, код {code}", flush=True)

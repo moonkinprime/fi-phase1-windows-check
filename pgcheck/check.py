@@ -11,6 +11,7 @@ import time
 import winreg
 from pathlib import Path
 
+import orphans
 import psycopg
 
 HERE = Path(__file__).resolve().parent
@@ -161,6 +162,7 @@ def main():
 
     subprocess.run(["taskkill", "/F", "/T", "/PID", (DATA / "postmaster.pid").read_text().split()[0]], capture_output=True)
     time.sleep(3)
+    print("СВЕДЕНИЕ остались после снятия дерева:", orphans.clear(PG / "bin"), flush=True)
     t = time.time()
     code, text = start()
     spent, s2, tries = time.time() - t, None, []
