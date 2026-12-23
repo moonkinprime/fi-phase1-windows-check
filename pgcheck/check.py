@@ -27,8 +27,8 @@ def check(name, ok, detail=""):
 
 def ps(cmd):
     r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True, text=True,
-                       encoding="oem", errors="replace")
-    return r.stdout.strip()
+                       encoding="oem", errors="replace", env={k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"})
+    return r.stdout.strip() or "ОШИБКА " * bool(r.stderr.strip()) + r.stderr.strip()[:200]
 
 
 def state():
@@ -72,11 +72,13 @@ def main():
     before = state()
     t = time.time()
     r = subprocess.run([sys.executable, "-I", str(HERE / "install_pg.py"), "--dest", str(PG)], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+                       encoding="utf-8", errors="replace")
     check("установка в папку", r.returncode == 0, (r.stdout + r.stderr).strip().replace("\n", " / ")[-900:])
     print(r.stdout, r.stderr, f"{time.time() - t:.0f} с")
+    if r.returncode:
+        return 1
     r = subprocess.run([sys.executable, "-I", str(HERE / "install_pg.py"), "--dest", str(PG)], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+                       encoding="utf-8", errors="replace")
     check("повторная установка отказывается", r.returncode == 1 and "уже есть" in r.stdout, r.stdout.strip()[-200:])
     r = subprocess.run([sys.executable, "-I", str(HERE / "install_pg.py"), "--dest", str(ROOT / "other")], capture_output=True,
                        env={**{k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}, "HTTPS_PROXY": "http://127.0.0.1:9"})

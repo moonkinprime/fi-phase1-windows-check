@@ -102,8 +102,10 @@ def check_signatures(part: Path) -> None:
            "Where-Object { $_.Extension -in '.exe','.dll' }); $bad=@($f | ForEach-Object { $s=Get-AuthenticodeSignature "
            "-LiteralPath $_.FullName; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.GetNameInfo('SimpleName',$false) "
            f"-ne '{SIGNER}') {{ $_.Name + ' ' + $s.Status }} }}); \"$($f.Count) $($bad.Count)\"; $bad | Select-Object -First 5")
+    # Из окна PowerShell 7 пришёл бы его PSModulePath, и Windows PowerShell 5.1 не нашёл бы свой модуль проверки подписей
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"} | {"FI_PG_PART": str(part)}
     r = subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True, text=True, timeout=600,
-                       env={**os.environ, "FI_PG_PART": str(part)}, stdin=subprocess.DEVNULL, encoding="oem", errors="replace")
+                       env=env, stdin=subprocess.DEVNULL, encoding="oem", errors="replace")
     first = (r.stdout.strip().splitlines() or [""])[0]
     if r.returncode or first != f"{SIGNED} 0":
         raise Stop(f"Проверка подписей не прошла: {r.stdout.strip()[:400]} {r.stderr.strip()[:400]}")
@@ -154,6 +156,8 @@ def main() -> int:
     p.add_argument("--dest", type=Path, required=True)
     p.add_argument("--zip", type=Path)
     a = p.parse_args()
+    if not sys.stdout.isatty():             # вывод в файл или трубу: кодовая страница Windows не знает кириллицы
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
         install(a.dest.absolute(), a.zip)
     except Stop as e:
