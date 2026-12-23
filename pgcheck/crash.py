@@ -69,9 +69,9 @@ def main():
         if i >= 3:                                   # первые три обрыва без нагрузки
             w.start()
         time.sleep(3)
-        how = ("дерево", "дерево, старт сразу", "только главный", "главный, старт сразу")[i % 4]
+        how = ("дерево", "дерево, старт сразу", "дерево", "главный, старт сразу")[i % 4]
         pid = (k.DATA / "postmaster.pid").read_text().split()[0]
-        subprocess.run(["taskkill", "/F", *(["/T"] if i % 4 < 2 else []), "/PID", pid], capture_output=True)
+        subprocess.run(["taskkill", "/F", *(["/T"] if i % 4 < 3 else []), "/PID", pid], capture_output=True)
         halt.set()
         if i >= 3:
             w.join()

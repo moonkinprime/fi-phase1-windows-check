@@ -162,11 +162,13 @@ def main():
 
     subprocess.run(["taskkill", "/F", "/T", "/PID", (DATA / "postmaster.pid").read_text().split()[0]], capture_output=True)
     time.sleep(3)
-    print("СВЕДЕНИЕ процессы после снятия дерева:", ps(
-        "Get-CimInstance Win32_Process -Filter \"Name='postgres.exe'\" | % { $s = (Get-Process -Id $_.ProcessId).Threads | "
-        "% { \"$($_.ThreadState)/$($_.WaitReason)\" }; \"[$($_.ProcessId) от $($_.ParentProcessId) путь '$($_.ExecutablePath)' "
-        "строка '$($_.CommandLine)' потоки $s]\" }"), flush=True)
+    look = lambda: ps("Get-CimInstance Win32_Process | ? { $_.Name -eq 'postgres.exe' -or $_.CommandLine -match 'pg_start' } | % { "
+                      "$t = (Get-Process -Id $_.ProcessId -EA SilentlyContinue).Threads.Count; "
+                      "\"[$($_.ProcessId) from $($_.ParentProcessId) threads=$t path='$($_.ExecutablePath)' $($_.CommandLine)]\" }")
+    port = lambda: ps(f"(Get-NetTCPConnection -LocalPort {PORT} -EA SilentlyContinue | % {{ \"$($_.State)/$($_.OwningProcess)\" }}) -join ','")
+    print("СВЕДЕНИЕ после снятия дерева:", look(), port(), flush=True)
     print("СВЕДЕНИЕ убраны:", orphans.clear(PG / "bin"), flush=True)
+    print("СВЕДЕНИЕ после уборки:", look(), port(), flush=True)
     t = time.time()
     code, text = start()
     spent, s2, tries = time.time() - t, None, []

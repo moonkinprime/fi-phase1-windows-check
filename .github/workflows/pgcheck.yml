@@ -7,7 +7,6 @@ permissions:
   contents: read
 jobs:
   pg:
-    if: ${{ !contains(github.event.head_commit.message, '[diag]') }}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
@@ -18,7 +17,6 @@ jobs:
       - run: 'python -m pip install --only-binary=:all: psycopg==3.3.10 psycopg-binary==3.3.10 tzdata==2026.6'
       - run: python -X utf8 pgcheck/check.py
   setup:
-    if: ${{ !contains(github.event.head_commit.message, '[diag]') }}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
@@ -29,7 +27,6 @@ jobs:
       - shell: powershell
         run: ./pgcheck/setup_check.ps1
   crash:
-    if: ${{ !contains(github.event.head_commit.message, '[diag]') }}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
@@ -39,14 +36,3 @@ jobs:
           python-version: '3.14'
       - run: 'python -m pip install --only-binary=:all: psycopg==3.3.10 psycopg-binary==3.3.10 tzdata==2026.6'
       - run: python -X utf8 pgcheck/crash.py
-  diag:
-    if: ${{ contains(github.event.head_commit.message, '[diag]') }}
-    runs-on: windows-2025
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - run: 'python -m pip install --only-binary=:all: psycopg==3.3.10 psycopg-binary==3.3.10 tzdata==2026.6'
-      - run: python -X utf8 pgcheck/diag.py
