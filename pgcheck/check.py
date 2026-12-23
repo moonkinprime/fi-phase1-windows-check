@@ -160,6 +160,55 @@ def main():
         s1 = c.execute("SELECT count(*), sum(v), max(s) FROM t").fetchone()
     check("восстановление из копии", code == 0 and s1 == s0, (s0, s1, text[-150:]))
 
+    with psycopg.connect(**p) as c:
+        c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        snap = c.execute("SELECT pg_export_snapshot()").fetchone()[0]
+        code, text = tool("pg_dump", "-h", "127.0.0.1", "-p", PORT, "-U", "postgres", "-d", "postgres", "-Fc", f"--snapshot={snap}",
+                          "-f", ROOT / "s.dump", env={**os.environ, "PGPASSWORD": pw})
+        check("копия по снимку открытой транзакции", code == 0, text[-200:])
+    hba = DATA / "pg_hba.conf"
+    old = hba.read_text(encoding="utf-8")
+    hba.write_text("host back postgres 127.0.0.1/32 scram-sha-256\n", encoding="utf-8")
+    code, text = tool("pg_ctl", "-D", DATA, "reload")
+    time.sleep(1)
+    try:
+        psycopg.connect(**p).close()
+        shut = "пустило"
+    except psycopg.OperationalError as e:
+        shut = str(e)
+    check("новые правила входа действуют без перезапуска", code == 0 and "pg_hba" in shut, (text[-100:], shut[-150:]))
+    hba.write_text(old, encoding="utf-8")
+    tool("pg_ctl", "-D", DATA, "reload")
+    time.sleep(1)
+
+    def exclusive():
+        s = socket.socket()
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        s.bind(("127.0.0.1", 54330))
+        s.listen(16)
+        return s
+    for who_first in ("гость", "сервер"):
+        got = []
+        for _ in range(5):
+            try:
+                s = exclusive()
+            except OSError as e:
+                got.append(str(e)[:60])
+                continue
+            g = socket.create_connection(("127.0.0.1", 54330), 2)
+            a = s.accept()[0]
+            a.sendall(b"hi")
+            g.recv(2)
+            for x in ((g, a) if who_first == "гость" else (a, g)):
+                x.close()
+                time.sleep(0.05)
+            s.close()
+            got.append("ok")
+        if who_first == "гость":
+            check("служебный порт сразу свободен, если первым закрыл гость", got == ["ok"] * 5, got)
+        else:
+            print("СВЕДЕНИЕ если первым закрыл сервер:", got, flush=True)
+
     subprocess.run(["taskkill", "/F", "/T", "/PID", (DATA / "postmaster.pid").read_text().split()[0]], capture_output=True)
     time.sleep(3)
     look = lambda: ps("Get-CimInstance Win32_Process | ? { $_.Name -eq 'postgres.exe' -or $_.CommandLine -match 'pg_start' } | % { "

@@ -1,9 +1,9 @@
-"""Этап 2 на ПК: код, своя копия PostgreSQL, проверка тестами, создание базы, запуск.
+"""Этап 2 на ПК: код, своя копия PostgreSQL, проверка тестами, создание или обновление базы, запуск.
 
   D:\\crypto_platform\\.venv\\Scripts\\python.exe -I D:\\crypto_steps\\stage2\\pc_setup.py
 
 Всё лежит внутри папки платформы. Служба, реестр, PATH и автозапуск не трогаются. Готовые шаги при повторе пропускаются,
-при любой ошибке скрипт останавливается и пишет причину. Рядом должны лежать app.zip и app.zip.sha256.
+при любой ошибке скрипт останавливается и пишет причину. Если новая версия не заработала, возвращается прошлая. Рядом должны лежать app.zip и app.zip.sha256.
 """
 import argparse
 import datetime as dt
@@ -35,6 +35,7 @@ class Setup:
         self.root, self.py = root, pyexe
         self.app, self.pg, self.home = root / "app", root / "postgresql-18.7", root / "run"
         self.new = self.app                        # откуда берём код до замены: app.part, если версия новая
+        self.kept: Path | None = None              # прошлая версия, если в этом запуске её заменили
         self.log = root / f"setup2_log_{dt.datetime.now():%Y-%m-%d_%H%M%S}.txt"
 
     def say(self, text: str) -> None:
@@ -112,25 +113,43 @@ class Setup:
         """Новая версия встаёт на место после своих тестов. До этого шага старая продолжает писать данные."""
         if self.new == self.app:
             return "замена не нужна"
-        old = ""
         if self.app.exists():
-            if self.working():
-                self.say("  останавливаю платформу на время замены")
-                self.call(self.app / "run.py", "stop")
-                end = time.monotonic() + 120
-                while self.working():
-                    if time.monotonic() > end:
-                        raise Stop("платформа не остановилась за две минуты, прошлая версия осталась на месте")
-                    time.sleep(1)
+            self.stop_platform("на время замены")
             keep = self.old_name()
             try:
                 self.move(self.app, keep)
             except PermissionError:
                 raise Stop(f"папка {self.app} занята. Закрой окна и терминалы, открытые в ней, и запусти снова") from None
-            old = f", прошлая версия в {keep.name}"
+            self.kept = keep
         self.move(self.new, self.app)
         self.new = self.app
-        return f"код на месте{old}"
+        return "код на месте" + (f", прошлая версия в {self.kept.name}" if self.kept else "")
+
+    def stop_platform(self, why: str) -> None:
+        if not self.working():
+            return
+        self.say(f"  останавливаю платформу {why}")
+        self.call(self.app / "run.py", "stop")
+        end = time.monotonic() + 120
+        while self.working():
+            if time.monotonic() > end:
+                raise Stop("платформа не остановилась за две минуты")
+            time.sleep(1)
+
+    def back_to_old(self) -> None:
+        """Новая версия встала на место, но не заработала: возвращаем прошлую, чтобы запись данных продолжалась.
+        Таблицы новее прежних ей не мешают: обновление только добавляет."""
+        if not self.kept:
+            return
+        self.stop_platform("чтобы вернуть прошлую версию")
+        self.call(self.app / "run.py", "dbstop")
+        failed = self.root / "app.part"
+        if failed.exists():
+            shutil.rmtree(failed)
+        self.move(self.app, failed)
+        self.move(self.kept, self.app)
+        self.start()
+        self.say(f"  прошлая версия из {self.kept.name} возвращена и запущена, новая лежит в {failed.name}")
 
     def put_base(self) -> str:
         if self.pg.exists():
@@ -211,17 +230,24 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' O
 
     def make_base(self) -> str:
         if (self.home / "pg" / "PG_VERSION").is_file() and (self.home / "secrets" / "admin.env").is_file():
-            return "база уже создана"
+            if not self.kept:
+                return "база уже создана"
+            for cmd in ("dbstart", "backup", "migrate", "dbstop"):
+                self.call(self.app / "run.py", cmd, timeout=3600)
+            return "копия снята, таблицы обновлены, данные на месте"
         self.call(self.app / "run.py", "dbinit")
         self.call(self.app / "run.py", "dbstop")
         return f"база в {self.home / 'pg'}, пароли в {self.home / 'secrets'}"
 
-    def launch(self) -> str:
+    def start(self) -> None:
         """Запуск без окна. Сборщик, база и страница живут, пока включён ПК или пока не дана команда stop."""
         exe = self.py.with_name("pythonw.exe") if os.name == "nt" else self.py
         flags = {"creationflags": 0x00000008 | 0x00000200} if os.name == "nt" else {"start_new_session": True}
         subprocess.Popen([str(exe), "-I", str(self.app / "run.py"), "all"], stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=self.root, **flags)
+
+    def launch(self) -> str:
+        self.start()
         self.say("  запущено, смотрю две минуты на первые данные")
         time.sleep(120)
         text = self.call(self.app / "run.py", "report")
@@ -233,7 +259,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' O
 
     def all(self, start: bool) -> None:
         steps = [("Место и Python", self.check_place), ("Код платформы", self.put_code), ("PostgreSQL 18.7", self.put_base),
-                 ("Тесты на этом ПК", self.tests), ("Замена кода", self.swap), ("Создание базы", self.make_base)]
+                 ("Тесты на этом ПК", self.tests), ("Замена кода", self.swap), ("База", self.make_base)]
         if start:
             steps.append(("Запуск", self.launch))
         for n, (name, work) in enumerate(steps, 1):
@@ -257,6 +283,10 @@ def main() -> int:
         s.all(not a.no_start)
     except (Stop, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as e:
         s.say(f"СТОП: {e}")
+        try:
+            s.back_to_old()
+        except (Stop, OSError, subprocess.SubprocessError) as e2:
+            s.say(f"  вернуть прошлую версию не удалось: {e2}")
         s.say(f"Пришли журнал {s.log}")
         return 1
     s.say(f"ГОТОВО. Журнал: {s.log}")

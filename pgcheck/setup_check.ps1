@@ -34,6 +34,19 @@ foreach ($mode in 'nopid', 'pid') {
   Write-Host ($(if ($ok) {'OK   '} else {'FAIL '}) + "после $mode`: процессов postgres $left, прошлых версий $olds, секунд $([int]((Get-Date) - $t).TotalSeconds)")
   if (-not $ok) { $script:bad = 1 }
 }
+# новая версия встала на место, но не запускается: должна вернуться прошлая и продолжить запись
+$before = Get-Content "$root\app\version.txt"
+Remove-Item "$root\run\calls.txt"
+Pack 'broken'
+Run 'новая версия не запускается: возвращается прошлая' 1
+Start-Sleep 5
+$live = (Test-NetConnection 127.0.0.1 -Port 54330 -WarningAction SilentlyContinue).TcpTestSucceeded
+$calls = (Get-Content "$root\run\calls.txt") -join ' '
+$ok = $live -and (Get-Content "$root\app\version.txt") -eq $before -and (Get-Content "$root\app.part\version.txt") -eq 'broken' -and $calls -eq 'dbstart backup migrate dbstop dbstop'
+Write-Host ($(if ($ok) {'OK   '} else {'FAIL '}) + "возврат: работает $live, версия '$(Get-Content "$root\app\version.txt")', команды базы: $calls")
+if (-not $ok) { $script:bad = 1 }
+Pack 'fixed'
+Run 'исправленная версия ставится после возврата' 0
 Add-Content "$pkg\app.zip" 'x'
 Run 'испорченный архив: стоп' 1
 Get-Process python, pythonw -ErrorAction SilentlyContinue | Select-Object Name, Id, Path | Out-String | Write-Host

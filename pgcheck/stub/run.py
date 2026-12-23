@@ -6,7 +6,12 @@ home = Path(__file__).resolve().parent.parent / "run"
 if sys.argv[1] == "dbinit":
     for f in ("pg/PG_VERSION", "secrets/admin.env"):
         (home / f).parent.mkdir(parents=True, exist_ok=True); (home / f).write_text("18")
+elif sys.argv[1] in ("dbstart", "backup", "migrate", "dbstop"):
+    with open(home / "calls.txt", "a") as f:
+        f.write(sys.argv[1] + "\n")
 elif sys.argv[1] == "all":
+    if "broken" in (Path(__file__).resolve().parent / "version.txt").read_text():
+        sys.exit(1)                           # новая версия, которая не запускается
     s = socket.socket()                       # как настоящая: порт занят, пока платформа работает
     s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
     s.bind(("127.0.0.1", 54330)); s.listen(16)
@@ -18,4 +23,5 @@ elif sys.argv[1] == "all":
 elif sys.argv[1] == "stop":
     (home / "platform.stop").touch()
 elif sys.argv[1] == "report":
-    print("Сборщик 0.0.0: проверка", (home / "beat").read_text())
+    with socket.socket() as s:                # отметка есть, только пока платформа работает
+        print("Сборщик 0.0.0: проверка" if s.connect_ex(("127.0.0.1", 54330)) == 0 else "отметок нет")
