@@ -86,6 +86,7 @@ class Setup:
                 raise Stop(f"{self.app} уже есть, но ставил её не этот скрипт. Он ничего не перезаписывает.")
             if self.old_name().exists():
                 raise Stop(f"{self.old_name()} уже есть")
+        self.sweep(self.root / "test_tmp")
         part = self.root / "app.part"
         if part.exists():                          # недоделанная прошлая попытка этого же скрипта
             shutil.rmtree(part)
@@ -154,8 +155,8 @@ class Setup:
                     raise
                 time.sleep(0.5)
 
-    def sweep(self, tmp: Path) -> None:
-        """Останавливает временные базы прошлой проверки и удаляет её папку. Рабочей базы здесь не бывает."""
+    def sweep(self, tmp: Path, strict: bool = True) -> None:
+        """Останавливает процессы прошлой проверки и удаляет её папку. Рабочей базы здесь не бывает."""
         for pid in list(tmp.glob("pt/*/*/postmaster.pid")):
             subprocess.run([str(self.pg / "bin" / f"pg_ctl{'.exe' if os.name == 'nt' else ''}"), "-D", str(pid.parent), "-m", "immediate", "-w",
                             "-t", "30", "stop"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -165,10 +166,31 @@ class Setup:
             if not tmp.exists():
                 return
             shutil.rmtree(tmp, ignore_errors=True)
+            if n == 4 and os.name == "nt":
+                for line in self.kill_left(tmp):
+                    self.say(f"  остановлен процесс прошлой проверки: {line}")
             if n == 10:
                 self.say("  жду, пока закроется временная база прошлой проверки, до полутора минут")
             time.sleep(0.5)
-        raise Stop(f"не удалось удалить папку временной проверки {tmp}")
+        text = f"не удалось удалить папку временной проверки {tmp}"
+        if strict:
+            raise Stop(text)
+        self.say(f"  {text}")
+
+    @staticmethod
+    def kill_left(tmp: Path) -> list[str]:
+        """Только процессы, у которых в командной строке стоит папка временной проверки."""
+        script = r"""
+$t = $env:FI_TMP
+Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='postgres.exe'" | Where-Object {
+  "$($_.CommandLine)".Replace('/', '\').IndexOf($t + '\', [StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object {
+  Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; '{0} {1}' -f $_.ProcessId, $_.Name }
+"""
+        env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"} | {"FI_TMP": str(tmp)}
+        exe = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        r = subprocess.run([str(exe), "-NoProfile", "-NonInteractive", "-Command", script], stdin=subprocess.DEVNULL, env=env,
+                           capture_output=True, text=True, encoding="oem", errors="replace", timeout=60, **QUIET)
+        return r.stdout.split("\n")[:-1]
 
     def tests(self) -> str:
         """Все тесты на этом ПК: своя временная база в папке платформы, после проверки она удаляется."""
@@ -181,7 +203,7 @@ class Setup:
             text = self.call("-B", "-m", "pytest", "-c", self.new / "pytest.ini", "--rootdir", self.new,
                              f"--basetemp={tmp / 'pt'}", self.new / "tests", env=env)
         finally:
-            self.sweep(tmp)
+            self.sweep(tmp, strict=False)          # если тест не прошёл, на экране должна остаться его причина
         last = text.splitlines()[-1]
         if not re.match(r"\d+ passed", last) or "failed" in last or "error" in last:
             raise Stop(f"Неожиданный итог тестов: {last}")

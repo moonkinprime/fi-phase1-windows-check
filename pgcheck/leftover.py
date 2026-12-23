@@ -1,6 +1,8 @@
 """Повторяет остаток неудачной проверки: временная база работает, её файлы частично удалены.
 
-  python leftover.py ПАПКА_BIN ПАПКА_test_tmp pid|nopid"""
+  python leftover.py ПАПКА_BIN ПАПКА_test_tmp pid|nopid
+
+Плюс процесс python, который держит журнал в этой папке."""
 import os
 import shutil
 import socket
@@ -38,6 +40,14 @@ try:
     print("файл вывода удалился: на ПК было иначе")
 except PermissionError as e:
     print("как на ПК:", str(e)[:120])
+# процесс теста, оставшийся без главного: держит свой журнал в папке проверки
+logs = TMP / "pt" / "home0" / "logs"
+logs.mkdir(parents=True)
+subprocess.Popen([sys.executable, "-c", "import sys, time; f = open(sys.argv[2] + '/logs/collector.log', 'w'); time.sleep(900)", "--home",
+                  str(TMP / "pt" / "home0")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                 creationflags=0x08000000)
+while not (logs / "collector.log").exists():
+    time.sleep(0.2)
 if MODE == "nopid":
     shutil.rmtree(TMP, ignore_errors=True)
 with socket.socket() as s:
