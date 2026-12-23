@@ -1,6 +1,7 @@
 """Пустышка вместо кода платформы: проверяется только скрипт установки pc_setup.py."""
 import sys, time
 from pathlib import Path
+sys.stdout is None or sys.stdout.reconfigure(encoding="utf-8")
 home = Path(__file__).resolve().parent.parent / "run"
 if sys.argv[1] == "dbinit":
     for f in ("pg/PG_VERSION", "secrets/admin.env"):
