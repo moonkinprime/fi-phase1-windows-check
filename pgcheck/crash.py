@@ -8,7 +8,7 @@ import time
 import check as k
 import psycopg
 
-ROUNDS = 6
+ROUNDS = 24
 
 
 def netstat():
@@ -40,9 +40,9 @@ def main():
         return 1
     with open(k.DATA / "postgresql.conf", "a", encoding="utf-8") as f:
         f.write(f"\nlisten_addresses = '127.0.0.1'\nport = {k.PORT}\nunix_socket_directories = ''\nshared_buffers = '256MB'\n"
-                "timezone = 'UTC'\nlog_min_messages = debug1\nlog_line_prefix = '%m [%p] %b '\nlogging_collector = on\nlog_directory = 'log'\nlog_filename = 'postgresql-%a.log'\n")
+                "timezone = 'UTC'\nlog_line_prefix = '%m [%p] %b '\nlogging_collector = on\nlog_directory = 'log'\nlog_filename = 'postgresql-%a.log'\n")
     (k.DATA / "pg_hba.conf").write_text("host all all 127.0.0.1/32 scram-sha-256\n", encoding="utf-8")
-    start = lambda: k.tool("pg_ctl", "-D", k.DATA, "-l", k.DATA / "start.log", "-w", "-t", "60", "start")
+    start = lambda: k.tool("pg_ctl", "-D", k.DATA, "-l", k.DATA.with_name("pg_start.log"), "-w", "-t", "60", "start")
     p = dict(host="127.0.0.1", port=k.PORT, user="postgres", password=pw, dbname="postgres", connect_timeout=10)
     start()
     with psycopg.connect(**p, autocommit=True) as c:
@@ -98,18 +98,19 @@ def main():
             bad += 1
             print("FAIL", i, how, "база не поднялась за 6 попыток", flush=True)
             return 1
+        slow += t1 - t0 > 15
         logs = sorted((k.DATA / "log").glob("*.log"), key=lambda f: f.stat().st_mtime)
-        new = logs[-1].read_text("utf-8", "replace").splitlines()
+        new = [] if t1 - t0 <= 15 and len(tries) == 1 else logs[-1].read_text("utf-8", "replace").splitlines()
         cut = max((j for j, x in enumerate(new) if "starting PostgreSQL" in x), default=0)
-        print("\n".join("    L " + x[11:230] for x in new[cut:cut + 45]), flush=True)
-        print("    start.log:", (k.DATA / "start.log").read_text("utf-8", "replace")[-600:], flush=True)
+        if new:
+            print("\n".join("    L " + x[11:230] for x in new[cut:cut + 45]), flush=True)
         whole = rows == (top or 0) * 100 and (top or 0) >= kept
         bad += not whole
         slow += len(tries) > 1
         print("OK  " if whole else "FAIL", i, how, "|", "; ".join(tries), f"| всего {time.monotonic() - t:.1f} с, строк {rows}", flush=True)
     k.tool("pg_ctl", "-D", k.DATA, "-m", "fast", "-w", "-t", "60", "stop")
-    print(f"ИТОГ: обрывов {ROUNDS}, данные потеряны или база не поднялась {bad}, со второй попытки и позже {slow}")
-    return bad
+    print(f"ИТОГ: обрывов {ROUNDS}, данные потеряны или база не поднялась {bad}, медленно или не сразу {slow}")
+    return bad + slow
 
 
 if __name__ == "__main__":

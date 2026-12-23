@@ -119,7 +119,7 @@ def main():
         f.write(f"\nlisten_addresses = '127.0.0.1'\nport = {PORT}\nunix_socket_directories = ''\nshared_buffers = '256MB'\n"
                 "timezone = 'UTC'\nlogging_collector = on\nlog_directory = 'log'\nlog_filename = 'postgresql-%a.log'\n")
     (DATA / "pg_hba.conf").write_text("host all all 127.0.0.1/32 scram-sha-256\n", encoding="utf-8")
-    start = lambda: tool("pg_ctl", "-D", DATA, "-l", DATA / "start.log", "-w", "-t", "60", "start")
+    start = lambda: tool("pg_ctl", "-D", DATA, "-l", DATA.with_name("pg_start.log"), "-w", "-t", "60", "start")
     stop = lambda: tool("pg_ctl", "-D", DATA, "-m", "fast", "-w", "-t", "60", "stop")
     t = time.time()
     code, text = start()
@@ -161,10 +161,23 @@ def main():
 
     subprocess.run(["taskkill", "/F", "/T", "/PID", (DATA / "postmaster.pid").read_text().split()[0]], capture_output=True)
     time.sleep(3)
+    t = time.time()
     code, text = start()
-    with psycopg.connect(**p) as c:
-        s2 = c.execute("SELECT count(*), sum(v), max(s) FROM t").fetchone()
-    check("после обрыва процесса данные на месте", code == 0 and s2 == s0, text[-150:])
+    spent, s2, tries = time.time() - t, None, []
+    for _ in range(6):
+        t = time.time()
+        try:
+            with psycopg.connect(**p) as c:
+                tries.append(f"вход {time.time() - t:.1f} с")
+                s2 = c.execute("SELECT count(*), sum(v), max(s) FROM t").fetchone()
+            break
+        except psycopg.Error as e:
+            tries.append(f"{type(e).__name__} {time.time() - t:.1f} с")
+    check("после обрыва процесса данные на месте", code == 0 and s2 == s0, (f"старт {spent:.1f} с", tries, text[-100:]))
+    check("после обрыва база поднимается быстро", spent < 15 and len(tries) == 1, f"{spent:.1f} с, {tries}")
+    if spent > 15 or len(tries) > 1:
+        log = max((DATA / "log").glob("*.log"), key=lambda f: f.stat().st_mtime).read_text("utf-8", "replace").splitlines()
+        print("\n".join("    L " + x[:220] for x in log[-40:]), flush=True)
 
     pyw = Path(sys.executable).with_name("pythonw.exe")
     (ROOT / "w.py").write_text(
