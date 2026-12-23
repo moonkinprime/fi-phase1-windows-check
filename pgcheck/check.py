@@ -91,10 +91,22 @@ def main():
     check("icacls закрывает файл", private(SEC / "init.pw", pw) == 0)
     acl = ps(f"(Get-Acl '{SEC / 'init.pw'}').Access | % {{ $_.IdentityReference.Value + ' ' + $_.FileSystemRights }}")
     check("файл пароля виден одному пользователю", len(acl.splitlines()) == 1 and os.environ["USERNAME"].lower() in acl.lower(), acl)
+    init = ("-D", DATA, "-U", "postgres", "--auth=scram-sha-256", f"--pwfile={SEC / 'init.pw'}", "--encoding=UTF8",
+            "--locale-provider=builtin", "--locale=C.UTF-8", "--data-checksums")
+    who = f"{os.environ['USERDOMAIN']}\\{os.environ['USERNAME']}"
+    admin = ps("([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("
+               "[Security.Principal.WindowsBuiltInRole]::Administrator)")
+    code, text = tool("initdb", *init)
+    print("СВЕДЕНИЕ администратор:", admin, "| initdb без прав на папку: код", code, "|", " / ".join(text.splitlines()), flush=True)
     t = time.time()
-    code, text = tool("initdb", "-D", DATA, "-U", "postgres", "--auth=scram-sha-256", f"--pwfile={SEC / 'init.pw'}",
-                      "--encoding=UTF8", "--locale-provider=builtin", "--locale=C.UTF-8", "--data-checksums")
-    check("initdb", code == 0, f"{time.time() - t:.0f} с {text[-200:]}")
+    if code:
+        # initdb и postgres сами снимают с себя права администратора, поэтому папке нужно право именно пользователя
+        r = subprocess.run([r"C:\Windows\System32\icacls.exe", str(DATA), "/grant", f"{who}:(OI)(CI)F"], capture_output=True)
+        t = time.time()
+        code, text = tool("initdb", *init)
+    check("initdb", code == 0, f"{time.time() - t:.0f} с " + " / ".join(text.splitlines())[-250:])
+    if code:
+        return 1
     with open(DATA / "postgresql.conf", "a", encoding="utf-8") as f:
         f.write(f"\nlisten_addresses = '127.0.0.1'\nport = {PORT}\nunix_socket_directories = ''\nshared_buffers = '256MB'\n"
                 "timezone = 'UTC'\nlogging_collector = on\nlog_directory = 'log'\nlog_filename = 'postgresql-%a.log'\n")
