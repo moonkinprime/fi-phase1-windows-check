@@ -162,7 +162,11 @@ def main():
 
     subprocess.run(["taskkill", "/F", "/T", "/PID", (DATA / "postmaster.pid").read_text().split()[0]], capture_output=True)
     time.sleep(3)
-    print("СВЕДЕНИЕ остались после снятия дерева:", orphans.clear(PG / "bin"), flush=True)
+    print("СВЕДЕНИЕ процессы после снятия дерева:", ps(
+        "Get-CimInstance Win32_Process -Filter \"Name='postgres.exe'\" | % { $s = (Get-Process -Id $_.ProcessId).Threads | "
+        "% { \"$($_.ThreadState)/$($_.WaitReason)\" }; \"[$($_.ProcessId) от $($_.ParentProcessId) путь '$($_.ExecutablePath)' "
+        "строка '$($_.CommandLine)' потоки $s]\" }"), flush=True)
+    print("СВЕДЕНИЕ убраны:", orphans.clear(PG / "bin"), flush=True)
     t = time.time()
     code, text = start()
     spent, s2, tries = time.time() - t, None, []

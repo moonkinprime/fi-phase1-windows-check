@@ -2,13 +2,18 @@
 
 Если базу сняли вместе с деревом процессов, один из них может остаться и держать порт и журнал запуска.
 Новая база тогда не поднимется до перезагрузки. Убираем только процессы нашей копии postgres.exe, у которых
-главный процесс уже исчез: у работающей базы (в том числе у другой на той же копии) он жив."""
+главный процесс уже исчез: у работающей базы (в том числе у другой на той же копии) он жив.
+
+Процесс, снятый в момент создания, остаётся приостановленным, и Windows не показывает путь к его программе.
+Тогда путь берётся из командной строки."""
 import os
 import subprocess
 from pathlib import Path
 
 SCRIPT = r"""
-$all = @(Get-CimInstance Win32_Process -Filter "Name='postgres.exe'" | Where-Object { $_.ExecutablePath -eq $env:FI_PG_EXE })
+$exe = $env:FI_PG_EXE
+$all = @(Get-CimInstance Win32_Process -Filter "Name='postgres.exe'" | Where-Object {
+  $_.ExecutablePath -eq $exe -or (-not $_.ExecutablePath -and "$($_.CommandLine)".Replace('/', '\').IndexOf($exe, 'OrdinalIgnoreCase') -ge 0) })
 $ids = @($all | ForEach-Object { $_.ProcessId })
 $all | Where-Object { $_.CommandLine -match '--forkchild' -and $ids -notcontains $_.ParentProcessId } | ForEach-Object {
   Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
