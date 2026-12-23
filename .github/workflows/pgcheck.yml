@@ -36,3 +36,13 @@ jobs:
           python-version: '3.14'
       - run: 'python -m pip install --only-binary=:all: psycopg==3.3.10 psycopg-binary==3.3.10 tzdata==2026.6'
       - run: python -X utf8 pgcheck/crash.py
+  early:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: 'python -m pip install --only-binary=:all: psycopg==3.3.10 psycopg-binary==3.3.10 tzdata==2026.6'
+      - run: python -X utf8 pgcheck/early.py
