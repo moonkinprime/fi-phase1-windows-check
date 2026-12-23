@@ -9,9 +9,11 @@ import argparse
 import datetime as dt
 import hashlib
 import importlib.util
+import locale
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -20,6 +22,7 @@ from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 NEED_FREE = 25_000_000_000                # база растёт примерно на 0,25–0,4 ГБ в сутки
+GUARD_PORT = 54330                        # его держит работающая платформа
 QUIET = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
@@ -43,7 +46,12 @@ class Setup:
         """Команда нашим Python. Весь вывод в журнал, ненулевой код = СТОП."""
         r = subprocess.run([str(self.py), "-I", *map(str, args)], capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout,
                            env=env, cwd=self.root, **QUIET)
-        text = (r.stdout + r.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip()
+        raw = r.stdout + r.stderr
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:                 # pytest пишет в кодировке Windows
+            text = raw.decode(locale.getencoding(), "replace")
+        text = text.replace("\r\n", "\n").strip()
         with open(self.log, "a", encoding="utf-8") as f:
             f.write(f"--- {' '.join(map(str, args))}: код {r.returncode}\n{text}\n---\n")
         if r.returncode:
@@ -73,7 +81,12 @@ class Setup:
         if mark.is_file() and mark.read_text() == want:
             return "код этой версии уже на месте"
         if self.app.exists():
-            raise Stop(f"{self.app} уже есть с другим содержимым. Скрипт ничего не перезаписывает.")
+            if not mark.is_file():
+                raise Stop(f"{self.app} уже есть, но ставил её не этот скрипт. Он ничего не перезаписывает.")
+            with socket.socket() as s:
+                if s.connect_ex(("127.0.0.1", GUARD_PORT)) == 0:
+                    raise Stop("платформа работает. Останови её командой run.py stop и запусти снова")
+            self.sweep(self.root / "test_tmp")
         part = self.root / "app.part"
         if part.exists():
             raise Stop(f"Осталась папка {part} от прошлой попытки. Удали её и запусти снова.")
@@ -84,8 +97,19 @@ class Setup:
                     raise Stop(f"Подозрительное имя в app.zip: {n!r}")
             f.extractall(part)
         (part / "VERSION.sha256").write_text(want)
-        os.replace(part, self.app)
-        return f"{len(names)} файлов, SHA-256 {want[:12]}…"
+        old = ""
+        if self.app.exists():                      # прошлая версия остаётся рядом, её можно вернуть
+            keep = self.root / f"app_old_{mark.read_text()[:12]}"
+            if keep.exists():
+                raise Stop(f"{keep} уже есть")
+            try:
+                self.move(self.app, keep)
+            except PermissionError:
+                shutil.rmtree(part)
+                raise Stop(f"папка {self.app} занята. Закрой окна и терминалы, открытые в ней, и запусти снова") from None
+            old = f", прошлая версия в {keep.name}"
+        self.move(part, self.app)
+        return f"{len(names)} файлов, SHA-256 {want[:12]}…{old}"
 
     def put_base(self) -> str:
         if self.pg.exists():
@@ -98,11 +122,38 @@ class Setup:
             return "PostgreSQL 18.7 уже на месте"
         return self.call(self.app / "scripts" / "install_pg.py", "--dest", self.pg, timeout=3600).splitlines()[-1][9:]
 
+    @staticmethod
+    def move(src: Path, dst: Path) -> None:
+        """Windows не даёт переименовать папку, пока антивирус читает файлы в ней, поэтому несколько попыток."""
+        for left in range(9, -1, -1):
+            try:
+                os.replace(src, dst)
+                return
+            except PermissionError:
+                if not left:
+                    raise
+                time.sleep(0.5)
+
+    def sweep(self, tmp: Path) -> None:
+        """Останавливает временные базы прошлой проверки и удаляет её папку. Рабочей базы здесь не бывает."""
+        for pid in list(tmp.glob("pt/*/*/postmaster.pid")):
+            subprocess.run([str(self.pg / "bin" / f"pg_ctl{'.exe' if os.name == 'nt' else ''}"), "-D", str(pid.parent), "-m", "immediate", "-w",
+                            "-t", "30", "stop"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=60, **QUIET)
+            self.say(f"  остановлена временная база {pid.parent}")
+        for n in range(180):                       # база без своего postmaster.pid закрывается сама в течение минуты
+            if not tmp.exists():
+                return
+            shutil.rmtree(tmp, ignore_errors=True)
+            if n == 10:
+                self.say("  жду, пока закроется временная база прошлой проверки, до полутора минут")
+            time.sleep(0.5)
+        raise Stop(f"не удалось удалить папку временной проверки {tmp}")
+
     def tests(self) -> str:
         """Все тесты на этом ПК: своя временная база в папке платформы, после проверки она удаляется."""
         tmp = self.root / "test_tmp"
-        if tmp.exists():
-            raise Stop(f"Осталась папка {tmp} от прошлой проверки. Удали её и запусти снова.")
+        self.sweep(tmp)
         tmp.mkdir()
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PYTEST")}
         env |= {"FI_PG_BIN": str(self.pg / "bin"), "TEMP": str(tmp), "TMP": str(tmp)}
@@ -110,7 +161,7 @@ class Setup:
             text = self.call("-B", "-m", "pytest", "-c", self.app / "pytest.ini", "--rootdir", self.app,
                              f"--basetemp={tmp / 'pt'}", self.app / "tests", env=env)
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            self.sweep(tmp)
         last = text.splitlines()[-1]
         if not re.match(r"\d+ passed", last) or "failed" in last or "error" in last:
             raise Stop(f"Неожиданный итог тестов: {last}")

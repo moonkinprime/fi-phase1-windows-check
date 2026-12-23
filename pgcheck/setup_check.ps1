@@ -18,6 +18,22 @@ function Run($name, $want) {
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Run 'первый запуск' 0
 Run 'повтор пропускает готовое' 0
+function Pack($text) {
+  Set-Content -Encoding ascii pgcheck\stub\version.txt $text
+  Compress-Archive -Force -Path pgcheck\stub\* -DestinationPath "$pkg\app.zip"
+  (Get-FileHash "$pkg\app.zip" -Algorithm SHA256).Hash.ToLower() + '  app.zip' | Set-Content -Encoding ascii "$pkg\app.zip.sha256"
+}
+foreach ($mode in 'nopid', 'pid') {
+  & $py -X utf8 pgcheck\leftover.py "$root\postgresql-18.7\bin" "$root\test_tmp" $mode 2>&1 | Out-String | Write-Host
+  Pack "после $mode"
+  $t = Get-Date
+  Run "новая версия, осталась временная база ($mode)" 0
+  $left = @(Get-CimInstance Win32_Process -Filter "Name='postgres.exe'").Count
+  $olds = @(Get-ChildItem $root -Directory -Filter 'app_old_*').Count
+  $ok = $left -eq 0 -and -not (Test-Path "$root\test_tmp") -and (Get-Content "$root\app\version.txt") -eq (Get-Content pgcheck\stub\version.txt)
+  Write-Host ($(if ($ok) {'OK   '} else {'FAIL '}) + "после $mode`: процессов postgres $left, прошлых версий $olds, секунд $([int]((Get-Date) - $t).TotalSeconds)")
+  if (-not $ok) { $script:bad = 1 }
+}
 Add-Content "$pkg\app.zip" 'x'
 Run 'испорченный архив: стоп' 1
 Get-Process python, pythonw -ErrorAction SilentlyContinue | Select-Object Name, Id, Path | Out-String | Write-Host
