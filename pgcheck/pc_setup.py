@@ -34,6 +34,7 @@ class Setup:
     def __init__(self, root: Path, pyexe: Path):
         self.root, self.py = root, pyexe
         self.app, self.pg, self.home = root / "app", root / "postgresql-18.7", root / "run"
+        self.new = self.app                        # откуда берём код до замены: app.part, если версия новая
         self.log = root / f"setup2_log_{dt.datetime.now():%Y-%m-%d_%H%M%S}.txt"
 
     def say(self, text: str) -> None:
@@ -83,13 +84,11 @@ class Setup:
         if self.app.exists():
             if not mark.is_file():
                 raise Stop(f"{self.app} уже есть, но ставил её не этот скрипт. Он ничего не перезаписывает.")
-            with socket.socket() as s:
-                if s.connect_ex(("127.0.0.1", GUARD_PORT)) == 0:
-                    raise Stop("платформа работает. Останови её командой run.py stop и запусти снова")
-            self.sweep(self.root / "test_tmp")
+            if self.old_name().exists():
+                raise Stop(f"{self.old_name()} уже есть")
         part = self.root / "app.part"
-        if part.exists():
-            raise Stop(f"Осталась папка {part} от прошлой попытки. Удали её и запусти снова.")
+        if part.exists():                          # недоделанная прошлая попытка этого же скрипта
+            shutil.rmtree(part)
         with zipfile.ZipFile(z) as f:
             names = [i.filename for i in f.infolist() if not i.is_dir()]
             for n in names:
@@ -97,19 +96,40 @@ class Setup:
                     raise Stop(f"Подозрительное имя в app.zip: {n!r}")
             f.extractall(part)
         (part / "VERSION.sha256").write_text(want)
+        self.new = part
+        return f"{len(names)} файлов, SHA-256 {want[:12]}…"
+
+    def old_name(self) -> Path:
+        return self.root / f"app_old_{(self.app / 'VERSION.sha256').read_text()[:12]}"
+
+    @staticmethod
+    def working() -> bool:
+        with socket.socket() as s:
+            return s.connect_ex(("127.0.0.1", GUARD_PORT)) == 0
+
+    def swap(self) -> str:
+        """Новая версия встаёт на место после своих тестов. До этого шага старая продолжает писать данные."""
+        if self.new == self.app:
+            return "замена не нужна"
         old = ""
-        if self.app.exists():                      # прошлая версия остаётся рядом, её можно вернуть
-            keep = self.root / f"app_old_{mark.read_text()[:12]}"
-            if keep.exists():
-                raise Stop(f"{keep} уже есть")
+        if self.app.exists():
+            if self.working():
+                self.say("  останавливаю платформу на время замены")
+                self.call(self.app / "run.py", "stop")
+                end = time.monotonic() + 120
+                while self.working():
+                    if time.monotonic() > end:
+                        raise Stop("платформа не остановилась за две минуты, прошлая версия осталась на месте")
+                    time.sleep(1)
+            keep = self.old_name()
             try:
                 self.move(self.app, keep)
             except PermissionError:
-                shutil.rmtree(part)
                 raise Stop(f"папка {self.app} занята. Закрой окна и терминалы, открытые в ней, и запусти снова") from None
             old = f", прошлая версия в {keep.name}"
-        self.move(part, self.app)
-        return f"{len(names)} файлов, SHA-256 {want[:12]}…{old}"
+        self.move(self.new, self.app)
+        self.new = self.app
+        return f"код на месте{old}"
 
     def put_base(self) -> str:
         if self.pg.exists():
@@ -120,7 +140,7 @@ class Setup:
             if n != m.FILES:
                 raise Stop(f"В {self.pg} {n} файлов вместо {m.FILES}")
             return "PostgreSQL 18.7 уже на месте"
-        return self.call(self.app / "scripts" / "install_pg.py", "--dest", self.pg, timeout=3600).splitlines()[-1][9:]
+        return self.call(self.new / "scripts" / "install_pg.py", "--dest", self.pg, timeout=3600).splitlines()[-1][9:]
 
     @staticmethod
     def move(src: Path, dst: Path) -> None:
@@ -158,8 +178,8 @@ class Setup:
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PYTEST")}
         env |= {"FI_PG_BIN": str(self.pg / "bin"), "TEMP": str(tmp), "TMP": str(tmp)}
         try:
-            text = self.call("-B", "-m", "pytest", "-c", self.app / "pytest.ini", "--rootdir", self.app,
-                             f"--basetemp={tmp / 'pt'}", self.app / "tests", env=env)
+            text = self.call("-B", "-m", "pytest", "-c", self.new / "pytest.ini", "--rootdir", self.new,
+                             f"--basetemp={tmp / 'pt'}", self.new / "tests", env=env)
         finally:
             self.sweep(tmp)
         last = text.splitlines()[-1]
@@ -183,14 +203,15 @@ class Setup:
         self.say("  запущено, смотрю две минуты на первые данные")
         time.sleep(120)
         text = self.call(self.app / "run.py", "report")
-        if "Сборщик 0" not in text:
+        v = re.search(r'__version__ = "([^"]+)"', (self.app / "src" / "fi" / "__init__.py").read_text(encoding="utf-8"))[1]
+        if f"Сборщик {v}:" not in text:
             raise Stop("сборщик не отметился в базе за две минуты")
         print(text)
         return "страница http://127.0.0.1:8770, токен в run\\secrets\\.env (строка FI_API_TOKEN)"
 
     def all(self, start: bool) -> None:
         steps = [("Место и Python", self.check_place), ("Код платформы", self.put_code), ("PostgreSQL 18.7", self.put_base),
-                 ("Тесты на этом ПК", self.tests), ("Создание базы", self.make_base)]
+                 ("Тесты на этом ПК", self.tests), ("Замена кода", self.swap), ("Создание базы", self.make_base)]
         if start:
             steps.append(("Запуск", self.launch))
         for n, (name, work) in enumerate(steps, 1):
